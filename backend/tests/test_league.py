@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.exams.models import Exam, ExamAttempt
+from apps.exams.services import publish_exam
 from apps.league.models import LeagueScoreAdjustment, LeagueScoreEntry, LeagueSeason, LeagueSeasonEvent
 from apps.league.services import activate_season, adjust_score, close_season, record_attempt_score
 
@@ -121,6 +122,27 @@ def test_paid_night_exam_never_creates_an_official_league_score_entry():
 
     assert record_attempt_score(attempt.pk) is None
     assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
+
+
+@pytest.mark.django_db
+def test_night_exam_with_nonzero_price_cannot_be_published():
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه غیررایگان",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        max_attempts=1,
+        starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(minutes=30),
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=500000,
+    )
+
+    with pytest.raises(ValidationError):
+        publish_exam(exam.pk)
+    with pytest.raises(ValidationError):
+        exam.full_clean()
 
 
 @pytest.mark.django_db
