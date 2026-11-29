@@ -17,6 +17,16 @@ class FullNameProfileTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.data["profile_complete"])
 
+    def test_incomplete_user_cannot_access_league_api(self):
+        response = self.client.get("/api/v1/league/me/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.data["code"], "profile_incomplete")
+
+    def test_incomplete_user_can_only_reach_profile_completion_route(self):
+        response = self.client.get("/api/v1/auth/profile/")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.data["profile_complete"])
+
     def test_profile_requires_both_names(self):
         response = self.client.post(
             "/api/v1/auth/profile/",
@@ -37,4 +47,4 @@ class FullNameProfileTests(APITestCase):
         self.assertEqual(self.user.first_name, "وحید")
         self.assertEqual(self.user.last_name, "اسفندیاری")
         self.assertEqual(self.user.display_name, "وحید اسفندیاری")
-        self.assertTrue(response.data["profile_complete"])
+        self.assertTrue(response.data["profile_complete"])\n        access = self.client.get("/api/v1/league/me/")\n        self.assertNotEqual(access.status_code, 401)
