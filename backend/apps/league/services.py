@@ -22,6 +22,11 @@ def record_attempt_score(attempt_id):
         or attempt.exam.kind != Exam.Kind.NIGHT
         or attempt.exam.requires_purchase
         or attempt.exam.price_irr != 0
+        or attempt.exam.starts_at is None
+        or attempt.exam.ends_at is None
+        or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
+        or attempt.submitted_at < attempt.started_at
+        or attempt.submitted_at > attempt.exam.ends_at
     ):
         return None
 
