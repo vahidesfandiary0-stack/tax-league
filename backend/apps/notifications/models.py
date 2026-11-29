@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -46,6 +47,10 @@ class ShowcaseSlide(models.Model):
     body = models.TextField(max_length=1200, blank=True)
     image = models.ImageField(
         upload_to="showcase/",
+        storage=FileSystemStorage(
+            file_permissions_mode=0o644,
+            directory_permissions_mode=0o755,
+        ),
         blank=True,
         validators=[
             FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
