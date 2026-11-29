@@ -12,36 +12,39 @@ Future<void> showCountdownSlide(WidgetTester tester) async {
 
 void main() {
   group('Showcase fallback content', () {
-    test('keeps founder first and official logo second with approved copy', () {
+    test('fallback contains only the official logo slide', () {
       final slides = fallbackBrandSlides();
-      expect(slides, hasLength(2));
-      expect(slides[0]['kind'], 'founder');
-      expect(slides[0]['title'], 'بنیانگذار لیگ : وحید اسفندیاری نژاد');
-      expect(
-        slides[0]['body'],
-        '',
-      );
-      expect(slides[1]['kind'], 'logo');
+      expect(slides, hasLength(1));
+      expect(slides.single['kind'], 'logo');
+      expect(slides.single['body'], 'رقابت کن، رتبه بگیر، نخبه شو!');
     });
 
-    testWidgets(
-        'shows only the approved founder identity when no biography is configured',
+    testWidgets('does not render founder identity on the home carousel',
         (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
-            body: RaqtivaShowcaseCarousel(slides: fallbackBrandSlides()),
+            body: RaqtivaShowcaseCarousel(
+              slides: [
+                {
+                  'kind': 'founder',
+                  'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
+                  'sort_order': 0,
+                },
+                {
+                  'kind': 'logo',
+                  'body': 'رقابت کن، رتبه بگیر، نخبه شو!',
+                  'sort_order': 1,
+                },
+              ],
+              exams: [],
+            ),
           ),
         ),
       );
 
-      final title = tester.widget<Text>(
-        find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'),
-      );
-      expect(title.maxLines, 1);
-      expect(title.softWrap, isFalse);
-      expect(
-          find.text('حسابرس ارشد اداره کل امورمالیاتی خوزستان'), findsNothing);
+      expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsNothing);
+      expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -193,7 +196,8 @@ void main() {
     });
   });
 
-  testWidgets('renders administrator-configured slide order', (tester) async {
+  testWidgets('renders administrator-configured order without founder identity',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -202,7 +206,7 @@ void main() {
               {
                 'kind': 'founder',
                 'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-                'sort_order': 2,
+                'sort_order': 0,
               },
               {
                 'kind': 'logo',
@@ -227,13 +231,7 @@ void main() {
       ),
     );
 
-    // Founder is always the first slide, even if its admin sort_order is later.
-    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
-    expect(find.text('اسلاید نخست مدیر'), findsNothing);
-    await tester.drag(find.byType(PageView), const Offset(-500, 0));
-    await tester.pumpAndSettle();
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsNothing);
     expect(find.text('اسلاید نخست مدیر'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
-}
