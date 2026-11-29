@@ -544,6 +544,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             content: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Text('برای استفاده از لیگ، ثبت نام و نام خانوادگی الزامی است.'),
+                if (error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(error!, style: const TextStyle(color: Colors.redAccent)),
+                ],
                 const SizedBox(height: 14),
                 TextField(controller: firstName, textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(labelText: 'نام *')),
@@ -733,6 +737,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     if (!mounted) return;
     setState(() {
       stats = null;
+      needsProfileCompletion = false;
       board = [];
       provincialBoard = [];
       provincialName = null;
