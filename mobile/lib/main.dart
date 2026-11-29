@@ -415,6 +415,7 @@ class LeagueHomePage extends StatefulWidget {
 class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
+  bool needsProfileCompletion = false;
   static const List<String> provinces = [
     'آذربایجان شرقی',
     'آذربایجان غربی',
@@ -513,7 +514,87 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   }
 
   Future<void> _loadIfSignedIn() async {
-    if (await api.token != null) await loadDashboard();
+    if (await api.token == null) return;
+    try {
+      final profile = await api.request('auth/profile/');
+      if (profile is Map && profile['profile_complete'] != true) {
+        if (mounted) {
+          setState(() => needsProfileCompletion = true);
+          await _showRequiredProfileForm();
+        }
+        return;
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error =
+            'بررسی تکمیل مشخصات از سرور ممکن نشد؛ برای حفظ امنیت حساب، ورود موقتاً متوقف شد. ' +
+            e.toString().replaceFirst('Exception: ', ''));
+      }
+      return;
+    }
+    if (mounted && !needsProfileCompletion) await loadDashboard();
+  }
+
+  Future<void> _showRequiredProfileForm() async {
+    final firstName = TextEditingController();
+    final lastName = TextEditingController();
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('تکمیل مشخصات هویتی'),
+            content: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('برای استفاده از لیگ، ثبت نام و نام خانوادگی الزامی است.'),
+                if (error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(error!, style: const TextStyle(color: Colors.redAccent)),
+                ],
+                const SizedBox(height: 14),
+                TextField(controller: firstName, textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'نام *')),
+                const SizedBox(height: 10),
+                TextField(controller: lastName, textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(labelText: 'نام خانوادگی *')),
+              ]),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () async {
+                  if (firstName.text.trim().isEmpty || lastName.text.trim().isEmpty) {
+                    setState(() => error = 'نام و نام خانوادگی هر دو الزامی هستند.');
+                    return;
+                  }
+                  setState(() { busy = true; error = null; });
+                  try {
+                    await api.requestPost('auth/profile/', {
+                      'first_name': firstName.text.trim(),
+                      'last_name': lastName.text.trim(),
+                    });
+                    if (mounted) {
+                      setState(() => needsProfileCompletion = false);
+                      Navigator.of(dialogContext).pop();
+                    }
+                    await loadDashboard();
+                  } catch (e) {
+                    if (mounted) setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+                  } finally {
+                    if (mounted) setState(() => busy = false);
+                  }
+                },
+                child: const Text('ثبت مشخصات و ادامه'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      firstName.dispose();
+      lastName.dispose();
+    }
   }
 
   List<dynamic> _stampExams(dynamic raw) {
@@ -611,6 +692,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
       otpResendTimer?.cancel();
+      if (data['profile_complete'] != true) {
+        if (mounted) setState(() => needsProfileCompletion = true);
+        if (mounted) await _showRequiredProfileForm();
+        return;
+      }
       if (mounted) {
         setState(() {
           otpRequested = false;
@@ -656,6 +742,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     if (!mounted) return;
     setState(() {
       stats = null;
+      needsProfileCompletion = false;
       board = [];
       provincialBoard = [];
       provincialName = null;

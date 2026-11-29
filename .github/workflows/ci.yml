@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main", "mobile/ui-redesign-20261119"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "release/raqtiva-unified-*"]
 
 jobs:
   backend:
@@ -51,6 +51,9 @@ jobs:
 
           cache = Path(os.environ.get("PUB_CACHE", Path.home() / ".pub-cache"))
           matches = sorted(cache.glob("hosted/pub.dev/flutter_poolakey-*/android/build.gradle"))
+          if not matches:
+              print("Poolakey is not a dependency in this release; patch not required.")
+              raise SystemExit(0)
           if len(matches) != 1:
               raise SystemExit(f"Expected exactly one flutter_poolakey Gradle file, found {len(matches)}")
 

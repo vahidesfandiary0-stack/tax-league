@@ -15,3 +15,18 @@ class RequestOTPSerializer(serializers.Serializer):
 class VerifyOTPSerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=20)
     code = serializers.RegexField(r"^[0-9]{6}$")
+
+
+class CompleteProfileSerializer(serializers.Serializer):
+    first_name = serializers.CharField(max_length=80, trim_whitespace=True)
+    last_name = serializers.CharField(max_length=80, trim_whitespace=True)
+
+    def validate_first_name(self, value):
+        if not value:
+            raise serializers.ValidationError("واردکردن نام الزامی است.")
+        return value
+
+    def validate_last_name(self, value):
+        if not value:
+            raise serializers.ValidationError("واردکردن نام خانوادگی الزامی است.")
+        return value

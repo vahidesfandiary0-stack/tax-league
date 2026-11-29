@@ -9,6 +9,7 @@ on:
       - "work/raqtiva-playprotect-approved-20261126"
       - "release/googleplay-slider-20261125"
       - "release/googleplay-slider-final2-20261125"
+      - "release/raqtiva-unified-20261129"
     paths:
       - "backend/**"
       - "mobile/**"
