@@ -77,6 +77,16 @@ class ExamQuestion(models.Model):
             models.UniqueConstraint(fields=["exam", "question"], name="uq_exam_question"),
         ]
 
+    def clean(self):
+        super().clean()
+        if not self.exam_id or not self.question_id:
+            return
+        if self.exam.kind == Exam.Kind.NIGHT:
+            if self.question.status == self.question.Status.REJECTED:
+                raise ValidationError({"question": "سؤال ردشده قابل استفاده در آزمون شبانه نیست؛ سؤال پیش‌نویس یا در انتظار بررسی مجاز است."})
+        elif self.question.status != self.question.Status.PUBLISHED:
+            raise ValidationError({"question": "در آزمون‌های غیرشبانه فقط سؤال منتشرشده مجاز است."})
+
     def save(self, *args, **kwargs):
         if Exam.objects.filter(pk=self.exam_id, status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED]).exists():
             raise ValidationError("ترکیب سؤال‌های آزمون منتشرشده قابل تغییر نیست.")
