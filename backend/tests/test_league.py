@@ -124,6 +124,18 @@ def test_paid_night_exam_never_creates_an_official_league_score_entry():
 
 
 @pytest.mark.django_db
+def test_attempt_outside_shared_night_exam_window_never_enters_score_ledger():
+    user = get_user_model().objects.create_user(phone_number="09124440019")
+    attempt = make_official_attempt(user)
+    ExamAttempt.objects.filter(pk=attempt.pk).update(
+        started_at=attempt.exam.starts_at - timedelta(seconds=1)
+    )
+
+    assert record_attempt_score(attempt.pk) is None
+    assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
+
+
+@pytest.mark.django_db
 def test_my_stats_can_read_closed_season_history():
     user_model = get_user_model()
     user = user_model.objects.create_user(
