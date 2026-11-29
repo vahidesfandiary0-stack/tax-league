@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework.authtoken.models import Token
 
@@ -47,4 +46,6 @@ class FullNameProfileTests(APITestCase):
         self.assertEqual(self.user.first_name, "وحید")
         self.assertEqual(self.user.last_name, "اسفندیاری")
         self.assertEqual(self.user.display_name, "وحید اسفندیاری")
-        self.assertTrue(response.data["profile_complete"])\n        access = self.client.get("/api/v1/league/me/")\n        self.assertNotEqual(access.status_code, 401)
+        self.assertTrue(response.data["profile_complete"])
+        access = self.client.get("/api/v1/league/me/")
+        self.assertNotEqual(access.status_code, 401)
