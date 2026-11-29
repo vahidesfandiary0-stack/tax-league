@@ -3004,7 +3004,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     });
     try {
       await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
+          .timeout(const Duration(seconds: 10));
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -3029,7 +3030,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (!mounted) return;
       setState(() => pendingAnswers.remove(questionId));
       await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
+          .timeout(const Duration(seconds: 10));
     } catch (e) {
       if (mounted)
         setState(() => error =
@@ -3054,8 +3056,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         );
         if (!mounted) return;
         setState(() => pendingAnswers.remove(entry.key));
-        await widget.api.writePendingAnswers(
-            widget.attempt['id'].toString(), pendingAnswers);
+        await widget.api
+            .writePendingAnswers(
+                widget.attempt['id'].toString(), pendingAnswers)
+            .timeout(const Duration(seconds: 10));
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
