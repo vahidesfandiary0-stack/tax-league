@@ -114,6 +114,16 @@ def test_score_from_outside_active_season_is_not_added_to_any_season():
 
 
 @pytest.mark.django_db
+def test_paid_night_exam_never_creates_an_official_league_score_entry():
+    user = get_user_model().objects.create_user(phone_number="09124440018")
+    attempt = make_official_attempt(user)
+    Exam.objects.filter(pk=attempt.exam_id).update(price_irr=500000)
+
+    assert record_attempt_score(attempt.pk) is None
+    assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
+
+
+@pytest.mark.django_db
 def test_my_stats_can_read_closed_season_history():
     user_model = get_user_model()
     user = user_model.objects.create_user(
