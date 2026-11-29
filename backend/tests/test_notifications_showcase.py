@@ -15,32 +15,23 @@ def test_showcase_endpoint_requires_authentication():
 
 
 @pytest.mark.django_db
-def test_showcase_returns_only_active_slides_in_schedule():
+def test_showcase_returns_founder_logo_and_hides_countdown_without_exam():
     ShowcaseSlide.objects.all().delete()
     user = User.objects.create_user(phone_number="09120000001")
-    now = timezone.now()
-    active = ShowcaseSlide.objects.create(
-        kind=ShowcaseSlide.Kind.MESSAGE,
-        title="پیام فعال",
-        body="متن پیام",
-        sort_order=3,
-        starts_at=now - timedelta(minutes=1),
-        ends_at=now + timedelta(minutes=5),
+    founder = ShowcaseSlide.objects.create(
+        kind=ShowcaseSlide.Kind.FOUNDER,
+        title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
+        sort_order=0,
+    )
+    logo = ShowcaseSlide.objects.create(
+        kind=ShowcaseSlide.Kind.LOGO,
+        title="لوگوی لیگ",
+        sort_order=1,
     )
     ShowcaseSlide.objects.create(
-        kind=ShowcaseSlide.Kind.ADVERTISEMENT,
-        title="غیرفعال",
-        is_active=False,
-    )
-    ShowcaseSlide.objects.create(
-        kind=ShowcaseSlide.Kind.MESSAGE,
-        title="هنوز شروع نشده",
-        starts_at=now + timedelta(minutes=5),
-    )
-    ShowcaseSlide.objects.create(
-        kind=ShowcaseSlide.Kind.MESSAGE,
-        title="منقضی",
-        ends_at=now - timedelta(minutes=1),
+        kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN,
+        title="شمارش معکوس",
+        sort_order=2,
     )
 
     client = APIClient()
@@ -48,10 +39,42 @@ def test_showcase_returns_only_active_slides_in_schedule():
     response = client.get("/api/v1/notifications/showcase/")
 
     assert response.status_code == 200
-    assert [item["id"] for item in response.data] == [active.pk]
-    assert response.data[0]["kind"] == ShowcaseSlide.Kind.MESSAGE
+    assert [item["id"] for item in response.data] == [founder.pk, logo.pk]
 
 
 @pytest.mark.django_db
-def test_founder_is_not_an_allowed_showcase_kind():
-    assert "founder" not in ShowcaseSlide.Kind.values
+def test_showcase_returns_countdown_for_first_published_free_night_exam():
+    from apps.exams.models import Exam
+
+    ShowcaseSlide.objects.all().delete()
+    user = User.objects.create_user(phone_number="09120000002")
+    now = timezone.now()
+    founder = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0)
+    logo = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.LOGO, sort_order=1)
+    countdown = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2)
+    exam = Exam.objects.create(
+        title="اولین آزمون رسمی",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        max_attempts=1,
+        starts_at=now + timedelta(hours=1),
+        ends_at=now + timedelta(hours=2),
+        status=Exam.Status.PUBLISHED,
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/notifications/showcase/")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.data] == [founder.pk, logo.pk, countdown.pk]
+    assert response.data[2]["target_at"] == exam.starts_at.isoformat()
+    assert response.data[2]["countdown_phase"] == "starting"
+
+
+@pytest.mark.django_db
+def test_founder_is_an_allowed_showcase_kind():
+    assert "founder" in ShowcaseSlide.Kind.values
