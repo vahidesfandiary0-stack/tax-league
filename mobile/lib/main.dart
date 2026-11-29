@@ -533,8 +533,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         throw const FormatException('پاسخ اسلایدر ساختار معتبری ندارد.');
       }
       // A successful server response is authoritative, including an empty list.
-      // Founder content is fetched only for the authenticated home carousel.
-      setState(() => showcaseSlides = List<dynamic>.from(data));
+      // Stamp server time receipt so countdowns stay aligned with the API clock.
+      final receivedAt = DateTime.now().toUtc().toIso8601String();
+      final slides = List<dynamic>.from(data).map((item) {
+        final slide = Map<String, dynamic>.from(item as Map);
+        slide['received_at'] = receivedAt;
+        return slide;
+      }).toList();
+      setState(() => showcaseSlides = slides);
     } catch (_) {
       // The administrator-managed API is authoritative. Never replace its
       // content with hard-coded slides; retain the last valid response instead.
