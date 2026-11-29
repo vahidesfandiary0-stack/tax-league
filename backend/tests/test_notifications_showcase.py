@@ -16,6 +16,7 @@ def test_showcase_endpoint_requires_authentication():
 
 @pytest.mark.django_db
 def test_showcase_returns_only_active_slides_in_schedule():
+    ShowcaseSlide.objects.all().delete()
     user = User.objects.create_user(phone_number="09120000001")
     now = timezone.now()
     active = ShowcaseSlide.objects.create(
