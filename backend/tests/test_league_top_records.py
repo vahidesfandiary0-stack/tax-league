@@ -30,7 +30,7 @@ def test_top_five_contains_only_free_ended_official_night_exam_results():
             exam=exam,
             user=user,
             status=ExamAttempt.Status.SUBMITTED,
-            started_at=now - timedelta(hours=1),
+            started_at=now - timedelta(hours=2),
             deadline_at=exam.ends_at,
             submitted_at=exam.ends_at - timedelta(minutes=5),
             score=20,
