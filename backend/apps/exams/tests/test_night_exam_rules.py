@@ -157,3 +157,58 @@ class NightExamRulesTests(TestCase):
 
         with self.assertRaises(ValidationError):
             start_attempt(exam.pk, self.user)
+
+    def test_night_exam_can_attach_and_publish_a_draft_question(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال پیش‌نویس",
+            status=Question.Status.DRAFT,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 3),
+            )
+        now = timezone.now()
+        exam = Exam.objects.create(
+            title="آزمون شبانه با سؤال پیش‌نویس",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(minutes=5),
+            ends_at=now + timedelta(minutes=35),
+            counts_for_league=True,
+        )
+        item = ExamQuestion(exam=exam, question=question, position=1)
+        item.full_clean()
+        item.save()
+        self.assertEqual(publish_exam(exam.pk).status, Exam.Status.PUBLISHED)
+
+    def test_rejected_question_is_blocked_from_night_exam(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال ردشده",
+            status=Question.Status.REJECTED,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
+        now = timezone.now()
+        exam = Exam.objects.create(
+            title="آزمون شبانه با سؤال ردشده",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(minutes=5),
+            ends_at=now + timedelta(minutes=35),
+            counts_for_league=True,
+        )
+        item = ExamQuestion(exam=exam, question=question, position=1)
+        with self.assertRaises(ValidationError):
+            item.full_clean()
+        with self.assertRaises(ValidationError):
+            item.save()
