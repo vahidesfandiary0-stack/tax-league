@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main", "mobile/ui-redesign-20261119"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "release/raqtiva-unified-*"]
 
 jobs:
   backend:
