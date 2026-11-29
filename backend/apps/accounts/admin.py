@@ -5,14 +5,14 @@ from .models import OTPChallenge, User
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ("phone_number", "display_name", "province", "province_verified", "is_staff", "is_active", "date_joined")
+    list_display = ("phone_number", "first_name", "last_name", "display_name", "province", "province_verified", "is_staff", "is_active", "date_joined")
     list_filter = ("province", "province_verified", "is_staff", "is_active", "is_superuser")
-    search_fields = ("phone_number", "display_name", "province")
+    search_fields = ("phone_number", "first_name", "last_name", "display_name", "province")
     readonly_fields = ("password", "last_login", "date_joined")
     fields = (
-        "phone_number", "display_name", "province", "province_verified", "is_active", "is_staff",
-        "is_superuser", "groups", "user_permissions",
-        "password", "last_login", "date_joined",
+        "phone_number", "first_name", "last_name", "display_name", "province",
+        "province_verified", "is_active", "is_staff", "is_superuser", "groups",
+        "user_permissions", "password", "last_login", "date_joined",
     )
 
     def has_module_permission(self, request):
@@ -39,5 +39,6 @@ class OTPChallengeAdmin(admin.ModelAdmin):
         "consumed_at", "attempts", "request_ip",
     )
     search_fields = ("phone_number",)
+
     def has_add_permission(self, request):
         return False
