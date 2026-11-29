@@ -70,11 +70,35 @@ class LeagueApi {
   }
 
   dynamic decode(http.Response response) {
-    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final body = utf8.decode(response.bodyBytes).trim();
+    dynamic data;
+
+    if (body.isEmpty) {
+      data = null;
+    } else {
+      try {
+        data = jsonDecode(body);
+      } on FormatException {
+        final contentType =
+            (response.headers['content-type'] ?? '').toLowerCase();
+        final lowerBody = body.toLowerCase();
+        final isHtml = contentType.contains('text/html') ||
+            lowerBody.startsWith('<!doctype html') ||
+            lowerBody.startsWith('<html');
+        final message = response.statusCode == 404
+            ? 'مسیر درخواست‌شده در نسخه فعلی سرور در دسترس نیست (۴۰۴).'
+            : isHtml
+                ? 'سرور به‌جای پاسخ JSON، صفحه HTML ارسال کرد. لطفاً بعداً دوباره تلاش کنید.'
+                : 'پاسخ سرور در قالب JSON معتبر نیست.';
+        throw ApiException(response.statusCode, message);
+      }
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       var message = 'خطای ارتباط با سرور';
-      if (data is Map && data['detail'] != null)
+      if (data is Map && data['detail'] != null) {
         message = data['detail'].toString();
+      }
       throw ApiException(response.statusCode, message);
     }
     return data;
@@ -644,6 +668,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     });
   }
 
+  Future<Map<String, dynamic>> _loadTopRecordsSafely() async {
+    try {
+      final response = await api.request('league/me/top-records/');
+      if (response is Map) {
+        return Map<String, dynamic>.from(response);
+      }
+    } catch (_) {
+      // Top 5 is an optional dashboard section. A missing or temporarily
+      // unavailable endpoint must not prevent the rest of the dashboard loading.
+    }
+    return <String, dynamic>{'results': <dynamic>[]};
+  }
+
   Future<void> loadDashboard() async {
     setState(() {
       busy = true;
@@ -672,7 +709,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('league/appeals/'),
           api.request('exams/'),
           api.request('exams/results/'),
-          api.request('league/me/top-records/'),
+          _loadTopRecordsSafely(),
         ]);
         List<dynamic> provincialRows = [];
         String? province;
