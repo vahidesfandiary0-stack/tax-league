@@ -26,6 +26,13 @@ Map<String, dynamic> countdownSlide({
         .add(ending ? const Duration(minutes: 13) : const Duration(minutes: 4))
         .toIso8601String(),
     'countdown_phase': ending ? 'ending' : 'starting',
+    'exam_starts_at': (ending
+            ? now.subtract(const Duration(minutes: 2))
+            : now.add(const Duration(minutes: 4)))
+        .toIso8601String(),
+    'exam_ends_at': now
+        .add(ending ? const Duration(minutes: 13) : const Duration(minutes: 40))
+        .toIso8601String(),
     'exam_title': examTitle,
     'server_now': now.toIso8601String(),
     'received_at': now.toIso8601String(),
@@ -144,6 +151,35 @@ void main() {
     await moveToSlide(tester, 2);
     expect(find.text('زمان باقی‌مانده تا پایان آزمون'), findsOneWidget);
     expect(find.text('آزمون آغازشده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hides the countdown immediately after the official exam ends',
+      (tester) async {
+    final now = DateTime.now().toUtc();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'logo', 'body': 'لوگوی لیگ'},
+              {
+                'kind': 'exam_countdown',
+                'title': 'شمارش معکوس',
+                'exam_starts_at': now.subtract(const Duration(minutes: 40)).toIso8601String(),
+                'exam_ends_at': now.subtract(const Duration(seconds: 1)).toIso8601String(),
+                'server_now': now.toIso8601String(),
+                'received_at': now.toIso8601String(),
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('شمارش معکوس'), findsNothing);
+    expect(find.text('معرفی بنیان‌گذار'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
