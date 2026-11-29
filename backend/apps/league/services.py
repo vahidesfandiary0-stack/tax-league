@@ -17,7 +17,12 @@ def record_attempt_score(attempt_id):
         raise ValidationError("فقط آزمون تحویل‌شده یا منقضی‌شده امتیاز می‌گیرد.")
     if attempt.score is None or attempt.submitted_at is None:
         raise ValidationError("نتیجه آزمون هنوز قطعی نشده است.")
-    if not attempt.exam.counts_for_league or attempt.exam.kind != Exam.Kind.NIGHT:
+    if (
+        not attempt.exam.counts_for_league
+        or attempt.exam.kind != Exam.Kind.NIGHT
+        or attempt.exam.requires_purchase
+        or attempt.exam.price_irr != 0
+    ):
         return None
 
     existing = LeagueScoreEntry.objects.filter(attempt=attempt).first()
@@ -97,6 +102,8 @@ def league_rows_for_season(season_id, province=None):
         season=season,
         attempt__exam__kind=Exam.Kind.NIGHT,
         attempt__exam__counts_for_league=True,
+        attempt__exam__requires_purchase=False,
+        attempt__exam__price_irr=0,
     )
     if province is not None:
         entries = entries.filter(user__province=province, user__province_verified=True)
