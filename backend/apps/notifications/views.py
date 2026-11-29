@@ -1,3 +1,4 @@
+from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics
@@ -5,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.exams.models import Exam
 from .models import Notification, ShowcaseSlide
 from .serializers import NotificationSerializer
 
@@ -38,12 +40,41 @@ class ShowcaseSlideListView(APIView):
 
     def get(self, request):
         now = timezone.now()
-        slides = ShowcaseSlide.objects.exclude(kind="founder").filter(is_active=True).filter(
-            Q(starts_at__isnull=True) | Q(starts_at__lte=now),
-            Q(ends_at__isnull=True) | Q(ends_at__gt=now),
-        ).order_by("sort_order", "pk")
-        return Response([
-            {
+        slides = list(
+            ShowcaseSlide.objects.filter(is_active=True).filter(
+                Q(starts_at__isnull=True) | Q(starts_at__lte=now),
+                Q(ends_at__isnull=True) | Q(ends_at__gt=now),
+            ).order_by("sort_order", "pk")
+        )
+
+        # A countdown is shown only while a published, free official night exam
+        # is scheduled for the future or is currently running.
+        next_exam = (
+            Exam.objects.filter(
+                kind=Exam.Kind.NIGHT,
+                status=Exam.Status.PUBLISHED,
+                counts_for_league=True,
+                requires_purchase=False,
+                price_irr=0,
+                starts_at__isnull=False,
+                ends_at__gt=now,
+            )
+            .filter(starts_at__lt=models.F("ends_at"))
+            .order_by("starts_at", "created_at")
+            .first()
+        )
+        result = []
+        for slide in slides:
+            if slide.kind == "exam_countdown":
+                if next_exam is None:
+                    continue
+                is_running = next_exam.starts_at <= now < next_exam.ends_at
+                target_at = next_exam.ends_at if is_running else next_exam.starts_at
+            else:
+                is_running = False
+                target_at = None
+
+            result.append({
                 "id": slide.pk,
                 "kind": slide.kind,
                 "title": slide.title,
@@ -57,6 +88,11 @@ class ShowcaseSlideListView(APIView):
                 "sort_order": slide.sort_order,
                 "starts_at": slide.starts_at,
                 "ends_at": slide.ends_at,
-            }
-            for slide in slides
-        ])
+                **({
+                    "target_at": target_at,
+                    "countdown_phase": "ending" if is_running else "starting",
+                    "exam_title": next_exam.title,
+                    "server_now": now,
+                } if slide.kind == "exam_countdown" else {}),
+            })
+        return Response(result)
