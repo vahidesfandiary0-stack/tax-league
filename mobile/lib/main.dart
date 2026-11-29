@@ -554,7 +554,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             ),
             actions: [
               FilledButton(
-                onPressed: busy ? null : () async {
+                onPressed: () async {
                   if (firstName.text.trim().isEmpty || lastName.text.trim().isEmpty) {
                     setState(() => error = 'نام و نام خانوادگی هر دو الزامی هستند.');
                     return;
