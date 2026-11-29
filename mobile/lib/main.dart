@@ -1544,69 +1544,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       return _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
-      Widget academyItem(IconData icon, String title, String description) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 11),
-          child: RaqtivaFeatureCard(
-            title: title,
-            description: description,
-            icon: icon,
-            trailing: const RaqtivaGoldBadge('در حال آماده‌سازی'),
-          ),
-        );
-      }
-
-      return Column(
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Icon(Icons.school_rounded,
-                      size: 48, color: RaqtivaColors.gold),
-                  SizedBox(height: 12),
-                  Text(
-                    'آکادمی لیگ نخبگان مالیاتی',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'مسیرهای آموزشی در این بخش متمرکز می‌شوند؛ فعال‌سازی هر مسیر پس از تکمیل محتوای معتبر و آزمون فنی انجام خواهد شد.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(height: 1.8),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          academyItem(
-            Icons.library_books_rounded,
-            'بانک سؤالات تخصصی',
-            'دسته‌بندی موضوعی، سطح دشواری، منبع رسمی و تاریخ اعتبار حکم',
-          ),
-          academyItem(
-            Icons.visibility_rounded,
-            'آکادمی تله‌شناسی',
-            'تحلیل گزینه‌های انحرافی و روش حل حرفه‌ای سؤال',
-          ),
-          academyItem(
-            Icons.psychology_alt_rounded,
-            'مربی هوشمند مستند',
-            'پاسخ مبتنی بر منابع رسمی، میزان اطمینان و ارجاع موارد مبهم',
-          ),
-          academyItem(
-            Icons.analytics_rounded,
-            'آزمون تشخیصی و تطبیقی',
-            'شناخت نقاط قوت و ضعف و تعیین مسیر یادگیری',
-          ),
-          academyItem(
-            Icons.event_note_rounded,
-            'برنامه یادگیری و فلش‌کارت',
-            'مرور زمان‌بندی‌شده و پیگیری پیشرفت آموزشی',
-          ),
-        ],
-      );
+      return _AcademyPage(api: api);
     }
     if (accountPage == 10) {
       // League rank/score/count come only from the official league ledger.
@@ -4145,6 +4083,285 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                   TextStyle(color: Colors.white60, height: 1.8, fontSize: 12)),
         ),
       ],
+    );
+  }
+}
+
+
+class _AcademyPage extends StatefulWidget {
+  const _AcademyPage({required this.api});
+
+  final LeagueApi api;
+
+  @override
+  State<_AcademyPage> createState() => _AcademyPageState();
+}
+
+class _AcademyPageState extends State<_AcademyPage> {
+  bool _loading = true;
+  bool _hasActiveSubscription = false;
+  String? _error;
+  List<Map<String, dynamic>> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final response = await widget.api
+          .request('academy/content/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map || response['results'] is! List) {
+        throw Exception('پاسخ فهرست آکادمی از سرور معتبر نیست.');
+      }
+      final items = (response['results'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _hasActiveSubscription = response['has_active_subscription'] == true;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  String _categoryLabel(String? value) {
+    switch (value) {
+      case 'foundations':
+        return 'مبانی تخصصی';
+      case 'trapology':
+        return 'تله‌شناسی';
+      case 'case_study':
+        return 'تحلیل پرونده';
+      case 'checklist':
+        return 'چک‌لیست و مرور';
+      default:
+        return 'آموزشی';
+    }
+  }
+
+  Future<void> _openContent(Map<String, dynamic> item) async {
+    final slug = item['slug']?.toString() ?? '';
+    if (slug.isEmpty) return;
+    if (item['is_locked'] == true) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('محتوای اختصاصی آکادمی'),
+          content: const Text(
+            'برای مشاهده متن کامل و منابع این محتوا، اشتراک فعال لازم است.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('فعلاً نه'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+                      body: _ManualSubscriptionPage(api: widget.api),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('مشاهده طرح‌ها'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    try {
+      final response = await widget.api
+          .request('academy/content/${Uri.encodeComponent(slug)}/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map) {
+        throw Exception('محتوای دریافتی از سرور معتبر نیست.');
+      }
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _AcademyDetailPage(
+            content: Map<String, dynamic>.from(response),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 18),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                children: [
+                  const Icon(Icons.school_rounded,
+                      size: 44, color: RaqtivaColors.gold),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'آکادمی لیگ نخبگان مالیاتی',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    _hasActiveSubscription
+                        ? 'اشتراک فعال است؛ محتوای اختصاصی قابل مشاهده خواهد بود.'
+                        : 'پیش‌نمایش سرفصل‌ها رایگان است؛ محتوای اختصاصی با اشتراک فعال باز می‌شود.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_loading && _items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          if (_error != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    Text(_error!, textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: _load,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('تلاش دوباره'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (!_loading && _error == null && _items.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text(
+                  'هنوز محتوای آموزشی تأییدشده‌ای منتشر نشده است. پس از ثبت منبع و بازبینی، مطالب از همین بخش در دسترس قرار می‌گیرند.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.8),
+                ),
+              ),
+            ),
+          for (final item in _items)
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  item['is_locked'] == true
+                      ? Icons.lock_outline_rounded
+                      : Icons.menu_book_rounded,
+                  color: RaqtivaColors.gold,
+                ),
+                title: Text(
+                  item['title']?.toString() ?? 'محتوای آموزشی',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(
+                    '${_categoryLabel(item['category']?.toString())} · '
+                    '${item['summary']?.toString() ?? ''}',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                trailing: item['is_locked'] == true
+                    ? const RaqtivaGoldBadge('اختصاصی')
+                    : const Icon(Icons.chevron_left),
+                onTap: () => _openContent(item),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AcademyDetailPage extends StatelessWidget {
+  const _AcademyDetailPage({required this.content});
+
+  final Map<String, dynamic> content;
+
+  @override
+  Widget build(BuildContext context) {
+    final sourceTitle = content['source_title']?.toString() ?? '';
+    final sourceUrl = content['source_url']?.toString() ?? '';
+    final effectiveDate = content['legal_effective_date']?.toString() ?? '';
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(content['title']?.toString() ?? 'آکادمی'),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Text(
+              content['summary']?.toString() ?? '',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.8,
+              ),
+            ),
+            const Divider(height: 28),
+            SelectableText(
+              content['body']?.toString() ?? '',
+              style: const TextStyle(height: 2, fontSize: 14),
+            ),
+            if (sourceTitle.isNotEmpty || sourceUrl.isNotEmpty) ...[
+              const Divider(height: 28),
+              const Text(
+                'منبع و اعتبار',
+                style: TextStyle(fontWeight: FontWeight.w900),
+              ),
+              if (sourceTitle.isNotEmpty) Text(sourceTitle),
+              if (sourceUrl.isNotEmpty) SelectableText(sourceUrl),
+              if (effectiveDate.isNotEmpty)
+                Text('تاریخ اعتبار: $effectiveDate'),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
