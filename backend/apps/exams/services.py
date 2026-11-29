@@ -75,7 +75,11 @@ def _start_attempt(exam_id, user):
     now = timezone.now()
     is_night = exam.kind == Exam.Kind.NIGHT
     if is_night:
-        if not exam.counts_for_league or exam.requires_purchase:
+        if (
+            not exam.counts_for_league
+            or exam.requires_purchase
+            or exam.price_irr != 0
+        ):
             raise ValidationError("آزمون شبانه رسمی باید رایگان و مؤثر در لیگ باشد.")
         if not exam.starts_at or not exam.ends_at or exam.ends_at <= exam.starts_at:
             raise ValidationError("زمان‌بندی آزمون شبانه معتبر نیست.")
@@ -220,8 +224,8 @@ def publish_exam(exam_id):
     if exam.kind == Exam.Kind.NIGHT:
         if not exam.counts_for_league:
             raise ValidationError("آزمون شبانه رسمی باید در رتبه‌بندی لیگ محاسبه شود.")
-        if exam.requires_purchase:
-            raise ValidationError("آزمون شبانه باید رایگان باشد.")
+        if exam.requires_purchase or exam.price_irr != 0:
+            raise ValidationError("آزمون شبانه باید کاملاً رایگان باشد.")
         if not exam.starts_at or not exam.ends_at or exam.ends_at <= exam.starts_at:
             raise ValidationError("برای انتشار آزمون شبانه، زمان شروع و پایان معتبر الزامی است.")
     items = list(exam.exam_questions.select_related("question").prefetch_related("question__options"))
