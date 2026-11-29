@@ -41,8 +41,12 @@ class Exam(models.Model):
             raise ValidationError({"counts_for_league": "فقط آزمون شبانه مجاز است در رتبه‌بندی لیگ اثر بگذارد."})
         if self.kind == self.Kind.NIGHT and not self.counts_for_league:
             raise ValidationError({"counts_for_league": "آزمون شبانه رسمی باید در رتبه‌بندی لیگ محاسبه شود."})
-        if self.kind == self.Kind.NIGHT and self.requires_purchase:
-            raise ValidationError({"requires_purchase": "آزمون شبانه باید رایگان باشد."})
+        if self.kind == self.Kind.NIGHT and (
+            self.requires_purchase or self.price_irr != 0
+        ):
+            raise ValidationError({
+                "price_irr": "آزمون شبانه رسمی باید کاملاً رایگان باشد."
+            })
         if self.kind == self.Kind.NIGHT and (not self.starts_at or not self.ends_at):
             raise ValidationError("آزمون شبانه باید زمان شروع و پایان مشخص داشته باشد.")
         if self.requires_purchase and self.price_irr < 1:
