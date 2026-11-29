@@ -43,14 +43,11 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     super.initState();
     _scheduleNext();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      // If the scheduled exam starts, remove its countdown slide safely and
-      // return the carousel to a valid page index.
-      if (_index >= _count) {
-        _index = 0;
-        if (_controller.hasClients) _controller.jumpToPage(0);
-        _scheduleNext();
+      if (!mounted ||
+          !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
+        return;
       }
+      // Refresh only the visible countdown once per second.
       setState(() {});
     });
   }
