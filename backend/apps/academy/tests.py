@@ -147,3 +147,10 @@ class AcademyLegacyCourseApiTests(TestCase):
             f"/api/v1/academy/sections/{self.premium_section.id}/lessons/"
         )
         self.assertEqual(premium_lessons.status_code, 403)
+
+    def test_legacy_lesson_detail_route_remains_available(self):
+        response = self.client.get(
+            f"/api/v1/academy/lessons/{self.lesson.id}/"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["title"], "درس رایگان")
