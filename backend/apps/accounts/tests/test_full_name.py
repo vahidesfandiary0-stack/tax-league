@@ -19,7 +19,7 @@ class FullNameProfileTests(APITestCase):
     def test_incomplete_user_cannot_access_league_api(self):
         response = self.client.get("/api/v1/league/me/")
         self.assertEqual(response.status_code, 401)
-        self.assertEqual(response.data["code"], "profile_incomplete")
+        self.assertIn("نام و نام خانوادگی", str(response.data["detail"]))
 
     def test_incomplete_user_can_only_reach_profile_completion_route(self):
         response = self.client.get("/api/v1/auth/profile/")
