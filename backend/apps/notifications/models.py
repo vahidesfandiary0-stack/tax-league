@@ -58,7 +58,7 @@ class ShowcaseSlide(models.Model):
         ],
     )
     image_url = models.URLField(max_length=1000, blank=True)
-    sort_order = models.PositiveSmallIntegerField(default=0)
+    sort_order = models.PositiveSmallIntegerField(default=3)
     duration_seconds = models.PositiveSmallIntegerField(
         default=5, validators=[MinValueValidator(3), MaxValueValidator(15)]
     )
