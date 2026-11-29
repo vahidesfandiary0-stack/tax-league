@@ -1,6 +1,29 @@
 from rest_framework import serializers
 
-from .models import AcademyContent
+from .models import AcademyContent, Course, Lesson, Section
+
+
+class LessonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lesson
+        fields = (
+            "id", "title", "summary", "content", "video_url",
+            "duration_minutes", "position",
+        )
+
+
+class SectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Section
+        fields = ("id", "title", "description", "access_level", "position")
+
+
+class CourseSerializer(serializers.ModelSerializer):
+    sections = SectionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Course
+        fields = ("id", "title", "slug", "description", "cover_image_url", "sections")
 
 
 class AcademyContentListSerializer(serializers.ModelSerializer):
