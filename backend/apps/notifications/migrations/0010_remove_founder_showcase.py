@@ -1,20 +1,14 @@
 from django.db import migrations, models
 
 
-def remove_founder_showcase_slides(apps, schema_editor):
-    ShowcaseSlide = apps.get_model("notifications", "ShowcaseSlide")
-    ShowcaseSlide.objects.using(schema_editor.connection.alias).filter(
-        kind="founder"
-    ).delete()
-
-
 class Migration(migrations.Migration):
     dependencies = [
         ("notifications", "0009_seed_admin_managed_countdown_slide"),
     ]
 
     operations = [
-        migrations.RunPython(remove_founder_showcase_slides, migrations.RunPython.noop),
+        # Keep legacy founder slides; 0011 restores the founder choice explicitly.
+        migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop),
         migrations.AlterField(
             model_name="showcaseslide",
             name="kind",
