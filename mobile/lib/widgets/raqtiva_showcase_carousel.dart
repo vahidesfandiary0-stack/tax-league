@@ -20,49 +20,6 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
   Timer? _clockTimer;
   int _index = 0;
 
-  Map<String, dynamic>? get _nextExam {
-    final localNow = DateTime.now().toUtc();
-    Map<String, dynamic>? activeExam;
-    DateTime? activeEnd;
-    Map<String, dynamic>? upcomingExam;
-    DateTime? upcomingStart;
-    for (final raw in widget.exams) {
-      if (raw is! Map ||
-          raw['kind']?.toString() != 'night' ||
-          raw['counts_for_league'] != true ||
-          raw['starts_at'] == null ||
-          raw['ends_at'] == null) {
-        continue;
-      }
-      final start = DateTime.tryParse(raw['starts_at'].toString())?.toUtc();
-      final end = DateTime.tryParse(raw['ends_at'].toString())?.toUtc();
-      if (start == null || end == null || !end.isAfter(start)) continue;
-      final serverNow =
-          DateTime.tryParse(raw['server_now']?.toString() ?? '')?.toUtc();
-      final receivedAt =
-          DateTime.tryParse(raw['received_at']?.toString() ?? '')?.toUtc();
-      final now = serverNow != null && receivedAt != null
-          ? serverNow.add(localNow.difference(receivedAt))
-          : localNow;
-      if (!now.isBefore(start) && now.isBefore(end)) {
-        if (activeEnd == null || end.isBefore(activeEnd)) {
-          activeEnd = end;
-          activeExam = Map<String, dynamic>.from(raw)
-            ..['target_at'] = end.toIso8601String()
-            ..['countdown_phase'] = 'ending';
-        }
-      } else if (now.isBefore(start)) {
-        if (upcomingStart == null || start.isBefore(upcomingStart)) {
-          upcomingStart = start;
-          upcomingExam = Map<String, dynamic>.from(raw)
-            ..['target_at'] = start.toIso8601String()
-            ..['countdown_phase'] = 'starting';
-        }
-      }
-    }
-    return activeExam ?? upcomingExam;
-  }
-
   // The server is authoritative: it returns admin-managed slides in order
   // and omits the countdown slide whenever no eligible official exam exists.
   List<dynamic> get _allSlides => widget.slides
