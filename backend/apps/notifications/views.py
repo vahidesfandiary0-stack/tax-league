@@ -92,6 +92,8 @@ class ShowcaseSlideListView(APIView):
                     "target_at": target_at,
                     "countdown_phase": "ending" if is_running else "starting",
                     "exam_title": next_exam.title,
+                    "exam_starts_at": next_exam.starts_at,
+                    "exam_ends_at": next_exam.ends_at,
                     "server_now": now,
                 } if slide.kind == "exam_countdown" else {}),
             })
