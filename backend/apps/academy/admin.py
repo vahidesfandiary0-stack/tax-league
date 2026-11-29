@@ -1,6 +1,44 @@
 from django.contrib import admin
 
-from .models import AcademyContent
+from .models import AcademyContent, Course, Lesson, Section
+
+
+class SectionInline(admin.TabularInline):
+    model = Section
+    extra = 0
+    show_change_link = True
+
+
+class LessonInline(admin.TabularInline):
+    model = Lesson
+    extra = 0
+    show_change_link = True
+
+
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "is_published", "position", "updated_at")
+    list_filter = ("is_published",)
+    search_fields = ("title", "description")
+    ordering = ("position",)
+    inlines = (SectionInline,)
+
+
+@admin.register(Section)
+class SectionAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "access_level", "is_published", "position")
+    list_filter = ("access_level", "is_published", "course")
+    search_fields = ("title", "description", "course__title")
+    ordering = ("course", "position")
+    inlines = (LessonInline,)
+
+
+@admin.register(Lesson)
+class LessonAdmin(admin.ModelAdmin):
+    list_display = ("title", "section", "is_published", "position", "duration_minutes")
+    list_filter = ("is_published", "section__course")
+    search_fields = ("title", "summary", "content")
+    ordering = ("section", "position")
 
 
 @admin.register(AcademyContent)
