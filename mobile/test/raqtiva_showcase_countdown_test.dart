@@ -6,8 +6,6 @@ import 'package:tax_league/widgets/raqtiva_showcase_carousel.dart';
 Future<void> showCountdownSlide(WidgetTester tester) async {
   await tester.drag(find.byType(PageView), const Offset(-500, 0));
   await tester.pumpAndSettle();
-  await tester.drag(find.byType(PageView), const Offset(-500, 0));
-  await tester.pumpAndSettle();
 }
 
 void main() {
