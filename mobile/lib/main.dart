@@ -4184,13 +4184,17 @@ class _AcademyPageState extends State<_AcademyPage> {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
-                      appBar: AppBar(title: const Text('طرح‌های اشتراک')),
-                      body: _ManualSubscriptionPage(api: widget.api),
+                      appBar: AppBar(
+                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                      ),
+                      body: kIsWeb
+                          ? _ManualSubscriptionPage(api: widget.api)
+                          : _SubscriptionStatusPage(api: widget.api),
                     ),
                   ),
                 );
               },
-              child: const Text('مشاهده طرح‌ها'),
+              child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'وضعیت اشتراک'),
             ),
           ],
         ),
