@@ -35,6 +35,7 @@ def validate_showcase_image_size(image):
 
 class ShowcaseSlide(models.Model):
     class Kind(models.TextChoices):
+        FOUNDER = "founder", "معرفی بنیان‌گذار"
         LOGO = "logo", "لوگوی لیگ"
         MESSAGE = "message", "پیام مدیریتی"
         ADVERTISEMENT = "advertisement", "تبلیغات"
