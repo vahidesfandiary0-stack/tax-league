@@ -84,3 +84,66 @@ class AcademySubscriptionAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["source_title"], "منبع رسمی آزمایشی")
         self.assertEqual(response.data["body"], "متن اختصاصی آموزشی")
+
+
+class AcademyLegacyCourseApiTests(TestCase):
+    def setUp(self):
+        from .models import Course, Lesson, Section
+
+        self.Course = Course
+        self.Lesson = Lesson
+        self.Section = Section
+        self.user = User.objects.create_user(phone_number="09120000992")
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+        self.course = Course.objects.create(
+            title="دوره آزمایشی",
+            slug="legacy-course",
+            description="تست حفظ ساختار قبلی",
+            is_published=True,
+        )
+        self.free_section = Section.objects.create(
+            course=self.course,
+            title="بخش رایگان",
+            access_level=Section.AccessLevel.FREE,
+            position=1,
+            is_published=True,
+        )
+        self.premium_section = Section.objects.create(
+            course=self.course,
+            title="بخش اشتراکی",
+            access_level=Section.AccessLevel.PREMIUM,
+            position=3,
+            is_published=True,
+        )
+        self.lesson = Lesson.objects.create(
+            section=self.free_section,
+            title="درس رایگان",
+            content="متن درس",
+            position=1,
+            is_published=True,
+        )
+
+    def test_legacy_course_routes_remain_available(self):
+        listing = self.client.get("/api/v1/academy/courses/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertEqual(len(listing.data), 1)
+        self.assertEqual(listing.data[0]["slug"], "legacy-course")
+
+        detail = self.client.get("/api/v1/academy/courses/legacy-course/")
+        self.assertEqual(detail.status_code, 200)
+        sections = {item["id"]: item for item in detail.data["sections"]}
+        self.assertFalse(sections[str(self.free_section.id)]["locked"])
+        self.assertTrue(sections[str(self.premium_section.id)]["locked"])
+
+    def test_legacy_lesson_routes_keep_subscription_gate(self):
+        free_lessons = self.client.get(
+            f"/api/v1/academy/sections/{self.free_section.id}/lessons/"
+        )
+        self.assertEqual(free_lessons.status_code, 200)
+        self.assertEqual(free_lessons.data["lessons"][0]["id"], str(self.lesson.id))
+
+        premium_lessons = self.client.get(
+            f"/api/v1/academy/sections/{self.premium_section.id}/lessons/"
+        )
+        self.assertEqual(premium_lessons.status_code, 403)
