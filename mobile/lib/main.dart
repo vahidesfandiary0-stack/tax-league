@@ -729,9 +729,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             if (accountPage > 0) {
                               accountPage = accountPage == 4 || accountPage == 5
                                   ? 0
-                                  : accountPage == 9
-                                      ? 1
-                                      : accountPage == 6 ||
+                                  : accountPage == 3
+                                      ? 2
+                                      : accountPage == 2
+                                          ? 1
+                                          : accountPage == 9 ||
+                                                  accountPage == 6 ||
                                                   accountPage == 7 ||
                                                   accountPage == 8
                                               ? 1
@@ -756,7 +759,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             ][selectedHomeSection!])
                       : accountPage == 1
                           ? 'حساب کاربری'
-                          : accountPage == 4
+                          : accountPage == 2
+                              ? 'درباره لیگ'
+                              : accountPage == 3
+                                  ? 'معرفی بنیان‌گذار'
+                                  : accountPage == 4
                                       ? 'اشتراک ویژه'
                                       : accountPage == 5
                                           ? 'آکادمی'
@@ -1475,7 +1482,62 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               onTap: () => setState(() => accountPage = 9),
             ),
           ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: const Text('درباره لیگ'),
+              subtitle: const Text('معرفی مجموعه و بنیان‌گذار'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => setState(() => accountPage = 2),
+            ),
+          ),
         ],
+      );
+    }
+    if (accountPage == 2) {
+      return Column(
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_outline_rounded),
+              title: const Text('معرفی بنیان‌گذار'),
+              subtitle: const Text('آشنایی با بنیان‌گذار لیگ نخبگان مالیاتی'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => setState(() => accountPage = 3),
+            ),
+          ),
+        ],
+      );
+    }
+    if (accountPage == 3) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/brand/founder_vahid_esfandiary.jpg',
+                  width: 150,
+                  height: 170,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'وحید اسفندیاری نژاد',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'بنیانگذار لیگ نخبگان مالیاتی',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
       );
     }
     if (accountPage == 4) {
@@ -2959,8 +3021,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _restorePendingAnswers() async {
     try {
-      final saved =
-          await widget.api.readPendingAnswers(widget.attempt['id'].toString());
+      final saved = await widget.api
+          .readPendingAnswers(widget.attempt['id'].toString())
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (saved.isNotEmpty) {
         setState(() {
@@ -3738,31 +3801,55 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
   }
 
   Future<void> refresh() async {
-    if (mounted)
-      setState(() {
-        loading = true;
-        error = null;
-      });
-    try {
-      final data = await Future.wait([
-        widget.api.request('payments/plans/'),
-        widget.api.request('payments/instructions/'),
-        widget.api.request('payments/orders/'),
-        widget.api.request('payments/subscription/me/'),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        plans = List<dynamic>.from(data[0] as List);
-        instructions = Map<String, dynamic>.from(data[1] as Map);
-        orders = List<dynamic>.from(data[2] as List);
-        subscription = Map<String, dynamic>.from(data[3] as Map);
-      });
-    } catch (e) {
-      if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      if (mounted) setState(() => loading = false);
+    if (!mounted) return;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+
+    Future<dynamic> safeRequest(String path) async {
+      try {
+        return await widget.api
+            .request(path)
+            .timeout(const Duration(seconds: 15));
+      } catch (e) {
+        return e;
+      }
     }
+
+    final data = await Future.wait<dynamic>([
+      safeRequest('payments/plans/'),
+      safeRequest('payments/instructions/'),
+      safeRequest('payments/orders/'),
+      safeRequest('payments/subscription/me/'),
+    ]);
+    if (!mounted) return;
+
+    final errors = <String>[];
+    setState(() {
+      if (data[0] is List) {
+        plans = List<dynamic>.from(data[0] as List);
+      } else {
+        errors.add('دریافت طرح‌های اشتراک ناموفق بود: ${data[0]}');
+      }
+      if (data[1] is Map) {
+        instructions = Map<String, dynamic>.from(data[1] as Map);
+      } else {
+        errors.add('دریافت راهنمای پرداخت ناموفق بود: ${data[1]}');
+      }
+      if (data[2] is List) {
+        orders = List<dynamic>.from(data[2] as List);
+      } else {
+        errors.add('دریافت سفارش‌ها ناموفق بود: ${data[2]}');
+      }
+      if (data[3] is Map) {
+        subscription = Map<String, dynamic>.from(data[3] as Map);
+      } else {
+        errors.add('دریافت وضعیت اشتراک ناموفق بود: ${data[3]}');
+      }
+      error = errors.isEmpty ? null : errors.join('\n');
+      loading = false;
+    });
   }
 
   Future<void> createOrder(Map<String, dynamic> plan) async {
