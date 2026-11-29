@@ -140,3 +140,45 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, [])
+
+    def test_new_admin_slides_default_after_the_three_standard_positions(self):
+        slide = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.ADVERTISEMENT,
+            title="تبلیغ جدید",
+        )
+        self.assertEqual(slide.sort_order, 3)
+
+    def test_uploaded_showcase_images_are_readable_by_read_only_media_server(self):
+        storage = ShowcaseSlide._meta.get_field("image").storage
+        self.assertEqual(storage.file_permissions_mode, 0o644)
+        self.assertEqual(storage.directory_permissions_mode, 0o755)
+
+    def test_paid_night_exam_does_not_make_countdown_visible(self):
+        now = timezone.now()
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0
+        )
+        logo = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.LOGO, sort_order=1
+        )
+        ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2
+        )
+        Exam.objects.create(
+            title="آزمون پولی",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=30,
+            max_attempts=1,
+            starts_at=now + timedelta(hours=1),
+            ends_at=now + timedelta(hours=2),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=500000,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
