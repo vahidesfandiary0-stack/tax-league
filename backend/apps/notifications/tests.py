@@ -12,8 +12,7 @@ from .models import ShowcaseSlide
 
 class ShowcaseSlideApiTests(APITestCase):
     def setUp(self):
-        # Migration 0003 seeds founder/logo defaults; clear them so each API
-        # test controls its own slide fixtures and can test the empty response.
+        # Migration 0009 seeds logo/countdown defaults; isolate each API test.
         ShowcaseSlide.objects.all().delete()
         self.user = get_user_model().objects.create_user(phone_number="09120000001")
         self.url = "/api/v1/notifications/showcase/"
@@ -45,10 +44,11 @@ class ShowcaseSlideApiTests(APITestCase):
             duration_seconds=7,
             sort_order=0,
         )
+        # Legacy founder rows must never be exposed by the home showcase API.
         founder = ShowcaseSlide.objects.create(
-            kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیان‌گذار لیگ: وحید اسفندیاری",
-            body="حسابرس ارشد اداره کل امورمالیاتی خوزستان",
+            kind="founder",
+            title="معرفی بنیان‌گذار",
+            body="این محتوا فقط در حساب کاربری مجاز است.",
             duration_seconds=6,
             sort_order=1,
         )
@@ -73,20 +73,15 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             [item["id"] for item in response.data],
-            [second.pk, founder.pk, countdown.pk, last.pk],
+            [second.pk, countdown.pk, last.pk],
         )
         self.assertEqual(response.data[0]["duration_seconds"], 7)
-        self.assertEqual(response.data[1]["duration_seconds"], 6)
-        self.assertEqual(response.data[1]["title"], "بنیان‌گذار لیگ: وحید اسفندیاری")
-        self.assertEqual(
-            response.data[1]["body"],
-            "حسابرس ارشد اداره کل امورمالیاتی خوزستان",
-        )
-        self.assertEqual(response.data[2]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
-        self.assertEqual(response.data[2]["title"], "تا شروع رقابت رسمی")
-        self.assertEqual(response.data[2]["body"], "برای آزمون آماده شوید")
-        self.assertEqual(response.data[2]["image_url"], "https://cdn.example.test/countdown.png")
-        self.assertEqual(response.data[2]["duration_seconds"], 11)
+        self.assertEqual(response.data[1]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
+        self.assertEqual(response.data[1]["title"], "تا شروع رقابت رسمی")
+        self.assertEqual(response.data[1]["body"], "برای آزمون آماده شوید")
+        self.assertEqual(response.data[1]["image_url"], "https://cdn.example.test/countdown.png")
+        self.assertEqual(response.data[1]["duration_seconds"], 11)
+        self.assertNotIn(founder.pk, [item["id"] for item in response.data])
         self.assertNotIn(later.pk, [item["id"] for item in response.data])
         self.assertNotIn(inactive.pk, [item["id"] for item in response.data])
 
