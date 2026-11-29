@@ -63,13 +63,13 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     return activeExam ?? upcomingExam;
   }
 
-  // The founder slide is a fixed first slide. The administrator controls the
-  // order of every remaining slide; countdown data is enriched at runtime.
+  // Founder identity is intentionally kept in the account biography only.
+  // The administrator controls the order of home slides; countdown data is enriched at runtime.
   List<dynamic> get _allSlides {
     final exam = _nextExam;
     final slides = <Map<String, dynamic>>[];
     for (final raw in widget.slides) {
-      if (raw is Map) {
+      if (raw is Map && raw['kind']?.toString() != 'founder') {
         slides.add(Map<String, dynamic>.from(raw));
       }
     }
@@ -77,16 +77,6 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     bool hasKind(String kind) =>
         slides.any((slide) => slide['kind']?.toString() == kind);
 
-    if (!hasKind('founder')) {
-      slides.add(<String, dynamic>{
-        'id': 'builtin-founder',
-        'kind': 'founder',
-        'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-        'body': '',
-        'duration_seconds': 5,
-        'sort_order': 0,
-      });
-    }
     if (!hasKind('logo')) {
       slides.add(<String, dynamic>{
         'id': 'builtin-logo',
@@ -134,8 +124,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
       });
     }
 
-    // Sort all slides by the administrator's order, then pin the founder
-    // slide at index zero regardless of its configured sort_order.
+    // Sort all remaining home slides by the administrator's configured order.
     final indexed = slides.asMap().entries.toList();
     indexed.sort((left, right) {
       final leftOrder = left.value['sort_order'] is num
@@ -147,15 +136,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
       final byOrder = leftOrder.compareTo(rightOrder);
       return byOrder != 0 ? byOrder : left.key.compareTo(right.key);
     });
-    final ordered = indexed.map((entry) => entry.value).toList();
-    final founderIndex = ordered.indexWhere(
-      (slide) => slide['kind']?.toString() == 'founder',
-    );
-    if (founderIndex > 0) {
-      final founder = ordered.removeAt(founderIndex);
-      ordered.insert(0, founder);
-    }
-    return ordered;
+    return indexed.map((entry) => entry.value).toList();
   }
 
   int get _count => _allSlides.length;
