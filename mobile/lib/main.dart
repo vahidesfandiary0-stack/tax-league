@@ -524,8 +524,13 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         }
         return;
       }
-    } catch (_) {
-      // An older server may not expose profile completion until its release.
+    } catch (e) {
+      if (mounted) {
+        setState(() => error =
+            'بررسی تکمیل مشخصات از سرور ممکن نشد؛ برای حفظ امنیت حساب، ورود موقتاً متوقف شد. ' +
+            e.toString().replaceFirst('Exception: ', ''));
+      }
+      return;
     }
     if (mounted && !needsProfileCompletion) await loadDashboard();
   }
