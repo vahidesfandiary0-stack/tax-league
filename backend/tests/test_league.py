@@ -433,7 +433,7 @@ def test_top_five_records_are_free_and_one_per_official_night_exam():
         attempt = make_official_attempt(user, score=score)
         Exam.objects.filter(pk=attempt.exam_id).update(
             status=Exam.Status.PUBLISHED,
-            ends_at=timezone.now() - timedelta(seconds=1),
+            ends_at=attempt.submitted_at,
         )
 
     client = APIClient()
