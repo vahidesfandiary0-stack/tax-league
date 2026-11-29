@@ -80,7 +80,7 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.data[0]["kind"], ShowcaseSlide.Kind.FOUNDER)
         self.assertEqual(response.data[1]["kind"], ShowcaseSlide.Kind.LOGO)
         self.assertEqual(response.data[2]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
-        self.assertEqual(response.data[2]["target_at"], exam.starts_at.isoformat())
+        self.assertEqual(response.data[2]["target_at"], exam.starts_at)
         self.assertEqual(response.data[2]["countdown_phase"], "starting")
         self.assertEqual(response.data[2]["exam_title"], exam.title)
         self.assertEqual(response.data[2]["image_url"], "https://cdn.example.test/countdown.png")
