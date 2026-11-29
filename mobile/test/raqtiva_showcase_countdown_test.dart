@@ -233,3 +233,4 @@ void main() {
     expect(find.text('اسلاید نخست مدیر'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
