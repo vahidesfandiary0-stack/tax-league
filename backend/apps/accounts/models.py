@@ -32,6 +32,8 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     phone_number = models.CharField(max_length=20, unique=True, db_index=True)
+    first_name = models.CharField(max_length=80, blank=True)
+    last_name = models.CharField(max_length=80, blank=True)
     display_name = models.CharField(max_length=80, blank=True)
     province = models.CharField(max_length=80, blank=True)
     province_verified = models.BooleanField(default=False)
@@ -46,6 +48,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering = ["-date_joined"]
+
+    @property
+    def has_full_name(self):
+        return bool(self.first_name.strip() and self.last_name.strip())
+
+    def save(self, *args, **kwargs):
+        if self.first_name.strip() and self.last_name.strip():
+            self.display_name = f"{self.first_name.strip()} {self.last_name.strip()}"
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.phone_number
