@@ -431,7 +431,10 @@ def test_top_five_records_are_free_and_one_per_official_night_exam():
     user = get_user_model().objects.create_user(phone_number="09124440101")
     for score in range(10, 70, 10):
         attempt = make_official_attempt(user, score=score)
-        Exam.objects.filter(pk=attempt.exam_id).update(status=Exam.Status.PUBLISHED)
+        Exam.objects.filter(pk=attempt.exam_id).update(
+            status=Exam.Status.PUBLISHED,
+            ends_at=timezone.now() - timedelta(seconds=1),
+        )
 
     client = APIClient()
     client.force_authenticate(user=user)
