@@ -71,7 +71,7 @@ def test_showcase_returns_countdown_for_first_published_free_night_exam():
 
     assert response.status_code == 200
     assert [item["id"] for item in response.data] == [founder.pk, logo.pk, countdown.pk]
-    assert response.data[2]["target_at"] == exam.starts_at.isoformat()
+    assert response.data[2]["target_at"] == exam.starts_at
     assert response.data[2]["countdown_phase"] == "starting"
 
 
