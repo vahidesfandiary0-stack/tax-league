@@ -22,10 +22,42 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
 
   // The server is authoritative: it returns admin-managed slides in order
   // and omits the countdown slide whenever no eligible official exam exists.
-  List<dynamic> get _allSlides => widget.slides
-      .where((raw) => raw is Map)
-      .map((raw) => Map<String, dynamic>.from(raw as Map))
-      .toList();
+  List<dynamic> get _allSlides {
+    final localNow = DateTime.now().toUtc();
+    final slides = <Map<String, dynamic>>[];
+    for (final raw in widget.slides) {
+      if (raw is! Map) continue;
+      final slide = Map<String, dynamic>.from(raw);
+      if (slide['kind']?.toString() == 'exam_countdown') {
+        final startsAt =
+            DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
+        final endsAt =
+            DateTime.tryParse(slide['exam_ends_at']?.toString() ?? '')?.toUtc();
+        final serverNow =
+            DateTime.tryParse(slide['server_now']?.toString() ?? '')?.toUtc();
+        final receivedAt =
+            DateTime.tryParse(slide['received_at']?.toString() ?? '')?.toUtc();
+        if (startsAt == null || endsAt == null || !endsAt.isAfter(startsAt)) {
+          continue;
+        }
+        final now = serverNow != null && receivedAt != null
+            ? serverNow.add(localNow.difference(receivedAt))
+            : localNow;
+        if (now.isBefore(startsAt)) {
+          slide['target_at'] = startsAt.toIso8601String();
+          slide['countdown_phase'] = 'starting';
+        } else if (now.isBefore(endsAt)) {
+          slide['target_at'] = endsAt.toIso8601String();
+          slide['countdown_phase'] = 'ending';
+        } else {
+          // Remove the countdown as soon as the scheduled official exam ends.
+          continue;
+        }
+      }
+      slides.add(slide);
+    }
+    return slides;
+  }
 
   int get _count => _allSlides.length;
 
@@ -47,7 +79,12 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
           !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
         return;
       }
-      // Refresh only the visible countdown once per second.
+      // Recompute the start/end phase and hide an expired countdown immediately.
+      if (_index >= _count && _count > 0) {
+        _index = 0;
+        if (_controller.hasClients) _controller.jumpToPage(0);
+        _scheduleNext();
+      }
       setState(() {});
     });
   }
