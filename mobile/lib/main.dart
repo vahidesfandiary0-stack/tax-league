@@ -1584,9 +1584,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
     if (accountPage == 4) {
-      return kIsWeb
-          ? _ManualSubscriptionPage(api: api)
-          : _SubscriptionStatusPage(api: api);
+      return _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -4228,11 +4226,9 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: const Text('طرح‌های اشتراک'),
                       ),
-                      body: kIsWeb
-                          ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                      body: _ManualSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
