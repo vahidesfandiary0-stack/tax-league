@@ -46,7 +46,7 @@ class UserAdmin(admin.ModelAdmin):
             if not obj.province:
                 obj.province_verified = False
                 self.message_user(request, "برای تأیید استان ابتدا استان را ثبت کنید.", messages.ERROR)
-            elif not old or not old.province_verified:
+            elif not old or not old.province_verified or old.province_verified_at is None:
                 obj.province_verified_at = timezone.now()
                 obj.province_verified_by = request.user
         else:
@@ -60,7 +60,7 @@ class UserAdmin(admin.ModelAdmin):
                     request, "تأیید شهر به استان و شهر ثبت‌شده و استان تأییدشده نیاز دارد.",
                     messages.ERROR,
                 )
-            elif not old or not old.city_verified:
+            elif not old or not old.city_verified or old.city_verified_at is None:
                 obj.city_verified_at = timezone.now()
                 obj.city_verified_by = request.user
         else:
