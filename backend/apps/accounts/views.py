@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .otp import issue_challenge, verify_challenge
-from .serializers import RequestOTPSerializer, VerifyOTPSerializer
+from .serializers import RequestOTPSerializer, VerifyOTPSerializer, ProfileLocationSerializer
 from .sms import SMSDeliveryError, SMSDeliveryNotConfigured, send_login_code
 
 User = get_user_model()
@@ -48,6 +48,59 @@ class RequestOTPView(APIView):
         )
 
 
+def update_user_location(user, province=None, city=None):
+    province = province.strip() if isinstance(province, str) else None
+    city = city.strip() if isinstance(city, str) else None
+    changed = []
+    if province is not None and province != user.province:
+        user.province = province
+        user.province_verified = False
+        user.province_verified_at = None
+        user.province_verified_by = None
+        user.city = city or ""
+        user.city_verified = False
+        user.city_verified_at = None
+        user.city_verified_by = None
+        changed.extend([
+            "province", "province_verified", "province_verified_at",
+            "province_verified_by", "city", "city_verified",
+            "city_verified_at", "city_verified_by",
+        ])
+    elif city is not None and city != user.city:
+        user.city = city
+        user.city_verified = False
+        user.city_verified_at = None
+        user.city_verified_by = None
+        changed.extend(["city", "city_verified", "city_verified_at", "city_verified_by"])
+    if changed:
+        user.save(update_fields=changed)
+
+
+class ProfileLocationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        return Response({
+            "province": user.province,
+            "province_verified": user.province_verified,
+            "province_verified_at": user.province_verified_at,
+            "city": user.city,
+            "city_verified": user.city_verified,
+            "city_verified_at": user.city_verified_at,
+        })
+
+    def patch(self, request):
+        serializer = ProfileLocationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        update_user_location(
+            request.user,
+            province=serializer.validated_data["province"],
+            city=serializer.validated_data.get("city", ""),
+        )
+        return self.get(request)
+
+
 class VerifyOTPView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -66,6 +119,11 @@ class VerifyOTPView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             user, _ = User.objects.get_or_create(phone_number=phone)
+            update_user_location(
+                user,
+                province=serializer.validated_data.get("province"),
+                city=serializer.validated_data.get("city"),
+            )
             token, _ = Token.objects.get_or_create(user=user)
 
         return Response({
