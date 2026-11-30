@@ -95,6 +95,29 @@ def _verify_and_activate(order, user, product_id, purchase_token):
             source_order=locked
         ).first()
 
+        # Bazaar links replacement/upgrade purchases to the previous token.
+        # Revoke the prior entitlement for this same account before granting
+        # the replacement; never let a linked token move entitlement across accounts.
+        if linked_digest:
+            previous_purchase = (
+                BazaarSubscriptionPurchase.objects.select_for_update()
+                .select_related("order")
+                .filter(purchase_token_hash=linked_digest)
+                .first()
+            )
+            if previous_purchase and previous_purchase.order.user_id != user.id:
+                raise ValidationError("توکن پیوندی خرید متعلق به حساب دیگری است.")
+            if previous_purchase and previous_purchase.order_id != locked.pk:
+                previous_subscription = UserSubscription.objects.select_for_update().filter(
+                    source_order=previous_purchase.order
+                ).first()
+                if previous_subscription and previous_subscription.status == UserSubscription.Status.ACTIVE:
+                    previous_subscription.ends_at = min(
+                        previous_subscription.ends_at, verified["purchased_at"]
+                    )
+                    previous_subscription.status = UserSubscription.Status.REVOKED
+                    previous_subscription.save(update_fields=["ends_at", "status"])
+
         if purchase:
             purchase.purchased_at = verified["purchased_at"]
             purchase.valid_until = verified["expires_at"]
