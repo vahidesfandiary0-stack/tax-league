@@ -214,6 +214,43 @@ class BazaarSubscriptionApiTests(APITestCase):
         self.assertEqual(UserSubscription.objects.filter(source_order=order).count(), 1)
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
+    def test_restore_recovers_interrupted_purchase_from_bound_order_payload(self, verify):
+        order = self._order()
+        verified = self._verified_payload()
+        verified["developer_payload"] = f"raqtiva:{order.pk}"
+        verify.return_value = verified
+
+        response = self.client.post(
+            "/api/v1/payments/bazaar/restore/",
+            {"product_id": "raqtiva_monthly", "purchase_token": "lost-pending-token"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data["restored"])
+        self.assertTrue(BazaarSubscriptionPurchase.objects.filter(order=order).exists())
+        self.assertTrue(UserSubscription.objects.filter(source_order=order).exists())
+
+    @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
+    def test_restore_cannot_claim_purchase_order_from_another_account(self, verify):
+        order = self._order()
+        verified = self._verified_payload()
+        verified["developer_payload"] = f"raqtiva:{order.pk}"
+        verify.return_value = verified
+        other_user = User.objects.create_user(phone_number="09120000772")
+        self.client.force_authenticate(user=other_user)
+
+        response = self.client.post(
+            "/api/v1/payments/bazaar/restore/",
+            {"product_id": "raqtiva_monthly", "purchase_token": "other-account-token"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(BazaarSubscriptionPurchase.objects.filter(order=order).exists())
+        self.assertFalse(UserSubscription.objects.filter(source_order=order).exists())
+
+    @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_linked_replacement_purchase_revokes_previous_entitlement(self, verify):
         now = timezone.now()
         old_token = "old-linked-token"
