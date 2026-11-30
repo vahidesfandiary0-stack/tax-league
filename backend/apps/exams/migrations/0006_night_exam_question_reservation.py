@@ -82,4 +82,3 @@ class Migration(migrations.Migration):
             ),
         ),
     ]
-}
