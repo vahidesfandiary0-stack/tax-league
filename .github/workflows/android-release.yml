@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - "release/googleplay-slider-*"
+      - "release/no-bazaar-founder-20261130"
   workflow_dispatch:
     inputs:
       api_base_url:
