@@ -169,7 +169,8 @@ class MyLeagueStatsView(APIView):
         season = requested_season(request)
         if not season:
             return Response({
-                "season": None, "rank": None, "total_score": 0, "exams_count": 0
+                "season": None, "rank": None, "provincial_rank": None,
+                "city_rank": None, "total_score": 0, "exams_count": 0
             })
         _, rows = league_rows_for_season(season.pk)
         rank = None
