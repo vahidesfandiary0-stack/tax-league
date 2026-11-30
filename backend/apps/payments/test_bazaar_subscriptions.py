@@ -184,8 +184,9 @@ class BazaarSubscriptionApiTests(APITestCase):
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_restore_revalidates_only_purchase_bound_to_same_account(self, verify):
-        verify.return_value = self._verified_payload()
         order = self._order()
+        verify.return_value = self._verified_payload()
+        verify.return_value["developer_payload"] = f"raqtiva:{order.pk}"
         token = "restore-token"
         initial = self.client.post(
             f"/api/v1/payments/bazaar/orders/{order.pk}/verify/",
