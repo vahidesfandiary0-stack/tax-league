@@ -15,3 +15,19 @@ class RequestOTPSerializer(serializers.Serializer):
 class VerifyOTPSerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=20)
     code = serializers.RegexField(r"^[0-9]{6}$")
+    province = serializers.CharField(max_length=32, required=False, allow_blank=False)
+    city = serializers.CharField(max_length=64, required=False, allow_blank=False)
+
+
+class ProfileLocationSerializer(serializers.Serializer):
+    province = serializers.CharField(max_length=32)
+    city = serializers.CharField(max_length=64, allow_blank=True, required=False, default="")
+
+    def validate_province(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("انتخاب استان الزامی است.")
+        return value
+
+    def validate_city(self, value):
+        return value.strip()
