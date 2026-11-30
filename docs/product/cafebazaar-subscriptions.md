@@ -26,7 +26,7 @@ The API reads the active plan and price from the existing `SubscriptionPlan` row
 1. The Android app loads `GET /api/v1/payments/plans/` and `GET /api/v1/payments/subscription/me/`.
 2. Before opening the Bazaar purchase sheet, the app requests `POST /api/v1/payments/bazaar/orders/` with the selected `product_id`.
 3. The app launches the native subscription flow with Poolakey.
-4. The raw purchase token is held only in Android secure storage if server verification must be retried.
+4. The app sends the server order UUID as the Poolakey `developerPayload`; the raw purchase token is held only in Android secure storage if server verification must be retried.
 5. The app submits the token to `POST /api/v1/payments/bazaar/orders/<uuid>/verify/`.
 6. The backend obtains an OAuth access token, verifies the subscription directly with CafeBazaar, checks the product/order/account match, and only then creates the subscription entitlement.
 7. `POST /api/v1/payments/bazaar/restore/` re-verifies a purchase already bound to the same RAQTIVA account.
@@ -35,7 +35,7 @@ The API reads the active plan and price from the existing `SubscriptionPlan` row
 
 - Raw purchase tokens are never written to the database; only SHA-256 digests are stored.
 - A purchase token cannot be attached to a second order or another RAQTIVA account.
-- The server checks the Bazaar payment state and authoritative purchase/expiry timestamps; the client cannot grant itself access.
+- The server checks the Bazaar payment state, authoritative purchase/expiry timestamps, and exact `developerPayload=raqtiva:<order-uuid>` binding; the client cannot grant itself access or transfer a token to a different order.
 - Linked replacement tokens revoke the previous entitlement for the same account.
 - Subscription entitlements do not alter league rank, XP, night-exam score, or the free Top 5 records.
 - Missing credentials, invalid tokens, expired subscriptions, mismatched SKUs, and cross-account restore attempts fail closed.
