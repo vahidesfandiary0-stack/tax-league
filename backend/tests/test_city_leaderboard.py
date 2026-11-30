@@ -1,10 +1,15 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.admin.sites import AdminSite
+from django.contrib.messages.storage.fallback import FallbackStorage
+from django.test import RequestFactory
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.accounts.admin import UserAdmin
 from apps.exams.models import Exam, ExamAttempt
 from apps.league.models import LeagueScoreEntry, LeagueSeason
 
@@ -131,11 +136,8 @@ def test_profile_location_change_resets_only_the_affected_approvals():
     assert user.city_verified is False
 
 
-from unittest.mock import patch
-
-
 @pytest.mark.django_db
-def test_otp_signup_saves_location_without_auto_approval():
+def test_otp_signup_saves_optional_location_without_auto_approval():
     client = APIClient()
     with patch("apps.accounts.views.verify_challenge", return_value=True):
         response = client.post(
@@ -157,6 +159,23 @@ def test_otp_signup_saves_location_without_auto_approval():
 
 
 @pytest.mark.django_db
+def test_legacy_client_can_create_account_without_location():
+    client = APIClient()
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {"phone_number": "09120000990", "code": "123456"},
+            format="json",
+        )
+    assert response.status_code == 200
+    user = get_user_model().objects.get(phone_number="09120000990")
+    assert user.province == ""
+    assert user.city == ""
+    assert user.province_verified is False
+    assert user.city_verified is False
+
+
+@pytest.mark.django_db
 def test_existing_user_can_sign_in_without_changing_verified_location():
     user = make_city_user("09120000992")
     client = APIClient()
@@ -172,26 +191,6 @@ def test_existing_user_can_sign_in_without_changing_verified_location():
     assert user.city == "اهواز"
     assert user.province_verified is True
     assert user.city_verified is True
-
-
-@pytest.mark.django_db
-def test_new_account_must_provide_province_and_city_before_otp_is_consumed():
-    client = APIClient()
-    with patch("apps.accounts.views.verify_challenge") as verify:
-        response = client.post(
-            "/api/v1/auth/verify-otp/",
-            {"phone_number": "09120000993", "code": "123456"},
-            format="json",
-        )
-    assert response.status_code == 400
-    verify.assert_not_called()
-    assert not get_user_model().objects.filter(phone_number="09120000993").exists()
-
-
-from django.contrib.admin.sites import AdminSite
-from django.contrib.messages.storage.fallback import FallbackStorage
-from django.test import RequestFactory
-from apps.accounts.admin import UserAdmin
 
 
 @pytest.mark.django_db
@@ -228,3 +227,25 @@ def test_admin_approval_records_actor_and_timestamp_and_resets_on_location_chang
     assert user.city_verified is False
     assert user.city_verified_at is None
     assert user.city_verified_by_id is None
+
+
+@pytest.mark.django_db
+def test_admin_backfills_missing_approval_audit_for_legacy_verified_user():
+    user_model = get_user_model()
+    actor = user_model.objects.create_superuser(
+        phone_number="09120000996", password="test-password"
+    )
+    user = make_city_user("09120000997")
+    request = RequestFactory().post("/admin/accounts/user/")
+    request.user = actor
+    request.session = {}
+    request._messages = FallbackStorage(request)
+    model_admin = UserAdmin(user_model, AdminSite())
+
+    model_admin.save_model(request, user, None, True)
+    user.refresh_from_db()
+
+    assert user.province_verified_at is not None
+    assert user.province_verified_by_id == actor.pk
+    assert user.city_verified_at is not None
+    assert user.city_verified_by_id == actor.pk
