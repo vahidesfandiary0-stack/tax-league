@@ -35,6 +35,18 @@ class User(AbstractBaseUser, PermissionsMixin):
     display_name = models.CharField(max_length=80, blank=True)
     province = models.CharField(max_length=80, blank=True)
     province_verified = models.BooleanField(default=False)
+    province_verified_at = models.DateTimeField(null=True, blank=True)
+    province_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="verified_province_profiles",
+    )
+    city = models.CharField(max_length=64, blank=True, default="")
+    city_verified = models.BooleanField(default=False)
+    city_verified_at = models.DateTimeField(null=True, blank=True)
+    city_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="verified_city_profiles",
+    )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)

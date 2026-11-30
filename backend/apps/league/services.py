@@ -95,7 +95,7 @@ def close_season(season_id, actor, note=""):
     season.refresh_from_db()
     return season
 
-def league_rows_for_season(season_id, province=None):
+def league_rows_for_season(season_id, province=None, city=None):
     """Build the official standings from the best adjusted NIGHT attempt per user and exam."""
     from django.db.models import Count, IntegerField, OuterRef, Subquery, Sum, Value, Window
     from django.db.models.functions import Coalesce, RowNumber
@@ -112,6 +112,15 @@ def league_rows_for_season(season_id, province=None):
     )
     if province is not None:
         entries = entries.filter(user__province=province, user__province_verified=True)
+    if city is not None:
+        if province is None:
+            raise ValueError("رتبه‌بندی شهر باید همراه استان مشخص شود.")
+        entries = entries.filter(
+            user__city=city,
+            user__city_verified=True,
+            user__province=province,
+            user__province_verified=True,
+        )
 
     adjustment_totals = LeagueScoreAdjustment.objects.filter(
         entry_id=OuterRef("pk")
@@ -152,8 +161,8 @@ def league_rows_for_season(season_id, province=None):
     return season, list(rows)
 
 
-def leaderboard_for_season(season_id, limit=100, province=None):
-    season, rows = league_rows_for_season(season_id, province=province)
+def leaderboard_for_season(season_id, limit=100, province=None, city=None):
+    season, rows = league_rows_for_season(season_id, province=province, city=city)
     return season, rows[:limit]
 
 

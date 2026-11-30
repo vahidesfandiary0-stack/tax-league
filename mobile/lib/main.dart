@@ -458,6 +458,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Map<String, dynamic>? stats;
   List<dynamic> board = [],
       provincialBoard = [],
+      cityBoard = [],
       appeals = [],
       exams = [],
       results = [];
@@ -465,6 +466,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
+  String? cityName;
+  String? cityMessage;
+  String? profileProvince;
+  String profileCity = '';
+  String? editProvince;
+  final cityController = TextEditingController();
+  bool provinceVerified = false;
+  bool cityVerified = false;
+  String? locationNotice;
 
   Timer? focusPoller;
   Timer? showcasePoller;
@@ -489,6 +499,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     otpResendTimer?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -658,8 +669,18 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       stats = null;
       board = [];
       provincialBoard = [];
+      cityBoard = [];
       provincialName = null;
       provincialMessage = null;
+      cityName = null;
+      cityMessage = null;
+      profileProvince = null;
+      profileCity = '';
+      editProvince = null;
+      cityController.clear();
+      provinceVerified = false;
+      cityVerified = false;
+      locationNotice = null;
       appeals = [];
       exams = [];
       results = [];
@@ -717,6 +738,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/results/'),
           _loadTopRecordsSafely(),
         ]);
+        Map<String, dynamic>? location;
+        try {
+          location = Map<String, dynamic>.from(
+            await api.request('auth/profile/location/') as Map,
+          );
+        } catch (_) {
+          location = null;
+        }
         List<dynamic> provincialRows = [];
         String? province;
         String? provinceNotice;
@@ -732,6 +761,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         } catch (e) {
           provinceNotice = e.toString().replaceFirst('Exception: ', '');
         }
+        List<dynamic> cityRows = [];
+        String? city;
+        String? cityNotice;
+        try {
+          final cityResponse = await api.request('league/city-leaderboard/?limit=20');
+          cityRows = List<dynamic>.from(cityResponse['results'] ?? []);
+          city = cityResponse['city']?.toString();
+          if (cityResponse['verified'] != true) {
+            cityNotice = 'برای نمایش رتبه‌بندی شهر، استان و شهر خود را ثبت کنید و منتظر تأیید مدیر بمانید.';
+          } else if (cityRows.isEmpty) {
+            cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          }
+        } catch (e) {
+          cityNotice = e.toString().replaceFirst('Exception: ', '');
+        }
         if (!mounted) return;
         setState(() {
           focusMode = false;
@@ -741,6 +785,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           provincialBoard = provincialRows;
           provincialName = province;
           provincialMessage = provinceNotice;
+          cityBoard = cityRows;
+          cityName = city;
+          cityMessage = cityNotice;
+          if (location != null) {
+            profileProvince = location['province']?.toString();
+            profileCity = location['city']?.toString() ?? '';
+            editProvince = profileProvince;
+            cityController.text = profileCity;
+            provinceVerified = location['province_verified'] == true;
+            cityVerified = location['city_verified'] == true;
+          }
           appeals = List<dynamic>.from(data[2] as List);
           exams = _stampExams(data[3]);
           results = List<dynamic>.from(data[4] as List);
@@ -770,8 +825,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                       ? IconButton(
                           onPressed: () => setState(() {
                             if (accountPage > 0) {
-                              accountPage = accountPage == 4 || accountPage == 5
-                                  ? 0
+                              accountPage = accountPage == 11
+                                  ? 1
+                                  : accountPage == 4 || accountPage == 5
+                                      ? 0
                                   : accountPage == 3
                                       ? 2
                                       : accountPage == 2
@@ -798,7 +855,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                               'تاریخچه نتایج من',
                               'جدول برترین‌ها',
                               'برترین‌های استان',
-                              'میدان رقابت و دوئل‌ها'
+                              'میدان رقابت و دوئل‌ها',
+                              'برترین‌های شهر'
                             ][selectedHomeSection!])
                       : accountPage == 1
                           ? 'حساب کاربری'
@@ -818,7 +876,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                                                       ? 'باشگاه طراحان سؤال'
                                                       : accountPage == 10
                                                           ? 'عملکرد من'
-                                                          : 'اطلاعات حساب'),
+                                                          : accountPage == 11
+                                                              ? 'استان و شهر من'
+                                                              : 'اطلاعات حساب'),
                   actions: [
                     if (stats != null)
                       IconButton(
@@ -1476,10 +1536,58 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     details.dispose();
   }
 
+
+  Future<void> _saveLocation() async {
+    final province = (editProvince ?? '').trim();
+    final city = cityController.text.trim();
+    if (province.isEmpty || city.isEmpty) {
+      setState(() => locationNotice = 'انتخاب استان و ثبت نام شهر الزامی است.');
+      return;
+    }
+    setState(() { busy = true; locationNotice = null; });
+    try {
+      final result = Map<String, dynamic>.from(await api.requestPatch(
+        'auth/profile/location/',
+        {'province': province, 'city': city},
+      ) as Map);
+      if (!mounted) return;
+      setState(() {
+        profileProvince = result['province']?.toString();
+        profileCity = result['city']?.toString() ?? '';
+        provinceVerified = result['province_verified'] == true;
+        cityVerified = result['city_verified'] == true;
+        editProvince = profileProvince;
+        locationNotice = 'اطلاعات ثبت شد؛ پس از بررسی مدیر، رتبه‌بندی شهری برای شما فعال می‌شود.';
+      });
+      await loadDashboard();
+    } catch (e) {
+      if (mounted) setState(() => locationNotice = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Widget _accountContent() {
     if (accountPage == 1) {
       return Column(
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.location_city_rounded, color: RaqtivaColors.gold),
+              title: const Text('استان و شهر محل سکونت'),
+              subtitle: Text(
+                '${profileProvince ?? 'ثبت نشده'} · ${profileCity.isEmpty ? 'شهر ثبت نشده' : profileCity}'
+                '\nاستان: ${provinceVerified ? 'تأییدشده' : 'در انتظار تأیید'} · شهر: ${cityVerified ? 'تأییدشده' : 'در انتظار تأیید'}',
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => setState(() {
+                editProvince = profileProvince;
+                cityController.text = profileCity;
+                locationNotice = null;
+                accountPage = 11;
+              }),
+            ),
+          ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.person_outline),
@@ -1537,6 +1645,52 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         ],
       );
     }
+    if (accountPage == 11) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('ثبت موقعیت مکانی',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              const Text(
+                'برای حضور در رتبه‌بندی شهری، استان و شهر باید توسط مدیر تأیید شوند. تغییر استان، تأیید استان و شهر را باطل می‌کند؛ تغییر شهر فقط تأیید شهر را باطل می‌کند.',
+                style: TextStyle(color: RaqtivaColors.muted, height: 1.8),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: editProvince,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'استان'),
+                items: provinces.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: busy ? null : (value) => setState(() => editProvince = value),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: cityController,
+                decoration: const InputDecoration(labelText: 'نام شهر'),
+              ),
+              if (locationNotice != null) ...[
+                const SizedBox(height: 10),
+                Text(locationNotice!, style: const TextStyle(color: RaqtivaColors.goldLight)),
+              ],
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: busy ? null : _saveLocation,
+                icon: const Icon(Icons.save_rounded),
+                label: const Text('ثبت و ارسال برای تأیید مدیر'),
+              ),
+              const SizedBox(height: 12),
+              Text('وضعیت استان: ${provinceVerified ? 'تأییدشده' : 'در انتظار تأیید'}'),
+              Text('وضعیت شهر: ${cityVerified ? 'تأییدشده' : 'در انتظار تأیید'}'),
+            ],
+          ),
+        ),
+      );
+    }
+
     if (accountPage == 2) {
       return Column(
         children: [
@@ -1639,6 +1793,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                           label: 'رتبه لیگ',
                           value: stats?['rank']?.toString() ?? '—',
                           icon: Icons.emoji_events_rounded),
+                      _RaqtivaPerformanceMetric(
+                          label: 'رتبه شهر',
+                          value: stats?['city_rank']?.toString() ?? '—',
+                          icon: Icons.location_city_rounded),
                       _RaqtivaPerformanceMetric(
                           label: 'امتیاز کل لیگ',
                           value: stats?['total_score']?.toString() ?? '۰',
@@ -1851,8 +2009,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                     color: RaqtivaColors.gold),
                 title: const Text('استان محل سکونت'),
                 subtitle: Text(
-                  provincialName ??
-                      'وضعیت استان هنوز از سرویس لیگ دریافت نشده است.',
+                  '${profileProvince ?? provincialName ?? 'استان ثبت نشده'} · ${profileCity.isEmpty ? 'شهر ثبت نشده' : profileCity}'
+                  '\nاستان: ${provinceVerified ? 'تأییدشده' : 'تأییدنشده'} · شهر: ${cityVerified ? 'تأییدشده' : 'تأییدنشده'}',
                 ),
               ),
               const Divider(),
@@ -2378,6 +2536,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           child: Padding(
         padding: const EdgeInsets.all(17),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading(
+              Icons.location_city_rounded,
+              cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های شهر $cityName',
+              subtitle: 'فقط کاربران دارای استان و شهر تأییدشده'),
+          if (cityBoard.isEmpty)
+            Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
+          for (final row in cityBoard) boardRow(row, provincial: true),
+        ]),
+      )),
+      Card(
+          child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           heading(Icons.history_rounded, 'تاریخچه نتایج',
               subtitle: 'مشاهده عملکرد و ثبت اعتراض'),
           if (results.isEmpty) const Text('هنوز نتیجه نهایی‌شده‌ای ندارید.'),
@@ -2434,7 +2605,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[1, 3, 6, 4, 5, 7];
+      const sectionCards = <int>[1, 3, 7, 4, 5, 8, 6];
       Widget accountStrip() => InkWell(
             borderRadius: BorderRadius.circular(28),
             onTap: () => setState(() {
@@ -2561,6 +2732,13 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 results.isEmpty
                     ? 'آمار و پیشرفت شخصی شما'
                     : '${results.length} نتیجه و گزارش عملکرد'),
+            tile(
+                6,
+                Icons.location_city_rounded,
+                cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های $cityName',
+                cityBoard.isEmpty
+                    ? (cityMessage ?? 'مشاهده رتبه‌بندی شهر')
+                    : 'مشاهده رتبه‌بندی شهر'),
           ],
         ),
       ];
