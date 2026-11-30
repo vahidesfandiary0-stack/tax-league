@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main"]
   pull_request:
-    branches: ["main", "release/googleplay-slider-*"]
+    branches: ["main", "release/googleplay-slider-*", "release/raqtiva-unified-*"]
 
 permissions:
   contents: read
