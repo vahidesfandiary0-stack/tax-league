@@ -154,3 +154,35 @@ def test_otp_signup_saves_location_without_auto_approval():
     assert user.city == "اهواز"
     assert user.province_verified is False
     assert user.city_verified is False
+
+
+@pytest.mark.django_db
+def test_existing_user_can_sign_in_without_changing_verified_location():
+    user = make_city_user("09120000992")
+    client = APIClient()
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {"phone_number": user.phone_number, "code": "123456"},
+            format="json",
+        )
+    assert response.status_code == 200
+    user.refresh_from_db()
+    assert user.province == "خوزستان"
+    assert user.city == "اهواز"
+    assert user.province_verified is True
+    assert user.city_verified is True
+
+
+@pytest.mark.django_db
+def test_new_account_must_provide_province_and_city_before_otp_is_consumed():
+    client = APIClient()
+    with patch("apps.accounts.views.verify_challenge") as verify:
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {"phone_number": "09120000993", "code": "123456"},
+            format="json",
+        )
+    assert response.status_code == 400
+    verify.assert_not_called()
+    assert not get_user_model().objects.filter(phone_number="09120000993").exists()
