@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'ui/raqtiva_design.dart';
 import 'widgets/raqtiva_showcase_carousel.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_poolakey/flutter_poolakey.dart'\n    if (dart.library.html) 'bazaar_poolakey_stub.dart';
+import 'package:flutter_poolakey/flutter_poolakey.dart'
+    if (dart.library.html) 'bazaar_poolakey_stub.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
