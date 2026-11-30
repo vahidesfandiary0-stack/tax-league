@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from django.core.exceptions import ProtectedError, ValidationError
+from django.core.exceptions import ValidationError
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
