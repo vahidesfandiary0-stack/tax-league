@@ -223,23 +223,23 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
                       width: 112,
                       height: 158,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/brand/founder_vahid_esfandiary.jpg',
-                        width: 112,
-                        height: 158,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Image.asset(
-                      'assets/brand/founder_vahid_esfandiary.jpg',
-                      width: 112,
-                      height: 158,
-                      fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const SizedBox(
                         width: 112,
                         height: 158,
-                        child: Icon(Icons.person_rounded,
-                            color: Color(0xFFFFD76A), size: 58),
+                        child: Icon(
+                          Icons.person_rounded,
+                          color: Color(0xFFFFD76A),
+                          size: 58,
+                        ),
+                      ),
+                    )
+                  : const SizedBox(
+                      width: 112,
+                      height: 158,
+                      child: Icon(
+                        Icons.person_rounded,
+                        color: Color(0xFFFFD76A),
+                        size: 58,
                       ),
                     ),
             ),
