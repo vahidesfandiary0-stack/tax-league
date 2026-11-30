@@ -182,3 +182,116 @@ class ShowcaseSlideApiTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
+
+
+    def test_founder_slide_returns_the_exact_owner_lines_and_public_image(self):
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER,
+            title="بنیانگذار : وحید اسفندیاری نژاد",
+            body="حسابرس ارشد مالیاتی استان خوزستان",
+            image_url="https://raqtiva.ir/media/showcase/founder_vahid_esfandiary.jpg",
+            sort_order=0,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["id"], founder.pk)
+        self.assertEqual(response.data[0]["title"], "بنیانگذار : وحید اسفندیاری نژاد")
+        self.assertEqual(response.data[0]["body"], "حسابرس ارشد مالیاتی استان خوزستان")
+        self.assertEqual(
+            response.data[0]["image_url"],
+            "https://raqtiva.ir/media/showcase/founder_vahid_esfandiary.jpg",
+        )
+
+    def test_running_official_night_exam_counts_down_to_shared_end(self):
+        now = timezone.now()
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0
+        )
+        countdown = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2
+        )
+        exam = Exam.objects.create(
+            title="آزمون شبانه در حال برگزاری",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now - timedelta(minutes=5),
+            ends_at=now + timedelta(minutes=10),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual([item["id"] for item in response.data], [founder.pk, countdown.pk])
+        self.assertEqual(response.data[1]["countdown_phase"], "ending")
+        self.assertEqual(response.data[1]["target_at"], exam.ends_at)
+        self.assertEqual(response.data[1]["exam_ends_at"], exam.ends_at)
+
+    def test_archived_and_invalid_window_exams_do_not_show_countdown(self):
+        now = timezone.now()
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0
+        )
+        ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2
+        )
+        Exam.objects.create(
+            title="آزمون بایگانی‌شده",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(hours=1),
+            ends_at=now + timedelta(hours=2),
+            status=Exam.Status.ARCHIVED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        Exam.objects.create(
+            title="آزمون با بازه نامعتبر",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(hours=2),
+            ends_at=now + timedelta(hours=1),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data], [founder.pk])
+
+    def test_countdown_reappears_after_a_new_eligible_exam_is_published(self):
+        now = timezone.now()
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0
+        )
+        countdown = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2
+        )
+        self.client.force_authenticate(user=self.user)
+
+        before = self.client.get(self.url)
+        self.assertEqual([item["id"] for item in before.data], [founder.pk])
+
+        exam = Exam.objects.create(
+            title="آزمون شبانه جدید",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(hours=1),
+            ends_at=now + timedelta(hours=2),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        after = self.client.get(self.url)
+
+        self.assertEqual([item["id"] for item in after.data], [founder.pk, countdown.pk])
+        self.assertEqual(after.data[1]["exam_title"], exam.title)
