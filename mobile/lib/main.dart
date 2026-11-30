@@ -77,6 +77,15 @@ class LeagueApi {
     return decode(response);
   }
 
+  Future<dynamic> requestPatch(String path, Map<String, dynamic> body) async {
+    final t = await token;
+    if (t == null || t.isEmpty) throw Exception('ابتدا وارد حساب شوید.');
+    final response = await http.patch(Uri.parse(baseUrl + '/api/v1/' + path),
+      headers: {'Authorization': 'Token ' + t, 'Content-Type': 'application/json'},
+      body: jsonEncode(body)).timeout(const Duration(seconds: 20));
+    return decode(response);
+  }
+
   Future<dynamic> request(String path) async {
     final t = await token;
     if (t == null || t.isEmpty) throw Exception('ابتدا وارد حساب شوید.');
@@ -111,6 +120,13 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   List<dynamic> board = [], provincialBoard = [], appeals = [], exams = [], results = [];
   String? provincialName;
   String? provincialMessage;
+  String? profileProvince;
+  String profileCity = '';
+  String? editProvince;
+  final cityController = TextEditingController();
+  bool profileProvinceVerified = false;
+  bool profileCityVerified = false;
+  String? locationNotice;
 
   Timer? focusPoller;
   bool focusMode = false;
@@ -127,6 +143,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     focusPoller?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -201,7 +218,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Future<void> logout() async {
     await api.clearToken();
     if (!mounted) return;
-    setState(() { stats = null; board = []; provincialBoard = []; provincialName = null; provincialMessage = null; appeals = []; exams = []; results = []; focusMode = false; focusEndsAt = null; otpRequested = false; accountPage = 0; code.clear(); });
+    setState(() { stats = null; board = []; provincialBoard = []; provincialName = null; provincialMessage = null; profileProvince = null; profileCity = ''; editProvince = null; cityController.clear(); profileProvinceVerified = false; profileCityVerified = false; locationNotice = null; appeals = []; exams = []; results = []; focusMode = false; focusEndsAt = null; otpRequested = false; accountPage = 0; code.clear(); });
   }
 
   Future<void> loadDashboard() async {
@@ -230,6 +247,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/'),
           api.request('exams/results/'),
         ]);
+        Map<String, dynamic>? location;
+        try {
+          location = Map<String, dynamic>.from(
+            await api.request('auth/profile/location/') as Map,
+          );
+        } catch (_) {
+          location = null;
+        }
         List<dynamic> provincialRows = [];
         String? province;
         String? provinceNotice;
@@ -252,6 +277,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           provincialBoard = provincialRows;
           provincialName = province;
           provincialMessage = provinceNotice;
+          if (location != null) {
+            profileProvince = location['province']?.toString();
+            profileCity = location['city']?.toString() ?? '';
+            cityController.text = profileCity;
+            profileProvinceVerified = location['province_verified'] == true;
+            profileCityVerified = location['city_verified'] == true;
+            editProvince = profileProvince;
+          }
           appeals = List<dynamic>.from(data[2] as List);
           exams = List<dynamic>.from(data[3] as List);
           results = List<dynamic>.from(data[4] as List);
@@ -270,7 +303,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         leading: stats != null && accountPage > 0
             ? IconButton(onPressed: () => setState(() => accountPage -= 1), icon: const Icon(Icons.arrow_back))
             : null,
-        title: Text(accountPage == 0 ? 'لیگ نخبگان مالیاتی' : accountPage == 1 ? 'حساب کاربری' : accountPage == 2 ? 'درباره لیگ' : 'معرفی بنیان‌گذار'),
+        title: Text(accountPage == 0 ? 'لیگ نخبگان مالیاتی' : accountPage == 1 ? 'حساب کاربری' : accountPage == 2 ? 'درباره لیگ' : accountPage == 4 ? 'استان و شهر من' : 'معرفی بنیان‌گذار'),
         actions: [
           if (stats != null) IconButton(onPressed: busy ? null : logout, icon: const Icon(Icons.logout)),
           IconButton(onPressed: busy ? null : loadDashboard, icon: const Icon(Icons.refresh)),
@@ -366,14 +399,95 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     details.dispose();
   }
 
+  Future<void> _saveLocation() async {
+    final province = (editProvince ?? '').trim();
+    final city = cityController.text.trim();
+    if (province.isEmpty || city.isEmpty) {
+      setState(() => locationNotice = 'انتخاب استان و ثبت نام شهر الزامی است.');
+      return;
+    }
+    setState(() { busy = true; locationNotice = null; });
+    try {
+      final result = Map<String, dynamic>.from(await api.requestPatch(
+        'auth/profile/location/',
+        {'province': province, 'city': city},
+      ) as Map);
+      if (!mounted) return;
+      setState(() {
+        profileProvince = result['province']?.toString();
+        profileCity = result['city']?.toString() ?? '';
+        profileProvinceVerified = result['province_verified'] == true;
+        profileCityVerified = result['city_verified'] == true;
+        editProvince = profileProvince;
+        locationNotice = 'اطلاعات ثبت شد؛ پس از بررسی مدیر، رتبه‌بندی شهری برای شما فعال می‌شود.';
+      });
+      await loadDashboard();
+    } catch (e) {
+      if (mounted) setState(() => locationNotice = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Widget _accountContent() {
     if (accountPage == 1) {
-      return Card(child: ListTile(
-        leading: const Icon(Icons.info_outline),
-        title: const Text('درباره لیگ'),
-        subtitle: const Text('اطلاعات و معرفی مجموعه'),
-        trailing: const Icon(Icons.chevron_left),
-        onTap: () => setState(() => accountPage = 2),
+      return Column(children: [
+        Card(child: ListTile(
+          leading: const Icon(Icons.location_on_outlined),
+          title: const Text('استان و شهر محل سکونت'),
+          subtitle: Text(
+            '\${profileProvince ?? 'ثبت نشده'} · \${profileCity.isEmpty ? 'شهر ثبت نشده' : profileCity}'
+            '\nاستان: \${profileProvinceVerified ? 'تأییدشده' : 'در انتظار تأیید'} · شهر: \${profileCityVerified ? 'تأییدشده' : 'در انتظار تأیید'}',
+          ),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => setState(() {
+            editProvince = profileProvince;
+            cityController.text = profileCity;
+            locationNotice = null;
+            accountPage = 4;
+          }),
+        )),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('درباره لیگ'),
+          subtitle: const Text('اطلاعات و معرفی مجموعه'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => setState(() => accountPage = 2),
+        )),
+      ]);
+    }
+    if (accountPage == 4) {
+      return Card(child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('ثبت موقعیت مکانی', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('برای ورود به رتبه‌بندی شهری، استان و شهر شما باید توسط مدیر تأیید شوند. تغییر موقعیت، تأیید قبلی همان بخش را باطل می‌کند.'),
+          DropdownButtonFormField<String>(
+            value: editProvince,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'استان'),
+            items: provinces.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+            onChanged: busy ? null : (v) => setState(() => editProvince = v),
+          ),
+          TextField(
+            controller: cityController,
+            decoration: const InputDecoration(labelText: 'نام شهر'),
+          ),
+          if (locationNotice != null) Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(locationNotice!, style: const TextStyle(color: Colors.amber)),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: busy ? null : _saveLocation,
+            icon: const Icon(Icons.save_outlined),
+            label: const Text('ثبت و ارسال برای تأیید'),
+          ),
+          const SizedBox(height: 8),
+          Text('وضعیت استان: \${profileProvinceVerified ? 'تأییدشده' : 'تأییدنشده'}'),
+          Text('وضعیت شهر: \${profileCityVerified ? 'تأییدشده' : 'تأییدنشده'}'),
+        ]),
       ));
     }
     if (accountPage == 2) {
