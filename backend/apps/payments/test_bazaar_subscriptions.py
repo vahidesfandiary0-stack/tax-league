@@ -1,4 +1,5 @@
 import hashlib
+import time
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -8,6 +9,75 @@ from rest_framework.test import APITestCase
 from apps.accounts.models import User
 from apps.payments.models import BazaarSubscriptionPurchase, PaymentOrder
 from apps.subscriptions.models import SubscriptionPlan, UserSubscription
+
+from django.core.cache import cache
+from django.test import SimpleTestCase, override_settings
+
+from .bazaar import BazaarVerificationError, verify_bazaar_subscription
+
+
+@override_settings(
+    BAZAAR_CLIENT_ID="client",
+    BAZAAR_CLIENT_SECRET="secret",
+    BAZAAR_REFRESH_TOKEN="refresh",
+    BAZAAR_PACKAGE_NAME="ir.raqtiva.tax_league",
+)
+class CafeBazaarServerVerificationTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
+    @patch("apps.payments.bazaar._request_json")
+    def test_valid_server_response_uses_authoritative_start_and_expiry(self, request_json):
+        now = timezone.now()
+        start_ms = int((now - timedelta(minutes=3)).timestamp() * 1000)
+        expiry_ms = int((now + timedelta(days=30)).timestamp() * 1000)
+        request_json.side_effect = [
+            {"access_token": "server-access-token", "expires_in": 3600},
+            {
+                "paymentState": 1,
+                "startTimeMillis": start_ms,
+                "expiryTimeMillis": expiry_ms,
+                "autoRenewing": True,
+                "orderId": "bazaar-order-002",
+                "linkedPurchaseToken": "previous-token",
+            },
+        ]
+
+        result = verify_bazaar_subscription("raqtiva_monthly", "opaque-token")
+
+        self.assertAlmostEqual(result["purchased_at"].timestamp(), start_ms / 1000, delta=1)
+        self.assertAlmostEqual(result["expires_at"].timestamp(), expiry_ms / 1000, delta=1)
+        self.assertTrue(result["auto_renewing"])
+        self.assertEqual(result["bazaar_order_id"], "bazaar-order-002")
+        self.assertEqual(result["linked_purchase_token"], "previous-token")
+        self.assertEqual(request_json.call_count, 2)
+
+    @patch("apps.payments.bazaar._request_json")
+    def test_pending_or_refunded_payment_state_is_rejected(self, request_json):
+        request_json.side_effect = [
+            {"access_token": "server-access-token", "expires_in": 3600},
+            {
+                "paymentState": 0,
+                "startTimeMillis": int(time.time() * 1000),
+                "expiryTimeMillis": int((time.time() + 3600) * 1000),
+            },
+        ]
+        with self.assertRaises(BazaarVerificationError):
+            verify_bazaar_subscription("raqtiva_monthly", "opaque-token")
+
+    @patch("apps.payments.bazaar._request_json")
+    def test_expired_subscription_is_rejected(self, request_json):
+        now_ms = int(time.time() * 1000)
+        request_json.side_effect = [
+            {"access_token": "server-access-token", "expires_in": 3600},
+            {
+                "paymentState": 1,
+                "startTimeMillis": now_ms - 1000,
+                "expiryTimeMillis": now_ms - 1,
+            },
+        ]
+        with self.assertRaises(BazaarVerificationError):
+            verify_bazaar_subscription("raqtiva_monthly", "opaque-token")
 
 
 class BazaarSubscriptionApiTests(APITestCase):
