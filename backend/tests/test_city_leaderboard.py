@@ -105,9 +105,20 @@ def test_city_leaderboard_scopes_to_same_verified_city_and_province_and_official
 
 
 @pytest.mark.django_db
-def test_city_leaderboard_is_hidden_until_both_locations_are_verified():
+@pytest.mark.parametrize(
+    ("phone", "province_verified", "city_verified"),
+    [
+        ("09120000108", True, False),
+        ("09120000119", False, True),
+    ],
+)
+def test_city_leaderboard_is_hidden_until_both_locations_are_verified(
+    phone, province_verified, city_verified
+):
     user = make_city_user(
-        "09120000108", province_verified=True, city_verified=False
+        phone,
+        province_verified=province_verified,
+        city_verified=city_verified,
     )
     client = APIClient()
     client.force_authenticate(user=user)
@@ -116,7 +127,8 @@ def test_city_leaderboard_is_hidden_until_both_locations_are_verified():
 
     assert response.status_code == 200
     assert response.data["verified"] is False
-    assert response.data["city_verified"] is False
+    assert response.data["province_verified"] is province_verified
+    assert response.data["city_verified"] is city_verified
     assert response.data["results"] == []
 
 
