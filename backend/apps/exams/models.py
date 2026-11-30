@@ -10,7 +10,7 @@ class Exam(models.Model):
         DAILY = "daily", "آزمون روزانه"
         WEEKLY = "weekly", "آزمون هفتگی"
         MOCK = "mock", "آزمون جامع"
-        NIGHT = "night", "آزمون شبانه"
+        NIGHT = "night", "آزمون شبانه لیگ"
 
     class Status(models.TextChoices):
         DRAFT = "draft", "پیش‌نویس"
