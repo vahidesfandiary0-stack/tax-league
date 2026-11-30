@@ -51,6 +51,7 @@ class CafeBazaarServerVerificationTests(SimpleTestCase):
         self.assertTrue(result["auto_renewing"])
         self.assertEqual(result["bazaar_order_id"], "bazaar-order-002")
         self.assertEqual(result["linked_purchase_token"], "previous-token")
+        self.assertEqual(result["developer_payload"], "raqtiva:test-order")
         self.assertEqual(request_json.call_count, 2)
 
     @patch("apps.payments.bazaar._request_json")
