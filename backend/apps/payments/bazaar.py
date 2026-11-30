@@ -98,7 +98,7 @@ def verify_bazaar_subscription(product_id, purchase_token):
     result = _request_json(url)
     try:
         payment_state = int(result.get("paymentState", -1))
-        purchased_ms = int(result.get("purchaseTimeMillis", 0))
+        purchased_ms = int(result.get("startTimeMillis", result.get("purchaseTimeMillis", 0)))
         expiry_ms = int(result.get("expiryTimeMillis", 0))
     except (TypeError, ValueError) as exc:
         raise BazaarVerificationError("پاسخ تأیید کافه‌بازار ساختار معتبر ندارد.") from exc
