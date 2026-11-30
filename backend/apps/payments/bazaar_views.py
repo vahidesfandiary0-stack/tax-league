@@ -190,14 +190,24 @@ class BazaarCreateOrderView(APIView):
 
         period = next(key for key, value in PRODUCT_IDS.items() if value == product_id)
         plan = get_object_or_404(SubscriptionPlan, period=period, is_active=True)
-        order = PaymentOrder.objects.create(
-            user=request.user,
-            product_type=PaymentOrder.ProductType.SUBSCRIPTION,
-            payment_provider=PaymentOrder.PaymentProvider.CAFEBAZAAR,
-            plan=plan,
-            amount_irr=plan.price_irr,
-            plan_duration_days_snapshot=plan.duration_days,
-        )
+        with transaction.atomic():
+            type(request.user).objects.select_for_update().get(pk=request.user.pk)
+            order = PaymentOrder.objects.filter(
+                user=request.user,
+                product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+                payment_provider=PaymentOrder.PaymentProvider.CAFEBAZAAR,
+                plan=plan,
+                status=PaymentOrder.Status.AWAITING_PAYMENT,
+            ).order_by("-created_at").first()
+            if order is None:
+                order = PaymentOrder.objects.create(
+                    user=request.user,
+                    product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+                    payment_provider=PaymentOrder.PaymentProvider.CAFEBAZAAR,
+                    plan=plan,
+                    amount_irr=plan.price_irr,
+                    plan_duration_days_snapshot=plan.duration_days,
+                )
         return Response(
             {"id": str(order.pk), "product_id": product_id},
             status=status.HTTP_201_CREATED,
