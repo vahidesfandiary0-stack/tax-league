@@ -300,6 +300,18 @@ class BazaarSubscriptionApiTests(APITestCase):
             source_order=new_order, status=UserSubscription.Status.ACTIVE
         ).exists())
 
+        old_verified = self._verified_payload()
+        old_verified["developer_payload"] = f"raqtiva:{old_order.pk}"
+        verify.return_value = old_verified
+        old_restore = self.client.post(
+            "/api/v1/payments/bazaar/restore/",
+            {"product_id": "raqtiva_monthly", "purchase_token": old_token},
+            format="json",
+        )
+        self.assertEqual(old_restore.status_code, 400)
+        old_subscription.refresh_from_db()
+        self.assertEqual(old_subscription.status, UserSubscription.Status.REVOKED)
+
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_purchase_payload_must_match_order(self, verify):
         order = self._order()
