@@ -33,8 +33,17 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     phone_number = models.CharField(max_length=20, unique=True, db_index=True)
     display_name = models.CharField(max_length=80, blank=True)
-    province = models.CharField(max_length=80, blank=True)
-    province_verified = models.BooleanField(default=False)
+    province = models.CharField(max_length=32, blank=True, default="", verbose_name="استان")
+    province_verified = models.BooleanField(default=False, verbose_name="استان تأیید شده")
+    province_verified_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان تأیید استان")
+    province_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="verified_province_profiles",
+        verbose_name="مدیر تأییدکننده استان",
+    )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
