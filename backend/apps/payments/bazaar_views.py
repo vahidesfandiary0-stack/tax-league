@@ -90,6 +90,11 @@ def _verify_and_activate(order, user, product_id, purchase_token, verified=None)
         ).exclude(order=locked).exists()
         if duplicate:
             raise ValidationError("این توکن خرید قبلاً به سفارش دیگری متصل شده است.")
+        replaced = BazaarSubscriptionPurchase.objects.filter(
+            linked_subscription_token_hash=digest
+        ).exclude(order=locked).exists()
+        if replaced:
+            raise ValidationError("این توکن با خرید جدیدتری جایگزین شده و قابل بازیابی نیست.")
 
         purchase = BazaarSubscriptionPurchase.objects.select_for_update().filter(
             order=locked
