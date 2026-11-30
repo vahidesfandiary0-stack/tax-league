@@ -564,6 +564,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Future<void> requestCode() async {
     if (busy || otpResendSeconds > 0) return;
+    if (selectedProvince == null || selectedProvince!.trim().isEmpty ||
+        cityController.text.trim().isEmpty) {
+      setState(() => error = 'برای ثبت محل سکونت، انتخاب استان و واردکردن شهر الزامی است.');
+      return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -695,8 +700,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       stats = null;
       board = [];
       provincialBoard = [];
+      cityBoard = [];
       provincialName = null;
       provincialMessage = null;
+      cityName = null;
+      cityMessage = null;
+      locationProfile = {};
+      selectedProvince = null;
+      cityController.clear();
       appeals = [];
       exams = [];
       results = [];
@@ -1351,7 +1362,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             decoration: const InputDecoration(
                               labelText: 'استان محل سکونت',
                               helperText:
-                                  'برای حساب جدید یا تأییدنشده لازم است',
+                                  'برای ثبت رتبه‌بندی استانی و شهری لازم است',
                               prefixIcon: Icon(Icons.location_on_outlined),
                             ),
                             items: provinces
