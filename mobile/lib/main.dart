@@ -4690,6 +4690,7 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
   @override
   Widget build(BuildContext context) {
     final active = subscription['active'] == true;
+    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -4941,7 +4942,7 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
                       ),
                       const SizedBox(height: 15),
                       FilledButton.icon(
-                        onPressed: kIsWeb || busy || loading
+                        onPressed: !isAndroid || busy || loading
                             ? null
                             : () => _buy(plan),
                         icon: const Icon(Icons.shopping_bag_outlined),
@@ -4966,11 +4967,11 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
 
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: kIsWeb || busy ? null : _restore,
+          onPressed: !isAndroid || busy ? null : _restore,
           icon: const Icon(Icons.restore_rounded),
-          label: Text(kIsWeb
-              ? 'بازیابی در اپ اندروید'
-              : 'بازیابی خریدهای قبلی'),
+          label: Text(isAndroid
+              ? 'بازیابی خریدهای قبلی'
+              : 'بازیابی فقط در اپ اندروید'),
         ),
         TextButton.icon(
           onPressed: busy ? null : _load,
