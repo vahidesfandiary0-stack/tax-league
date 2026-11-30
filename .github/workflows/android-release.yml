@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - "release/googleplay-slider-*"
+      - "release/raqtiva-unified-*"
   pull_request:
     branches:
       - "release/googleplay-slider-*"
+      - "release/raqtiva-unified-*"
   workflow_dispatch:
     inputs:
       api_base_url:

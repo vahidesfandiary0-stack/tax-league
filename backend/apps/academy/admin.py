@@ -1,0 +1,72 @@
+from django.contrib import admin
+
+from .models import AcademyContent, Course, Lesson, Section
+
+
+class SectionInline(admin.TabularInline):
+    model = Section
+    extra = 0
+    show_change_link = True
+
+
+class LessonInline(admin.TabularInline):
+    model = Lesson
+    extra = 0
+    show_change_link = True
+
+
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "is_published", "position", "updated_at")
+    list_filter = ("is_published",)
+    search_fields = ("title", "description")
+    ordering = ("position",)
+    inlines = (SectionInline,)
+
+
+@admin.register(Section)
+class SectionAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "access_level", "is_published", "position")
+    list_filter = ("access_level", "is_published", "course")
+    search_fields = ("title", "description", "course__title")
+    ordering = ("course", "position")
+    inlines = (LessonInline,)
+
+
+@admin.register(Lesson)
+class LessonAdmin(admin.ModelAdmin):
+    list_display = ("title", "section", "is_published", "position", "duration_minutes")
+    list_filter = ("is_published", "section__course")
+    search_fields = ("title", "summary", "content")
+    ordering = ("section", "position")
+
+
+@admin.register(AcademyContent)
+class AcademyContentAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "is_exclusive", "is_active", "sort_order", "updated_at")
+    list_editable = ("is_exclusive", "is_active", "sort_order")
+    list_filter = ("category", "is_exclusive", "is_active")
+    search_fields = ("title", "summary", "body", "source_title")
+    ordering = ("sort_order", "-updated_at")
+    readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        ("محتوا", {"fields": ("slug", "title", "summary", "category", "body")}),
+        ("منبع و اعتبار", {"fields": ("source_title", "source_url", "legal_effective_date")}),
+        ("دسترسی و انتشار", {"fields": ("is_exclusive", "is_active", "sort_order")}),
+        ("سوابق", {"fields": ("created_at", "updated_at")}),
+    )
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser

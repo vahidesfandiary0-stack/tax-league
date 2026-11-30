@@ -20,142 +20,43 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
   Timer? _clockTimer;
   int _index = 0;
 
-  Map<String, dynamic>? get _nextExam {
-    final localNow = DateTime.now().toUtc();
-    Map<String, dynamic>? activeExam;
-    DateTime? activeEnd;
-    Map<String, dynamic>? upcomingExam;
-    DateTime? upcomingStart;
-    for (final raw in widget.exams) {
-      if (raw is! Map ||
-          raw['kind']?.toString() != 'night' ||
-          raw['counts_for_league'] != true ||
-          raw['starts_at'] == null ||
-          raw['ends_at'] == null) {
-        continue;
-      }
-      final start = DateTime.tryParse(raw['starts_at'].toString())?.toUtc();
-      final end = DateTime.tryParse(raw['ends_at'].toString())?.toUtc();
-      if (start == null || end == null || !end.isAfter(start)) continue;
-      final serverNow =
-          DateTime.tryParse(raw['server_now']?.toString() ?? '')?.toUtc();
-      final receivedAt =
-          DateTime.tryParse(raw['received_at']?.toString() ?? '')?.toUtc();
-      final now = serverNow != null && receivedAt != null
-          ? serverNow.add(localNow.difference(receivedAt))
-          : localNow;
-      if (!now.isBefore(start) && now.isBefore(end)) {
-        if (activeEnd == null || end.isBefore(activeEnd)) {
-          activeEnd = end;
-          activeExam = Map<String, dynamic>.from(raw)
-            ..['target_at'] = end.toIso8601String()
-            ..['countdown_phase'] = 'ending';
-        }
-      } else if (now.isBefore(start)) {
-        if (upcomingStart == null || start.isBefore(upcomingStart)) {
-          upcomingStart = start;
-          upcomingExam = Map<String, dynamic>.from(raw)
-            ..['target_at'] = start.toIso8601String()
-            ..['countdown_phase'] = 'starting';
-        }
-      }
-    }
-    return activeExam ?? upcomingExam;
-  }
-
-  // The founder slide is a fixed first slide. The administrator controls the
-  // order of every remaining slide; countdown data is enriched at runtime.
+  // The server is authoritative: it returns admin-managed slides in order
+  // and omits the countdown slide whenever no eligible official exam exists.
   List<dynamic> get _allSlides {
-    final exam = _nextExam;
+    final localNow = DateTime.now().toUtc();
     final slides = <Map<String, dynamic>>[];
     for (final raw in widget.slides) {
-      if (raw is Map) {
-        slides.add(Map<String, dynamic>.from(raw));
+      if (raw is! Map) continue;
+      final slide = Map<String, dynamic>.from(raw);
+      if (slide['kind']?.toString() == 'exam_countdown') {
+        final startsAt =
+            DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
+        final endsAt =
+            DateTime.tryParse(slide['exam_ends_at']?.toString() ?? '')?.toUtc();
+        final serverNow =
+            DateTime.tryParse(slide['server_now']?.toString() ?? '')?.toUtc();
+        final receivedAt =
+            DateTime.tryParse(slide['received_at']?.toString() ?? '')?.toUtc();
+        if (startsAt == null || endsAt == null || !endsAt.isAfter(startsAt)) {
+          continue;
+        }
+        final now = serverNow != null && receivedAt != null
+            ? serverNow.add(localNow.difference(receivedAt))
+            : localNow;
+        if (now.isBefore(startsAt)) {
+          slide['target_at'] = startsAt.toIso8601String();
+          slide['countdown_phase'] = 'starting';
+        } else if (now.isBefore(endsAt)) {
+          slide['target_at'] = endsAt.toIso8601String();
+          slide['countdown_phase'] = 'ending';
+        } else {
+          // Remove the countdown as soon as the scheduled official exam ends.
+          continue;
+        }
       }
+      slides.add(slide);
     }
-
-    bool hasKind(String kind) =>
-        slides.any((slide) => slide['kind']?.toString() == kind);
-
-    if (!hasKind('founder')) {
-      slides.add(<String, dynamic>{
-        'id': 'builtin-founder',
-        'kind': 'founder',
-        'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-        'body': '',
-        'duration_seconds': 5,
-        'sort_order': 0,
-      });
-    }
-    if (!hasKind('logo')) {
-      slides.add(<String, dynamic>{
-        'id': 'builtin-logo',
-        'kind': 'logo',
-        'title': '',
-        'body': 'رقابت کن، رتبه بگیر، نخبه شو!',
-        'duration_seconds': 5,
-        'sort_order': 1,
-      });
-    }
-    if (!hasKind('exam_countdown')) {
-      slides.add(<String, dynamic>{
-        'id': 'builtin-countdown',
-        'kind': 'exam_countdown',
-        'title': 'شمارش معکوس آزمون شبانه',
-        'body': '',
-        'duration_seconds': 8,
-        'sort_order': 2,
-      });
-    }
-
-    final countdown = slides.firstWhere(
-      (slide) => slide['kind']?.toString() == 'exam_countdown',
-    );
-    if ((countdown['title'] ?? '').toString().isEmpty) {
-      countdown['title'] = 'شمارش معکوس آزمون شبانه';
-    }
-    if (exam == null) {
-      for (final key in <String>[
-        'target_at',
-        'countdown_phase',
-        'server_now',
-        'received_at',
-        'exam_title',
-      ]) {
-        countdown.remove(key);
-      }
-    } else {
-      countdown.addAll(<String, dynamic>{
-        'target_at': exam['target_at'],
-        'countdown_phase': exam['countdown_phase'],
-        'server_now': exam['server_now'],
-        'received_at': exam['received_at'],
-        'exam_title': exam['title'],
-      });
-    }
-
-    // Sort all slides by the administrator's order, then pin the founder
-    // slide at index zero regardless of its configured sort_order.
-    final indexed = slides.asMap().entries.toList();
-    indexed.sort((left, right) {
-      final leftOrder = left.value['sort_order'] is num
-          ? (left.value['sort_order'] as num).toInt()
-          : 10000;
-      final rightOrder = right.value['sort_order'] is num
-          ? (right.value['sort_order'] as num).toInt()
-          : 10000;
-      final byOrder = leftOrder.compareTo(rightOrder);
-      return byOrder != 0 ? byOrder : left.key.compareTo(right.key);
-    });
-    final ordered = indexed.map((entry) => entry.value).toList();
-    final founderIndex = ordered.indexWhere(
-      (slide) => slide['kind']?.toString() == 'founder',
-    );
-    if (founderIndex > 0) {
-      final founder = ordered.removeAt(founderIndex);
-      ordered.insert(0, founder);
-    }
-    return ordered;
+    return slides;
   }
 
   int get _count => _allSlides.length;
@@ -174,10 +75,12 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     super.initState();
     _scheduleNext();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      // If the scheduled exam starts, remove its countdown slide safely and
-      // return the carousel to a valid page index.
-      if (_index >= _count) {
+      if (!mounted ||
+          !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
+        return;
+      }
+      // Recompute the start/end phase and hide an expired countdown immediately.
+      if (_index >= _count && _count > 0) {
         _index = 0;
         if (_controller.hasClients) _controller.jumpToPage(0);
         _scheduleNext();
@@ -314,18 +217,31 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                'assets/brand/founder_vahid_esfandiary.jpg',
-                width: 112,
-                height: 158,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox(
-                  width: 112,
-                  height: 158,
-                  child: Icon(Icons.person_rounded,
-                      color: Color(0xFFFFD76A), size: 58),
-                ),
-              ),
+              child: imageUrl.isNotEmpty
+                  ? Image.network(
+                      imageUrl,
+                      width: 112,
+                      height: 158,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/brand/founder_vahid_esfandiary.jpg',
+                        width: 112,
+                        height: 158,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/brand/founder_vahid_esfandiary.jpg',
+                      width: 112,
+                      height: 158,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox(
+                        width: 112,
+                        height: 158,
+                        child: Icon(Icons.person_rounded,
+                            color: Color(0xFFFFD76A), size: 58),
+                      ),
+                    ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -484,11 +400,22 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
         child: Row(
           children: [
             Expanded(
-              child: Image.asset(
-                'assets/brand/logo_full.png',
-                fit: BoxFit.contain,
-                height: 160,
-              ),
+              child: imageUrl.isNotEmpty
+                  ? Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      height: 160,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/brand/logo_full.png',
+                        fit: BoxFit.contain,
+                        height: 160,
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/brand/logo_full.png',
+                      fit: BoxFit.contain,
+                      height: 160,
+                    ),
             ),
             const SizedBox(width: 10),
             Expanded(

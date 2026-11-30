@@ -55,9 +55,9 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - private_media:/srv/media:ro
       - caddy_data:/data
       - caddy_config:/config
-      - private_media:/srv/media:ro
     networks: [private]
 volumes:
   postgres_data:

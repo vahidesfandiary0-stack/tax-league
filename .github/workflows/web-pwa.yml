@@ -50,16 +50,38 @@ jobs:
         working-directory: mobile
         run: flutter analyze --no-fatal-infos lib
 
-      - name: Validate API URL
-        if: github.event_name == 'workflow_dispatch'
+      - name: Validate API URL and production health
         env:
-          API_BASE_URL: ${{ github.event.inputs.api_base_url }}
+          API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://raqtiva.ir' }}
         run: |
           set -euo pipefail
-          case "$API_BASE_URL" in
-            https://*) ;;
-            *) echo "api_base_url must start with https://" >&2; exit 1 ;;
-          esac
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+
+          value = os.environ["API_BASE_URL"].strip().rstrip("/")
+          parsed = urlparse(value)
+          if (
+              parsed.scheme != "https"
+              or not parsed.hostname
+              or parsed.username
+              or parsed.password
+              or parsed.path != ""
+              or parsed.query
+              or parsed.fragment
+          ):
+              raise SystemExit("API_BASE_URL must be an HTTPS origin, e.g. https://raqtiva.ir")
+          print(f"Validated API origin: {parsed.scheme}://{parsed.netloc}")
+          PY
+          HEALTH_URL="${API_BASE_URL%/}/api/v1/health/"
+          RESPONSE="$(curl --fail --silent --show-error --location --retry 3 --retry-delay 2 --max-time 20 "$HEALTH_URL")"
+          printf '%s' "$RESPONSE" | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          if data.get("status") != "ok" or data.get("service") != "tax-league-api":
+              raise SystemExit("Production API health response is not the expected RAQTIVA service.")
+          print("Production API health check: OK")
+          '
 
       - name: Build production web PWA
         working-directory: mobile

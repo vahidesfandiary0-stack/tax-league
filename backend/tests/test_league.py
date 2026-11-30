@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.exams.models import Exam, ExamAttempt
+from apps.exams.services import publish_exam
 from apps.league.models import LeagueScoreAdjustment, LeagueScoreEntry, LeagueSeason, LeagueSeasonEvent
 from apps.league.services import activate_season, adjust_score, close_season, record_attempt_score
 
@@ -108,6 +109,49 @@ def test_record_attempt_score_is_idempotent_and_uses_active_season():
 def test_score_from_outside_active_season_is_not_added_to_any_season():
     user = get_user_model().objects.create_user(phone_number="09124440004")
     attempt = make_official_attempt(user)
+
+    assert record_attempt_score(attempt.pk) is None
+    assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
+
+
+@pytest.mark.django_db
+def test_paid_night_exam_never_creates_an_official_league_score_entry():
+    user = get_user_model().objects.create_user(phone_number="09124440018")
+    attempt = make_official_attempt(user)
+    Exam.objects.filter(pk=attempt.exam_id).update(price_irr=500000)
+
+    assert record_attempt_score(attempt.pk) is None
+    assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
+
+
+@pytest.mark.django_db
+def test_night_exam_with_nonzero_price_cannot_be_published():
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه غیررایگان",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        max_attempts=1,
+        starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(minutes=30),
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=500000,
+    )
+
+    with pytest.raises(ValidationError):
+        publish_exam(exam.pk)
+    with pytest.raises(ValidationError):
+        exam.full_clean()
+
+
+@pytest.mark.django_db
+def test_attempt_outside_shared_night_exam_window_never_enters_score_ledger():
+    user = get_user_model().objects.create_user(phone_number="09124440019")
+    attempt = make_official_attempt(user)
+    ExamAttempt.objects.filter(pk=attempt.pk).update(
+        started_at=attempt.exam.starts_at - timedelta(seconds=1)
+    )
 
     assert record_attempt_score(attempt.pk) is None
     assert not LeagueScoreEntry.objects.filter(attempt=attempt).exists()
@@ -431,7 +475,10 @@ def test_top_five_records_are_free_and_one_per_official_night_exam():
     user = get_user_model().objects.create_user(phone_number="09124440101")
     for score in range(10, 70, 10):
         attempt = make_official_attempt(user, score=score)
-        Exam.objects.filter(pk=attempt.exam_id).update(status=Exam.Status.PUBLISHED)
+        Exam.objects.filter(pk=attempt.exam_id).update(
+            status=Exam.Status.PUBLISHED,
+            ends_at=attempt.submitted_at,
+        )
 
     client = APIClient()
     client.force_authenticate(user=user)

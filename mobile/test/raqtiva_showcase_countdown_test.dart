@@ -3,197 +3,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/utils/showcase_slide_utils.dart';
 import 'package:tax_league/widgets/raqtiva_showcase_carousel.dart';
 
-Future<void> showCountdownSlide(WidgetTester tester) async {
-  await tester.drag(find.byType(PageView), const Offset(-500, 0));
-  await tester.pumpAndSettle();
-  await tester.drag(find.byType(PageView), const Offset(-500, 0));
-  await tester.pumpAndSettle();
+Future<void> moveToSlide(WidgetTester tester, int index) async {
+  for (var i = 0; i < index; i++) {
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+  }
+}
+
+Map<String, dynamic> countdownSlide({
+  required DateTime now,
+  required String title,
+  required String examTitle,
+  String body = '',
+  bool ending = false,
+}) {
+  return <String, dynamic>{
+    'kind': 'exam_countdown',
+    'title': title,
+    'body': body,
+    'duration_seconds': 8,
+    'target_at': now
+        .add(ending ? const Duration(minutes: 13) : const Duration(minutes: 4))
+        .toIso8601String(),
+    'countdown_phase': ending ? 'ending' : 'starting',
+    'exam_starts_at': (ending
+            ? now.subtract(const Duration(minutes: 2))
+            : now.add(const Duration(minutes: 4)))
+        .toIso8601String(),
+    'exam_ends_at': now
+        .add(ending ? const Duration(minutes: 13) : const Duration(minutes: 40))
+        .toIso8601String(),
+    'exam_title': examTitle,
+    'server_now': now.toIso8601String(),
+    'received_at': now.toIso8601String(),
+  };
 }
 
 void main() {
-  group('Showcase fallback content', () {
-    test('keeps founder first and official logo second with approved copy', () {
-      final slides = fallbackBrandSlides();
-      expect(slides, hasLength(2));
-      expect(slides[0]['kind'], 'founder');
-      expect(slides[0]['title'], 'بنیانگذار لیگ : وحید اسفندیاری نژاد');
-      expect(
-        slides[0]['body'],
-        '',
-      );
-      expect(slides[1]['kind'], 'logo');
-    });
-
-    testWidgets(
-        'shows only the approved founder identity when no biography is configured',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: RaqtivaShowcaseCarousel(slides: fallbackBrandSlides()),
-          ),
-        ),
-      );
-
-      final title = tester.widget<Text>(
-        find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'),
-      );
-      expect(title.maxLines, 1);
-      expect(title.softWrap, isFalse);
-      expect(
-          find.text('حسابرس ارشد اداره کل امورمالیاتی خوزستان'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+  test('there are no hard-coded fallback slides', () {
+    expect(fallbackBrandSlides(), isEmpty);
   });
 
-  group('Official exam countdown', () {
-    testWidgets('selects the nearest future official league exam',
-        (tester) async {
-      final now = DateTime.now();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: RaqtivaShowcaseCarousel(
-              slides: const [
-                {
-                  'kind': 'exam_countdown',
-                  'title': 'شمارش معکوس آزمون بعدی',
-                  'body': ''
-                },
-              ],
-              exams: [
-                {
-                  'title': 'آزمون تمرینی',
-                  'counts_for_league': false,
-                  'kind': 'daily',
-                  'starts_at':
-                      now.add(const Duration(seconds: 30)).toIso8601String(),
-                  'ends_at':
-                      now.add(const Duration(minutes: 10)).toIso8601String(),
-                },
-                {
-                  'title': 'آزمون رسمی لیگ',
-                  'kind': 'night',
-                  'counts_for_league': true,
-                  'starts_at':
-                      now.add(const Duration(seconds: 90)).toIso8601String(),
-                  'ends_at':
-                      now.add(const Duration(minutes: 15)).toIso8601String(),
-                },
-              ],
-            ),
-          ),
-        ),
-      );
-      await showCountdownSlide(tester);
-      expect(find.text('شمارش معکوس آزمون بعدی'), findsOneWidget);
-      expect(find.text('آزمون رسمی لیگ'), findsOneWidget);
-      expect(find.text('آزمون تمرینی'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'keeps required slides and shows a no-schedule state when no exam exists',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: RaqtivaShowcaseCarousel(
-              slides: [
-                {'kind': 'message', 'title': 'پیام مدیریت', 'body': 'متن پیام'},
-              ],
-              exams: [],
-            ),
-          ),
-        ),
-      );
-      await showCountdownSlide(tester);
-      expect(find.text('شمارش معکوس آزمون شبانه'), findsOneWidget);
-      expect(find.text('زمان آزمون رسمی بعدی هنوز در سامانه زمان‌بندی نشده است.'), findsOneWidget);
-      expect(find.text('پیام مدیریت'), findsNothing);
-      expect(find.text('ویژه اعضای لیگ'), findsOneWidget);
-      await tester.drag(find.byType(PageView), const Offset(-500, 0));
-      await tester.pumpAndSettle();
-      // The slide title and its footer label intentionally share this text.
-      expect(find.text('پیام مدیریت'), findsNWidgets(2));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('uses administrator-edited countdown title and body',
-        (tester) async {
-      final now = DateTime.now().toUtc();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: RaqtivaShowcaseCarousel(
-              slides: const [
-                {
-                  'kind': 'exam_countdown',
-                  'title': 'تا شروع رقابت رسمی',
-                  'body': 'برای آزمون آماده شوید',
-                  'duration_seconds': 11,
-                },
-              ],
-              exams: [
-                {
-                  'title': 'آزمون رسمی',
-                  'kind': 'night',
-                  'counts_for_league': true,
-                  'starts_at':
-                      now.add(const Duration(minutes: 4)).toIso8601String(),
-                  'ends_at':
-                      now.add(const Duration(minutes: 40)).toIso8601String(),
-                },
-              ],
-            ),
-          ),
-        ),
-      );
-      await showCountdownSlide(tester);
-      expect(find.text('تا شروع رقابت رسمی'), findsOneWidget);
-      expect(find.text('برای آزمون آماده شوید'), findsOneWidget);
-      expect(find.text('آزمون رسمی'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('counts down to the end of a running official night exam',
-        (tester) async {
-      final now = DateTime.now().toUtc();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: RaqtivaShowcaseCarousel(
-              slides: const [
-                {
-                  'kind': 'exam_countdown',
-                  'title': 'زمان باقی‌مانده تا پایان آزمون',
-                  'body': ''
-                },
-              ],
-              exams: [
-                {
-                  'title': 'آزمون آغازشده',
-                  'kind': 'night',
-                  'counts_for_league': true,
-                  'starts_at': now
-                      .subtract(const Duration(minutes: 2))
-                      .toIso8601String(),
-                  'ends_at':
-                      now.add(const Duration(minutes: 13)).toIso8601String(),
-                },
-              ],
-            ),
-          ),
-        ),
-      );
-      await showCountdownSlide(tester);
-      expect(find.text('زمان باقی‌مانده تا پایان آزمون'), findsOneWidget);
-      expect(find.text('آزمون آغازشده'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  });
-
-  testWidgets('renders administrator-configured slide order', (tester) async {
+  testWidgets('renders founder first and logo second as admin content',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -202,38 +54,156 @@ void main() {
               {
                 'kind': 'founder',
                 'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-                'sort_order': 2,
+                'body': 'معرفی مدیرپذیر بنیان‌گذار',
+                'sort_order': 0,
               },
               {
                 'kind': 'logo',
                 'body': 'رقابت کن، رتبه بگیر، نخبه شو!',
                 'sort_order': 1,
               },
-              {
-                'kind': 'message',
-                'title': 'اسلاید نخست مدیر',
-                'body': 'این اسلاید باید اول باشد.',
-                'sort_order': 0,
-              },
-              {
-                'kind': 'exam_countdown',
-                'title': 'شمارش معکوس',
-                'sort_order': 3,
-              },
             ],
-            exams: [],
           ),
         ),
       ),
     );
 
-    // Founder is always the first slide, even if its admin sort_order is later.
     expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
-    expect(find.text('اسلاید نخست مدیر'), findsNothing);
-    await tester.drag(find.byType(PageView), const Offset(-500, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('اسلاید نخست مدیر'), findsOneWidget);
+    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
+    await moveToSlide(tester, 1);
+    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('hides countdown entirely when server provides no active exam',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'logo', 'body': 'لوگوی لیگ'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('شمارش معکوس آزمون شبانه'), findsNothing);
+    expect(find.text('زمان آزمون رسمی بعدی هنوز در سامانه زمان‌بندی نشده است.'), findsNothing);
+    await moveToSlide(tester, 1);
+    expect(find.text('لوگوی لیگ'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('uses administrator-edited countdown title, body and exam title',
+      (tester) async {
+    final now = DateTime.now().toUtc();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'logo', 'body': 'لوگوی لیگ'},
+              countdownSlide(
+                now: now,
+                title: 'تا شروع رقابت رسمی',
+                body: 'برای آزمون آماده شوید',
+                examTitle: 'اولین آزمون رسمی',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await moveToSlide(tester, 2);
+    expect(find.text('تا شروع رقابت رسمی'), findsOneWidget);
+    expect(find.text('برای آزمون آماده شوید'), findsOneWidget);
+    expect(find.text('اولین آزمون رسمی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows remaining time for a currently running official exam',
+      (tester) async {
+    final now = DateTime.now().toUtc();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'logo', 'body': 'لوگوی لیگ'},
+              countdownSlide(
+                now: now,
+                title: 'زمان باقی‌مانده تا پایان آزمون',
+                examTitle: 'آزمون آغازشده',
+                ending: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await moveToSlide(tester, 2);
+    expect(find.text('زمان باقی‌مانده تا پایان آزمون'), findsOneWidget);
+    expect(find.text('آزمون آغازشده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hides the countdown immediately after the official exam ends',
+      (tester) async {
+    final now = DateTime.now().toUtc();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'logo', 'body': 'لوگوی لیگ'},
+              {
+                'kind': 'exam_countdown',
+                'title': 'شمارش معکوس',
+                'exam_starts_at': now.subtract(const Duration(minutes: 40)).toIso8601String(),
+                'exam_ends_at': now.subtract(const Duration(seconds: 1)).toIso8601String(),
+                'server_now': now.toIso8601String(),
+                'received_at': now.toIso8601String(),
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('شمارش معکوس'), findsNothing);
+    expect(find.text('معرفی بنیان‌گذار'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the exact order supplied by the administrator API',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': 'اسلاید اول'},
+              {'kind': 'logo', 'body': 'اسلاید دوم'},
+              {'kind': 'message', 'title': 'اسلاید سوم', 'body': 'متن سوم'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('اسلاید اول'), findsOneWidget);
+    await moveToSlide(tester, 1);
+    expect(find.text('اسلاید دوم'), findsOneWidget);
+    await moveToSlide(tester, 1);
+    expect(find.text('اسلاید سوم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

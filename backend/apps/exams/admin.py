@@ -31,6 +31,11 @@ def publish_selected_exams(modeladmin, request, queryset):
 class ExamQuestionInline(admin.TabularInline):
     model = ExamQuestion
     extra = 1
+    verbose_name = "سؤال آزمون"
+    verbose_name_plural = (
+        "سؤال‌های آزمون — در آزمون شبانه سؤال پیش‌نویس و در انتظار بررسی مجاز است؛ "
+        "سؤال ردشده ممنوع است."
+    )
 
 
 @admin.register(Exam)

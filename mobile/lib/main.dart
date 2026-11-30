@@ -70,11 +70,35 @@ class LeagueApi {
   }
 
   dynamic decode(http.Response response) {
-    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final body = utf8.decode(response.bodyBytes).trim();
+    dynamic data;
+
+    if (body.isEmpty) {
+      data = null;
+    } else {
+      try {
+        data = jsonDecode(body);
+      } on FormatException {
+        final contentType =
+            (response.headers['content-type'] ?? '').toLowerCase();
+        final lowerBody = body.toLowerCase();
+        final isHtml = contentType.contains('text/html') ||
+            lowerBody.startsWith('<!doctype html') ||
+            lowerBody.startsWith('<html');
+        final message = response.statusCode == 404
+            ? 'مسیر درخواست‌شده در نسخه فعلی سرور در دسترس نیست (۴۰۴).'
+            : isHtml
+                ? 'سرور به‌جای پاسخ JSON، صفحه HTML ارسال کرد. لطفاً بعداً دوباره تلاش کنید.'
+                : 'پاسخ سرور در قالب JSON معتبر نیست.';
+        throw ApiException(response.statusCode, message);
+      }
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       var message = 'خطای ارتباط با سرور';
-      if (data is Map && data['detail'] != null)
+      if (data is Map && data['detail'] != null) {
         message = data['detail'].toString();
+      }
       throw ApiException(response.statusCode, message);
     }
     return data;
@@ -391,6 +415,7 @@ class LeagueHomePage extends StatefulWidget {
 class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
+  final cityController = TextEditingController();
   static const List<String> provinces = [
     'آذربایجان شرقی',
     'آذربایجان غربی',
@@ -434,13 +459,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Map<String, dynamic>? stats;
   List<dynamic> board = [],
       provincialBoard = [],
+      cityBoard = [],
       appeals = [],
       exams = [],
       results = [];
+  Map<String, dynamic> locationProfile = {};
   List<dynamic> topRecords = [];
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
+  String? cityName;
+  String? cityMessage;
 
   Timer? focusPoller;
   Timer? showcasePoller;
@@ -465,6 +494,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     otpResendTimer?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -509,8 +539,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         throw const FormatException('پاسخ اسلایدر ساختار معتبری ندارد.');
       }
       // A successful server response is authoritative, including an empty list.
-      // Founder content is fetched only for the authenticated home carousel.
-      setState(() => showcaseSlides = List<dynamic>.from(data));
+      // Stamp server time receipt so countdowns stay aligned with the API clock.
+      final receivedAt = DateTime.now().toUtc().toIso8601String();
+      final slides = List<dynamic>.from(data).map((item) {
+        final slide = Map<String, dynamic>.from(item as Map);
+        slide['received_at'] = receivedAt;
+        return slide;
+      }).toList();
+      setState(() => showcaseSlides = slides);
     } catch (_) {
       // The administrator-managed API is authoritative. Never replace its
       // content with hard-coded slides; retain the last valid response instead.
@@ -578,6 +614,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         'code': code.text.trim(),
       };
       if (selectedProvince != null) payload['province'] = selectedProvince;
+      if (cityController.text.trim().isNotEmpty) {
+        payload['city'] = cityController.text.trim();
+      }
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
       otpResendTimer?.cancel();
@@ -592,6 +631,34 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     } catch (e) {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _saveProfileLocation() async {
+    if (busy) return;
+    if (selectedProvince == null || selectedProvince!.trim().isEmpty) {
+      setState(() => error = 'انتخاب استان الزامی است.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final profile = await api.requestPatch('auth/profile/location/', {
+        'province': selectedProvince,
+        'city': cityController.text.trim(),
+      });
+      if (!mounted) return;
+      setState(() => locationProfile = Map<String, dynamic>.from(profile as Map));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('درخواست محل سکونت ثبت شد؛ پس از تأیید مدیر در رتبه‌بندی منطقه‌ای قرار می‌گیرید.')),
+      );
+      await loadDashboard();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -628,8 +695,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       stats = null;
       board = [];
       provincialBoard = [];
+      cityBoard = [];
       provincialName = null;
       provincialMessage = null;
+      cityName = null;
+      cityMessage = null;
+      locationProfile = {};
+      selectedProvince = null;
+      cityController.clear();
       appeals = [];
       exams = [];
       results = [];
@@ -642,6 +715,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       selectedHomeSection = null;
       code.clear();
     });
+  }
+
+  Future<Map<String, dynamic>> _loadTopRecordsSafely() async {
+    try {
+      final response = await api.request('league/me/top-records/');
+      if (response is Map) {
+        return Map<String, dynamic>.from(response);
+      }
+    } catch (_) {
+      // Top 5 is an optional dashboard section. A missing or temporarily
+      // unavailable endpoint must not prevent the rest of the dashboard loading.
+    }
+    return <String, dynamic>{'results': <dynamic>[]};
   }
 
   Future<void> loadDashboard() async {
@@ -672,11 +758,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('league/appeals/'),
           api.request('exams/'),
           api.request('exams/results/'),
-          api.request('league/me/top-records/'),
+          _loadTopRecordsSafely(),
         ]);
+        final profile = await api.request('auth/profile/location/');
         List<dynamic> provincialRows = [];
         String? province;
         String? provinceNotice;
+        List<dynamic> cityRows = [];
+        String? city;
+        String? cityNotice;
         try {
           final provincial =
               await api.request('league/provincial-leaderboard/?limit=20');
@@ -689,8 +779,26 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         } catch (e) {
           provinceNotice = e.toString().replaceFirst('Exception: ', '');
         }
+        try {
+          final cityResponse =
+              await api.request('league/city-leaderboard/?limit=20');
+          cityRows = List<dynamic>.from(cityResponse['results'] ?? []);
+          city = cityResponse['city']?.toString();
+          if (cityResponse['verified'] != true) {
+            cityNotice = 'برای حضور در رتبه‌بندی شهر، تأیید استان و شهر لازم است.';
+          } else if (cityRows.isEmpty) {
+            cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          }
+        } catch (e) {
+          cityNotice = e.toString().replaceFirst('Exception: ', '');
+        }
         if (!mounted) return;
         setState(() {
+          locationProfile = Map<String, dynamic>.from(profile as Map);
+          selectedProvince = locationProfile['province']?.toString().isNotEmpty == true
+              ? locationProfile['province'].toString()
+              : selectedProvince;
+          cityController.text = locationProfile['city']?.toString() ?? cityController.text;
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
@@ -698,6 +806,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           provincialBoard = provincialRows;
           provincialName = province;
           provincialMessage = provinceNotice;
+          cityBoard = cityRows;
+          cityName = city;
+          cityMessage = cityNotice;
           appeals = List<dynamic>.from(data[2] as List);
           exams = _stampExams(data[3]);
           results = List<dynamic>.from(data[4] as List);
@@ -729,9 +840,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             if (accountPage > 0) {
                               accountPage = accountPage == 4 || accountPage == 5
                                   ? 0
-                                  : accountPage == 9
-                                      ? 1
-                                      : accountPage == 6 ||
+                                  : accountPage == 3
+                                      ? 2
+                                      : accountPage == 2
+                                          ? 1
+                                          : accountPage == 9 ||
+                                                  accountPage == 6 ||
                                                   accountPage == 7 ||
                                                   accountPage == 8
                                               ? 1
@@ -756,7 +870,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             ][selectedHomeSection!])
                       : accountPage == 1
                           ? 'حساب کاربری'
-                          : accountPage == 4
+                          : accountPage == 2
+                              ? 'درباره لیگ'
+                              : accountPage == 3
+                                  ? 'معرفی بنیان‌گذار'
+                                  : accountPage == 4
                                       ? 'اشتراک ویژه'
                                       : accountPage == 5
                                           ? 'آکادمی'
@@ -1239,7 +1357,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             decoration: const InputDecoration(
                               labelText: 'استان محل سکونت',
                               helperText:
-                                  'برای حساب جدید یا تأییدنشده لازم است',
+                                  'ثبت محل سکونت اختیاری است؛ برای رتبه‌بندی استانی و شهری می‌توانید آن را ثبت کنید',
                               prefixIcon: Icon(Icons.location_on_outlined),
                             ),
                             items: provinces
@@ -1253,6 +1371,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                                 : (value) => setState(
                                       () => selectedProvince = value,
                                     ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: cityController,
+                            enabled: !busy,
+                            decoration: const InputDecoration(
+                              labelText: 'شهر محل سکونت',
+                              hintText: 'نام شهر را وارد کنید',
+                              prefixIcon: Icon(Icons.location_city_outlined),
+                            ),
                           ),
                         ],
                       ),
@@ -1475,76 +1603,71 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               onTap: () => setState(() => accountPage = 9),
             ),
           ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: const Text('درباره لیگ'),
+              subtitle: const Text('معرفی مجموعه و بنیان‌گذار'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => setState(() => accountPage = 2),
+            ),
+          ),
         ],
+      );
+    }
+    if (accountPage == 2) {
+      return Column(
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_outline_rounded),
+              title: const Text('معرفی بنیان‌گذار'),
+              subtitle: const Text('آشنایی با بنیان‌گذار لیگ نخبگان مالیاتی'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => setState(() => accountPage = 3),
+            ),
+          ),
+        ],
+      );
+    }
+    if (accountPage == 3) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/brand/founder_vahid_esfandiary.jpg',
+                  width: 150,
+                  height: 170,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'وحید اسفندیاری نژاد',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'بنیانگذار لیگ نخبگان مالیاتی',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
       );
     }
     if (accountPage == 4) {
-      return _ManualSubscriptionPage(api: api);
+      return kIsWeb
+          ? _ManualSubscriptionPage(api: api)
+          : _SubscriptionStatusPage(api: api);
     }
     if (accountPage == 5) {
-      Widget academyItem(IconData icon, String title, String description) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 11),
-          child: RaqtivaFeatureCard(
-            title: title,
-            description: description,
-            icon: icon,
-            trailing: const RaqtivaGoldBadge('در حال آماده‌سازی'),
-          ),
-        );
-      }
-
-      return Column(
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Icon(Icons.school_rounded,
-                      size: 48, color: RaqtivaColors.gold),
-                  SizedBox(height: 12),
-                  Text(
-                    'آکادمی لیگ نخبگان مالیاتی',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'مسیرهای آموزشی در این بخش متمرکز می‌شوند؛ فعال‌سازی هر مسیر پس از تکمیل محتوای معتبر و آزمون فنی انجام خواهد شد.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(height: 1.8),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          academyItem(
-            Icons.library_books_rounded,
-            'بانک سؤالات تخصصی',
-            'دسته‌بندی موضوعی، سطح دشواری، منبع رسمی و تاریخ اعتبار حکم',
-          ),
-          academyItem(
-            Icons.visibility_rounded,
-            'آکادمی تله‌شناسی',
-            'تحلیل گزینه‌های انحرافی و روش حل حرفه‌ای سؤال',
-          ),
-          academyItem(
-            Icons.psychology_alt_rounded,
-            'مربی هوشمند مستند',
-            'پاسخ مبتنی بر منابع رسمی، میزان اطمینان و ارجاع موارد مبهم',
-          ),
-          academyItem(
-            Icons.analytics_rounded,
-            'آزمون تشخیصی و تطبیقی',
-            'شناخت نقاط قوت و ضعف و تعیین مسیر یادگیری',
-          ),
-          academyItem(
-            Icons.event_note_rounded,
-            'برنامه یادگیری و فلش‌کارت',
-            'مرور زمان‌بندی‌شده و پیگیری پیشرفت آموزشی',
-          ),
-        ],
-      );
+      return _AcademyPage(api: api);
     }
     if (accountPage == 10) {
       // League rank/score/count come only from the official league ledger.
@@ -1801,14 +1924,30 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(Icons.location_on_outlined,
-                    color: RaqtivaColors.gold),
-                title: const Text('استان محل سکونت'),
-                subtitle: Text(
-                  provincialName ??
-                      'وضعیت استان هنوز از سرویس لیگ دریافت نشده است.',
+              DropdownButtonFormField<String>(
+                value: selectedProvince,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'استان محل سکونت'),
+                items: provinces.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: busy ? null : (value) => setState(() => selectedProvince = value),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: cityController,
+                enabled: !busy,
+                decoration: const InputDecoration(
+                  labelText: 'شهر محل سکونت',
+                  prefixIcon: Icon(Icons.location_city_outlined),
                 ),
+              ),
+              const SizedBox(height: 10),
+              Text('وضعیت تأیید استان: ${locationProfile['province_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              Text('وضعیت تأیید شهر: ${locationProfile['city_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: busy ? null : _saveProfileLocation,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('ثبت یا اصلاح محل سکونت'),
               ),
               const Divider(),
               const ListTile(
@@ -2060,6 +2199,18 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             const SizedBox(width: 9),
             statBox('آزمون رسمی', examCount, Icons.assignment_turned_in),
           ]),
+          const SizedBox(height: 10),
+          Text(
+            locationProfile['province_verified'] == true &&
+                    locationProfile['city_verified'] == true
+                ? 'رتبه شما در شهر: ${stats?['city_rank'] ?? "—"}'
+                : 'رتبه شهری پس از تأیید استان و شهر نمایش داده می‌شود.',
+            style: const TextStyle(
+              color: Color(0xFFFFE4A8),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ]),
       )),
       Card(
@@ -2327,6 +2478,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             Text(
                 provincialMessage ?? 'اطلاعات رتبه‌بندی استانی در دسترس نیست.'),
           for (final row in provincialBoard) boardRow(row, provincial: true),
+        ]),
+      )),
+      Card(
+          child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading(
+              Icons.location_city_rounded,
+              cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های شهر $cityName',
+              subtitle: 'فقط کاربران دارای استان و شهر تأییدشده'),
+          if (cityBoard.isEmpty)
+            Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
+          for (final row in cityBoard) boardRow(row),
         ]),
       )),
       Card(
@@ -2959,8 +3123,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _restorePendingAnswers() async {
     try {
-      final saved =
-          await widget.api.readPendingAnswers(widget.attempt['id'].toString());
+      final saved = await widget.api
+          .readPendingAnswers(widget.attempt['id'].toString())
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (saved.isNotEmpty) {
         setState(() {
@@ -3003,7 +3168,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     });
     try {
       await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
+          .timeout(const Duration(seconds: 10));
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -3028,7 +3194,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (!mounted) return;
       setState(() => pendingAnswers.remove(questionId));
       await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
+          .timeout(const Duration(seconds: 10));
     } catch (e) {
       if (mounted)
         setState(() => error =
@@ -3053,8 +3220,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         );
         if (!mounted) return;
         setState(() => pendingAnswers.remove(entry.key));
-        await widget.api.writePendingAnswers(
-            widget.attempt['id'].toString(), pendingAnswers);
+        await widget.api
+            .writePendingAnswers(
+                widget.attempt['id'].toString(), pendingAnswers)
+            .timeout(const Duration(seconds: 10));
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3738,31 +3907,55 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
   }
 
   Future<void> refresh() async {
-    if (mounted)
-      setState(() {
-        loading = true;
-        error = null;
-      });
-    try {
-      final data = await Future.wait([
-        widget.api.request('payments/plans/'),
-        widget.api.request('payments/instructions/'),
-        widget.api.request('payments/orders/'),
-        widget.api.request('payments/subscription/me/'),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        plans = List<dynamic>.from(data[0] as List);
-        instructions = Map<String, dynamic>.from(data[1] as Map);
-        orders = List<dynamic>.from(data[2] as List);
-        subscription = Map<String, dynamic>.from(data[3] as Map);
-      });
-    } catch (e) {
-      if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      if (mounted) setState(() => loading = false);
+    if (!mounted) return;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+
+    Future<dynamic> safeRequest(String path) async {
+      try {
+        return await widget.api
+            .request(path)
+            .timeout(const Duration(seconds: 15));
+      } catch (e) {
+        return e;
+      }
     }
+
+    final data = await Future.wait<dynamic>([
+      safeRequest('payments/plans/'),
+      safeRequest('payments/instructions/'),
+      safeRequest('payments/orders/'),
+      safeRequest('payments/subscription/me/'),
+    ]);
+    if (!mounted) return;
+
+    final errors = <String>[];
+    setState(() {
+      if (data[0] is List) {
+        plans = List<dynamic>.from(data[0] as List);
+      } else {
+        errors.add('دریافت طرح‌های اشتراک ناموفق بود: ${data[0]}');
+      }
+      if (data[1] is Map) {
+        instructions = Map<String, dynamic>.from(data[1] as Map);
+      } else {
+        errors.add('دریافت راهنمای پرداخت ناموفق بود: ${data[1]}');
+      }
+      if (data[2] is List) {
+        orders = List<dynamic>.from(data[2] as List);
+      } else {
+        errors.add('دریافت سفارش‌ها ناموفق بود: ${data[2]}');
+      }
+      if (data[3] is Map) {
+        subscription = Map<String, dynamic>.from(data[3] as Map);
+      } else {
+        errors.add('دریافت وضعیت اشتراک ناموفق بود: ${data[3]}');
+      }
+      error = errors.isEmpty ? null : errors.join('\n');
+      loading = false;
+    });
   }
 
   Future<void> createOrder(Map<String, dynamic> plan) async {
@@ -4056,6 +4249,411 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
               'توجه: اشتراک فقط پس از بررسی و تأیید رسید توسط مدیریت فعال می‌شود. ارسال رسید به‌تنهایی به معنی تأیید پرداخت نیست.',
               style:
                   TextStyle(color: Colors.white60, height: 1.8, fontSize: 12)),
+        ),
+      ],
+    );
+  }
+}
+
+
+class _AcademyPage extends StatefulWidget {
+  const _AcademyPage({required this.api});
+
+  final LeagueApi api;
+
+  @override
+  State<_AcademyPage> createState() => _AcademyPageState();
+}
+
+class _AcademyPageState extends State<_AcademyPage> {
+  bool _loading = true;
+  bool _hasActiveSubscription = false;
+  String? _error;
+  List<Map<String, dynamic>> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final response = await widget.api
+          .request('academy/content/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map || response['results'] is! List) {
+        throw Exception('پاسخ فهرست آکادمی از سرور معتبر نیست.');
+      }
+      final items = (response['results'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _hasActiveSubscription = response['has_active_subscription'] == true;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  String _categoryLabel(String? value) {
+    switch (value) {
+      case 'foundations':
+        return 'مبانی تخصصی';
+      case 'trapology':
+        return 'تله‌شناسی';
+      case 'case_study':
+        return 'تحلیل پرونده';
+      case 'checklist':
+        return 'چک‌لیست و مرور';
+      default:
+        return 'آموزشی';
+    }
+  }
+
+  Future<void> _openContent(Map<String, dynamic> item) async {
+    final slug = item['slug']?.toString() ?? '';
+    if (slug.isEmpty) return;
+    if (item['is_locked'] == true) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('محتوای اختصاصی آکادمی'),
+          content: const Text(
+            'برای مشاهده متن کامل و منابع این محتوا، اشتراک فعال لازم است.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('فعلاً نه'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(
+                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                      ),
+                      body: kIsWeb
+                          ? _ManualSubscriptionPage(api: widget.api)
+                          : _SubscriptionStatusPage(api: widget.api),
+                    ),
+                  ),
+                );
+              },
+              child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'وضعیت اشتراک'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    try {
+      final response = await widget.api
+          .request('academy/content/${Uri.encodeComponent(slug)}/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map) {
+        throw Exception('محتوای دریافتی از سرور معتبر نیست.');
+      }
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _AcademyDetailPage(
+            content: Map<String, dynamic>.from(response),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 18),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                children: [
+                  const Icon(Icons.school_rounded,
+                      size: 44, color: RaqtivaColors.gold),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'آکادمی لیگ نخبگان مالیاتی',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    _hasActiveSubscription
+                        ? 'اشتراک فعال است؛ محتوای اختصاصی قابل مشاهده خواهد بود.'
+                        : 'پیش‌نمایش سرفصل‌ها رایگان است؛ محتوای اختصاصی با اشتراک فعال باز می‌شود.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_loading && _items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          if (_error != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    Text(_error!, textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: _load,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('تلاش دوباره'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (!_loading && _error == null && _items.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text(
+                  'هنوز محتوای آموزشی تأییدشده‌ای منتشر نشده است. پس از ثبت منبع و بازبینی، مطالب از همین بخش در دسترس قرار می‌گیرند.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.8),
+                ),
+              ),
+            ),
+          for (final item in _items)
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  item['is_locked'] == true
+                      ? Icons.lock_outline_rounded
+                      : Icons.menu_book_rounded,
+                  color: RaqtivaColors.gold,
+                ),
+                title: Text(
+                  item['title']?.toString() ?? 'محتوای آموزشی',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(
+                    '${_categoryLabel(item['category']?.toString())} · '
+                    '${item['summary']?.toString() ?? ''}',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                trailing: item['is_locked'] == true
+                    ? const RaqtivaGoldBadge('اختصاصی')
+                    : const Icon(Icons.chevron_left),
+                onTap: () => _openContent(item),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AcademyDetailPage extends StatelessWidget {
+  const _AcademyDetailPage({required this.content});
+
+  final Map<String, dynamic> content;
+
+  @override
+  Widget build(BuildContext context) {
+    final sourceTitle = content['source_title']?.toString() ?? '';
+    final sourceUrl = content['source_url']?.toString() ?? '';
+    final effectiveDate = content['legal_effective_date']?.toString() ?? '';
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(content['title']?.toString() ?? 'آکادمی'),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Text(
+              content['summary']?.toString() ?? '',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.8,
+              ),
+            ),
+            const Divider(height: 28),
+            SelectableText(
+              content['body']?.toString() ?? '',
+              style: const TextStyle(height: 2, fontSize: 14),
+            ),
+            if (sourceTitle.isNotEmpty || sourceUrl.isNotEmpty) ...[
+              const Divider(height: 28),
+              const Text(
+                'منبع و اعتبار',
+                style: TextStyle(fontWeight: FontWeight.w900),
+              ),
+              if (sourceTitle.isNotEmpty) Text(sourceTitle),
+              if (sourceUrl.isNotEmpty) SelectableText(sourceUrl),
+              if (effectiveDate.isNotEmpty)
+                Text('تاریخ اعتبار: $effectiveDate'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _SubscriptionStatusPage extends StatefulWidget {
+  const _SubscriptionStatusPage({required this.api});
+
+  final LeagueApi api;
+
+  @override
+  State<_SubscriptionStatusPage> createState() =>
+      _SubscriptionStatusPageState();
+}
+
+class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
+  bool _loading = true;
+  String? _error;
+  Map<String, dynamic> _subscription = const {'active': false};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.api
+          .request('payments/subscription/me/')
+          .timeout(const Duration(seconds: 15));
+      if (result is! Map) {
+        throw Exception('پاسخ وضعیت اشتراک از سرور معتبر نیست.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _subscription = Map<String, dynamic>.from(result);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _subscription['active'] == true;
+    final rawPlan = _subscription['plan'];
+    final planTitle = rawPlan is Map
+        ? rawPlan['title']?.toString()
+        : rawPlan?.toString();
+    final endsAt = _subscription['ends_at']?.toString();
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 18),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                Icon(
+                  active ? Icons.verified_rounded : Icons.workspace_premium_outlined,
+                  size: 44,
+                  color: RaqtivaColors.gold,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  active ? 'اشتراک شما فعال است' : 'وضعیت اشتراک',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: CircularProgressIndicator(),
+                  )
+                else if (_error != null)
+                  Text(_error!, textAlign: TextAlign.center)
+                else ...[
+                  Text(
+                    active
+                        ? 'دسترسی محتوای اختصاصی برای این حساب فعال است.'
+                        : 'در حال حاضر اشتراک فعالی برای این حساب ثبت نشده است.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                  if (active && planTitle != null && planTitle.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text('طرح: $planTitle'),
+                    ),
+                  if (active && endsAt != null && endsAt.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Text('اعتبار تا: $endsAt'),
+                    ),
+                ],
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: _loading ? null : _load,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('به‌روزرسانی وضعیت'),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -35,7 +36,7 @@ def validate_showcase_image_size(image):
 
 class ShowcaseSlide(models.Model):
     class Kind(models.TextChoices):
-        FOUNDER = "founder", "بنیان‌گذار"
+        FOUNDER = "founder", "معرفی بنیان‌گذار"
         LOGO = "logo", "لوگوی لیگ"
         MESSAGE = "message", "پیام مدیریتی"
         ADVERTISEMENT = "advertisement", "تبلیغات"
@@ -46,6 +47,10 @@ class ShowcaseSlide(models.Model):
     body = models.TextField(max_length=1200, blank=True)
     image = models.ImageField(
         upload_to="showcase/",
+        storage=FileSystemStorage(
+            file_permissions_mode=0o644,
+            directory_permissions_mode=0o755,
+        ),
         blank=True,
         validators=[
             FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
@@ -53,7 +58,7 @@ class ShowcaseSlide(models.Model):
         ],
     )
     image_url = models.URLField(max_length=1000, blank=True)
-    sort_order = models.PositiveSmallIntegerField(default=0)
+    sort_order = models.PositiveSmallIntegerField(default=3)
     duration_seconds = models.PositiveSmallIntegerField(
         default=5, validators=[MinValueValidator(3), MaxValueValidator(15)]
     )

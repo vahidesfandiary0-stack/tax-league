@@ -17,7 +17,17 @@ def record_attempt_score(attempt_id):
         raise ValidationError("فقط آزمون تحویل‌شده یا منقضی‌شده امتیاز می‌گیرد.")
     if attempt.score is None or attempt.submitted_at is None:
         raise ValidationError("نتیجه آزمون هنوز قطعی نشده است.")
-    if not attempt.exam.counts_for_league or attempt.exam.kind != Exam.Kind.NIGHT:
+    if (
+        not attempt.exam.counts_for_league
+        or attempt.exam.kind != Exam.Kind.NIGHT
+        or attempt.exam.requires_purchase
+        or attempt.exam.price_irr != 0
+        or attempt.exam.starts_at is None
+        or attempt.exam.ends_at is None
+        or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
+        or attempt.submitted_at < attempt.started_at
+        or attempt.submitted_at > attempt.exam.ends_at
+    ):
         return None
 
     existing = LeagueScoreEntry.objects.filter(attempt=attempt).first()
@@ -85,7 +95,7 @@ def close_season(season_id, actor, note=""):
     season.refresh_from_db()
     return season
 
-def league_rows_for_season(season_id, province=None):
+def league_rows_for_season(season_id, province=None, city=None):
     """Build the official standings from the best adjusted NIGHT attempt per user and exam."""
     from django.db.models import Count, IntegerField, OuterRef, Subquery, Sum, Value, Window
     from django.db.models.functions import Coalesce, RowNumber
@@ -97,9 +107,20 @@ def league_rows_for_season(season_id, province=None):
         season=season,
         attempt__exam__kind=Exam.Kind.NIGHT,
         attempt__exam__counts_for_league=True,
+        attempt__exam__requires_purchase=False,
+        attempt__exam__price_irr=0,
     )
     if province is not None:
         entries = entries.filter(user__province=province, user__province_verified=True)
+    if city is not None:
+        if province is None:
+            raise ValueError("رتبه‌بندی شهر باید همراه استان مشخص شود.")
+        entries = entries.filter(
+            user__city=city,
+            user__city_verified=True,
+            user__province=province,
+            user__province_verified=True,
+        )
 
     adjustment_totals = LeagueScoreAdjustment.objects.filter(
         entry_id=OuterRef("pk")
@@ -140,8 +161,8 @@ def league_rows_for_season(season_id, province=None):
     return season, list(rows)
 
 
-def leaderboard_for_season(season_id, limit=100, province=None):
-    season, rows = league_rows_for_season(season_id, province=province)
+def leaderboard_for_season(season_id, limit=100, province=None, city=None):
+    season, rows = league_rows_for_season(season_id, province=province, city=city)
     return season, rows[:limit]
 
 
@@ -235,6 +256,12 @@ def top_records_for_user(user, limit=5):
         exam__kind=Exam.Kind.NIGHT,
         exam__counts_for_league=True,
         exam__requires_purchase=False,
+        exam__price_irr=0,
+        exam__starts_at__isnull=False,
+        exam__ends_at__lte=timezone.now(),
+        started_at__gte=F("exam__starts_at"),
+        started_at__lt=F("exam__ends_at"),
+        submitted_at__lte=F("exam__ends_at"),
         exam__status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
         status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
         score__isnull=False,
