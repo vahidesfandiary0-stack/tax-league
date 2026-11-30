@@ -4946,9 +4946,9 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
                             ? null
                             : () => _buy(plan),
                         icon: const Icon(Icons.shopping_bag_outlined),
-                        label: Text(kIsWeb
-                            ? 'خرید در اپ اندروید'
-                            : 'خرید از کافه‌بازار'),
+                        label: Text(isAndroid
+                            ? 'خرید از کافه‌بازار'
+                            : 'خرید فقط در اپ اندروید'),
                       ),
                     ],
                   ),
