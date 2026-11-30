@@ -253,7 +253,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Text(
-                      title.isEmpty ? 'بنیانگذار لیگ : وحید اسفندیاری نژاد' : title,
+                      title.isEmpty ? 'بنیانگذار : وحید اسفندیاری نژاد' : title,
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.right,
