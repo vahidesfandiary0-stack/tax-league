@@ -96,7 +96,7 @@ class ProfileLocationView(APIView):
         update_user_location(
             request.user,
             province=serializer.validated_data["province"],
-            city=serializer.validated_data.get("city", ""),
+            city=serializer.validated_data.get("city"),
         )
         return self.get(request)
 
