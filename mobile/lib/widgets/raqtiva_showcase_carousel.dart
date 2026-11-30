@@ -75,12 +75,16 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     super.initState();
     _scheduleNext();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted ||
-          !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
-        return;
-      }
-      // Recompute the start/end phase and hide an expired countdown immediately.
-      if (_index >= _count && _count > 0) {
+      final hasServerCountdown = widget.slides.any(
+        (slide) => slide is Map && slide['kind'] == 'exam_countdown',
+      );
+      if (!mounted || !hasServerCountdown) return;
+
+      // Re-evaluate the server-timed window every second. Keep ticking even
+      // after _allSlides filters an expired countdown so the widget rebuilds
+      // immediately and removes that slide from the visible carousel.
+      final currentCount = _count;
+      if (_index >= currentCount && currentCount > 0) {
         _index = 0;
         if (_controller.hasClients) _controller.jumpToPage(0);
         _scheduleNext();
@@ -329,11 +333,9 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
                 Icon(Icons.timer_rounded, color: Color(0xFFFFD76A), size: 27),
                 SizedBox(width: 9),
                 Text(
-                    (title.isNotEmpty
-                        ? title
-                        : (isEnding
-                            ? 'زمان باقی‌مانده تا پایان آزمون'
-                            : 'شمارش معکوس آزمون بعدی')),
+                    (isEnding
+                        ? 'زمان باقی‌مانده تا پایان آزمون'
+                        : (title.isNotEmpty ? title : 'شمارش معکوس آزمون بعدی')),
                     style: TextStyle(
                       color: Color(0xFFFFE4A8),
                       fontSize: 16,
