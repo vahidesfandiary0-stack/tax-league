@@ -139,6 +139,13 @@ class CityLeaderboardView(APIView):
                 "results": [],
             })
 
+        try:
+            limit = int(request.query_params.get("limit", 100))
+        except (TypeError, ValueError):
+            return Response({"detail": "پارامتر limit باید عدد صحیح باشد."}, status=400)
+        if not 1 <= limit <= 500:
+            return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
+
         season = requested_season(request)
         if not season:
             return Response({
@@ -150,13 +157,6 @@ class CityLeaderboardView(APIView):
                 "verified": True,
                 "results": [],
             })
-
-        try:
-            limit = int(request.query_params.get("limit", 100))
-        except (TypeError, ValueError):
-            return Response({"detail": "پارامتر limit باید عدد صحیح باشد."}, status=400)
-        if not 1 <= limit <= 500:
-            return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
 
         _, rows = leaderboard_for_season(
             season.pk, limit=limit, province=province, city=city
@@ -187,7 +187,8 @@ class MyLeagueStatsView(APIView):
         season = requested_season(request)
         if not season:
             return Response({
-                "season": None, "rank": None, "total_score": 0, "exams_count": 0
+                "season": None, "rank": None, "city_rank": None,
+                "total_score": 0, "exams_count": 0
             })
         _, rows = league_rows_for_season(season.pk)
         rank = None
