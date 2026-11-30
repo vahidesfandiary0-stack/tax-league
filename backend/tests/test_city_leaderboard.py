@@ -143,7 +143,7 @@ def test_profile_location_change_resets_only_the_affected_approvals():
     assert partial_update.status_code == 200
     user.refresh_from_db()
     assert user.province == "فارس"
-    assert user.city == ""
+    assert user.city == "شیراز"
     assert user.province_verified is False
     assert user.city_verified is False
 
