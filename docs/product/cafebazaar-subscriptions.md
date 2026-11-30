@@ -48,4 +48,4 @@ The API reads the active plan and price from the existing `SubscriptionPlan` row
 - Test purchase, interrupted verification retry, restore, renewal, linked-token replacement, and expired/refunded states using a CafeBazaar test account.
 - Do not publish a new Android release until the official signed build and real device purchase tests pass.
 
-The restore endpoint intentionally does not transfer a token that has never been linked to the requesting RAQTIVA account. A separate account-recovery policy would be required before enabling first-time token claiming.
+The restore endpoint can recover a token missing from local secure storage only when CafeBazaar's server-verified developer payload points to an existing CafeBazaar order owned by the requesting RAQTIVA account. It never allows a user to claim an order created for another account or a token with no matching server-side order.
