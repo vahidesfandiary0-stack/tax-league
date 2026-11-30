@@ -129,3 +129,28 @@ def test_profile_location_change_resets_only_the_affected_approvals():
     assert user.city == "شیراز"
     assert user.province_verified is False
     assert user.city_verified is False
+
+
+from unittest.mock import patch
+
+
+@pytest.mark.django_db
+def test_otp_signup_saves_location_without_auto_approval():
+    client = APIClient()
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {
+                "phone_number": "09120000991",
+                "code": "123456",
+                "province": "خوزستان",
+                "city": "اهواز",
+            },
+            format="json",
+        )
+    assert response.status_code == 200
+    user = get_user_model().objects.get(phone_number="09120000991")
+    assert user.province == "خوزستان"
+    assert user.city == "اهواز"
+    assert user.province_verified is False
+    assert user.city_verified is False
