@@ -1,4 +1,5 @@
 import hashlib
+import uuid
 
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
@@ -36,7 +37,7 @@ def _token_digest(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def _verify_and_activate(order, user, product_id, purchase_token):
+def _verify_and_activate(order, user, product_id, purchase_token, verified=None):
     if not isinstance(purchase_token, str) or not purchase_token.strip() or len(purchase_token) > 4096:
         raise ValidationError({"purchase_token": "توکن خرید معتبر نیست."})
     if (
@@ -50,12 +51,13 @@ def _verify_and_activate(order, user, product_id, purchase_token):
     if product_id != expected_product:
         raise ValidationError({"product_id": "شناسه محصول با طرح سفارش مطابقت ندارد."})
 
-    try:
-        verified = verify_bazaar_subscription(product_id, purchase_token)
-    except BazaarConfigurationError as exc:
-        raise BazaarServiceUnavailable(str(exc)) from exc
-    except BazaarVerificationError as exc:
-        raise ValidationError({"detail": str(exc)}) from exc
+    if verified is None:
+        try:
+            verified = verify_bazaar_subscription(product_id, purchase_token)
+        except BazaarConfigurationError as exc:
+            raise BazaarServiceUnavailable(str(exc)) from exc
+        except BazaarVerificationError as exc:
+            raise ValidationError({"detail": str(exc)}) from exc
 
     expected_payload = f"raqtiva:{order.pk}"
     if verified.get("developer_payload") != expected_payload:
@@ -259,10 +261,40 @@ class BazaarRestoreView(APIView):
             )
             .first()
         )
-        if purchase is None:
-            raise NotFound("خرید قبلی متصل به این حساب پیدا نشد.")
+        verified = None
+        if purchase is not None:
+            order = purchase.order
+        else:
+            # Recover a purchase whose local pending token was lost after checkout:
+            # the signed-in account must own the original server-created order UUID
+            # embedded in CafeBazaar's server-verified developerPayload.
+            try:
+                verified = verify_bazaar_subscription(product_id, token)
+            except BazaarConfigurationError as exc:
+                raise BazaarServiceUnavailable(str(exc)) from exc
+            except BazaarVerificationError as exc:
+                raise ValidationError({"detail": str(exc)}) from exc
+
+            payload = verified.get("developer_payload", "")
+            prefix = "raqtiva:"
+            if not isinstance(payload, str) or not payload.startswith(prefix):
+                raise NotFound("خرید به سفارش معتبر لیگ متصل نیست.")
+            try:
+                order_id = uuid.UUID(payload[len(prefix):])
+            except (ValueError, AttributeError) as exc:
+                raise NotFound("شناسه سفارش خرید معتبر نیست.") from exc
+            period = next(key for key, value in PRODUCT_IDS.items() if value == product_id)
+            order = get_object_or_404(
+                PaymentOrder.objects.select_related("plan"),
+                pk=order_id,
+                user=request.user,
+                product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+                payment_provider=PaymentOrder.PaymentProvider.CAFEBAZAAR,
+                plan__period=period,
+            )
+
         subscription = _verify_and_activate(
-            purchase.order, request.user, product_id, token
+            order, request.user, product_id, token, verified=verified
         )
         return Response({
             "restored": True,
