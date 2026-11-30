@@ -11,6 +11,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="paymentorder",
             name="payment_provider",
-            field=models.CharField(choices=[("manual", "دستی"), ("cafebazaar", "کافه‌بازار")], default="manual", max_length=16),
+            field=models.CharField(choices=[("manual", "پرداخت دستی"), ("cafebazaar", "کافه‌بازار")], default="manual", max_length=16),
         ),
     ]
