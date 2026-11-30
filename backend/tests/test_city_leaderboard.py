@@ -243,3 +243,27 @@ def test_my_league_stats_exposes_city_rank_only_after_verification():
     second.save(update_fields=["city_verified"])
     response = client.get("/api/v1/league/me/")
     assert response.data["city_rank"] is None
+
+
+@pytest.mark.django_db
+def test_admin_records_audit_for_legacy_verified_province_without_history():
+    user_model = get_user_model()
+    manager = user_model.objects.create_superuser(
+        phone_number="09120000117", password="test-password"
+    )
+    user = make_city_user(
+        "09120000118", province_verified=True, city_verified=False
+    )
+    assert user.province_verified_at is None
+    request = RequestFactory().post("/admin/accounts/user/")
+    request.user = manager
+    request.session = {}
+    request._messages = FallbackStorage(request)
+
+    UserAdmin(user_model, AdminSite()).save_model(
+        request, user, None, True
+    )
+    user.refresh_from_db()
+
+    assert user.province_verified_at is not None
+    assert user.province_verified_by_id == manager.pk
