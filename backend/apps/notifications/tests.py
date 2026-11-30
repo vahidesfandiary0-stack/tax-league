@@ -252,6 +252,16 @@ class ShowcaseSlideApiTests(APITestCase):
             price_irr=0,
         )
         Exam.objects.create(
+            title="آزمون پایان‌یافته",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now - timedelta(hours=2),
+            ends_at=now - timedelta(hours=1),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        Exam.objects.create(
             title="آزمون با بازه نامعتبر",
             kind=Exam.Kind.NIGHT,
             starts_at=now + timedelta(hours=2),
