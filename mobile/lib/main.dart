@@ -499,6 +499,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     otpResendTimer?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
