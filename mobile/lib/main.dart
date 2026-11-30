@@ -4946,7 +4946,7 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
                       ),
                       const SizedBox(height: 15),
                       FilledButton.icon(
-                        onPressed: !isAndroid || busy || loading
+                        onPressed: !isAndroid || busy || loading || hasPendingPurchase
                             ? null
                             : () => _buy(plan),
                         icon: const Icon(Icons.shopping_bag_outlined),
