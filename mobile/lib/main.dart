@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'ui/raqtiva_design.dart';
 import 'widgets/raqtiva_showcase_carousel.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_poolakey/flutter_poolakey.dart'
+    if (dart.library.html) 'bazaar_poolakey_stub.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -42,6 +44,37 @@ class LeagueApi {
   Future<void> saveToken(String value) =>
       storage.write(key: 'api_token', value: value);
   Future<void> clearToken() => storage.delete(key: 'api_token');
+
+  static const _pendingBazaarKey = 'pending_bazaar_purchase';
+
+  Future<void> savePendingBazaarPurchase(Map<String, dynamic> purchase) async {
+    await storage.write(key: _pendingBazaarKey, value: jsonEncode(purchase));
+  }
+
+  Future<Map<String, dynamic>?> readPendingBazaarPurchase() async {
+    final raw = await storage.read(key: _pendingBazaarKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final data = jsonDecode(raw);
+      if (data is! Map) return null;
+      final result = Map<String, dynamic>.from(data);
+      if (result['order_id'] == null ||
+          result['product_id'] is! String ||
+          (result['product_id'] as String).isEmpty ||
+          result['purchase_token'] is! String ||
+          (result['purchase_token'] as String).isEmpty) {
+        return null;
+      }
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearPendingBazaarPurchase() async {
+    await storage.delete(key: _pendingBazaarKey);
+  }
+
 
   static String encodePendingAnswers(Map<int, int> answers) => jsonEncode(
         answers.map((questionId, optionId) =>
@@ -1586,7 +1619,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     if (accountPage == 4) {
       return kIsWeb
           ? _ManualSubscriptionPage(api: api)
-          : _SubscriptionStatusPage(api: api);
+          : BazaarSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -4228,16 +4261,16 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: const Text('طرح‌های اشتراک'),
                       ),
                       body: kIsWeb
                           ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                          : BazaarSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
               },
-              child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'وضعیت اشتراک'),
+              child: const Text('مشاهده طرح‌ها'),
             ),
           ],
         ),
@@ -4419,6 +4452,545 @@ class _AcademyDetailPage extends StatelessWidget {
   }
 }
 
+
+class BazaarSubscriptionPage extends StatefulWidget {
+  const BazaarSubscriptionPage({super.key, required this.api});
+  final LeagueApi api;
+
+  @override
+  State<BazaarSubscriptionPage> createState() => _BazaarSubscriptionPageState();
+}
+
+class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
+  static const Map<String, String> products = {
+    'monthly': 'raqtiva_monthly',
+    'quarterly': 'raqtiva_quarterly',
+    'annual': 'raqtiva_annual',
+  };
+
+  List<dynamic> plans = [];
+  Map<String, dynamic> subscription = {'active': false};
+  bool loading = true;
+  bool busy = false;
+  String? message;
+  bool connected = false;
+  bool hasPendingPurchase = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    if (connected && !kIsWeb) {
+      unawaited(FlutterPoolakey.disconnect());
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (mounted) setState(() { loading = true; message = null; });
+    try {
+      final values = await Future.wait([
+        widget.api.request('payments/plans/'),
+        widget.api.request('payments/subscription/me/'),
+      ]);
+      var pendingFound = false;
+      try {
+        pendingFound = await widget.api.readPendingBazaarPurchase() != null;
+      } catch (_) {}
+
+      final planData = values[0];
+      final loadedPlans = planData is List
+          ? List<dynamic>.from(planData)
+          : List<dynamic>.from((planData as Map)['results'] ?? []);
+      if (!mounted) return;
+      setState(() {
+        plans = loadedPlans;
+        subscription = Map<String, dynamic>.from(values[1] as Map);
+        hasPendingPurchase = pendingFound;
+      });
+    } catch (e) {
+      if (mounted) setState(() => message = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _connect() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      throw Exception('خرید اشتراک بازار فقط در نسخه اندروید قابل انجام است.');
+    }
+    if (connected) return;
+
+    final result = Completer<void>();
+    try {
+      final connectionCall = FlutterPoolakey.connect(
+        null,
+        onSucceed: () {
+          connected = true;
+          if (!result.isCompleted) result.complete();
+        },
+        onFailed: () {
+          connected = false;
+          if (!result.isCompleted) {
+            result.completeError(Exception('اتصال به سرویس پرداخت بازار ناموفق بود.'));
+          }
+        },
+        onDisconnected: () {
+          connected = false;
+          if (!result.isCompleted) {
+            result.completeError(Exception('ارتباط با سرویس پرداخت بازار قطع شد.'));
+          }
+        },
+      );
+      await Future.wait<void>([connectionCall, result.future])
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      connected = false;
+      rethrow;
+    }
+  }
+
+  Future<void> _verifyPendingPurchase(Map<String, dynamic> pending) async {
+    await widget.api.requestPost(
+      'payments/bazaar/orders/${pending['order_id']}/verify/',
+      {
+        'product_id': pending['product_id'],
+        'purchase_token': pending['purchase_token'],
+      },
+    );
+    await widget.api.clearPendingBazaarPurchase();
+    if (mounted) setState(() => hasPendingPurchase = false);
+  }
+
+  Future<void> _retryPendingPurchase() async {
+    if (busy) return;
+    setState(() { busy = true; message = null; });
+    try {
+      final pending = await widget.api.readPendingBazaarPurchase();
+      if (pending == null) {
+        throw Exception('خرید تأییدنشده‌ای برای تلاش مجدد پیدا نشد.');
+      }
+      await _verifyPendingPurchase(pending);
+      await _load();
+      if (mounted) {
+        setState(() => message = 'خرید با موفقیت تأیید و اشتراک فعال شد.');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => message =
+          'تأیید خرید هنوز انجام نشده است؛ دوباره تلاش کنید. ${e.toString().replaceFirst('Exception: ', '')}');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _buy(Map<String, dynamic> plan) async {
+    if (kIsWeb) {
+      if (mounted) {
+        setState(() => message =
+            'خرید مستقیم از کافه‌بازار در نسخه وب فعال نیست؛ از اپ اندروید استفاده کنید.');
+      }
+      return;
+    }
+    if (busy) return;
+    final sku = products[plan['period']?.toString()];
+    if (sku == null) {
+      setState(() => message = 'شناسه محصول این طرح معتبر نیست.');
+      return;
+    }
+    setState(() { busy = true; message = null; });
+    try {
+      final order = await widget.api.requestPost(
+        'payments/bazaar/orders/',
+        {'product_id': sku},
+      );
+      await _connect();
+      final orderId = order['id'].toString();
+      final purchase = await FlutterPoolakey.subscribe(
+        sku,
+        payload: 'raqtiva:$orderId',
+      );
+      if (purchase.purchaseState != PurchaseState.PURCHASED) {
+        throw Exception('وضعیت خرید تأییدشده نیست؛ اشتراک فعال نشد.');
+      }
+      final pending = <String, dynamic>{
+        'order_id': order['id'].toString(),
+        'product_id': sku,
+        'purchase_token': purchase.purchaseToken,
+      };
+      await widget.api.savePendingBazaarPurchase(pending);
+      if (mounted) setState(() => hasPendingPurchase = true);
+
+      await _verifyPendingPurchase(pending);
+      await _load();
+      if (mounted) {
+        setState(() => message = 'خرید توسط سرور تأیید شد و اشتراک ثبت گردید.');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => message =
+          'خرید هنوز در حساب فعال نشده است. اگر مبلغ کسر شده، از «بازیابی خرید» استفاده کنید. ${e.toString().replaceFirst('Exception: ', '')}');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    if (busy) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      setState(() => message = 'بازیابی خرید بازار فقط در نسخه اندروید قابل انجام است.');
+      return;
+    }
+    setState(() { busy = true; message = null; });
+    try {
+      await _connect();
+      final purchases = await FlutterPoolakey.getAllSubscribedProducts();
+      var restored = false;
+      for (final purchase in purchases) {
+        if (purchase.purchaseState != PurchaseState.PURCHASED ||
+            !products.values.contains(purchase.productId)) {
+          continue;
+        }
+        try {
+          await widget.api.requestPost('payments/bazaar/restore/', {
+            'product_id': purchase.productId,
+            'purchase_token': purchase.purchaseToken,
+          });
+          restored = true;
+        } on ApiException catch (e) {
+          if (e.statusCode != 404) rethrow;
+          // A purchase not previously linked to this account is not transferable.
+        }
+      }
+      if (mounted) {
+        setState(() => message = restored
+            ? 'خرید قبلی برای همین حساب بازیابی شد.'
+            : 'خرید قابل بازیابی برای این حساب پیدا نشد.');
+        await _load();
+      }
+    } catch (e) {
+      if (mounted) setState(() => message =
+        'بازیابی انجام نشد: ${e.toString().replaceFirst('Exception: ', '')}');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  String _price(dynamic value) {
+    final number = int.tryParse(value.toString());
+    if (number == null) return '—';
+    return number.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = subscription['active'] == true;
+    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: active
+                  ? const [Color(0xFF174D43), Color(0xFF102D2A)]
+                  : const [Color(0xFF202D49), Color(0xFF111B30)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: active
+                  ? const Color(0xFF58B99A)
+                  : const Color(0xFFC6A96A),
+              width: 1.1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.22),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.09),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Icon(
+                      active ? Icons.workspace_premium : Icons.lock_open_rounded,
+                      color: const Color(0xFFE4C98F),
+                      size: 27,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'عضویت لیگ نخبگان',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          active ? 'وضعیت حساب: اشتراک فعال' : 'امکانات ویژه را فعال کنید',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    active ? Icons.verified_rounded : Icons.stars_rounded,
+                    color: active ? const Color(0xFF72D6B4) : const Color(0xFFE4C98F),
+                    size: 27,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                active
+                    ? 'اشتراک فعال: ${subscription['plan'] ?? 'ویژه'}'
+                    : 'با انتخاب یکی از طرح‌ها، دسترسی امکانات اشتراکی حساب خود را فعال کنید.',
+                style: const TextStyle(fontSize: 14, height: 1.8),
+              ),
+              if (active && subscription['ends_at'] != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.event_available, size: 18, color: Color(0xFFE4C98F)),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text('اعتبار تا: ${subscription['ends_at']}'),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 22),
+
+        Row(
+          children: [
+            const Icon(Icons.workspace_premium, color: Color(0xFFE4C98F)),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'طرح‌های اشتراک',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (!loading)
+              Text(
+                '${plans.length} طرح',
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        if (message != null)
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: const Color(0xFF493923).withOpacity(0.45),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFC6A96A).withOpacity(0.5)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline, color: Color(0xFFE4C98F)),
+                const SizedBox(width: 9),
+                Expanded(child: Text(message!, style: const TextStyle(height: 1.7))),
+              ],
+            ),
+          ),
+
+        if (loading)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: CircularProgressIndicator(),
+            ),
+          )
+        else if (plans.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFF172238),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: const Text('در حال حاضر طرح فعالی برای خرید وجود ندارد.'),
+          )
+        else
+          for (final item in plans)
+            Builder(builder: (context) {
+              final plan = Map<String, dynamic>.from(item as Map);
+              final period = plan['period']?.toString() ?? '';
+              final isAnnual = period == 'annual';
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 13),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      Color(0xFF0A3B88),
+                      Color(0xFF071F50),
+                      Color(0xFF020D29),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: isAnnual
+                        ? const Color(0xFFFFD15A)
+                        : const Color(0x88D9A83D),
+                    width: isAnnual ? 1.5 : 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFC83D).withOpacity(
+                        isAnnual ? 0.18 : 0.08,
+                      ),
+                      blurRadius: isAnnual ? 16 : 10,
+                      offset: const Offset(0, 5),
+                    ),
+                    const BoxShadow(
+                      color: Color(0x55000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(17),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              plan['title']?.toString() ?? 'طرح اشتراک',
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          if (isAnnual)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFC6A96A).withOpacity(0.16),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Text(
+                                'بلندمدت',
+                                style: TextStyle(
+                                  color: Color(0xFFE4C98F),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 13),
+                      Row(
+                        children: [
+                          const Icon(Icons.calendar_month, color: Color(0xFFC6A96A), size: 19),
+                          const SizedBox(width: 7),
+                          Text('${plan['duration_days'] ?? '—'} روز'),
+                          const Spacer(),
+                          Text(
+                            '${_price(plan['price_irr'])} ریال',
+                            style: const TextStyle(
+                              color: Color(0xFFE4C98F),
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 15),
+                      FilledButton.icon(
+                        onPressed: !isAndroid || busy || loading || hasPendingPurchase
+                            ? null
+                            : () => _buy(plan),
+                        icon: const Icon(Icons.shopping_bag_outlined),
+                        label: Text(isAndroid
+                            ? 'خرید از کافه‌بازار'
+                            : 'خرید فقط در اپ اندروید'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+
+        if (hasPendingPurchase) ...[
+          const SizedBox(height: 5),
+          OutlinedButton.icon(
+            onPressed: busy || loading ? null : _retryPendingPurchase,
+            icon: const Icon(Icons.sync_rounded),
+            label: const Text('تلاش مجدد برای تأیید خرید'),
+          ),
+        ],
+
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: !isAndroid || busy ? null : _restore,
+          icon: const Icon(Icons.restore_rounded),
+          label: Text(isAndroid
+              ? 'بازیابی خریدهای قبلی'
+              : 'بازیابی فقط در اپ اندروید'),
+        ),
+        TextButton.icon(
+          onPressed: busy ? null : _load,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: const Text('به‌روزرسانی وضعیت اشتراک'),
+        ),
+        if (busy)
+          const Padding(
+            padding: EdgeInsets.all(14),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+      ],
+    );
+  }
+}
 
 class _SubscriptionStatusPage extends StatefulWidget {
   const _SubscriptionStatusPage({required this.api});

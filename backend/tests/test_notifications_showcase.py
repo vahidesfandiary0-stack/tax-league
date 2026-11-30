@@ -20,7 +20,7 @@ def test_showcase_returns_founder_logo_and_hides_countdown_without_exam():
     user = User.objects.create_user(phone_number="09120000001")
     founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
-        title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
+        title="بنیانگذار : وحید اسفندیاری نژاد",
         sort_order=0,
     )
     logo = ShowcaseSlide.objects.create(

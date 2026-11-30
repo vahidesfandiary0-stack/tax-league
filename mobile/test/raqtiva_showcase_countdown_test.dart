@@ -53,8 +53,8 @@ void main() {
             slides: [
               {
                 'kind': 'founder',
-                'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-                'body': 'معرفی مدیرپذیر بنیان‌گذار',
+                'title': 'بنیانگذار : وحید اسفندیاری نژاد',
+                'body': 'حسابرس ارشد مالیاتی استان خوزستان',
                 'sort_order': 0,
               },
               {
@@ -68,7 +68,18 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('بنیانگذار : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
+    final founderTitle = tester.widget<Text>(
+      find.text('بنیانگذار : وحید اسفندیاری نژاد'),
+    );
+    final founderCredential = tester.widget<Text>(
+      find.text('حسابرس ارشد مالیاتی استان خوزستان'),
+    );
+    expect(founderTitle.maxLines, 1);
+    expect(founderTitle.softWrap, isFalse);
+    expect(founderCredential.maxLines, 1);
+    expect(founderCredential.softWrap, isFalse);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
     await moveToSlide(tester, 1);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);

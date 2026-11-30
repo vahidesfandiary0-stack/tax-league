@@ -88,6 +88,37 @@ jobs:
       - name: Generate Android project
         working-directory: mobile
         run: flutter create --platforms=android --org ir.raqtiva --project-name tax_league .
+      - name: Add JitPack repository required by CafeBazaar Poolakey
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/settings.gradle.kts")
+          if not path.is_file():
+              raise SystemExit("Generated Android settings.gradle.kts was not found")
+          source = path.read_text(encoding="utf-8")
+          if 'uri("https://jitpack.io")' not in source:
+              block_start = source.find("dependencyResolutionManagement")
+              if block_start < 0:
+                  raise SystemExit("dependencyResolutionManagement block not found")
+              repositories_start = source.find("repositories {", block_start)
+              if repositories_start < 0:
+                  raise SystemExit("Dependency repositories block not found")
+              insert_at = repositories_start + len("repositories {")
+              source = (
+                  source[:insert_at]
+                  + '\n        maven { url = uri("https://jitpack.io") }'
+                  + source[insert_at:]
+              )
+              path.write_text(source, encoding="utf-8")
+          verified = path.read_text(encoding="utf-8")
+          if 'uri("https://jitpack.io")' not in verified:
+              raise SystemExit("JitPack repository was not configured")
+          print("PASS: JitPack is available to the Poolakey Android dependency.")
+          PY
+
       - name: Pin Android Kotlin migration flags for plugin compatibility
         working-directory: mobile
         run: |
