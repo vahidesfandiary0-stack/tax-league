@@ -3,12 +3,12 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .otp import issue_challenge, verify_challenge
-from .serializers import RequestOTPSerializer, VerifyOTPSerializer
+from .serializers import RequestOTPSerializer, VerifyOTPSerializer, ProfileLocationSerializer
 from .sms import SMSDeliveryError, SMSDeliveryNotConfigured, send_login_code
 
 User = get_user_model()
@@ -76,3 +76,59 @@ class VerifyOTPView(APIView):
                 "display_name": user.display_name,
             },
         })
+
+
+def update_user_location(user, province, city):
+    province = province.strip()
+    city = city.strip()
+    changed = []
+    if province != user.province:
+        user.province = province
+        user.province_verified = False
+        user.province_verified_at = None
+        user.province_verified_by = None
+        user.city = city
+        user.city_verified = False
+        user.city_verified_at = None
+        user.city_verified_by = None
+        changed.extend([
+            "province", "province_verified", "province_verified_at",
+            "province_verified_by", "city", "city_verified",
+            "city_verified_at", "city_verified_by",
+        ])
+    elif city != user.city:
+        user.city = city
+        user.city_verified = False
+        user.city_verified_at = None
+        user.city_verified_by = None
+        changed.extend(["city", "city_verified", "city_verified_at", "city_verified_by"])
+    if changed:
+        user.save(update_fields=changed)
+
+
+class ProfileLocationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _data(self, user):
+        return {
+            "province": user.province,
+            "province_verified": user.province_verified,
+            "province_verified_at": user.province_verified_at,
+            "city": user.city,
+            "city_verified": user.city_verified,
+            "city_verified_at": user.city_verified_at,
+        }
+
+    def get(self, request):
+        return Response(self._data(request.user))
+
+    def patch(self, request):
+        serializer = ProfileLocationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        update_user_location(
+            request.user,
+            serializer.validated_data["province"],
+            serializer.validated_data["city"],
+        )
+        request.user.refresh_from_db()
+        return Response(self._data(request.user))
