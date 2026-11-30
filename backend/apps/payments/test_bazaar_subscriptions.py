@@ -129,6 +129,55 @@ class BazaarSubscriptionApiTests(APITestCase):
         self.assertEqual(UserSubscription.objects.filter(source_order=order).count(), 1)
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
+    def test_linked_replacement_purchase_revokes_previous_entitlement(self, verify):
+        now = timezone.now()
+        old_token = "old-linked-token"
+        old_order = PaymentOrder.objects.create(
+            user=self.user,
+            product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+            payment_provider=PaymentOrder.PaymentProvider.CAFEBAZAAR,
+            plan=self.plan,
+            amount_irr=self.plan.price_irr,
+            plan_duration_days_snapshot=self.plan.duration_days,
+            status=PaymentOrder.Status.APPROVED,
+        )
+        old_subscription = UserSubscription.objects.create(
+            user=self.user,
+            plan=self.plan,
+            starts_at=now - timedelta(days=10),
+            ends_at=now + timedelta(days=20),
+            status=UserSubscription.Status.ACTIVE,
+            source_order=old_order,
+        )
+        BazaarSubscriptionPurchase.objects.create(
+            order=old_order,
+            product_id="raqtiva_monthly",
+            purchase_token_hash=hashlib.sha256(old_token.encode("utf-8")).hexdigest(),
+            purchased_at=now - timedelta(days=10),
+            valid_until=now + timedelta(days=20),
+            auto_renewing=True,
+            verified_at=now,
+        )
+        new_order = self._order()
+        verified = self._verified_payload()
+        verified["linked_purchase_token"] = old_token
+        verify.return_value = verified
+
+        response = self.client.post(
+            f"/api/v1/payments/bazaar/orders/{new_order.pk}/verify/",
+            {"product_id": "raqtiva_monthly", "purchase_token": "new-linked-token"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        old_subscription.refresh_from_db()
+        self.assertEqual(old_subscription.status, UserSubscription.Status.REVOKED)
+        self.assertLessEqual(old_subscription.ends_at, verified["purchased_at"])
+        self.assertTrue(UserSubscription.objects.filter(
+            source_order=new_order, status=UserSubscription.Status.ACTIVE
+        ).exists())
+
+    @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_product_id_must_match_order_plan(self, verify):
         order = self._order()
         response = self.client.post(
