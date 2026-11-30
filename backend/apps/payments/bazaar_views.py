@@ -57,6 +57,12 @@ def _verify_and_activate(order, user, product_id, purchase_token):
     except BazaarVerificationError as exc:
         raise ValidationError({"detail": str(exc)}) from exc
 
+    expected_payload = f"raqtiva:{order.pk}"
+    if verified.get("developer_payload") != expected_payload:
+        raise ValidationError(
+            {"detail": "شناسه سفارش خرید با حساب فعلی مطابقت ندارد؛ خرید فعال نشد."}
+        )
+
     digest = _token_digest(purchase_token)
     linked_digest = (
         _token_digest(verified["linked_purchase_token"])
