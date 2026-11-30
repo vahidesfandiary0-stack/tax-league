@@ -116,6 +116,9 @@ def verify_bazaar_subscription(product_id, purchase_token):
     linked_token = result.get("linkedPurchaseToken")
     if linked_token is not None and not isinstance(linked_token, str):
         raise BazaarVerificationError("توکن پیوندی خرید کافه‌بازار معتبر نیست.")
+    developer_payload = result.get("developerPayload", "")
+    if not isinstance(developer_payload, str):
+        raise BazaarVerificationError("شناسه پیوند سفارش در پاسخ کافه‌بازار معتبر نیست.")
 
     return {
         "purchased_at": timezone.datetime.fromtimestamp(
@@ -127,4 +130,5 @@ def verify_bazaar_subscription(product_id, purchase_token):
         "auto_renewing": bool(result.get("autoRenewing", False)),
         "bazaar_order_id": str(result.get("orderId", ""))[:160],
         "linked_purchase_token": linked_token or "",
+        "developer_payload": developer_payload,
     }
