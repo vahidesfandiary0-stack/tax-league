@@ -135,6 +135,18 @@ def test_profile_location_change_resets_only_the_affected_approvals():
     assert user.province_verified is False
     assert user.city_verified is False
 
+    partial_update = client.patch(
+        "/api/v1/auth/profile/location/",
+        {"province": "فارس"},
+        format="json",
+    )
+    assert partial_update.status_code == 200
+    user.refresh_from_db()
+    assert user.province == "فارس"
+    assert user.city == ""
+    assert user.province_verified is False
+    assert user.city_verified is False
+
 
 @pytest.mark.django_db
 def test_otp_signup_saves_optional_location_without_auto_approval():
