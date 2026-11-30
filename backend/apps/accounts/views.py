@@ -136,4 +136,4 @@ class VerifyOTPView(APIView):
                 "display_name": user.display_name,
             },
         })
-}
+
