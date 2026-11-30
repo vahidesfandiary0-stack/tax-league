@@ -117,9 +117,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   int accountPage = 0;
   String? error;
   Map<String, dynamic>? stats;
-  List<dynamic> board = [], provincialBoard = [], appeals = [], exams = [], results = [];
+  List<dynamic> board = [], provincialBoard = [], cityBoard = [], appeals = [], exams = [], results = [];
   String? provincialName;
   String? provincialMessage;
+  String? cityName;
+  String? cityMessage;
   String? profileProvince;
   String profileCity = '';
   String? editProvince;
@@ -218,7 +220,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Future<void> logout() async {
     await api.clearToken();
     if (!mounted) return;
-    setState(() { stats = null; board = []; provincialBoard = []; provincialName = null; provincialMessage = null; profileProvince = null; profileCity = ''; editProvince = null; cityController.clear(); profileProvinceVerified = false; profileCityVerified = false; locationNotice = null; appeals = []; exams = []; results = []; focusMode = false; focusEndsAt = null; otpRequested = false; accountPage = 0; code.clear(); });
+    setState(() { stats = null; board = []; provincialBoard = []; cityBoard = []; provincialName = null; provincialMessage = null; cityName = null; cityMessage = null; profileProvince = null; profileCity = ''; editProvince = null; cityController.clear(); profileProvinceVerified = false; profileCityVerified = false; locationNotice = null; appeals = []; exams = []; results = []; focusMode = false; focusEndsAt = null; otpRequested = false; accountPage = 0; code.clear(); });
   }
 
   Future<void> loadDashboard() async {
@@ -268,6 +270,22 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         } catch (e) {
           provinceNotice = e.toString().replaceFirst('Exception: ', '');
         }
+
+        List<dynamic> cityRows = [];
+        String? city;
+        String? cityNotice;
+        try {
+          final cityResponse = await api.request('league/city-leaderboard/?limit=20');
+          cityRows = List<dynamic>.from(cityResponse['results'] ?? []);
+          city = cityResponse['city']?.toString();
+          if (cityResponse['verified'] != true) {
+            cityNotice = 'برای نمایش رتبه‌بندی شهر، استان و شهر خود را ثبت کنید و منتظر تأیید مدیر بمانید.';
+          } else if (cityRows.isEmpty) {
+            cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          }
+        } catch (e) {
+          cityNotice = e.toString().replaceFirst('Exception: ', '');
+        }
         if (!mounted) return;
         setState(() {
           focusMode = false;
@@ -277,6 +295,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           provincialBoard = provincialRows;
           provincialName = province;
           provincialMessage = provinceNotice;
+          cityBoard = cityRows;
+          cityName = city;
+          cityMessage = cityNotice;
           if (location != null) {
             profileProvince = location['province']?.toString();
             profileCity = location['city']?.toString() ?? '';
@@ -436,8 +457,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           leading: const Icon(Icons.location_on_outlined),
           title: const Text('استان و شهر محل سکونت'),
           subtitle: Text(
-            '\${profileProvince ?? 'ثبت نشده'} · \${profileCity.isEmpty ? 'شهر ثبت نشده' : profileCity}'
-            '\nاستان: \${profileProvinceVerified ? 'تأییدشده' : 'در انتظار تأیید'} · شهر: \${profileCityVerified ? 'تأییدشده' : 'در انتظار تأیید'}',
+            '${profileProvince ?? 'ثبت نشده'} · ${profileCity.isEmpty ? 'شهر ثبت نشده' : profileCity}'
+            '\nاستان: ${profileProvinceVerified ? 'تأییدشده' : 'در انتظار تأیید'} · شهر: ${profileCityVerified ? 'تأییدشده' : 'در انتظار تأیید'}',
           ),
           trailing: const Icon(Icons.chevron_left),
           onTap: () => setState(() {
@@ -485,8 +506,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             label: const Text('ثبت و ارسال برای تأیید'),
           ),
           const SizedBox(height: 8),
-          Text('وضعیت استان: \${profileProvinceVerified ? 'تأییدشده' : 'تأییدنشده'}'),
-          Text('وضعیت شهر: \${profileCityVerified ? 'تأییدشده' : 'تأییدنشده'}'),
+          Text('وضعیت استان: ${profileProvinceVerified ? 'تأییدشده' : 'تأییدنشده'}'),
+          Text('وضعیت شهر: ${profileCityVerified ? 'تأییدشده' : 'تأییدنشده'}'),
         ]),
       ));
     }
@@ -527,6 +548,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       Text('رتبه: ' + (stats?['rank']?.toString() ?? '—')),
       Text('امتیاز کل: ' + (stats?['total_score']?.toString() ?? '۰')),
       Text('تعداد آزمون رسمی: ' + (stats?['exams_count']?.toString() ?? '۰')),
+      Text('رتبه شهر: ' + (stats?['city_rank']?.toString() ?? '—')),
     ]))),
     Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('آزمون‌های منتشرشده', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -570,6 +592,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         leading: CircleAvatar(child: Text(row['rank'].toString())),
         title: Text(row['display_name'] ?? 'کاربر'),
         subtitle: Text('آزمون معتبر: ${row['exams_count'] ?? 0}'),
+        trailing: Text('${row['total_score'] ?? 0} امتیاز'),
+      ),
+    ]))),
+    Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های شهر $cityName', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      if (cityBoard.isEmpty) Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
+      for (final row in cityBoard) ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: CircleAvatar(child: Text(row['rank'].toString())),
+        title: Text(row['display_name'] ?? 'کاربر'),
+        subtitle: Text('آزمون‌ها: ${row['exams_count'] ?? 0}'),
         trailing: Text('${row['total_score'] ?? 0} امتیاز'),
       ),
     ]))),
