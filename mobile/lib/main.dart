@@ -1357,7 +1357,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             decoration: const InputDecoration(
                               labelText: 'استان محل سکونت',
                               helperText:
-                                  'برای حساب جدید الزامی است؛ کاربران قبلی می‌توانند اطلاعات را در حساب کاربری اصلاح کنند',
+                                  'ثبت محل سکونت اختیاری است؛ برای رتبه‌بندی استانی و شهری می‌توانید آن را ثبت کنید',
                               prefixIcon: Icon(Icons.location_on_outlined),
                             ),
                             items: provinces
@@ -2197,6 +2197,18 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             const SizedBox(width: 9),
             statBox('آزمون رسمی', examCount, Icons.assignment_turned_in),
           ]),
+          const SizedBox(height: 10),
+          Text(
+            locationProfile['province_verified'] == true &&
+                    locationProfile['city_verified'] == true
+                ? 'رتبه شما در شهر: ${stats?['city_rank'] ?? "—"}'
+                : 'رتبه شهری پس از تأیید استان و شهر نمایش داده می‌شود.',
+            style: const TextStyle(
+              color: Color(0xFFFFE4A8),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ]),
       )),
       Card(
