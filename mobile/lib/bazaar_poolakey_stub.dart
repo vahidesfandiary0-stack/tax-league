@@ -17,7 +17,11 @@ class FlutterPoolakey {
     throw UnsupportedError('Bazaar billing is unavailable on web.');
   }
 
-  static Future<dynamic> subscribe(String productId) async {
+  static Future<dynamic> subscribe(
+    String productId, {
+    String payload = '',
+    String dynamicPriceToken = '',
+  }) async {
     throw UnsupportedError('Bazaar billing is unavailable on web.');
   }
 
