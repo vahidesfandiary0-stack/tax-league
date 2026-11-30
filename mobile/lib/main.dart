@@ -4610,7 +4610,11 @@ class _BazaarSubscriptionPageState extends State<BazaarSubscriptionPage> {
         {'product_id': sku},
       );
       await _connect();
-      final purchase = await FlutterPoolakey.subscribe(sku);
+      final orderId = order['id'].toString();
+      final purchase = await FlutterPoolakey.subscribe(
+        sku,
+        payload: 'raqtiva:$orderId',
+      );
       if (purchase.purchaseState != PurchaseState.PURCHASED) {
         throw Exception('وضعیت خرید تأییدشده نیست؛ اشتراک فعال نشد.');
       }
