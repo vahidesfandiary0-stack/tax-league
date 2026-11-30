@@ -1584,9 +1584,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
     if (accountPage == 4) {
-      return kIsWeb
-          ? _ManualSubscriptionPage(api: api)
-          : _SubscriptionStatusPage(api: api);
+      return _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -3970,10 +3968,21 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                   ]),
             ),
           ),
-        _sectionTitle('خرید اشتراک با کارت‌به‌کارت'),
+        _sectionTitle('طرح‌های اشتراک'),
         const Text(
-            'طرح موردنظر را انتخاب کنید. مبلغ دقیق سفارش در سرور ثبت می‌شود و پس از بررسی رسید توسط مدیر، اشتراک فعال خواهد شد.',
+            'طرح‌های فعال و مدت اعتبار آن‌ها را مشاهده کنید. ثبت سفارش پرداخت فقط زمانی فعال می‌شود که روش پرداخت توسط مدیریت تنظیم شده باشد.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
+        if (instructions['configured'] != true)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'در حال حاضر روش پرداخت فعالی تنظیم نشده است. طرح‌ها برای اطلاع‌رسانی نمایش داده می‌شوند و فعلاً امکان خرید یا ثبت سفارش جدید وجود ندارد.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+            ),
+          ),
         if (plans.isEmpty)
           const Card(
               child: Padding(
@@ -4005,7 +4014,9 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                     onPressed: sending || instructions['configured'] != true
                         ? null
                         : () => createOrder(plan),
-                    child: const Text('انتخاب'),
+                    child: Text(instructions['configured'] == true
+                        ? 'انتخاب طرح'
+                        : 'فعلاً غیرفعال'),
                   ),
                 ]),
               ),
@@ -4228,11 +4239,9 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: const Text('طرح‌های اشتراک'),
                       ),
-                      body: kIsWeb
-                          ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                      body: _ManualSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
@@ -4415,128 +4424,6 @@ class _AcademyDetailPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-
-class _SubscriptionStatusPage extends StatefulWidget {
-  const _SubscriptionStatusPage({required this.api});
-
-  final LeagueApi api;
-
-  @override
-  State<_SubscriptionStatusPage> createState() =>
-      _SubscriptionStatusPageState();
-}
-
-class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
-  bool _loading = true;
-  String? _error;
-  Map<String, dynamic> _subscription = const {'active': false};
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    if (!mounted) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final result = await widget.api
-          .request('payments/subscription/me/')
-          .timeout(const Duration(seconds: 15));
-      if (result is! Map) {
-        throw Exception('پاسخ وضعیت اشتراک از سرور معتبر نیست.');
-      }
-      if (!mounted) return;
-      setState(() {
-        _subscription = Map<String, dynamic>.from(result);
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
-        _loading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final active = _subscription['active'] == true;
-    final rawPlan = _subscription['plan'];
-    final planTitle = rawPlan is Map
-        ? rawPlan['title']?.toString()
-        : rawPlan?.toString();
-    final endsAt = _subscription['ends_at']?.toString();
-
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 18),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              children: [
-                Icon(
-                  active ? Icons.verified_rounded : Icons.workspace_premium_outlined,
-                  size: 44,
-                  color: RaqtivaColors.gold,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  active ? 'اشتراک شما فعال است' : 'وضعیت اشتراک',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: CircularProgressIndicator(),
-                  )
-                else if (_error != null)
-                  Text(_error!, textAlign: TextAlign.center)
-                else ...[
-                  Text(
-                    active
-                        ? 'دسترسی محتوای اختصاصی برای این حساب فعال است.'
-                        : 'در حال حاضر اشتراک فعالی برای این حساب ثبت نشده است.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(height: 1.8),
-                  ),
-                  if (active && planTitle != null && planTitle.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text('طرح: $planTitle'),
-                    ),
-                  if (active && endsAt != null && endsAt.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Text('اعتبار تا: $endsAt'),
-                    ),
-                ],
-                const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: _loading ? null : _load,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('به‌روزرسانی وضعیت'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

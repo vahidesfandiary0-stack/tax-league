@@ -1,11 +1,12 @@
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.exams.models import Exam, ExamAttempt, ExamQuestion
+from apps.exams.models import Exam, ExamAttempt, ExamQuestion, NightExamQuestionReservation
 from apps.league.models import LeagueScoreEntry, LeagueSeason
 from apps.league.services import activate_season, record_attempt_score
 from apps.questions.models import Question, QuestionOption
@@ -212,3 +213,32 @@ class NightExamRulesTests(TestCase):
             item.full_clean()
         with self.assertRaises(ValidationError):
             item.save()
+
+
+
+    def test_reserved_night_exam_cannot_be_deleted(self):
+        now = timezone.now()
+        exam = Exam.objects.create(
+            title="آزمون دارای سؤال رزروشده",
+            kind=Exam.Kind.NIGHT,
+            starts_at=now + timedelta(minutes=5),
+            ends_at=now + timedelta(minutes=35),
+            counts_for_league=True,
+        )
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال رزروشده",
+            status=Question.Status.PENDING,
+            author=self.user,
+        )
+        NightExamQuestionReservation.objects.create(exam=exam, question=question)
+
+        with self.assertRaises(ProtectedError):
+            exam.delete()
+
+        self.assertTrue(Exam.objects.filter(pk=exam.pk).exists())
+        self.assertTrue(
+            NightExamQuestionReservation.objects.filter(
+                exam=exam, question=question
+            ).exists()
+        )
