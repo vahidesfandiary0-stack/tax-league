@@ -53,7 +53,7 @@ void main() {
             slides: [
               {
                 'kind': 'founder',
-                'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
+                'title': 'بنیانگذار : وحید اسفندیاری نژاد',
                 'body': 'معرفی مدیرپذیر بنیان‌گذار',
                 'sort_order': 0,
               },
@@ -68,7 +68,7 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('بنیانگذار : وحید اسفندیاری نژاد'), findsOneWidget);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
     await moveToSlide(tester, 1);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
