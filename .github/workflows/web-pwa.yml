@@ -50,6 +50,10 @@ jobs:
         working-directory: mobile
         run: flutter analyze --no-fatal-infos lib
 
+      - name: Run Flutter tests
+        working-directory: mobile
+        run: flutter test
+
       - name: Validate API URL and production health
         env:
           API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://raqtiva.ir' }}

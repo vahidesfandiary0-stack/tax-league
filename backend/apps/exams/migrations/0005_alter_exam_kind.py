@@ -1,3 +1,4 @@
+# Production-compatible migration name and choices; keeps the live database history.
 from django.db import migrations, models
 
 
@@ -15,7 +16,7 @@ class Migration(migrations.Migration):
                     ("daily", "آزمون روزانه"),
                     ("weekly", "آزمون هفتگی"),
                     ("mock", "آزمون جامع"),
-                    ("night", "آزمون شبانه"),
+                    ("night", "آزمون شبانه لیگ"),
                 ],
                 max_length=16,
             ),
