@@ -1794,6 +1794,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                           value: stats?['rank']?.toString() ?? '—',
                           icon: Icons.emoji_events_rounded),
                       _RaqtivaPerformanceMetric(
+                          label: 'رتبه شهر',
+                          value: stats?['city_rank']?.toString() ?? '—',
+                          icon: Icons.location_city_rounded),
+                      _RaqtivaPerformanceMetric(
                           label: 'امتیاز کل لیگ',
                           value: stats?['total_score']?.toString() ?? '۰',
                           icon: Icons.stars_rounded),
