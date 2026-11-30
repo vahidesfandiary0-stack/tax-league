@@ -40,6 +40,7 @@ class CafeBazaarServerVerificationTests(SimpleTestCase):
                 "autoRenewing": True,
                 "orderId": "bazaar-order-002",
                 "linkedPurchaseToken": "previous-token",
+                "developerPayload": "raqtiva:test-order",
             },
         ]
 
@@ -109,6 +110,7 @@ class BazaarSubscriptionApiTests(APITestCase):
             "auto_renewing": True,
             "bazaar_order_id": "bazaar-order-001",
             "linked_purchase_token": "",
+            "developer_payload": "",
         }
 
     @patch("apps.payments.bazaar_views.ensure_bazaar_ready")
@@ -128,8 +130,9 @@ class BazaarSubscriptionApiTests(APITestCase):
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_server_verified_purchase_activates_subscription_and_hashes_token(self, verify):
-        verify.return_value = self._verified_payload()
         order = self._order()
+        verify.return_value = self._verified_payload()
+        verify.return_value["developer_payload"] = f"raqtiva:{order.pk}"
         token = "secret-cafebazaar-purchase-token"
 
         response = self.client.post(
@@ -155,9 +158,10 @@ class BazaarSubscriptionApiTests(APITestCase):
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_purchase_token_cannot_be_reused_for_another_order(self, verify):
-        verify.return_value = self._verified_payload()
         first = self._order()
         second = self._order()
+        verify.return_value = self._verified_payload()
+        verify.return_value["developer_payload"] = f"raqtiva:{first.pk}"
         payload = {
             "product_id": "raqtiva_monthly",
             "purchase_token": "one-time-token",
@@ -230,6 +234,7 @@ class BazaarSubscriptionApiTests(APITestCase):
         )
         new_order = self._order()
         verified = self._verified_payload()
+        verified["developer_payload"] = f"raqtiva:{new_order.pk}"
         verified["linked_purchase_token"] = old_token
         verify.return_value = verified
 
@@ -246,6 +251,22 @@ class BazaarSubscriptionApiTests(APITestCase):
         self.assertTrue(UserSubscription.objects.filter(
             source_order=new_order, status=UserSubscription.Status.ACTIVE
         ).exists())
+
+    @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
+    def test_purchase_payload_must_match_order(self, verify):
+        order = self._order()
+        verify.return_value = self._verified_payload()
+        verify.return_value["developer_payload"] = "raqtiva:another-order"
+
+        response = self.client.post(
+            f"/api/v1/payments/bazaar/orders/{order.pk}/verify/",
+            {"product_id": "raqtiva_monthly", "purchase_token": "copied-token"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(BazaarSubscriptionPurchase.objects.filter(order=order).exists())
+        self.assertFalse(UserSubscription.objects.filter(source_order=order).exists())
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_product_id_must_match_order_plan(self, verify):
