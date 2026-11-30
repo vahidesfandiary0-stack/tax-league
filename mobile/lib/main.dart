@@ -3968,10 +3968,21 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                   ]),
             ),
           ),
-        _sectionTitle('خرید اشتراک با کارت‌به‌کارت'),
+        _sectionTitle('طرح‌های اشتراک'),
         const Text(
-            'طرح موردنظر را انتخاب کنید. مبلغ دقیق سفارش در سرور ثبت می‌شود و پس از بررسی رسید توسط مدیر، اشتراک فعال خواهد شد.',
+            'طرح‌های فعال و مدت اعتبار آن‌ها را مشاهده کنید. ثبت سفارش پرداخت فقط زمانی فعال می‌شود که روش پرداخت توسط مدیریت تنظیم شده باشد.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
+        if (instructions['configured'] != true)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'در حال حاضر روش پرداخت فعالی تنظیم نشده است. طرح‌ها برای اطلاع‌رسانی نمایش داده می‌شوند و فعلاً امکان خرید یا ثبت سفارش جدید وجود ندارد.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+            ),
+          ),
         if (plans.isEmpty)
           const Card(
               child: Padding(
@@ -4003,7 +4014,9 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                     onPressed: sending || instructions['configured'] != true
                         ? null
                         : () => createOrder(plan),
-                    child: const Text('انتخاب'),
+                    child: Text(instructions['configured'] == true
+                        ? 'انتخاب طرح'
+                        : 'فعلاً غیرفعال'),
                   ),
                 ]),
               ),
