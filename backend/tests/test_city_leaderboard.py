@@ -186,3 +186,45 @@ def test_new_account_must_provide_province_and_city_before_otp_is_consumed():
     assert response.status_code == 400
     verify.assert_not_called()
     assert not get_user_model().objects.filter(phone_number="09120000993").exists()
+
+
+from django.contrib.admin.sites import AdminSite
+from django.contrib.messages.storage.fallback import FallbackStorage
+from django.test import RequestFactory
+from apps.accounts.admin import UserAdmin
+
+
+@pytest.mark.django_db
+def test_admin_approval_records_actor_and_timestamp_and_resets_on_location_change():
+    user_model = get_user_model()
+    actor = user_model.objects.create_superuser(
+        phone_number="09120000994", password="test-password"
+    )
+    user = make_city_user(
+        "09120000995", province_verified=False, city_verified=False
+    )
+    request = RequestFactory().post("/admin/accounts/user/")
+    request.user = actor
+    request.session = {}
+    request._messages = FallbackStorage(request)
+    model_admin = UserAdmin(user_model, AdminSite())
+
+    user.province_verified = True
+    model_admin.save_model(request, user, None, True)
+    user.refresh_from_db()
+    assert user.province_verified_at is not None
+    assert user.province_verified_by_id == actor.pk
+
+    user.city_verified = True
+    model_admin.save_model(request, user, None, True)
+    user.refresh_from_db()
+    assert user.city_verified_at is not None
+    assert user.city_verified_by_id == actor.pk
+
+    user.city = "دزفول"
+    user.city_verified = True
+    model_admin.save_model(request, user, None, True)
+    user.refresh_from_db()
+    assert user.city_verified is False
+    assert user.city_verified_at is None
+    assert user.city_verified_by_id is None
