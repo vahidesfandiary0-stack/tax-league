@@ -1,0 +1,131 @@
+from datetime import timedelta
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.exams.models import Exam, ExamAttempt
+from apps.league.models import LeagueScoreEntry, LeagueSeason
+
+
+def make_city_user(phone, *, province="خوزستان", city="اهواز",
+                   province_verified=True, city_verified=True):
+    return get_user_model().objects.create_user(
+        phone_number=phone,
+        display_name=phone,
+        province=province,
+        province_verified=province_verified,
+        city=city,
+        city_verified=city_verified,
+    )
+
+
+def add_official_score(user, season, score):
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه رسمی",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        max_attempts=1,
+        counts_for_league=True,
+        starts_at=now - timedelta(minutes=20),
+        ends_at=now + timedelta(minutes=20),
+    )
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=10),
+        deadline_at=now + timedelta(minutes=20),
+        submitted_at=now,
+        score=score,
+        correct_count=score,
+        wrong_count=0,
+        blank_count=0,
+    )
+    return LeagueScoreEntry.objects.create(
+        season=season,
+        attempt=attempt,
+        user=user,
+        score=score,
+        correct_count=score,
+        wrong_count=0,
+        elapsed_seconds=300,
+    )
+
+
+@pytest.mark.django_db
+def test_city_leaderboard_requires_both_verifications_and_scopes_city_to_province():
+    now = timezone.now()
+    season = LeagueSeason.objects.create(
+        title="فصل شهر",
+        starts_at=now - timedelta(days=1),
+        ends_at=now + timedelta(days=1),
+        status=LeagueSeason.Status.ACTIVE,
+    )
+    eligible = make_city_user("09120000101")
+    unverified_city = make_city_user("09120000102", city_verified=False)
+    other_province = make_city_user("09120000103", province="فارس", city="اهواز")
+    unverified_province = make_city_user(
+        "09120000104", province_verified=False, city_verified=True
+    )
+    for index, user in enumerate(
+        [eligible, unverified_city, other_province, unverified_province], start=10
+    ):
+        add_official_score(user, season, index)
+
+    client = APIClient()
+    client.force_authenticate(user=eligible)
+    response = client.get("/api/v1/league/city-leaderboard/?limit=20")
+
+    assert response.status_code == 200
+    assert response.data["verified"] is True
+    assert response.data["province"] == "خوزستان"
+    assert response.data["city"] == "اهواز"
+    assert [row["display_name"] for row in response.data["results"]] == ["09120000101"]
+
+
+@pytest.mark.django_db
+def test_city_leaderboard_is_hidden_until_city_and_province_are_verified():
+    user = make_city_user(
+        "09120000105", province_verified=True, city_verified=False
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/league/city-leaderboard/")
+
+    assert response.status_code == 200
+    assert response.data["verified"] is False
+    assert response.data["results"] == []
+
+
+@pytest.mark.django_db
+def test_profile_location_change_resets_only_the_affected_approvals():
+    user = make_city_user("09120000106")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    city_change = client.patch(
+        "/api/v1/auth/profile/location/",
+        {"province": "خوزستان", "city": "دزفول"},
+        format="json",
+    )
+    assert city_change.status_code == 200
+    user.refresh_from_db()
+    assert user.province_verified is True
+    assert user.city == "دزفول"
+    assert user.city_verified is False
+
+    province_change = client.patch(
+        "/api/v1/auth/profile/location/",
+        {"province": "فارس", "city": "شیراز"},
+        format="json",
+    )
+    assert province_change.status_code == 200
+    user.refresh_from_db()
+    assert user.province == "فارس"
+    assert user.city == "شیراز"
+    assert user.province_verified is False
+    assert user.city_verified is False
