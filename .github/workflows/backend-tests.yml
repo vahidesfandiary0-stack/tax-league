@@ -2,9 +2,9 @@ name: Backend tests
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "feature/owner-showcase-final-*"]
   pull_request:
-    branches: ["main", "release/googleplay-slider-*", "release/raqtiva-unified-*"]
+    branches: ["main", "release/googleplay-slider-*", "release/raqtiva-unified-*", "integration/production-safe-*"]
 
 permissions:
   contents: read
