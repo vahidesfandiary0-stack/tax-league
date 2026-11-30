@@ -1,0 +1,170 @@
+from datetime import timedelta
+import uuid
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.accounts.models import User
+from apps.exams.models import (
+    AttemptAnswer,
+    AttemptOption,
+    AttemptQuestion,
+    Exam,
+    ExamAttempt,
+)
+from apps.exams.serializers import AttemptSerializer, ResultSerializer
+from apps.payments.models import PaymentOrder
+from apps.subscriptions.models import SubscriptionPlan, UserSubscription
+
+
+@pytest.mark.django_db
+def test_premium_analysis_is_not_exposed_in_active_attempt_payload():
+    user = User.objects.create_user(phone_number="09120000101")
+    exam = Exam.objects.create(title="آزمون آزمایشی", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.IN_PROGRESS,
+        started_at=now,
+        deadline_at=now + timedelta(minutes=30),
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="صورت سؤال",
+        explanation="توضیح پاسخ",
+        source_reference="منبع آزمون",
+        premium_analysis={"trap": "تحلیل محرمانه"},
+        subject="tax",
+    )
+    AttemptOption.objects.create(
+        attempt_question=question,
+        source_option_id=1,
+        position=1,
+        text="گزینه اول",
+        is_correct=True,
+    )
+
+    payload = AttemptSerializer(attempt).data
+    item = payload["questions"][0]
+    assert "premium_analysis" not in item
+    assert "source_reference" not in item
+    assert "is_correct" not in item["options"][0]
+
+
+@pytest.mark.django_db
+def test_finished_result_hides_premium_analysis_without_active_subscription():
+    user = User.objects.create_user(phone_number="09120000102")
+    exam = Exam.objects.create(title="آزمون نتیجه", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=20),
+        deadline_at=now + timedelta(minutes=10),
+        submitted_at=now,
+        score=10,
+        correct_count=1,
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="صورت سؤال",
+        explanation="توضیح عمومی پاسخ",
+        source_reference="ماده قانونی",
+        premium_analysis={
+            "trap": "تحلیل اختصاصی",
+            "option_analyses": [{"option_text": "گزینه اول", "analysis": "تحلیل گزینه"}],
+        },
+        subject="tax",
+    )
+    correct = AttemptOption.objects.create(
+        attempt_question=question,
+        source_option_id=1,
+        position=1,
+        text="گزینه اول",
+        is_correct=True,
+    )
+    AttemptAnswer.objects.create(
+        attempt_question=question,
+        selected_option=correct,
+    )
+
+    payload = ResultSerializer(attempt).data
+    review = payload["question_reviews"][0]
+    assert review["explanation"] == "توضیح عمومی پاسخ"
+    assert review["source_reference"] == "ماده قانونی"
+    assert "premium_analysis" not in review
+    assert "premium_analysis" not in review["options"][0]
+
+
+@pytest.mark.django_db
+def test_finished_result_includes_premium_analysis_only_for_active_subscriber():
+    user = User.objects.create_user(phone_number="09120000103")
+    plan = SubscriptionPlan.objects.create(
+        title="اشتراک ماهانه",
+        period=SubscriptionPlan.Period.MONTHLY,
+        duration_days=30,
+        price_irr=1_990_000,
+    )
+    order = PaymentOrder.objects.create(
+        user=user,
+        product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+        plan=plan,
+        amount_irr=plan.price_irr,
+        status=PaymentOrder.Status.APPROVED,
+    )
+    now = timezone.now()
+    UserSubscription.objects.create(
+        user=user,
+        plan=plan,
+        starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(days=30),
+        status=UserSubscription.Status.ACTIVE,
+        source_order=order,
+    )
+    exam = Exam.objects.create(title="آزمون مشترک", kind=Exam.Kind.DAILY)
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=20),
+        deadline_at=now + timedelta(minutes=10),
+        submitted_at=now,
+        score=10,
+        correct_count=1,
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="صورت سؤال",
+        explanation="توضیح عمومی",
+        source_reference="منبع",
+        premium_analysis={
+            "trap": "دام محاسباتی",
+            "option_analyses": [{"option_text": "گزینه الف", "analysis": "چرا گزینه غلط است"}],
+        },
+        subject="tax",
+    )
+    option = AttemptOption.objects.create(
+        attempt_question=question,
+        source_option_id=1,
+        position=1,
+        text="گزینه الف",
+        is_correct=False,
+    )
+    AttemptAnswer.objects.create(
+        attempt_question=question,
+        selected_option=option,
+    )
+
+    payload = ResultSerializer(attempt).data
+    review = payload["question_reviews"][0]
+    assert review["premium_analysis"]["trap"] == "دام محاسباتی"
+    assert review["options"][0]["premium_analysis"] == "چرا گزینه غلط است"
