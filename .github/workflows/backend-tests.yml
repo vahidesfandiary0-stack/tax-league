@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main", "feature/owner-showcase-final-*"]
   pull_request:
-    branches: ["main", "release/googleplay-slider-*", "release/raqtiva-unified-*", "integration/production-safe-*"]
+    branches: ["main", "release/googleplay-slider-*", "release/raqtiva-unified-*", "release/no-bazaar-founder-20261130", "integration/production-safe-*"]
 
 permissions:
   contents: read
