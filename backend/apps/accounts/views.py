@@ -111,6 +111,15 @@ class VerifyOTPView(APIView):
         serializer.is_valid(raise_exception=True)
         phone = serializer.validated_data["phone_number"]
         code = serializer.validated_data["code"]
+        is_new_user = not User.objects.filter(phone_number=phone).exists()
+        if is_new_user and (
+            not serializer.validated_data.get("province")
+            or not serializer.validated_data.get("city")
+        ):
+            return Response(
+                {"detail": "برای ساخت حساب جدید، ثبت استان و شهر الزامی است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         with transaction.atomic():
             if not verify_challenge(phone, code):
