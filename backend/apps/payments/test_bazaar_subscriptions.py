@@ -127,7 +127,16 @@ class BazaarSubscriptionApiTests(APITestCase):
         self.assertEqual(order.amount_irr, 1_990_000)
         self.assertEqual(order.plan_duration_days_snapshot, 30)
         self.assertEqual(order.payment_provider, PaymentOrder.PaymentProvider.CAFEBAZAAR)
-        ready.assert_called_once()
+
+        repeated = self.client.post(
+            "/api/v1/payments/bazaar/orders/",
+            {"product_id": "raqtiva_monthly"},
+            format="json",
+        )
+        self.assertEqual(repeated.status_code, 201)
+        self.assertEqual(repeated.data["id"], response.data["id"])
+        self.assertEqual(PaymentOrder.objects.count(), 1)
+        self.assertEqual(ready.call_count, 2)
 
     @patch("apps.payments.bazaar_views.verify_bazaar_subscription")
     def test_server_verified_purchase_activates_subscription_and_hashes_token(self, verify):
