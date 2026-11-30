@@ -21,7 +21,7 @@ class VerifyOTPSerializer(serializers.Serializer):
 
 class ProfileLocationSerializer(serializers.Serializer):
     province = serializers.CharField(max_length=32)
-    city = serializers.CharField(max_length=64, allow_blank=True, required=False, default="")
+    city = serializers.CharField(max_length=64, allow_blank=True, required=False)
 
     def validate_province(self, value):
         value = value.strip()
