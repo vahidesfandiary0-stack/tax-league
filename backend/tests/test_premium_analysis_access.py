@@ -3,7 +3,6 @@ import uuid
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.exams.models import (
