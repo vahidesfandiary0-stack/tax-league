@@ -179,3 +179,22 @@ class AttemptAnswer(models.Model):
     def clean(self):
         if self.selected_option_id and self.selected_option.attempt_question_id != self.attempt_question_id:
             raise ValidationError("گزینه انتخاب‌شده متعلق به این سؤال نیست.")
+
+
+class NightExamQuestionReservation(models.Model):
+    """A source question can be used in only one night exam permanently."""
+    exam = models.ForeignKey(
+        Exam, on_delete=models.PROTECT, related_name="question_reservations"
+    )
+    question = models.ForeignKey(
+        "questions.Question", on_delete=models.PROTECT,
+        related_name="night_exam_reservations",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["question"], name="uq_night_exam_reserved_question"
+            ),
+        ]
