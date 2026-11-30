@@ -69,6 +69,68 @@ class LeaderboardView(APIView):
         return Response({"season": LeagueSeasonSerializer(season).data, "results": results})
 
 
+
+
+class CityLeaderboardView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        province = (getattr(request.user, "province", "") or "").strip()
+        city = (getattr(request.user, "city", "") or "").strip()
+        province_verified = bool(getattr(request.user, "province_verified", False) and province)
+        city_verified = bool(getattr(request.user, "city_verified", False) and city)
+        if not province_verified or not city_verified:
+            return Response({
+                "season": None,
+                "province": province,
+                "city": city,
+                "province_verified": province_verified,
+                "city_verified": city_verified,
+                "verified": False,
+                "results": [],
+            })
+
+        season = requested_season(request)
+        if not season:
+            return Response({
+                "season": None,
+                "province": province,
+                "city": city,
+                "province_verified": True,
+                "city_verified": True,
+                "verified": True,
+                "results": [],
+            })
+
+        try:
+            limit = int(request.query_params.get("limit", 100))
+        except (TypeError, ValueError):
+            return Response({"detail": "پارامتر limit باید عدد صحیح باشد."}, status=400)
+        if not 1 <= limit <= 500:
+            return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
+
+        _, rows = leaderboard_for_season(
+            season.pk, limit=limit, province=province, city=city
+        )
+        results = [{
+            "rank": index,
+            "display_name": row["user__display_name"] or "کاربر",
+            "total_score": row["total_score"],
+            "correct_total": row["correct_total"],
+            "wrong_total": row["wrong_total"],
+            "exams_count": row["exams_count"],
+        } for index, row in enumerate(rows, start=1)]
+        return Response({
+            "season": LeagueSeasonSerializer(season).data,
+            "province": province,
+            "city": city,
+            "province_verified": True,
+            "city_verified": True,
+            "verified": True,
+            "results": results,
+        })
+
+
 class MyLeagueStatsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -125,9 +187,26 @@ class MyLeagueStatsView(APIView):
             .values_list("rank", flat=True)[:1]
         )
         rank = int(ranked_users[0]) if ranked_users else None
+        province = (getattr(request.user, "province", "") or "").strip()
+        city = (getattr(request.user, "city", "") or "").strip()
+        city_rank = None
+        if (
+            province and city
+            and getattr(request.user, "province_verified", False)
+            and getattr(request.user, "city_verified", False)
+        ):
+            _, city_rows = leaderboard_for_season(
+                season.pk, limit=500, province=province, city=city
+            )
+            city_rank = next(
+                (index for index, row in enumerate(city_rows, start=1)
+                 if row["user_id"] == request.user.pk),
+                None,
+            )
         return Response({
             "season": LeagueSeasonSerializer(season).data,
             "rank": rank,
+            "city_rank": city_rank,
             "total_score": total_score,
             "exams_count": base_totals["exams_count"],
         })
