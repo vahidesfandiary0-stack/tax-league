@@ -31,8 +31,10 @@ def _request_json(url, data=None):
                 raise ValueError("Invalid JSON response shape")
             return result
     except HTTPError as exc:
-        detail = exc.read(2048).decode("utf-8", errors="replace")
-        raise BazaarVerificationError(f"Bazaar API HTTP {exc.code}: {detail}") from exc
+        # Do not return upstream response bodies (or any echoed token data) to clients.
+        raise BazaarVerificationError(
+            f"سرویس کافه‌بازار درخواست را نپذیرفت (HTTP {exc.code})."
+        ) from exc
     except (URLError, TimeoutError, ValueError, UnicodeDecodeError) as exc:
         raise BazaarVerificationError("ارتباط امن با سرویس تأیید کافه‌بازار برقرار نشد.") from exc
 
