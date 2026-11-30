@@ -1559,16 +1559,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  'assets/brand/founder_vahid_esfandiary.jpg',
-                  width: 150,
-                  height: 170,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 16),
               const Text(
                 'وحید اسفندیاری نژاد',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
