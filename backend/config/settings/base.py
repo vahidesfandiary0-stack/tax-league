@@ -85,3 +85,9 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "otp_request": "3/hour",
     "otp_verify": "10/hour",
 }
+
+# CafeBazaar server-to-server subscription verification credentials.
+BAZAAR_CLIENT_ID = os.getenv("BAZAAR_CLIENT_ID", "").strip()
+BAZAAR_CLIENT_SECRET = os.getenv("BAZAAR_CLIENT_SECRET", "").strip()
+BAZAAR_REFRESH_TOKEN = os.getenv("BAZAAR_REFRESH_TOKEN", "").strip()
+BAZAAR_PACKAGE_NAME = os.getenv("BAZAAR_PACKAGE_NAME", "ir.raqtiva.tax_league").strip()
