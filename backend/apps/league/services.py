@@ -297,3 +297,70 @@ def top_records_for_user(user, limit=5):
         row["elapsed_seconds"], row["attempt_id"]
     ))
     return rows[:limit]
+
+def latest_night_exam_ranking(limit=100):
+    """Return the public ranking for the most recently ended official night exam."""
+    from apps.exams.models import ExamAttempt
+
+    now = timezone.now()
+    exam = Exam.objects.filter(
+        kind=Exam.Kind.NIGHT,
+        status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+        starts_at__isnull=False,
+        ends_at__lte=now,
+    ).order_by("-ends_at", "-created_at", "-id").first()
+    if exam is None:
+        return None, []
+
+    attempts = ExamAttempt.objects.filter(
+        exam=exam,
+        status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
+        score__isnull=False,
+        submitted_at__isnull=False,
+        started_at__gte=exam.starts_at,
+        started_at__lt=exam.ends_at,
+        submitted_at__gte=F("started_at"),
+        submitted_at__lte=exam.ends_at,
+    ).select_related("user").order_by("user_id", "id")
+
+    entries = {
+        entry.attempt_id: entry
+        for entry in LeagueScoreEntry.objects.filter(
+            attempt__exam=exam
+        ).prefetch_related("adjustments")
+    }
+    best_by_user = {}
+    for attempt in attempts:
+        entry = entries.get(attempt.pk)
+        score = attempt.score
+        if entry is not None:
+            score = entry.score + sum(
+                adjustment.score_delta for adjustment in entry.adjustments.all()
+            )
+        elapsed = max(
+            0, int((attempt.submitted_at - attempt.started_at).total_seconds())
+        )
+        row = {
+            "display_name": attempt.user.display_name or "کاربر",
+            "score": score,
+            "correct_count": attempt.correct_count,
+            "wrong_count": attempt.wrong_count,
+            "elapsed_seconds": elapsed,
+        }
+        sort_key = (
+            -score, -attempt.correct_count, attempt.wrong_count,
+            elapsed, str(attempt.user_id),
+        )
+        previous = best_by_user.get(attempt.user_id)
+        if previous is None or sort_key < previous[0]:
+            best_by_user[attempt.user_id] = (sort_key, row)
+
+    ordered = sorted(best_by_user.values(), key=lambda item: item[0])
+    results = [
+        {"rank": index, **row}
+        for index, (_, row) in enumerate(ordered[:limit], start=1)
+    ]
+    return exam, results
