@@ -260,6 +260,31 @@ class AcademyQuizApiTests(TestCase):
         self.assertEqual(submitted.data["correct_answers"], 0)
         self.assertEqual(submitted.data["league_score_added"], 0)
 
+        # A free lesson may be practiced by everyone, but detailed answer
+        # review is part of the subscriber-only personal analysis.
+        review = self.client.get(submitted.data["review_url"])
+        self.assertEqual(review.status_code, 403)
+
+        plan = SubscriptionPlan.objects.create(
+            title="اشتراک تحلیل آزمون",
+            period=SubscriptionPlan.Period.MONTHLY,
+            duration_days=30,
+            price_irr=1_990_000,
+        )
+        order = PaymentOrder.objects.create(
+            user=self.user,
+            product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+            plan=plan,
+            amount_irr=plan.price_irr,
+            status=PaymentOrder.Status.APPROVED,
+        )
+        UserSubscription.objects.create(
+            user=self.user,
+            plan=plan,
+            starts_at=timezone.now() - timedelta(minutes=1),
+            ends_at=timezone.now() + timedelta(days=30),
+            source_order=order,
+        )
         review = self.client.get(submitted.data["review_url"])
         self.assertEqual(review.status_code, 200)
         answer = review.data["answers"][0]
