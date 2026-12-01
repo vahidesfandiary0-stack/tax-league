@@ -4398,6 +4398,7 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
   String? _error;
   List<Map<String, dynamic>> _history = [];
   List<Map<String, dynamic>> _gaps = [];
+  bool _learningGapsLocked = true;
 
   @override
   void initState() {
@@ -4429,6 +4430,7 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
             .whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item))
             .toList();
+        _learningGapsLocked = response['learning_gaps_locked'] == true;
         _loading = false;
       });
     } catch (e) {
@@ -4482,14 +4484,46 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                         const Text('نقاط ضعف پرتکرار',
                             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
                         const SizedBox(height: 8),
-                        if (_gaps.isEmpty)
+                        if (_learningGapsLocked)
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Text(
+                                    'تحلیل تفصیلی نقاط ضعف، ویژه کاربران دارای اشتراک فعال است.',
+                                    style: TextStyle(height: 1.8),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  FilledButton(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => Scaffold(
+                                            appBar: AppBar(title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک')),
+                                            body: kIsWeb
+                                                ? _ManualSubscriptionPage(api: widget.api)
+                                                : _SubscriptionStatusPage(api: widget.api),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'بررسی اشتراک'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else if (_gaps.isEmpty)
                           const Card(
                             child: Padding(
                               padding: EdgeInsets.all(14),
                               child: Text('هنوز پاسخ اشتباه تکرارشونده‌ای برای تحلیل ثبت نشده است.'),
                             ),
                           ),
-                        for (final gap in _gaps)
+                        if (!_learningGapsLocked)
+                          for (final gap in _gaps)
                           Card(
                             child: Padding(
                               padding: const EdgeInsets.all(14),
