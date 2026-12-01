@@ -4847,7 +4847,6 @@ class _AcademyDetailPage extends StatelessWidget {
                         if (sourceTitle.isNotEmpty) Text(sourceTitle),
                         if (sourceUrl.isNotEmpty)
                           _sourceLink(context, sourceUrl),
-                              style: const TextStyle(height: 1.8)),
                         if (effectiveDate.isNotEmpty)
                           Text('تاریخ اثر/اعتبار: $effectiveDate'),
                       ],
@@ -4885,7 +4884,6 @@ class _AcademyDetailPage extends StatelessWidget {
                           Text('استناد: ${source['citation']}'),
                         if ((source['url']?.toString() ?? '').isNotEmpty)
                           _sourceLink(context, source['url'].toString()),
-                              style: const TextStyle(height: 1.8)),
                         if ((source['published_on']?.toString() ?? '').isNotEmpty)
                           Text('تاریخ انتشار: ${source['published_on']}'),
                         if ((source['effective_from']?.toString() ?? '').isNotEmpty)
