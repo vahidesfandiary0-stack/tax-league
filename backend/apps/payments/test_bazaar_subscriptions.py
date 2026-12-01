@@ -1,0 +1,150 @@
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.payments.models import BazaarSubscriptionPurchase, PaymentOrder
+from apps.payments.bazaar import verify_and_activate_bazaar_subscription
+from apps.subscriptions.models import SubscriptionPlan, UserSubscription
+
+
+class BazaarSubscriptionServiceTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            phone_number="09120000101", display_name="خریدار بازار"
+        )
+        self.other_user = User.objects.create_user(
+            phone_number="09120000102", display_name="حساب دیگر"
+        )
+        self.plan = SubscriptionPlan.objects.create(
+            title="اشتراک ماهانه بازار",
+            period=SubscriptionPlan.Period.MONTHLY,
+            duration_days=30,
+            price_irr=1_990_000,
+        )
+        self.verified = {
+            "purchased_at": timezone.now() - timedelta(minutes=1),
+            "valid_until": timezone.now() + timedelta(days=30),
+            "auto_renewing": True,
+        }
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_verified_purchase_creates_approved_order_and_subscription(self, verify):
+        verify.return_value = self.verified
+
+        purchase, created = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-1"
+        )
+
+        self.assertTrue(created)
+        self.assertEqual(purchase.product_id, "raqtiva_monthly")
+        self.assertEqual(purchase.order.payment_provider, PaymentOrder.PaymentProvider.CAFEBAZAAR)
+        self.assertEqual(purchase.order.status, PaymentOrder.Status.APPROVED)
+        self.assertEqual(purchase.order.amount_irr, self.plan.price_irr)
+        subscription = UserSubscription.objects.get(source_order=purchase.order)
+        self.assertEqual(subscription.ends_at, self.verified["valid_until"])
+        self.assertEqual(BazaarSubscriptionPurchase.objects.count(), 1)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_same_token_is_idempotent_for_same_user(self, verify):
+        verify.return_value = self.verified
+        first, created_first = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-2"
+        )
+        second, created_second = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-2"
+        )
+
+        self.assertTrue(created_first)
+        self.assertFalse(created_second)
+        self.assertEqual(first.pk, second.pk)
+        self.assertEqual(PaymentOrder.objects.count(), 1)
+        verify.assert_called_once()
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_token_cannot_be_claimed_by_another_account(self, verify):
+        verify.return_value = self.verified
+        verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-3"
+        )
+        with self.assertRaises(ValidationError):
+            verify_and_activate_bazaar_subscription(
+                self.other_user, "raqtiva_monthly", "bazaar-token-3"
+            )
+        self.assertEqual(PaymentOrder.objects.count(), 1)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_unknown_sku_is_rejected_without_calling_bazaar(self, verify):
+        with self.assertRaises(ValidationError):
+            verify_and_activate_bazaar_subscription(
+                self.user, "unlisted_product", "bazaar-token-4"
+            )
+        verify.assert_not_called()
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_missing_active_plan_does_not_grant_access(self, verify):
+        verify.return_value = self.verified
+        self.plan.is_active = False
+        self.plan.save(update_fields=["is_active"])
+        with self.assertRaises(ValidationError):
+            verify_and_activate_bazaar_subscription(
+                self.user, "raqtiva_monthly", "bazaar-token-5"
+            )
+        self.assertEqual(UserSubscription.objects.count(), 0)
+
+
+class BazaarSubscriptionApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            phone_number="09120000111", display_name="کاربر بازار"
+        )
+        self.client.force_authenticate(user=self.user)
+        self.plan = SubscriptionPlan.objects.create(
+            title="اشتراک سه‌ماهه",
+            period=SubscriptionPlan.Period.QUARTERLY,
+            duration_days=90,
+            price_irr=4_990_000,
+        )
+        self.verified = {
+            "purchased_at": timezone.now() - timedelta(minutes=2),
+            "valid_until": timezone.now() + timedelta(days=90),
+            "auto_renewing": False,
+        }
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_verify_endpoint_activates_subscription_without_client_price(self, verify):
+        verify.return_value = self.verified
+        response = self.client.post(
+            "/api/v1/payments/bazaar/verify/",
+            {"product_id": "raqtiva_quarterly", "purchase_token": "api-token-1"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["verified"])
+        self.assertTrue(response.data["activated"])
+        order = PaymentOrder.objects.get(user=self.user)
+        self.assertEqual(order.amount_irr, self.plan.price_irr)
+        self.assertNotIn("purchase_token", response.data)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_restore_endpoint_processes_inventory_idempotently(self, verify):
+        verify.return_value = self.verified
+        payload = {
+            "purchases": [
+                {"product_id": "raqtiva_quarterly", "purchase_token": "restore-token-1"},
+                {"product_id": "raqtiva_quarterly", "purchase_token": "restore-token-1"},
+            ]
+        }
+        response = self.client.post(
+            "/api/v1/payments/bazaar/restore/", payload, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["restored"]), 2)
+        self.assertEqual(len(response.data["rejected"]), 0)
+        self.assertEqual(PaymentOrder.objects.filter(user=self.user).count(), 1)
