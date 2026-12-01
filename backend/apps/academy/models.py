@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -98,6 +99,17 @@ class Lesson(models.Model):
 
 
 class AcademyContent(models.Model):
+    class ReviewStatus(models.TextChoices):
+        DRAFT = "draft", "پیش‌نویس"
+        IN_REVIEW = "in_review", "در انتظار بازبینی"
+        APPROVED = "approved", "تأییدشده"
+        REJECTED = "rejected", "ردشده"
+
+    class Confidence(models.TextChoices):
+        HIGH = "high", "اطمینان بالا"
+        MEDIUM = "medium", "اطمینان متوسط"
+        LOW = "low", "نیازمند بررسی بیشتر"
+
     class Category(models.TextChoices):
         FOUNDATIONS = "foundations", "مبانی تخصصی"
         TRAPOLOGY = "trapology", "تله‌شناسی"
@@ -112,6 +124,20 @@ class AcademyContent(models.Model):
     source_title = models.CharField(max_length=300)
     source_url = models.URLField(max_length=1500)
     legal_effective_date = models.DateField(null=True, blank=True)
+    trap_type = models.CharField(max_length=120, blank=True)
+    learning_objectives = models.JSONField(default=list, blank=True)
+    review_status = models.CharField(
+        max_length=12, choices=ReviewStatus.choices, default=ReviewStatus.DRAFT, db_index=True
+    )
+    confidence = models.CharField(
+        max_length=8, choices=Confidence.choices, default=Confidence.MEDIUM
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="reviewed_academy_contents"
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_notes = models.TextField(blank=True)
     is_exclusive = models.BooleanField(default=True)
     is_active = models.BooleanField(default=False)
     sort_order = models.PositiveSmallIntegerField(default=0)
@@ -127,8 +153,47 @@ class AcademyContent(models.Model):
         super().clean()
         if not (self.source_title or "").strip() or not (self.source_url or "").strip():
             raise ValidationError("عنوان و پیوند منبع معتبر برای محتوای آموزشی الزامی است.")
+        if self.is_active and self.review_status != self.ReviewStatus.APPROVED:
+            raise ValidationError("فقط محتوای تأییدشده قابل انتشار است.")
         if self.is_active and not (self.body or "").strip():
             raise ValidationError("محتوای خالی قابل انتشار نیست.")
+        if not isinstance(self.learning_objectives, list):
+            raise ValidationError({"learning_objectives": "اهداف یادگیری باید به‌صورت فهرست ثبت شوند."})
+
+    def __str__(self):
+        return self.title
+
+
+
+class AcademySource(models.Model):
+    class SourceType(models.TextChoices):
+        LAW = "law", "قانون"
+        BYLAW = "bylaw", "آیین‌نامه"
+        CIRCULAR = "circular", "بخشنامه"
+        RULING = "ruling", "رأی یا نظریه"
+        OTHER = "other", "سایر منابع"
+
+    content = models.ForeignKey(
+        AcademyContent, on_delete=models.CASCADE, related_name="sources"
+    )
+    source_type = models.CharField(max_length=12, choices=SourceType.choices)
+    title = models.CharField(max_length=300)
+    citation = models.CharField(max_length=300, blank=True)
+    url = models.URLField(max_length=1500)
+    published_on = models.DateField(null=True, blank=True)
+    effective_from = models.DateField(null=True, blank=True)
+    effective_until = models.DateField(null=True, blank=True)
+    is_primary = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "-is_primary", "pk"]
+
+    def clean(self):
+        super().clean()
+        if self.effective_from and self.effective_until and self.effective_until < self.effective_from:
+            raise ValidationError({"effective_until": "پایان اعتبار نمی‌تواند قبل از شروع اعتبار باشد."})
 
     def __str__(self):
         return self.title
