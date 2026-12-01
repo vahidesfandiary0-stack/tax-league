@@ -5077,6 +5077,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
   Map<String, dynamic>? _result;
   Map<String, dynamic>? _review;
   bool _reviewLocked = false;
+  bool _retryingReview = false;
   String? _reviewError;
 
   @override
@@ -5172,6 +5173,42 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
     }
   }
 
+  Future<void> _retryReview() async {
+    if (_retryingReview || _result == null || _review != null) return;
+    final reviewUrl = _result!['review_url']?.toString() ?? '';
+    if (reviewUrl.isEmpty) return;
+
+    setState(() {
+      _retryingReview = true;
+      _reviewError = null;
+    });
+    Map<String, dynamic>? reviewData;
+    var reviewLocked = false;
+    String? reviewError;
+    try {
+      final response = await widget.api.request(
+        reviewUrl.replaceFirst('/api/v1/', ''),
+      );
+      if (response is! Map) throw Exception('تحلیل پاسخ‌ها دریافت نشد.');
+      reviewData = Map<String, dynamic>.from(response);
+    } on ApiException catch (error) {
+      if (error.statusCode == 403) {
+        reviewLocked = true;
+      } else {
+        reviewError = 'نتیجه آزمون ثبت شده است؛ دریافت تحلیل انجام نشد. دوباره تلاش کنید.';
+      }
+    } catch (_) {
+      reviewError = 'نتیجه آزمون ثبت شده است؛ دریافت تحلیل انجام نشد. دوباره تلاش کنید.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _review = reviewData;
+      _reviewLocked = reviewLocked;
+      _reviewError = reviewError;
+      _retryingReview = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final answers = _review?['answers'] is List
@@ -5237,9 +5274,25 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                             Card(
                               child: Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text(_reviewError!,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(height: 1.8)),
+                                child: Column(
+                                  children: [
+                                    Text(_reviewError!,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(height: 1.8)),
+                                    const SizedBox(height: 8),
+                                    OutlinedButton.icon(
+                                      onPressed: _retryingReview ? null : _retryReview,
+                                      icon: _retryingReview
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : const Icon(Icons.refresh_rounded),
+                                      label: const Text('تلاش دوباره برای دریافت تحلیل'),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           if (_reviewLocked)
@@ -5269,6 +5322,18 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                       },
                                       icon: const Icon(Icons.workspace_premium_outlined),
                                       label: const Text('بررسی وضعیت اشتراک'),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    OutlinedButton.icon(
+                                      onPressed: _retryingReview ? null : _retryReview,
+                                      icon: _retryingReview
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : const Icon(Icons.refresh_rounded),
+                                      label: const Text('دریافت تحلیل پس از فعال‌سازی اشتراک'),
                                     ),
                                   ],
                                 ),
