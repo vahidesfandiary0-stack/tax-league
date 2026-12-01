@@ -249,6 +249,8 @@ class AcademyQuizQuestion(models.Model):
             raise ValidationError({"rationales": "تحلیل درستی یا نادرستی هر گزینه الزامی است."})
         if self.is_active and not self.prompt.strip():
             raise ValidationError({"prompt": "متن سؤال فعال نمی‌تواند خالی باشد."})
+        if self.is_active and not self.trap_type.strip():
+            raise ValidationError({"trap_type": "نوع تله برای سؤال فعال الزامی است."})
 
     def __str__(self):
         return f"{self.content.title} · سؤال {self.position}"
