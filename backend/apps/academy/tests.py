@@ -1335,7 +1335,13 @@ class AcademyArticle105RateReductionTests(TestCase):
 
         self.assertIn("تبصره‌های ۶ و ۷ ماده ۱۰۵", content.body)
         self.assertIn("درآمد ابرازی مشمول مالیات", content.body)
-        self.assertIn("تسویه بدهی مالیاتی سال قبل", content.body)
+        article105_section = content.body.split(
+            "### ۱۰. نرخ ۲۵ درصد همیشه نرخ نهایی نیست؛ تبصره‌های ۶ و ۷ ماده ۱۰۵",
+            1,
+        )[1]
+        self.assertIn("تسویه بدهی مالیات بر درآمد (عملکرد) سال قبل", article105_section)
+        self.assertIn("جرایم متعلق با منشأ همان بدهی", article105_section)
+        self.assertNotIn("تسویه بدهی مالیاتی سال قبل", article105_section)
         self.assertEqual(question.correct_option_key, "A")
         self.assertIn("۲٫۶ میلیارد ریال", question.prompt)
         self.assertIn("بدهی مالیات بر درآمد (عملکرد) سال قبل", question.prompt)
