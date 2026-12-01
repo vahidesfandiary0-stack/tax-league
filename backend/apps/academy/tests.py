@@ -877,6 +877,7 @@ class AcademyAgriculturalRulingReferenceTests(TestCase):
 
 
 class AcademyCalculationQuestionSlugIntegrityTests(TestCase):
+    """Guard against calculation seeds silently targeting obsolete lesson slugs."""
     def test_depreciation_sale_loss_calculation_is_seeded_on_the_actual_lesson(self):
         from .models import AcademyQuizQuestion
 
