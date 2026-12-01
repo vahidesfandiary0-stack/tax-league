@@ -799,3 +799,20 @@ class AcademySeededCurriculumIntegrityTests(TestCase):
                     self.assertEqual(
                         set(question.rationales), {"A", "B", "C", "D"}
                     )
+
+
+class AcademyCapitalGainQuestionMigrationTests(TestCase):
+    def test_short_holding_period_disables_inflation_adjustment_question_is_seeded(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="corporate-income-tax-rate-tax-base-and-return-deadline"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=5)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertIn("۱۸ ماه", question.prompt)
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
