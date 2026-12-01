@@ -1308,6 +1308,7 @@ class AcademyCapitalGainsTransitionTimingTests(TestCase):
         self.assertIn("ماده ۱۰۵ قانون مالیات", content.body)
         self.assertIn("ماده ۱۰ قانون مالیات بر سوداگری است", content.body)
         self.assertIn("استقرار بستر اجرایی ماده ۱۶ مکرر", content.body)
+        self.assertIn("اولین انتقال آنها تا چهار سال پس از استقرار بستر", content.body)
         self.assertIn("تاریخ انتشار رسمی و لازم‌الاجرا شدن قانون", content.body)
 
         self.assertEqual(source.source_type, AcademySource.SourceType.LAW)
