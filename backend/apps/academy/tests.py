@@ -1410,7 +1410,7 @@ class AcademyAgriculturalIndividualRulingSourceTests(TestCase):
         self.assertIn("خردکردن و پودرکردن", processing_ruling.title)
         self.assertEqual(salting_ruling.source_type, AcademySource.SourceType.RULING)
         self.assertIn("۲۱۲/۱۷۱۱۲/ص", salting_ruling.citation)
-        self.assertIn("نمک‌زنی", salting_ruling.citation)
+        self.assertIn("نمک‌زنی", salting_ruling.title)
 
         for source in (processing_ruling, salting_ruling):
             self.assertFalse(source.is_primary)
