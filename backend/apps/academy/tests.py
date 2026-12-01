@@ -1407,7 +1407,7 @@ class AcademyAgriculturalIndividualRulingSourceTests(TestCase):
 
         self.assertEqual(processing_ruling.source_type, AcademySource.SourceType.RULING)
         self.assertIn("۲۰۰/۱۴۰۳/۱۶", processing_ruling.citation)
-        self.assertIn("خردکردن و پودرکردن", processing_ruling.citation)
+        self.assertIn("خردکردن و پودرکردن", processing_ruling.title)
         self.assertEqual(salting_ruling.source_type, AcademySource.SourceType.RULING)
         self.assertIn("۲۱۲/۱۷۱۱۲/ص", salting_ruling.citation)
         self.assertIn("نمک‌زنی", salting_ruling.citation)
