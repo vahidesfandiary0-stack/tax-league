@@ -28,7 +28,7 @@ def point_to_full_text_pdf_copy(apps, schema_editor):
         "ماده ۲۸ اجرای ماده ۱۰ همین قانون و برخی تکالیف صورتحساب را بیست ماه پس از لازم‌الاجرا شدن مقرر می‌کند؛ "
         "تبصره ۸ ماده ۱۰۵ شرط استقرار بستر اجرایی را جداگانه دارد."
     )
-    source.save(update_fields=["url", "is_primary", "notes", "updated_at"])
+    source.save(update_fields=["url", "is_primary", "notes"])
 
 
 class Migration(migrations.Migration):
