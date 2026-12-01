@@ -26,14 +26,19 @@ def record_attempt_score(attempt_id):
         or attempt.exam.ends_at is None
         or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
         or attempt.submitted_at < attempt.started_at
-        or attempt.deadline_at > attempt.exam.ends_at
         or (
             attempt.status == ExamAttempt.Status.SUBMITTED
-            and attempt.submitted_at > attempt.deadline_at
+            and (
+                attempt.submitted_at > attempt.deadline_at
+                or attempt.submitted_at > attempt.exam.ends_at
+            )
         )
         or (
             attempt.status == ExamAttempt.Status.EXPIRED
-            and attempt.submitted_at < attempt.deadline_at
+            and (
+                attempt.deadline_at > attempt.exam.ends_at
+                or attempt.submitted_at < attempt.deadline_at
+            )
         )
     ):
         return None
@@ -260,7 +265,6 @@ def top_records_for_user(user, limit=5):
         exam__ends_at__lte=timezone.now(),
         started_at__gte=F("exam__starts_at"),
         started_at__lt=F("exam__ends_at"),
-        deadline_at__lte=F("exam__ends_at"),
         exam__status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
         status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
         score__isnull=False,
@@ -270,10 +274,12 @@ def top_records_for_user(user, limit=5):
         Q(
             status=ExamAttempt.Status.SUBMITTED,
             submitted_at__lte=F("deadline_at"),
+            submitted_at__lte=F("exam__ends_at"),
         )
         | Q(
             status=ExamAttempt.Status.EXPIRED,
             submitted_at__gte=F("deadline_at"),
+            deadline_at__lte=F("exam__ends_at"),
         )
     ).select_related("exam").order_by("submitted_at", "id")
 
@@ -341,15 +347,16 @@ def latest_night_exam_ranking(limit=100):
         started_at__gte=exam.starts_at,
         started_at__lt=exam.ends_at,
         submitted_at__gte=F("started_at"),
-        deadline_at__lte=exam.ends_at,
     ).filter(
         Q(
             status=ExamAttempt.Status.SUBMITTED,
             submitted_at__lte=F("deadline_at"),
+            submitted_at__lte=exam.ends_at,
         )
         | Q(
             status=ExamAttempt.Status.EXPIRED,
             submitted_at__gte=F("deadline_at"),
+            deadline_at__lte=exam.ends_at,
         )
     ).select_related("user").order_by("user_id", "id")
 
