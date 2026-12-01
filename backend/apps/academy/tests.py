@@ -43,6 +43,7 @@ class AcademySubscriptionAccessTests(TestCase):
             source_url="https://regulation.tax.gov.ir/",
             is_exclusive=False,
             is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
         )
 
     def _activate_subscription(self):
@@ -155,3 +156,28 @@ class AcademyLegacyCourseApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["title"], "درس رایگان")
+
+
+
+class AcademyEditorialWorkflowTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(phone_number="09120000993")
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def test_unapproved_active_content_is_not_listed_or_retrievable(self):
+        content = AcademyContent.objects.create(
+            slug="unreviewed-tax-trap",
+            title="محتوای بازبینی‌نشده",
+            summary="نباید منتشر شود",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن پیش‌نویس",
+            source_title="منبع رسمی",
+            source_url="https://regulation.tax.gov.ir/",
+            is_active=False,
+        )
+        listing = self.client.get("/api/v1/academy/content/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertNotIn(content.slug, [item["slug"] for item in listing.data["results"]])
+        detail = self.client.get(f"/api/v1/academy/content/{content.slug}/")
+        self.assertEqual(detail.status_code, 404)
