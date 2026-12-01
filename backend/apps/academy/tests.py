@@ -429,6 +429,36 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.data["learning_gaps"], [])
         self.assertTrue(response.data["learning_gaps_locked"])
 
+    def test_skipped_question_is_not_counted_as_wrong_answer(self):
+        self._activate_subscription()
+        self.assertEqual(self._submit("").status_code, 201)
+        response = self.client.get("/api/v1/academy/quiz/attempts/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["learning_gaps"], [])
+
+    def test_expired_or_missing_subscription_cannot_open_premium_attempt_review(self):
+        from .models import AcademyQuizAttempt
+
+        premium = AcademyContent.objects.create(
+            slug="premium-review-lock-test",
+            title="تحلیل اختصاصی",
+            summary="محتوای اشتراکی",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن",
+            source_title="قانون",
+            source_url="https://regulation.tax.gov.ir/",
+            is_exclusive=True,
+            is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+        )
+        attempt = AcademyQuizAttempt.objects.create(
+            user=self.user, content=premium, total_questions=1, correct_answers=0
+        )
+        response = self.client.get(
+            f"/api/v1/academy/quiz/attempts/{attempt.id}/"
+        )
+        self.assertEqual(response.status_code, 403)
+
 
 class AcademyEditorialApprovalTests(TestCase):
     def setUp(self):
