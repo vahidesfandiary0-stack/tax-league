@@ -157,9 +157,10 @@ class BazaarSubscriptionVerifyView(APIView):
             )
         except DjangoValidationError as exc:
             raise service_error(exc)
+        is_active = purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now()
         return Response({
             "verified": True,
-            "activated": True,
+            "activated": is_active,
             "already_processed": not created,
             "product_id": purchase.product_id,
             "valid_until": purchase.valid_until,
@@ -191,6 +192,7 @@ class BazaarSubscriptionRestoreView(APIView):
                 )
                 restored.append({
                     "verified": True,
+                    "active": purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now(),
                     "product_id": purchase.product_id,
                     "valid_until": purchase.valid_until,
                     "already_processed": not created,
