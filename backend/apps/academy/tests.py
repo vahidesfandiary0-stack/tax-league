@@ -547,3 +547,46 @@ class AcademyEditorialApprovalTests(TestCase):
         self.assertFalse(self.content.is_active)
         self.assertIsNone(self.content.reviewer_id)
         self.assertIsNone(self.content.reviewed_at)
+
+    def test_editing_active_question_deactivates_it_and_reopens_content_review(self):
+        from .admin import AcademyQuizQuestionAdmin
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.create(
+            slug="question-review-parent",
+            title="درس تأییدشده",
+            summary="خلاصه",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن",
+            source_title="قانون",
+            source_url="https://qavanin.ir/",
+            author=self.author,
+            reviewer=self.reviewer,
+            reviewed_at=timezone.now(),
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+            is_active=True,
+        )
+        question = AcademyQuizQuestion.objects.create(
+            content=content,
+            prompt="پرسش اولیه",
+            options=[
+                {"key": "A", "text": "الف"}, {"key": "B", "text": "ب"},
+                {"key": "C", "text": "ج"}, {"key": "D", "text": "د"},
+            ],
+            correct_option_key="B",
+            rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
+            trap_type="legal_interpretation",
+            is_active=True,
+        )
+        admin = AcademyQuizQuestionAdmin(AcademyQuizQuestion, AdminSite())
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        question.prompt = "پرسش اصلاح‌شده"
+        admin.save_model(request, question, None, True)
+
+        question.refresh_from_db()
+        content.refresh_from_db()
+        self.assertFalse(question.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(content.is_active)
+        self.assertIsNone(content.reviewer_id)
