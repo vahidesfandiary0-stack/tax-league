@@ -909,3 +909,17 @@ class AcademyCalculationQuestionSlugIntegrityTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyDepreciationSourceAuthorityTests(TestCase):
+    def test_republished_law_text_is_not_mislabeled_as_a_primary_source(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-depreciation-revaluation-disposal-loss"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات‌های مستقیم؛ مواد ۱۴۷ و ۱۴۹",
+        )
+        self.assertFalse(source.is_primary)
