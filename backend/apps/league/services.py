@@ -352,7 +352,7 @@ def latest_night_exam_ranking(limit=100):
         }
         sort_key = (
             -score, -attempt.correct_count, attempt.wrong_count,
-            elapsed, str(attempt.user_id),
+            elapsed, attempt.user_id,
         )
         previous = best_by_user.get(attempt.user_id)
         if previous is None or sort_key < previous[0]:
