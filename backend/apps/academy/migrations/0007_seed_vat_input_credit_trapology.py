@@ -115,7 +115,7 @@ def seed_content(apps, schema_editor):
             "body": BODY,
             "source_title": "قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰، ماده ۸ و تبصره‌های ۱ تا ۵",
             "source_url": "https://qavanin.ir/Law/TreeText/?IDS=17874811672232780652",
-            "legal_effective_date": date(1400, 10, 13),
+            "legal_effective_date": date(2022, 1, 3),
             "trap_type": "تفکیک نهاده معاف و مشمول؛ استثنای ماشین‌آلات خطوط تولید؛ مبدأ مهلت استرداد",
             "learning_objectives": [
                 "تفکیک اعتبار خرید نهاده‌های مربوط به فعالیت معاف و مشمول",
@@ -137,8 +137,8 @@ def seed_content(apps, schema_editor):
         defaults={
             "source_type": "law",
             "url": "https://qavanin.ir/Law/TreeText/?IDS=17874811672232780652",
-            "published_on": date(1400, 4, 13),
-            "effective_from": date(1400, 10, 13),
+            "published_on": date(2021, 7, 4),
+            "effective_from": date(2022, 1, 3),
             "is_primary": True,
             "position": 1,
             "notes": "پیوند پایگاه ملی قوانین و مقررات؛ متن ماده ۸ و تبصره‌های مربوط مبنای تدوین است.",
