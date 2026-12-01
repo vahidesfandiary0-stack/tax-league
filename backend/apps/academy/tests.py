@@ -336,6 +336,7 @@ class AcademyQuizHistoryTests(TestCase):
             body="متن",
             source_title="قانون نمونه",
             source_url="https://regulation.tax.gov.ir/",
+            is_exclusive=False,
             is_active=True,
             review_status=AcademyContent.ReviewStatus.APPROVED,
         )
