@@ -236,6 +236,8 @@ class AcademyQuizQuestion(models.Model):
         keys = [item.get("key") for item in self.options if isinstance(item, dict)]
         if len(keys) != 4 or set(keys) != {"A", "B", "C", "D"}:
             raise ValidationError({"options": "کلید گزینه‌ها باید دقیقاً A، B، C و D باشد."})
+        if any(set(item.keys()) != {"key", "text"} for item in self.options):
+            raise ValidationError({"options": "هر گزینه فقط باید شامل کلید و متن نمایشی باشد."})
         if any(not str(item.get("text", "")).strip() for item in self.options):
             raise ValidationError({"options": "متن هر چهار گزینه الزامی است."})
         if self.correct_option_key not in keys:
