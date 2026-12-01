@@ -63,5 +63,6 @@ class AcademyContentDetailSerializer(serializers.ModelSerializer):
         model = AcademyContent
         fields = [
             "id", "slug", "title", "summary", "category", "body",
-            "source_title", "source_url", "legal_effective_date", "trap_type",\n            "learning_objectives", "confidence", "sources", "updated_at",
+            "source_title", "source_url", "legal_effective_date", "trap_type",
+            "learning_objectives", "confidence", "sources", "updated_at",
         ]
