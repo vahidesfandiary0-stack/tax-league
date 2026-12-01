@@ -176,7 +176,7 @@ class AcademyQuizView(APIView):
             "questions": [{
                 "id": str(question.id),
                 "prompt": question.prompt,
-                "options": question.options,
+                "options": [{"key": item["key"], "text": item["text"]} for item in question.options],
                 "difficulty": question.difficulty,
                 "position": question.position,
             } for question in questions],
@@ -229,7 +229,7 @@ class AcademyQuizView(APIView):
                 correct_count += int(correct)
                 snapshot = {
                     "prompt": question.prompt,
-                    "options": question.options,
+                    "options": [{"key": item["key"], "text": item["text"]} for item in question.options],
                     "correct_option_key": question.correct_option_key,
                     "rationales": question.rationales,
                     "explanation": question.explanation,
