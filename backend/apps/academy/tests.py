@@ -318,3 +318,67 @@ class AcademyQuizApiTests(TestCase):
         self.question.options[0]["correct_option_key"] = "B"
         with self.assertRaises(ValidationError):
             self.question.full_clean()
+
+
+class AcademyQuizHistoryTests(TestCase):
+    def setUp(self):
+        from .models import AcademyQuizQuestion
+
+        self.user = User.objects.create_user(phone_number="09120000996")
+        self.other_user = User.objects.create_user(phone_number="09120000997")
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+        self.content = AcademyContent.objects.create(
+            slug="history-trap-test",
+            title="آزمون تاریخچه",
+            summary="آزمون آزمایشی",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن",
+            source_title="قانون نمونه",
+            source_url="https://regulation.tax.gov.ir/",
+            is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+        )
+        self.question = AcademyQuizQuestion.objects.create(
+            content=self.content,
+            prompt="کدام گزینه درست است؟",
+            options=[
+                {"key": "A", "text": "الف"}, {"key": "B", "text": "ب"},
+                {"key": "C", "text": "ج"}, {"key": "D", "text": "د"},
+            ],
+            correct_option_key="B",
+            rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
+            explanation="توضیح",
+            is_active=True,
+        )
+
+    def _submit(self, selected):
+        return self.client.post(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/",
+            {"answers": [{
+                "question_id": str(self.question.id),
+                "selected_option_key": selected,
+            }]},
+            format="json",
+        )
+
+    def test_history_and_learning_gaps_only_include_current_user(self):
+        self.assertEqual(self._submit("A").status_code, 201)
+        self.assertEqual(self._submit("C").status_code, 201)
+        response = self.client.get("/api/v1/academy/quiz/attempts/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["history"]), 2)
+        self.assertEqual(len(response.data["learning_gaps"]), 1)
+        gap = response.data["learning_gaps"][0]
+        self.assertEqual(gap["wrong_answers"], 2)
+        self.assertEqual(gap["error_rate"], 100.0)
+        self.assertEqual(gap["common_wrong_options"][0]["count"], 1)
+        self.assertEqual(response.data["league_score_added"], 0)
+
+    def test_history_is_private_and_limit_is_bounded(self):
+        self._submit("B")
+        self.client.force_authenticate(user=self.other_user)
+        response = self.client.get("/api/v1/academy/quiz/attempts/?limit=999")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["history"], [])
+        self.assertEqual(response.data["learning_gaps"], [])
