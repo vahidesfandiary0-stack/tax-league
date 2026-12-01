@@ -984,8 +984,8 @@ class AcademyInheritanceTransitionDateClarityTests(TestCase):
             slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
         )
         question = AcademyQuizQuestion.objects.get(content=content, position=4)
-        self.assertIn("پس از ۱/۱/۱۳۹۵ فوت کرده", question.prompt)
-        self.assertNotIn("پس از لازم‌الاجرا شدن مقررات فعلی", question.prompt)
+        self.assertIn("در تاریخ ۱/۱/۱۳۹۵ یا پس از آن فوت کرده", question.prompt)
+        self.assertNotIn("پس از لازم‌الاجرا شدن اصلاحیه", question.prompt)
         self.assertEqual(question.correct_option_key, "B")
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
