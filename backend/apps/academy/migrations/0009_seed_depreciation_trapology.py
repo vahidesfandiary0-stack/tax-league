@@ -142,7 +142,7 @@ def seed_content(apps, schema_editor):
             ],
             "review_status": "draft",
             "confidence": "medium",
-            "is_exclusive": False,
+            "is_exclusive": True,
             "is_active": False,
             "sort_order": 30,
         },
