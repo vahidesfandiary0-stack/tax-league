@@ -131,12 +131,28 @@ class LatestNightExamLeaderboardTests(TestCase):
             exam, active_user, score=99, correct=9, wrong=0, elapsed=30,
             status=ExamAttempt.Status.IN_PROGRESS,
         )
+        expired_user = User.objects.create_user("+989120000030", display_name="منقضی‌شده با ثبت دیرهنگام")
+        ExamAttempt.objects.create(
+            exam=exam,
+            user=expired_user,
+            status=ExamAttempt.Status.EXPIRED,
+            started_at=exam.starts_at + timedelta(minutes=10),
+            deadline_at=exam.ends_at,
+            submitted_at=now,
+            score=40,
+            correct_count=4,
+            wrong_count=0,
+        )
 
         response = self.get_response(limit=2)
 
         self.assertEqual(len(response.data["results"]), 2)
         self.assertNotIn(
             "در حال آزمون",
+            [row["display_name"] for row in response.data["results"]],
+        )
+        self.assertIn(
+            "منقضی‌شده با ثبت دیرهنگام",
             [row["display_name"] for row in response.data["results"]],
         )
 
