@@ -1222,6 +1222,8 @@ class AcademyTaxpayerCircular32ScopeAndPenaltyTests(TestCase):
         self.assertIn("در اظهارنامه عملکرد همان سال", content.body)
         self.assertIn("مکلف به رعایت تکالیف بوده", content.body)
         self.assertIn("حافظه مالیاتی متعلق به دیگری", content.body)
+        self.assertIn("تبصره ۳ ماده ۲۲**", content.body)
+        self.assertIn("مبالغ ثابت متناسب با نرخ تورم سالانه", content.body)
 
         self.assertEqual(source.source_type, AcademySource.SourceType.CIRCULAR)
         self.assertEqual(source.published_on, date(2026, 7, 14))
@@ -1231,6 +1233,8 @@ class AcademyTaxpayerCircular32ScopeAndPenaltyTests(TestCase):
 
         self.assertEqual(set(questions), {4, 5, 6})
         self.assertEqual(questions[4].correct_option_key, "B")
+        self.assertIn("تبصره ۳ ماده ۲۲", questions[4].explanation)
+        self.assertIn("تبصره ۳ ماده ۲۲", questions[4].rationales["B"])
         self.assertEqual(questions[5].correct_option_key, "C")
         self.assertEqual(questions[6].correct_option_key, "B")
         for question in questions.values():
