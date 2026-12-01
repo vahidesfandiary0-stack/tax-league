@@ -197,6 +197,36 @@ class BazaarSubscriptionApiTests(TestCase):
         self.assertNotIn("purchase_token", response.data)
 
     @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_verify_reports_existing_expired_purchase_as_inactive(self, verify):
+        original_purchase_time = timezone.now() - timedelta(days=40)
+        verify.side_effect = [
+            {
+                "purchased_at": original_purchase_time,
+                "valid_until": timezone.now() + timedelta(days=30),
+                "auto_renewing": True,
+            },
+            {
+                "purchased_at": original_purchase_time,
+                "valid_until": timezone.now() - timedelta(days=1),
+                "auto_renewing": False,
+            },
+        ]
+        payload = {
+            "product_id": "raqtiva_quarterly",
+            "purchase_token": "api-token-expired",
+        }
+        first = self.client.post(
+            "/api/v1/payments/bazaar/verify/", payload, format="json"
+        )
+        second = self.client.post(
+            "/api/v1/payments/bazaar/verify/", payload, format="json"
+        )
+        self.assertEqual(first.status_code, 200)
+        self.assertTrue(first.data["activated"])
+        self.assertEqual(second.status_code, 200)
+        self.assertFalse(second.data["activated"])
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
     def test_restore_endpoint_processes_inventory_idempotently(self, verify):
         verify.return_value = self.verified
         payload = {
