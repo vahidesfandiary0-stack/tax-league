@@ -828,7 +828,7 @@ class AcademyLossMakingCapitalGainQuestionTests(TestCase):
         self.assertEqual(question.correct_option_key, "B")
         self.assertFalse(question.is_active)
         self.assertIn("۳۰ ماه", question.prompt)
-        self.assertIn("۰٫۸ میلیارد", question.prompt)
+        self.assertIn("۸۰۰ میلیون ریال", question.options[1]["text"])
         self.assertEqual(len(question.options), 4)
         self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
         self.assertFalse(content.is_active)
