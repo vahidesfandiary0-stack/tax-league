@@ -4866,7 +4866,7 @@ class _AcademyDetailPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('منبع اصلی',
+                        const Text('منبع معرفی‌شده در درس',
                             style: TextStyle(
                                 color: RaqtivaColors.gold,
                                 fontWeight: FontWeight.w800)),
