@@ -120,8 +120,8 @@ def _verify_subscription_with_bazaar(product_id, purchase_token):
     valid_until = datetime.fromtimestamp(
         valid_until_ms / 1000, tz=datetime_timezone.utc
     )
-    if valid_until <= timezone.now() or valid_until <= purchased_at:
-        raise ValidationError("اشتراک تأییدشده در کافه‌بازار منقضی شده است.")
+    if valid_until <= purchased_at:
+        raise ValidationError("بازه اعتبار اشتراک کافه‌بازار معتبر نیست.")
     return {
         "purchased_at": purchased_at,
         "valid_until": valid_until,
@@ -129,8 +129,39 @@ def _verify_subscription_with_bazaar(product_id, purchase_token):
     }
 
 
+def _refresh_existing_purchase(existing, user, product_id, verified):
+    if existing.order.user_id != user.pk:
+        raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
+    if existing.product_id != product_id:
+        raise ValidationError("شناسه طرح این خرید با سابقه ثبت‌شده مطابقت ندارد.")
+    with transaction.atomic():
+        purchase = BazaarSubscriptionPurchase.objects.select_for_update().select_related(
+            "order"
+        ).get(pk=existing.pk)
+        if purchase.order.user_id != user.pk:
+            raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
+        purchase.valid_until = verified["valid_until"]
+        purchase.auto_renewing = verified["auto_renewing"]
+        purchase.verified_at = timezone.now()
+        purchase.save(update_fields=[
+            "valid_until", "auto_renewing", "verified_at"
+        ])
+        subscription = UserSubscription.objects.select_for_update().filter(
+            source_order=purchase.order
+        ).first()
+        if subscription:
+            subscription.ends_at = verified["valid_until"]
+            subscription.status = (
+                UserSubscription.Status.ACTIVE
+                if verified["valid_until"] > timezone.now()
+                else UserSubscription.Status.EXPIRED
+            )
+            subscription.save(update_fields=["ends_at", "status"])
+        return purchase
+
+
 def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
-    """Verify with Bazaar's developer API, then grant the matching server plan once."""
+    """Verify with Bazaar's developer API, then grant/refresh the matching plan."""
     if not isinstance(product_id, str) or product_id not in BAZAAR_SKU_PERIODS:
         raise ValidationError("شناسه طرح اشتراک کافه‌بازار معتبر نیست.")
     if not isinstance(purchase_token, str) or not purchase_token.strip():
@@ -141,12 +172,17 @@ def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
     existing = BazaarSubscriptionPurchase.objects.select_related(
         "order", "order__plan", "order__user"
     ).filter(purchase_token_hash=token_hash).first()
-    if existing:
-        if existing.order.user_id != user.pk:
-            raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
-        return existing, False
+    if existing and existing.order.user_id != user.pk:
+        raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
 
+    # Re-query Bazaar even for an already-known token: renewal may extend its
+    # authoritative expiry while keeping the same subscription token.
     verified = _verify_subscription_with_bazaar(product_id, purchase_token)
+    if existing:
+        return _refresh_existing_purchase(existing, user, product_id, verified), False
+    if verified["valid_until"] <= timezone.now():
+        raise ValidationError("اشتراک تأییدشده در کافه‌بازار منقضی شده است.")
+
     plan = SubscriptionPlan.objects.filter(
         period=BAZAAR_SKU_PERIODS[product_id], is_active=True
     ).first()
@@ -161,9 +197,9 @@ def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
                 "order", "order__plan", "order__user"
             ).filter(purchase_token_hash=token_hash).first()
             if existing:
-                if existing.order.user_id != user.pk:
-                    raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
-                return existing, False
+                return _refresh_existing_purchase(
+                    existing, user, product_id, verified
+                ), False
 
             order = PaymentOrder.objects.create(
                 user=user,
@@ -181,7 +217,11 @@ def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
                 plan=plan,
                 starts_at=verified["purchased_at"],
                 ends_at=verified["valid_until"],
-                status=UserSubscription.Status.ACTIVE,
+                status=(
+                    UserSubscription.Status.ACTIVE
+                    if verified["valid_until"] > timezone.now()
+                    else UserSubscription.Status.EXPIRED
+                ),
                 source_order=order,
             )
             purchase = BazaarSubscriptionPurchase.objects.create(
@@ -200,5 +240,5 @@ def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
             "order", "order__plan", "order__user"
         ).filter(purchase_token_hash=token_hash).first()
         if existing and existing.order.user_id == user.pk:
-            return existing, False
+            return _refresh_existing_purchase(existing, user, product_id, verified), False
         raise ValidationError("این شناسه خرید قبلاً ثبت شده یا قابل اتصال نیست.")
