@@ -26,7 +26,15 @@ def record_attempt_score(attempt_id):
         or attempt.exam.ends_at is None
         or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
         or attempt.submitted_at < attempt.started_at
-        or attempt.submitted_at > attempt.exam.ends_at
+        or attempt.deadline_at > attempt.exam.ends_at
+        or (
+            attempt.status == ExamAttempt.Status.SUBMITTED
+            and attempt.submitted_at > attempt.deadline_at
+        )
+        or (
+            attempt.status == ExamAttempt.Status.EXPIRED
+            and attempt.submitted_at < attempt.deadline_at
+        )
     ):
         return None
 
@@ -37,7 +45,7 @@ def record_attempt_score(attempt_id):
     season = LeagueSeason.objects.select_for_update().filter(
         status=LeagueSeason.Status.ACTIVE,
         starts_at__lte=attempt.started_at,
-        ends_at__gte=attempt.submitted_at,
+        ends_at__gte=attempt.exam.ends_at,
     ).first()
     if season is None:
         # A completed exam must remain finalized even if no eligible season is active.
