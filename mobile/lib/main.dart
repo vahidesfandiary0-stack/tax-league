@@ -4466,6 +4466,18 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
         return 'مبنای مالیاتی زیان فروش دارایی';
       case 'legal_interpretation':
         return 'برداشت و تفسیر حقوقی';
+      case 'asset_classification_and_heir_multiplier':
+        return 'تفکیک دارایی و ضریب طبقه وراث';
+      case 'shares_specific_rate_cross_reference':
+        return 'نرخ اختصاصی سهام و ارجاع قانونی';
+      case 'estate_deduction_and_proof_of_debt':
+        return 'کسر دیون و اثبات بدهی متوفی';
+      case 'accounting_profit_vs_taxable_income':
+        return 'سود حسابداری در برابر درآمد مشمول مالیات';
+      case 'tax_rate_discount_conditions':
+        return 'شرایط تخفیف نرخ مالیات شرکت';
+      case 'exempt_entity_filing_deadline':
+        return 'مهلت اظهارنامه اشخاص معاف';
       default:
         return (value ?? '').replaceAll('_', ' ');
     }
