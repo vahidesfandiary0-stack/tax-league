@@ -591,3 +591,67 @@ class AcademyEditorialApprovalTests(TestCase):
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertFalse(content.is_active)
         self.assertIsNone(content.reviewer_id)
+
+
+    def test_editing_inactive_question_reopens_approved_content(self):
+        from django.contrib.admin.sites import AdminSite
+        from .admin import AcademyQuizQuestionAdmin
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.create(
+            slug="inactive-question-review-parent",
+            title="درس تأییدشده", summary="خلاصه",
+            category=AcademyContent.Category.TRAPOLOGY, body="متن",
+            source_title="قانون", source_url="https://qavanin.ir/",
+            author=self.author, reviewer=self.reviewer, reviewed_at=timezone.now(),
+            review_status=AcademyContent.ReviewStatus.APPROVED, is_active=True,
+        )
+        question = AcademyQuizQuestion.objects.create(
+            content=content, prompt="سؤال", options=[
+                {"key": "A", "text": "الف"}, {"key": "B", "text": "ب"},
+                {"key": "C", "text": "ج"}, {"key": "D", "text": "د"},
+            ], correct_option_key="B",
+            rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
+            trap_type="legal_interpretation", is_active=False,
+        )
+        admin = AcademyQuizQuestionAdmin(AcademyQuizQuestion, AdminSite())
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        question.prompt = "سؤال ویرایش‌شده"
+        admin.save_model(request, question, None, True)
+
+        content.refresh_from_db()
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(content.is_active)
+
+    def test_adding_question_to_approved_content_reopens_review(self):
+        from django.contrib.admin.sites import AdminSite
+        from .admin import AcademyQuizQuestionAdmin
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.create(
+            slug="new-question-review-parent",
+            title="درس تأییدشده", summary="خلاصه",
+            category=AcademyContent.Category.TRAPOLOGY, body="متن",
+            source_title="قانون", source_url="https://qavanin.ir/",
+            author=self.author, reviewer=self.reviewer, reviewed_at=timezone.now(),
+            review_status=AcademyContent.ReviewStatus.APPROVED, is_active=True,
+        )
+        question = AcademyQuizQuestion(
+            content=content, prompt="سؤال تازه", options=[
+                {"key": "A", "text": "الف"}, {"key": "B", "text": "ب"},
+                {"key": "C", "text": "ج"}, {"key": "D", "text": "د"},
+            ], correct_option_key="B",
+            rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
+            trap_type="legal_interpretation", is_active=True,
+        )
+        admin = AcademyQuizQuestionAdmin(AcademyQuizQuestion, AdminSite())
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        admin.save_model(request, question, None, False)
+
+        content.refresh_from_db()
+        question.refresh_from_db()
+        self.assertFalse(question.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(content.is_active)
