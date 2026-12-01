@@ -4256,6 +4256,7 @@ class _AcademyPageState extends State<_AcademyPage> {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => _AcademyDetailPage(
+            api: widget.api,
             content: Map<String, dynamic>.from(response),
           ),
         ),
@@ -4370,8 +4371,9 @@ class _AcademyPageState extends State<_AcademyPage> {
 }
 
 class _AcademyDetailPage extends StatelessWidget {
-  const _AcademyDetailPage({required this.content});
+  const _AcademyDetailPage({required this.api, required this.content});
 
+  final LeagueApi api;
   final Map<String, dynamic> content;
 
   String _confidenceLabel(String? value) {
@@ -4487,6 +4489,45 @@ class _AcademyDetailPage extends StatelessWidget {
             SelectableText(
               content['body']?.toString() ?? '',
               style: const TextStyle(height: 2, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'سنجش یادگیری',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'پس از مطالعه، به چهارگزینه‌ای‌های تحلیلی پاسخ دهید و دلیل درستی یا نادرستی هر گزینه را ببینید.',
+                      style: TextStyle(height: 1.8),
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => _AcademyQuizPage(
+                              api: api,
+                              slug: content['slug']?.toString() ?? '',
+                              title: content['title']?.toString() ?? 'آزمون آکادمی',
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.quiz_outlined),
+                      label: const Text('شروع آزمون آموزشی'),
+                    ),
+                  ],
+                ),
+              ),
             ),
             if (sourceTitle.isNotEmpty ||
                 sourceUrl.isNotEmpty ||
@@ -4688,6 +4729,284 @@ class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+class _AcademyQuizPage extends StatefulWidget {
+  const _AcademyQuizPage({
+    required this.api,
+    required this.slug,
+    required this.title,
+  });
+
+  final LeagueApi api;
+  final String slug;
+  final String title;
+
+  @override
+  State<_AcademyQuizPage> createState() => _AcademyQuizPageState();
+}
+
+class _AcademyQuizPageState extends State<_AcademyQuizPage> {
+  bool _loading = true;
+  bool _submitting = false;
+  String? _error;
+  List<Map<String, dynamic>> _questions = [];
+  final Map<String, String> _selected = {};
+  Map<String, dynamic>? _review;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final response = await widget.api
+          .request('academy/content/${Uri.encodeComponent(widget.slug)}/quiz/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map || response['questions'] is! List) {
+        throw Exception('ساختار آزمون دریافتی معتبر نیست.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _questions = (response['questions'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_submitting || _questions.isEmpty) return;
+    setState(() => _submitting = true);
+    try {
+      final response = await widget.api.requestPost(
+        'academy/content/${Uri.encodeComponent(widget.slug)}/quiz/',
+        {
+          'answers': _selected.entries
+              .map((entry) => {
+                    'question_id': entry.key,
+                    'selected_option_key': entry.value,
+                  })
+              .toList(),
+        },
+      );
+      if (response is! Map || response['review_url'] == null) {
+        throw Exception('نتیجه آزمون از سرور معتبر نیست.');
+      }
+      final review = await widget.api.request(
+        response['review_url'].toString().replaceFirst('/api/v1/', ''),
+      );
+      if (review is! Map) throw Exception('تحلیل پاسخ‌ها دریافت نشد.');
+      if (!mounted) return;
+      setState(() {
+        _review = Map<String, dynamic>.from(review);
+        _submitting = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _submitting = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final answers = _review?['answers'] is List
+        ? (_review!['answers'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final reviewById = {
+      for (final answer in answers) answer['question_id'].toString(): answer,
+    };
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(_error!, textAlign: TextAlign.center),
+                    ),
+                  )
+                : _questions.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'برای این درس هنوز آزمون فعالی منتشر نشده است.',
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          if (_review != null)
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  children: [
+                                    const Icon(Icons.workspace_premium_outlined,
+                                        color: RaqtivaColors.gold, size: 36),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      '${_review!['correct_answers']} پاسخ صحیح از ${_review!['total_questions']} سؤال',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 17,
+                                      ),
+                                    ),
+                                    Text('درصد پاسخ صحیح: ${_review!['percentage']}٪'),
+                                    const Text(
+                                      'این نتیجه صرفاً آموزشی است و امتیازی به رتبه لیگ اضافه نمی‌کند.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(height: 1.8),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          for (var index = 0; index < _questions.length; index++)
+                            _buildQuestion(
+                              _questions[index],
+                              index,
+                              reviewById[_questions[index]['id']?.toString()],
+                            ),
+                          if (_review == null) ...[
+                            const SizedBox(height: 12),
+                            FilledButton(
+                              onPressed: _submitting ? null : _submit,
+                              child: _submitting
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : const Text('ثبت پاسخ‌ها و مشاهده تحلیل'),
+                            ),
+                          ],
+                        ],
+                      ),
+      ),
+    );
+  }
+
+  Widget _buildQuestion(
+    Map<String, dynamic> question,
+    int index,
+    Map<String, dynamic>? review,
+  ) {
+    final id = question['id']?.toString() ?? '';
+    final options = question['options'] is List
+        ? (question['options'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final rationales = review?['rationales'] is Map
+        ? Map<String, dynamic>.from(review!['rationales'] as Map)
+        : <String, dynamic>{};
+    final correctKey = review?['correct_option_key']?.toString();
+    final selectedKey = review?['selected_option_key']?.toString() ?? _selected[id];
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'سؤال ${index + 1}',
+              style: const TextStyle(
+                color: RaqtivaColors.gold,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              question['prompt']?.toString() ?? '',
+              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.9),
+            ),
+            const SizedBox(height: 8),
+            for (final option in options)
+              if (review == null)
+                RadioListTile<String>(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(option['text']?.toString() ?? '',
+                      style: const TextStyle(height: 1.7)),
+                  value: option['key'].toString(),
+                  groupValue: _selected[id],
+                  activeColor: RaqtivaColors.gold,
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selected[id] = value);
+                  },
+                )
+              else
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: option['key'].toString() == correctKey
+                          ? RaqtivaColors.gold
+                          : Colors.white12,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${option['key']}. ${option['text']}'
+                        '${option['key'].toString() == correctKey ? '  ✓ پاسخ صحیح' : ''}'
+                        '${option['key'].toString() == selectedKey && selectedKey != correctKey ? '  · انتخاب شما' : ''}',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      if (rationales[option['key'].toString()] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Text(
+                            rationales[option['key'].toString()].toString(),
+                            style: const TextStyle(height: 1.8),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            if (review != null &&
+                (review['explanation']?.toString() ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'جمع‌بندی: ${review['explanation']}',
+                  style: const TextStyle(height: 1.9),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
