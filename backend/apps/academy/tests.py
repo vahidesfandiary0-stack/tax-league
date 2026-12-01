@@ -328,6 +328,12 @@ class AcademyQuizHistoryTests(TestCase):
         self.other_user = User.objects.create_user(phone_number="09120000997")
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
+        self.plan = SubscriptionPlan.objects.create(
+            title="اشتراک تحلیل آکادمی",
+            period=SubscriptionPlan.Period.MONTHLY,
+            duration_days=30,
+            price_irr=1_990_000,
+        )
         self.content = AcademyContent.objects.create(
             slug="history-trap-test",
             title="آزمون تاریخچه",
@@ -353,6 +359,22 @@ class AcademyQuizHistoryTests(TestCase):
             is_active=True,
         )
 
+    def _activate_subscription(self):
+        order = PaymentOrder.objects.create(
+            user=self.user,
+            product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+            plan=self.plan,
+            amount_irr=self.plan.price_irr,
+            status=PaymentOrder.Status.APPROVED,
+        )
+        UserSubscription.objects.create(
+            user=self.user,
+            plan=self.plan,
+            starts_at=timezone.now() - timedelta(minutes=1),
+            ends_at=timezone.now() + timedelta(days=30),
+            source_order=order,
+        )
+
     def _submit(self, selected):
         return self.client.post(
             f"/api/v1/academy/content/{self.content.slug}/quiz/",
@@ -364,6 +386,7 @@ class AcademyQuizHistoryTests(TestCase):
         )
 
     def test_history_and_learning_gaps_only_include_current_user(self):
+        self._activate_subscription()
         self.assertEqual(self._submit("A").status_code, 201)
         self.assertEqual(self._submit("C").status_code, 201)
         response = self.client.get("/api/v1/academy/quiz/attempts/")
@@ -376,6 +399,15 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(gap["common_wrong_options"][0]["count"], 1)
         self.assertEqual(response.data["league_score_added"], 0)
 
+
+    def test_detailed_learning_gaps_are_locked_without_active_subscription(self):
+        self.assertEqual(self._submit("A").status_code, 201)
+        response = self.client.get("/api/v1/academy/quiz/attempts/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["history"]), 1)
+        self.assertEqual(response.data["learning_gaps"], [])
+        self.assertTrue(response.data["learning_gaps_locked"])
+
     def test_history_is_private_and_limit_is_bounded(self):
         self._submit("B")
         self.client.force_authenticate(user=self.other_user)
@@ -383,6 +415,7 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["history"], [])
         self.assertEqual(response.data["learning_gaps"], [])
+        self.assertTrue(response.data["learning_gaps_locked"])
 
 
 class AcademyEditorialApprovalTests(TestCase):
