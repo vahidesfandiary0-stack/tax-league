@@ -15,6 +15,13 @@ from .models import (
     Course, Lesson, Section,
 )
 
+from .serializers import (
+    AcademyContentDetailSerializer,
+    AcademyContentListSerializer,
+    CourseSerializer,
+    LessonSerializer,
+)
+
 
 def has_active_subscription(user):
     now = timezone.now()
