@@ -516,3 +516,34 @@ class AcademyEditorialApprovalTests(TestCase):
         self.content.refresh_from_db()
         self.assertEqual(self.content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertFalse(self.content.is_active)
+
+    def test_legal_source_change_during_approval_returns_content_to_review(self):
+        from unittest.mock import Mock
+        from .models import AcademySource
+
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        self.content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+        self.content.save(update_fields=["review_status"])
+        self.content.review_status = AcademyContent.ReviewStatus.APPROVED
+        self.content.is_active = True
+        self.model_admin.save_model(request, self.content, None, True)
+
+        # Simulate an inline legal source being added in the same admin save.
+        AcademySource.objects.create(
+            content=self.content,
+            source_type=AcademySource.SourceType.LAW,
+            title="منبع افزوده‌شده",
+            url="https://qavanin.ir/",
+            is_primary=True,
+        )
+        form = Mock()
+        form.instance = self.content
+        form.save_m2m = Mock()
+        self.model_admin.save_related(request, form, [], True)
+
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(self.content.is_active)
+        self.assertIsNone(self.content.reviewer_id)
+        self.assertIsNone(self.content.reviewed_at)
