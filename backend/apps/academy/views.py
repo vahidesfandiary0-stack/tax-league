@@ -283,6 +283,7 @@ class AcademyQuizAttemptDetailView(APIView):
                 "options": answer.review_snapshot.get("options", []),
                 "selected_option_key": answer.selected_option_key or None,
                 "correct_option_key": answer.review_snapshot.get("correct_option_key"),
+                "trap_type": answer.review_snapshot.get("trap_type", ""),
                 "is_correct": answer.is_correct,
                 "rationales": answer.review_snapshot.get("rationales", {}),
                 "explanation": answer.review_snapshot.get("explanation", ""),
