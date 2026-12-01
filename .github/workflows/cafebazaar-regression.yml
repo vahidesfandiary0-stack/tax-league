@@ -34,3 +34,39 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Backend tests
         run: python -m pytest -q
+
+  mobile-bazaar-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - name: Select CafeBazaar manifest and native adapter
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          cp pubspec.bazaar.yaml pubspec.yaml
+          cp bazaar_native_src/bazaar_poolakey_native.dart lib/bazaar_poolakey_native.dart
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("lib/main.dart")
+          source = path.read_text(encoding="utf-8")
+          old = "import 'bazaar_poolakey_stub.dart';"
+          new = "import 'bazaar_poolakey_native.dart';"
+          if old not in source:
+              raise SystemExit("Expected billing bridge import was not found")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+      - name: Resolve Poolakey and Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Format, analyze, and test CafeBazaar Dart code
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          dart format lib test
+          flutter analyze --no-fatal-infos lib
+          flutter test
