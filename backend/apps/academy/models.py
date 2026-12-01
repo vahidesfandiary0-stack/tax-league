@@ -132,6 +132,10 @@ class AcademyContent(models.Model):
     confidence = models.CharField(
         max_length=8, choices=Confidence.choices, default=Confidence.MEDIUM
     )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="authored_academy_contents"
+    )
     reviewer = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
         on_delete=models.SET_NULL, related_name="reviewed_academy_contents"
