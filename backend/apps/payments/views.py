@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import FileResponse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView
@@ -157,7 +158,7 @@ class BazaarSubscriptionVerifyView(APIView):
             )
         except DjangoValidationError as exc:
             raise service_error(exc)
-        is_active = purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now()
+        is_active = purchase.valid_until > timezone.now()
         return Response({
             "verified": True,
             "activated": is_active,
