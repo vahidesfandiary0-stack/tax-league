@@ -310,3 +310,11 @@ class AcademyQuizApiTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+
+
+    def test_quiz_options_reject_hidden_answer_metadata(self):
+        from django.core.exceptions import ValidationError
+
+        self.question.options[0]["correct_option_key"] = "B"
+        with self.assertRaises(ValidationError):
+            self.question.full_clean()
