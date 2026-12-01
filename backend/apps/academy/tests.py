@@ -732,3 +732,37 @@ class AcademyEditorialApprovalTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertFalse(content.is_active)
+
+
+class AcademySeededCalculationQuestionMigrationTests(TestCase):
+    def test_depreciation_sale_loss_question_is_seeded_on_the_correct_lesson(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-depreciation-revaluation-disposal-loss"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertEqual(
+            content.review_status, AcademyContent.ReviewStatus.IN_REVIEW
+        )
+        self.assertFalse(content.is_active)
+
+    def test_inheritance_rate_calculation_question_is_seeded_on_the_correct_lesson(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertEqual(
+            content.review_status, AcademyContent.ReviewStatus.IN_REVIEW
+        )
+        self.assertFalse(content.is_active)
