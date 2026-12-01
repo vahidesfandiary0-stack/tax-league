@@ -51,7 +51,7 @@ class AcademySourceSerializer(serializers.ModelSerializer):
         model = AcademySource
         fields = (
             "source_type", "title", "citation", "url", "published_on",
-            "effective_from", "effective_until", "is_primary", "notes",
+            "effective_from", "effective_until", "is_primary",
         )
 
 
