@@ -84,6 +84,28 @@ jobs:
         working-directory: mobile
         run: flutter create --platforms=android --org ir.raqtiva --project-name tax_league .
 
+      - name: Pin Android Kotlin migration flags for plugin compatibility
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("android/gradle.properties")
+          if not path.is_file():
+              raise SystemExit("Generated Android gradle.properties was not found")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          required = {
+              "android.builtInKotlin": "false",
+              "android.newDsl": "false",
+          }
+          for key, value in required.items():
+              prefix = key + "="
+              lines = [line for line in lines if not line.startswith(prefix)]
+              lines.append(prefix + value)
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("AGP compatibility flags pinned.")
+          PY
+
       - name: Add JitPack repository required by Poolakey
         working-directory: mobile
         run: |
@@ -218,6 +240,12 @@ jobs:
           mkdir -p build/reports
           "$AAPT" dump badging "$APK" | grep -F "package: name='ir.raqtiva.tax_league'"
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee build/reports/bazaar-apk-signature.txt
+          EXPECTED_CERT_SHA256=d0748f8bfda87ae5582de9b560637f88348fb9b39d43e7759227983cbebd24b8
+          grep -E "^(Signer #1 certificate SHA-256 digest|V2 Signer: certificate SHA-256 digest): ${EXPECTED_CERT_SHA256}$" build/reports/bazaar-apk-signature.txt
+          APP_VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)"
+          VERSION_CODE="${APP_VERSION##*+}"
+          test -n "$VERSION_CODE"
+          test "$VERSION_CODE" -gt 4
           "$AAPT" dump permissions "$APK" > build/reports/bazaar-apk-permissions.txt
           sha256sum "$APK" > build/reports/bazaar-apk-sha256.txt
 
