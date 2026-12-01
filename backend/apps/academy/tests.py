@@ -220,6 +220,7 @@ class AcademyQuizApiTests(TestCase):
                 "D": "این گزینه دام زمانی دارد.",
             },
             explanation="توضیح مستقل پاسخ صحیح.",
+            trap_type="legal_interpretation",
             is_active=True,
         )
 
@@ -253,6 +254,7 @@ class AcademyQuizApiTests(TestCase):
         answer = review.data["answers"][0]
         self.assertEqual(answer["correct_option_key"], "B")
         self.assertEqual(answer["selected_option_key"], "A")
+        self.assertEqual(answer["trap_type"], "legal_interpretation")
         self.assertEqual(len(answer["rationales"]), 4)
         self.assertIn("دام محاسباتی", answer["rationales"]["C"])
 
@@ -396,6 +398,7 @@ class AcademyQuizHistoryTests(TestCase):
         gap = response.data["learning_gaps"][0]
         self.assertEqual(gap["wrong_answers"], 2)
         self.assertEqual(gap["error_rate"], 100.0)
+        self.assertEqual(gap["trap_type"], "legal_interpretation")
         self.assertEqual(gap["common_wrong_options"][0]["count"], 1)
         self.assertEqual(response.data["league_score_added"], 0)
 
