@@ -174,7 +174,7 @@ class AcademyEditorialWorkflowTests(TestCase):
             body="متن پیش‌نویس",
             source_title="منبع رسمی",
             source_url="https://regulation.tax.gov.ir/",
-            is_active=False,
+            is_active=True,
         )
         listing = self.client.get("/api/v1/academy/content/")
         self.assertEqual(listing.status_code, 200)
