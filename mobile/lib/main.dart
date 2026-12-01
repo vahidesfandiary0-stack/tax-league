@@ -4303,6 +4303,20 @@ class _AcademyPageState extends State<_AcademyPage> {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _AcademyHistoryPage(api: widget.api),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.insights_rounded),
+              label: const Text('تاریخچه آزمون‌ها و نقاط ضعف من'),
+            ),
+          ),
           if (_loading && _items.isEmpty)
             const Padding(
               padding: EdgeInsets.all(28),
@@ -4365,6 +4379,169 @@ class _AcademyPageState extends State<_AcademyPage> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _AcademyHistoryPage extends StatefulWidget {
+  const _AcademyHistoryPage({required this.api});
+
+  final LeagueApi api;
+
+  @override
+  State<_AcademyHistoryPage> createState() => _AcademyHistoryPageState();
+}
+
+class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _history = [];
+  List<Map<String, dynamic>> _gaps = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final response = await widget.api
+          .request('academy/quiz/attempts/?limit=50')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map ||
+          response['history'] is! List ||
+          response['learning_gaps'] is! List) {
+        throw Exception('گزارش آزمون‌های آموزشی معتبر نیست.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _history = (response['history'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        _gaps = (response['learning_gaps'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('عملکرد آموزشی من')),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          TextButton.icon(
+                            onPressed: _load,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('تلاش دوباره'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Text(
+                              'این گزارش فقط برای یادگیری شخصی است و هیچ امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.',
+                              style: const TextStyle(height: 1.8),
+                            ),
+                          ),
+                        ),
+                        const Text('نقاط ضعف پرتکرار',
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                        const SizedBox(height: 8),
+                        if (_gaps.isEmpty)
+                          const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(14),
+                              child: Text('هنوز پاسخ اشتباه تکرارشونده‌ای برای تحلیل ثبت نشده است.'),
+                            ),
+                          ),
+                        for (final gap in _gaps)
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(gap['content_title']?.toString() ?? 'درس آموزشی',
+                                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                                  const SizedBox(height: 6),
+                                  Text(gap['prompt']?.toString() ?? '',
+                                      style: const TextStyle(height: 1.8)),
+                                  const SizedBox(height: 6),
+                                  Text('خطا: ${gap['wrong_answers']} از ${gap['attempts']} پاسخ · نرخ خطا: ${gap['error_rate']}٪',
+                                      style: const TextStyle(color: RaqtivaColors.gold, fontWeight: FontWeight.w800)),
+                                  if (gap['common_wrong_options'] is List)
+                                    Wrap(
+                                      spacing: 6,
+                                      children: (gap['common_wrong_options'] as List)
+                                          .whereType<Map>()
+                                          .map((item) => Chip(
+                                                label: Text('گزینه ${item['option_key']}: ${item['count']} بار'),
+                                              ))
+                                          .toList(),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 18),
+                        const Text('تاریخچه آزمون‌ها',
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                        const SizedBox(height: 8),
+                        if (_history.isEmpty)
+                          const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(14),
+                              child: Text('هنوز آزمون آموزشی ثبت نکرده‌اید.'),
+                            ),
+                          ),
+                        for (final attempt in _history)
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.assignment_turned_in_outlined,
+                                  color: RaqtivaColors.gold),
+                              title: Text(attempt['content_title']?.toString() ?? 'آزمون آکادمی'),
+                              subtitle: Text('${attempt['correct_answers']} پاسخ صحیح از ${attempt['total_questions']} · ${attempt['percentage']}٪'),
+                              trailing: const Icon(Icons.school_outlined),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
       ),
     );
   }
