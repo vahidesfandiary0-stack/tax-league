@@ -3,7 +3,7 @@ from django.urls import path
 from .views import (
     AcademyContentDetailView,
     AcademyContentListView,
-    AcademyQuizAttemptDetailView,
+    AcademyQuizAttemptDetailView,\n    AcademyQuizAttemptListView,
     AcademyQuizView,
     CourseDetailView,
     CourseListView,
@@ -19,5 +19,5 @@ urlpatterns = [
     path("content/", AcademyContentListView.as_view(), name="academy-content-list"),
     path("content/<slug:slug>/", AcademyContentDetailView.as_view(), name="academy-content-detail"),
     path("content/<slug:slug>/quiz/", AcademyQuizView.as_view(), name="academy-quiz"),
-    path("quiz/attempts/<uuid:attempt_id>/", AcademyQuizAttemptDetailView.as_view(), name="academy-quiz-attempt-detail"),
+    path("quiz/attempts/", AcademyQuizAttemptListView.as_view(), name="academy-quiz-attempt-list"),\n    path("quiz/attempts/<uuid:attempt_id>/", AcademyQuizAttemptDetailView.as_view(), name="academy-quiz-attempt-detail"),
 ]
