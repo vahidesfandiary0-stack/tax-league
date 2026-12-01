@@ -260,11 +260,21 @@ def top_records_for_user(user, limit=5):
         exam__ends_at__lte=timezone.now(),
         started_at__gte=F("exam__starts_at"),
         started_at__lt=F("exam__ends_at"),
-        submitted_at__lte=F("exam__ends_at"),
+        deadline_at__lte=F("exam__ends_at"),
         exam__status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
         status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
         score__isnull=False,
         submitted_at__isnull=False,
+        submitted_at__gte=F("started_at"),
+    ).filter(
+        Q(
+            status=ExamAttempt.Status.SUBMITTED,
+            submitted_at__lte=F("deadline_at"),
+        )
+        | Q(
+            status=ExamAttempt.Status.EXPIRED,
+            submitted_at__gte=F("deadline_at"),
+        )
     ).select_related("exam").order_by("submitted_at", "id")
 
     best_by_exam = {}
