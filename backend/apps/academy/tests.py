@@ -1246,3 +1246,46 @@ class AcademyTaxpayerCircular32ScopeAndPenaltyTests(TestCase):
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertIsNone(content.legal_effective_date)
+
+
+class AcademyVatRulingScopeAndPrimarySourceTests(TestCase):
+    def test_article8_and_two_guarantee_rulings_are_cited_without_overgeneralizing_equipment_credit(self):
+        from datetime import date
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="vat-input-credit-exempt-mixed-activities"
+        )
+        law = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰؛ ماده ۸ و تبصره‌های ۲ تا ۵",
+        )
+        old_ruling = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۱۰۹۹۷۰۹۰۵۸۱۱۴۲۲ هیأت عمومی دیوان عدالت اداری",
+        )
+        new_ruling = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۴۳۱۳۹۰۰۰۳۰۰۳۶۳۰ هیأت عمومی دیوان عدالت اداری",
+        )
+
+        self.assertIn("دام استنادی در دادنامه ۱۴۰۴۳۱۳۹۰۰۰۳۰۰۳۶۳۰", content.body)
+        self.assertIn("موضوع خواسته و منطوق ابطال", content.body)
+        self.assertIn("بند ۴ دستورالعمل را ابطال نکرده", content.body)
+        self.assertIn("هر نوع تجهیز یا لوازم جانبی", content.body)
+        self.assertIn("تبصره بند ۴ دستورالعمل", content.body)
+
+        self.assertEqual(law.source_type, AcademySource.SourceType.LAW)
+        self.assertEqual(law.published_on, date(2021, 7, 4))
+        self.assertEqual(law.effective_from, date(2022, 1, 3))
+        self.assertFalse(law.is_primary)
+        self.assertIn("timeout", law.notes)
+
+        self.assertEqual(old_ruling.source_type, AcademySource.SourceType.RULING)
+        self.assertEqual(old_ruling.published_on, date(2022, 11, 8))
+        self.assertFalse(old_ruling.is_primary)
+        self.assertIn("حکم عام درباره همه تجهیزات", old_ruling.notes)
+
+        self.assertFalse(new_ruling.is_primary)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
