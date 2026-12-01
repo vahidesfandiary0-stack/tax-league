@@ -4827,7 +4827,7 @@ class _AcademyDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'پس از مطالعه، به چهارگزینه‌ای‌های تحلیلی پاسخ دهید و دلیل درستی یا نادرستی هر گزینه را ببینید.',
+                      'به سؤال‌های چهارگزینه‌ای پاسخ دهید؛ نتیجه خلاصه برای همه و تحلیل گزینه‌ها برای کاربران دارای اشتراک فعال نمایش داده می‌شود.',
                       style: TextStyle(height: 1.8),
                     ),
                     const SizedBox(height: 10),
@@ -5268,7 +5268,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                       height: 20,
                                       child: CircularProgressIndicator(strokeWidth: 2),
                                     )
-                                  : const Text('ثبت پاسخ‌ها و مشاهده تحلیل'),
+                                  : const Text('ثبت پاسخ‌ها و مشاهده نتیجه'),
                             ),
                           ],
                         ],
