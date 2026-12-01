@@ -234,6 +234,7 @@ class AcademyQuizView(APIView):
                     "rationales": question.rationales,
                     "explanation": question.explanation,
                     "difficulty": question.difficulty,
+                    "trap_type": question.trap_type,
                 }
                 answer_rows.append(AcademyQuizAnswer(
                     attempt=attempt,
@@ -338,6 +339,7 @@ class AcademyQuizAttemptListView(APIView):
                     "content_title": answer.attempt.content.title,
                     "question_id": str(answer.question_id),
                     "prompt": (answer.review_snapshot or {}).get("prompt", ""),
+                    "trap_type": (answer.review_snapshot or {}).get("trap_type", ""),
                     "attempts": 0,
                     "wrong_answers": 0,
                     "wrong_options": Counter(),
@@ -357,6 +359,7 @@ class AcademyQuizAttemptListView(APIView):
                 "content_title": row["content_title"],
                 "question_id": row["question_id"],
                 "prompt": row["prompt"],
+                "trap_type": row["trap_type"],
                 "attempts": row["attempts"],
                 "wrong_answers": row["wrong_answers"],
                 "error_rate": round(row["wrong_answers"] * 100 / row["attempts"], 1),
