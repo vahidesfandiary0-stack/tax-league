@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from .models import AcademyContent, AcademySource, Course, Lesson, Section
@@ -49,8 +50,12 @@ class AcademySourceInline(admin.TabularInline):
 
 @admin.register(AcademyContent)
 class AcademyContentAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "review_status", "confidence", "is_exclusive", "is_active", "sort_order", "updated_at")
-    list_editable = ("is_exclusive", "is_active", "sort_order")
+    list_display = (
+        "title", "category", "review_status", "confidence",
+        "is_exclusive", "is_active", "sort_order", "updated_at",
+    )
+    # Publication is deliberately excluded: it must pass through save_model review checks.
+    list_editable = ("is_exclusive", "sort_order")
     list_filter = ("category", "review_status", "confidence", "is_exclusive", "is_active")
     search_fields = ("title", "summary", "body", "source_title")
     ordering = ("sort_order", "-updated_at")
@@ -67,19 +72,35 @@ class AcademyContentAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         if not change and obj.author_id is None:
             obj.author = request.user
-            # A newly authored item must pass through a separate review action.
-            if obj.review_status == AcademyContent.ReviewStatus.APPROVED:
-                obj.review_status = AcademyContent.ReviewStatus.DRAFT
             obj.reviewer = None
             obj.reviewed_at = None
+            obj.is_active = False
+            if obj.review_status == AcademyContent.ReviewStatus.APPROVED:
+                obj.review_status = AcademyContent.ReviewStatus.DRAFT
         elif obj.review_status == AcademyContent.ReviewStatus.APPROVED:
             if obj.author_id == request.user.id:
+                # Authors cannot approve their own material.
                 obj.review_status = AcademyContent.ReviewStatus.IN_REVIEW
                 obj.reviewer = None
                 obj.reviewed_at = None
+                obj.is_active = False
             else:
                 obj.reviewer = request.user
                 obj.reviewed_at = timezone.now()
+        else:
+            # Draft, in-review, and rejected material must never remain published.
+            obj.is_active = False
+            if obj.review_status == AcademyContent.ReviewStatus.IN_REVIEW:
+                obj.reviewer = None
+                obj.reviewed_at = None
+            elif obj.review_status == AcademyContent.ReviewStatus.REJECTED:
+                obj.reviewer = request.user
+                obj.reviewed_at = timezone.now()
+
+        try:
+            obj.full_clean()
+        except ValidationError:
+            raise
         super().save_model(request, obj, form, change)
 
     def has_module_permission(self, request):
