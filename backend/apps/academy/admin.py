@@ -143,8 +143,8 @@ class AcademyContentAdmin(admin.ModelAdmin):
 
 @admin.register(AcademyQuizQuestion)
 class AcademyQuizQuestionAdmin(admin.ModelAdmin):
-    list_display = ("content", "position", "difficulty", "is_active", "updated_at")
-    list_filter = ("difficulty", "is_active", "content__category")
+    list_display = ("content", "position", "trap_type", "difficulty", "is_active", "updated_at")
+    list_filter = ("trap_type", "difficulty", "is_active", "content__category")
     search_fields = ("prompt", "content__title")
     ordering = ("content", "position")
     readonly_fields = ("created_at", "updated_at")
