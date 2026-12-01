@@ -86,7 +86,7 @@ class LatestNightExamLeaderboardTests(TestCase):
         self.assertEqual(response.data["exam"]["title"], "آزمون شبانه جدید")
         self.assertEqual(
             [row["display_name"] for row in response.data["results"]],
-            ["پاسخ صحیح بیشتر", "غلط کمتر", "سریع‌تر", "شناسه بزرگ‌تر", "غلط بیشتر"],
+            ["پاسخ صحیح بیشتر", "سریع‌تر", "شناسه بزرگ‌تر", "غلط کمتر", "غلط بیشتر"],
         )
         self.assertEqual([row["rank"] for row in response.data["results"]], [1, 2, 3, 4, 5])
         self.assertNotIn("phone_number", response.data["results"][0])
