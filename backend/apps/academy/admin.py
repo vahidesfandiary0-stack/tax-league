@@ -183,6 +183,42 @@ class AcademyQuizQuestionAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
 
     def save_model(self, request, obj, form, change):
+        previous = None
+        if change:
+            previous = AcademyQuizQuestion.objects.get(pk=obj.pk)
+            question_fields = (
+                "content_id", "prompt", "options", "correct_option_key",
+                "rationales", "explanation", "trap_type", "difficulty", "position",
+            )
+            changed_question = any(
+                getattr(previous, field) != getattr(obj, field)
+                for field in question_fields
+            )
+            if changed_question:
+                # Any edited question must be reviewed again before it is active.
+                obj.is_active = False
+                content = AcademyContent.objects.get(pk=previous.content_id)
+                if previous.is_active and content.review_status == AcademyContent.ReviewStatus.APPROVED:
+                    content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+                    content.is_active = False
+                    content.reviewer = None
+                    content.reviewed_at = None
+                    content.save(update_fields=(
+                        "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
+                    ))
+        else:
+            # New questions are always staged inactive; activation is a separate save.
+            obj.is_active = False
+
+        if obj.is_active:
+            content = AcademyContent.objects.filter(
+                pk=obj.content_id,
+                is_active=True,
+                review_status=AcademyContent.ReviewStatus.APPROVED,
+            ).exists()
+            if not content:
+                obj.is_active = False
+
         obj.full_clean()
         super().save_model(request, obj, form, change)
 
