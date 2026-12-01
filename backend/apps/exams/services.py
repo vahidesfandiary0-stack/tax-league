@@ -85,7 +85,7 @@ def _start_attempt(exam_id, user):
             raise ValidationError("زمان‌بندی آزمون شبانه معتبر نیست.")
         if now < exam.starts_at:
             raise ValidationError("زمان شروع آزمون فرا نرسیده است.")
-# Official night exams use one absolute closing time for every
+        # Official night exams use one absolute closing time for every
         # participant. duration_minutes must not shorten the shared window.
         shared_deadline = exam.ends_at
     else:
