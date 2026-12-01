@@ -1,27 +1,23 @@
-// Web-only fallback. Native builds use flutter_poolakey directly.
-class PurchaseState {
-  static const String PURCHASED = 'PURCHASED';
-}
+// Default bridge for Google Play, web, and non-Bazaar builds.
+// The CafeBazaar-only release workflow swaps this import for the native bridge.
+class BazaarPoolakeyBridge {
+  static const bool isAvailable = false;
 
-class FlutterPoolakey {
-  static Future<void> disconnect() async {
-    throw UnsupportedError('Bazaar billing is unavailable on web.');
-  }
-
-  static Future<void> connect(
-    dynamic appId, {
-    required void Function() onSucceed,
+  static Future<void> connect({
+    required void Function() onConnected,
     required void Function() onFailed,
     required void Function() onDisconnected,
   }) async {
-    throw UnsupportedError('Bazaar billing is unavailable on web.');
+    throw UnsupportedError('پرداخت کافه‌بازار در این نسخه فعال نیست.');
   }
 
-  static Future<dynamic> subscribe(String productId) async {
-    throw UnsupportedError('Bazaar billing is unavailable on web.');
+  static Future<Map<String, dynamic>> subscribe(String productId) async {
+    throw UnsupportedError('پرداخت کافه‌بازار در این نسخه فعال نیست.');
   }
 
-  static Future<List<dynamic>> getAllSubscribedProducts() async {
-    throw UnsupportedError('Bazaar billing is unavailable on web.');
+  static Future<List<Map<String, dynamic>>> restore() async {
+    throw UnsupportedError('بازیابی خرید بازار در این نسخه فعال نیست.');
   }
+
+  static Future<void> disconnect() async {}
 }
