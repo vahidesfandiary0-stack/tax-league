@@ -64,7 +64,66 @@ class BazaarSubscriptionServiceTests(TestCase):
         self.assertFalse(created_second)
         self.assertEqual(first.pk, second.pk)
         self.assertEqual(PaymentOrder.objects.count(), 1)
-        verify.assert_called_once()
+        self.assertEqual(verify.call_count, 2)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_restore_refreshes_expiry_for_same_renewing_token(self, verify):
+        first_expiry = timezone.now() + timedelta(days=30)
+        renewed_expiry = timezone.now() + timedelta(days=60)
+        verify.side_effect = [
+            {
+                "purchased_at": self.verified["purchased_at"],
+                "valid_until": first_expiry,
+                "auto_renewing": True,
+            },
+            {
+                "purchased_at": self.verified["purchased_at"],
+                "valid_until": renewed_expiry,
+                "auto_renewing": True,
+            },
+        ]
+        purchase, created = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-renew"
+        )
+        subscription = UserSubscription.objects.get(source_order=purchase.order)
+        self.assertEqual(subscription.ends_at, first_expiry)
+
+        refreshed, created_again = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-renew"
+        )
+
+        subscription.refresh_from_db()
+        refreshed.refresh_from_db()
+        self.assertTrue(created)
+        self.assertFalse(created_again)
+        self.assertEqual(refreshed.pk, purchase.pk)
+        self.assertEqual(refreshed.valid_until, renewed_expiry)
+        self.assertEqual(subscription.ends_at, renewed_expiry)
+        self.assertEqual(PaymentOrder.objects.count(), 1)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_restore_marks_existing_subscription_expired_when_bazaar_says_expired(self, verify):
+        verify.side_effect = [
+            self.verified,
+            {
+                "purchased_at": self.verified["purchased_at"],
+                "valid_until": timezone.now() - timedelta(days=1),
+                "auto_renewing": False,
+            },
+        ]
+        purchase, _ = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-expired"
+        )
+
+        refreshed, created = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-expired"
+        )
+
+        subscription = UserSubscription.objects.get(source_order=purchase.order)
+        self.assertFalse(created)
+        self.assertEqual(refreshed.pk, purchase.pk)
+        self.assertEqual(subscription.status, UserSubscription.Status.EXPIRED)
+        self.assertEqual(subscription.ends_at, refreshed.valid_until)
 
     @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
     def test_token_cannot_be_claimed_by_another_account(self, verify):
