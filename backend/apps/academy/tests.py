@@ -1289,3 +1289,30 @@ class AcademyVatRulingScopeAndPrimarySourceTests(TestCase):
         self.assertFalse(new_ruling.is_primary)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyCapitalGainsTransitionTimingTests(TestCase):
+    def test_article28_is_not_misread_as_deferring_all_article105_amendments(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="corporate-income-tax-rate-tax-base-and-return-deadline"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات بر سوداگری و سفته‌بازی مصوب ۱۴۰۴/۰۴/۰۸؛ ماده ۲۰ و ماده ۲۸",
+        )
+
+        self.assertIn("ماده ۲۸ را با ماده ۲۰ خلط نکنید", content.body)
+        self.assertIn("ماده ۱۰ همان قانون", content.body)
+        self.assertIn("نه ماده ۱۰۵ قانون مالیات‌های مستقیم", content.body)
+        self.assertIn("استقرار بستر اجرایی ماده ۱۶ مکرر", content.body)
+        self.assertIn("تاریخ انتشار رسمی و لازم‌الاجرا شدن قانون", content.body)
+
+        self.assertEqual(source.source_type, AcademySource.SourceType.LAW)
+        self.assertIsNone(source.published_on)
+        self.assertIsNone(source.effective_from)
+        self.assertFalse(source.is_primary)
+        self.assertIn("تاریخ لازم‌الاجرا شدن عمداً خالی مانده", source.notes)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
