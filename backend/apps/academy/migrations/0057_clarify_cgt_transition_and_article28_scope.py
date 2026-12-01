@@ -1,5 +1,3 @@
-from datetime import date
-
 from django.db import migrations
 
 
@@ -52,7 +50,6 @@ def clarify_cgt_transition_and_source(apps, schema_editor):
             "source_type": "law",
             "citation": "قانون مالیات بر سوداگری و سفته‌بازی؛ مصوب مجلس ۱۴۰۴/۰۴/۰۸؛ تأیید شورای نگهبان ۱۴۰۴/۰۴/۳۱؛ به‌ویژه مواد ۲۰ و ۲۸",
             "url": "https://www.ekhtebar.ir/قانون-مالیات-بر-سوداگری-و-سفتهبازی/",
-            "published_on": date(2025, 6, 29),
             "effective_from": None,
             "is_primary": False,
             "position": 7,
