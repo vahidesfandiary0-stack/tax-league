@@ -195,17 +195,18 @@ class AcademyQuizQuestionAdmin(admin.ModelAdmin):
                 for field in question_fields
             )
             if changed_question:
-                # Any edited question must be reviewed again before it is active.
+                # Any edited or moved question must be reviewed again before it is active.
                 obj.is_active = False
-                content = AcademyContent.objects.get(pk=previous.content_id)
-                if content.review_status == AcademyContent.ReviewStatus.APPROVED:
-                    content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
-                    content.is_active = False
-                    content.reviewer = None
-                    content.reviewed_at = None
-                    content.save(update_fields=(
-                        "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
-                    ))
+                affected_content_ids = {previous.content_id, obj.content_id}
+                for content in AcademyContent.objects.filter(pk__in=affected_content_ids):
+                    if content.review_status == AcademyContent.ReviewStatus.APPROVED:
+                        content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+                        content.is_active = False
+                        content.reviewer = None
+                        content.reviewed_at = None
+                        content.save(update_fields=(
+                            "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
+                        ))
         else:
             # New questions are always staged inactive and reopen editorial review
             # when appended to an already approved lesson.
