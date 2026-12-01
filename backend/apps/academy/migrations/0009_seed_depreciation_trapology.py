@@ -186,5 +186,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(seed_content, unseed_content),
+        migrations.RunPython(seed_content, migrations.RunPython.noop),
     ]
