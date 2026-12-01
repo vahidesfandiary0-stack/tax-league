@@ -43,8 +43,8 @@ def record_attempt_score(attempt_id):
         return existing
 
     season = LeagueSeason.objects.select_for_update().filter(
-        status=LeagueSeason.Status.ACTIVE,
-        starts_at__lte=attempt.started_at,
+        status__in=[LeagueSeason.Status.ACTIVE, LeagueSeason.Status.CLOSED],
+        starts_at__lte=attempt.exam.starts_at,
         ends_at__gte=attempt.exam.ends_at,
     ).first()
     if season is None:
