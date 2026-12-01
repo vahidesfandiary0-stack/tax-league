@@ -81,11 +81,22 @@ class AcademySubscriptionAccessTests(TestCase):
         self.assertEqual(response.data["body"], "متن عمومی آموزشی")
 
     def test_active_subscriber_can_read_exclusive_content_and_source(self):
+        from .models import AcademySource
+
         self._activate_subscription()
+        AcademySource.objects.create(
+            content=self.exclusive,
+            source_type=AcademySource.SourceType.CIRCULAR,
+            title="بخشنامه آزمایشی",
+            url="https://regulation.tax.gov.ir/",
+            notes="یادداشت داخلی بازبین؛ برای انتشار نیست",
+        )
         response = self.client.get("/api/v1/academy/content/tax-trap-basics/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["source_title"], "منبع رسمی آزمایشی")
         self.assertEqual(response.data["body"], "متن اختصاصی آموزشی")
+        self.assertEqual(len(response.data["sources"]), 1)
+        self.assertNotIn("notes", response.data["sources"][0])
 
 
 class AcademyLegacyCourseApiTests(TestCase):
