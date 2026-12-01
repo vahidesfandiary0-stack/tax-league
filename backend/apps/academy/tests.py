@@ -852,3 +852,25 @@ class AcademyVatCreditDistractorTests(TestCase):
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
 
+
+
+class AcademyAgriculturalRulingReferenceTests(TestCase):
+    def test_salt_and_powdering_rulings_are_mapped_to_the_correct_decision_numbers(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="vat-unprocessed-agricultural-products-processing-boundary"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+
+        self.assertIn("دادنامه شماره ۱۴۰۴۳۱۳۹۰۰۰۰۹۵۶۲۱۸", content.body)
+        self.assertIn("طعم‌دار کردن با افزودنی، خرد کردن و پودر کردن", content.body)
+        self.assertIn("دادنامه شماره ۱۴۰۴۳۱۳۹۰۰۰۱۶۱۶۴۲۵", content.body)
+        self.assertIn("نمک‌زنی محصولات کشاورزی", content.body)
+        self.assertIn("دادنامه ۱۴۰۴۳۱۳۹۰۰۰۱۶۱۶۴۲۵", question.rationales["B"])
+        self.assertIn("نمک‌زنی", question.rationales["B"])
+        self.assertIn("دادنامه ۱۴۰۴۳۱۳۹۰۰۰۰۹۵۶۲۱۸", question.rationales["B"])
+        self.assertIn("پودرکردن", question.rationales["B"])
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
