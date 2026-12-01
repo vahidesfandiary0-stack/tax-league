@@ -1022,3 +1022,30 @@ class AcademyTaxpayerExpenseTransitionDateTests(TestCase):
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertFalse(source.is_primary)
         self.assertEqual(source.published_on.isoformat(), "2025-08-19")
+
+
+class AcademyAgriculturalCircular94ScopeTests(TestCase):
+    def test_circular_94_is_not_confused_with_annulled_circular_92(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="vat-unprocessed-agricultural-products-processing-boundary"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="بخشنامه شماره ۲۰۰/۱۴۰۴/۹۴ سازمان امور مالیاتی",
+        )
+
+        self.assertIn("موضوع بخشنامه ۲۰۰/۱۴۰۴/۹۴، ابلاغ آرای شماره ۶۲۱۸", content.body)
+        self.assertIn("بخشنامه ۲۰۰/۱۴۰۴/۹۲", content.body)
+        self.assertIn("از تاریخ صدور ابطال کرده است", content.body)
+        self.assertNotIn(
+            "این بخشنامه جایگزین بخشنامه‌های ۲۰۰/۱۴۰۴/۶۹ و ۲۰۰/۱۴۰۴/۹۲ اعلام شده است",
+            content.body,
+        )
+        self.assertNotIn("تعاریف استانداردهای ملی مرتبط نیز ارجاع شده", content.body)
+        self.assertFalse(source.is_primary)
+        self.assertIsNone(source.effective_from)
+        self.assertIn("متن امضاشده", source.notes)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
