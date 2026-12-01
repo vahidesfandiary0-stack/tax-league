@@ -29,9 +29,12 @@ def _bazaar_setting(name, default=""):
 
 
 def _api_base():
-    return _bazaar_setting(
+    base = _bazaar_setting(
         "BAZAAR_API_BASE_URL", "https://pardakht.cafebazaar.ir"
     ).rstrip("/")
+    if not base.startswith("https://"):
+        raise ValidationError("نشانی API کافه‌بازار باید HTTPS باشد.")
+    return base
 
 
 def _request_json(url, *, data=None, headers=None):
@@ -167,6 +170,8 @@ def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
     if not isinstance(purchase_token, str) or not purchase_token.strip():
         raise ValidationError("شناسه خرید کافه‌بازار الزامی است.")
     purchase_token = purchase_token.strip()
+    if len(purchase_token) > 4096:
+        raise ValidationError("شناسه خرید کافه‌بازار معتبر نیست.")
     token_hash = hashlib.sha256(purchase_token.encode("utf-8")).hexdigest()
 
     existing = BazaarSubscriptionPurchase.objects.select_related(
