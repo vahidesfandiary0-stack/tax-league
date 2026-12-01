@@ -1131,6 +1131,8 @@ class AcademyArticle147ExpenseRuleCorrectionTests(TestCase):
         self.assertIn("۱۴۰۵/۰۱/۰۱", content.body)
         self.assertNotIn("تبصره ۱ امکان پذیرش هزینه‌های دیگری", content.body)
         self.assertIn("تبصره ۱ ماده ۱۴۸", question.rationales["B"])
+        self.assertIn("ماده ۱۴۸", {item["key"]: item["text"] for item in question.options}["B"])
+        self.assertNotIn("ماده ۱۴۷", {item["key"]: item["text"] for item in question.options}["B"])
         self.assertFalse(base_source.is_primary)
         self.assertFalse(source.is_primary)
         self.assertIsNone(source.effective_until)
