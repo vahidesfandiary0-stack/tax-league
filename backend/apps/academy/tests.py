@@ -1314,7 +1314,8 @@ class AcademyCapitalGainsTransitionTimingTests(TestCase):
         self.assertIsNone(source.published_on)
         self.assertIsNone(source.effective_from)
         self.assertFalse(source.is_primary)
-        self.assertIn("تاریخ لازم‌الاجرا شدن عمداً خالی مانده", source.notes)
+        self.assertIn("تاریخ انتشار رسمی و لازم‌الاجرا شدن", source.notes)
+        self.assertTrue(source.url.endswith(".pdf"))
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
 
