@@ -1105,3 +1105,34 @@ class AcademyVatMachineryScopeTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyArticle147ExpenseRuleCorrectionTests(TestCase):
+    def test_expense_rules_are_attributed_to_the_correct_articles_and_current_threshold_is_not_omitted(self):
+        from .models import AcademySource, AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-depreciation-revaluation-disposal-loss"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="تصویب‌نامه تعدیل حدنصاب تبصره ۳ ماده ۱۴۷ به ۴۰۰ میلیون ریال",
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=1)
+        base_source = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات‌های مستقیم؛ مواد ۱۴۷ و ۱۴۹",
+        )
+
+        self.assertIn("تبصره ۱ ماده ۱۴۸", content.body)
+        self.assertIn("تبصره ۲ ماده ۱۴۷", content.body)
+        self.assertIn("تبصره ۳ ماده ۱۴۷", content.body)
+        self.assertIn("۴۰۰ میلیون ریال", content.body)
+        self.assertIn("۱۴۰۵/۰۱/۰۱", content.body)
+        self.assertNotIn("تبصره ۱ امکان پذیرش هزینه‌های دیگری", content.body)
+        self.assertIn("تبصره ۱ ماده ۱۴۸", question.rationales["B"])
+        self.assertFalse(base_source.is_primary)
+        self.assertFalse(source.is_primary)
+        self.assertIsNone(source.effective_until)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
