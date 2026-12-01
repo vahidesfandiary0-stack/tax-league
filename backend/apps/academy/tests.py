@@ -766,3 +766,36 @@ class AcademySeededCalculationQuestionMigrationTests(TestCase):
             content.review_status, AcademyContent.ReviewStatus.IN_REVIEW
         )
         self.assertFalse(content.is_active)
+
+
+class AcademySeededCurriculumIntegrityTests(TestCase):
+    def test_six_draft_lessons_have_advanced_four_option_questions(self):
+        from .models import AcademyQuizQuestion
+
+        lesson_slugs = [
+            "vat-input-credit-exempt-mixed-activities",
+            "vat-unprocessed-agricultural-products-processing-boundary",
+            "direct-tax-depreciation-revaluation-disposal-loss",
+            "direct-tax-inheritance-tax-asset-categories-and-heir-classes",
+            "taxpayer-system-electronic-invoices-and-deductible-costs",
+            "corporate-income-tax-rate-tax-base-and-return-deadline",
+        ]
+        for slug in lesson_slugs:
+            with self.subTest(lesson=slug):
+                content = AcademyContent.objects.get(slug=slug)
+                questions = AcademyQuizQuestion.objects.filter(content=content)
+                self.assertGreaterEqual(questions.count(), 4)
+                self.assertFalse(content.is_active)
+                self.assertNotEqual(
+                    content.review_status, AcademyContent.ReviewStatus.APPROVED
+                )
+                for question in questions:
+                    self.assertFalse(question.is_active)
+                    self.assertEqual(len(question.options), 4)
+                    self.assertEqual(
+                        {option["key"] for option in question.options},
+                        {"A", "B", "C", "D"},
+                    )
+                    self.assertEqual(
+                        set(question.rationales), {"A", "B", "C", "D"}
+                    )
