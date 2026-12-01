@@ -268,10 +268,10 @@ class AcademyQuizAttemptDetailView(APIView):
             id=attempt_id,
             user=request.user,
         )
-        # A saved review is still premium learning material. Do not let an
-        # expired subscriber reopen the answer-by-answer analysis indefinitely.
-        if attempt.content.is_exclusive and not has_active_subscription(request.user):
-            raise PermissionDenied("برای مشاهده تحلیل این آزمون، اشتراک فعال لازم است.")
+        # Answer-by-answer review and personal diagnostic analysis are premium,
+        # even when the underlying lesson itself is publicly accessible.
+        if not has_active_subscription(request.user):
+            raise PermissionDenied("برای مشاهده تحلیل تفصیلی این آزمون، اشتراک فعال لازم است.")
         return Response({
             "attempt_id": str(attempt.id),
             "content_title": attempt.content.title,
