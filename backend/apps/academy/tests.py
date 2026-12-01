@@ -1184,6 +1184,7 @@ class AcademyInheritanceArticle26AndTaxBaseTests(TestCase):
         self.assertIn("بهای اعلامی سازمان امور مالیاتی", question.prompt)
         self.assertIn("در تاریخ ثبت انتقال", question.prompt)
         self.assertIn("۲۰۴ میلیون ریال", question.explanation)
+        self.assertEqual(ruling.source_type, "ruling")
         self.assertFalse(ruling.is_primary)
         self.assertEqual(ruling.published_on, date(2024, 5, 20))
         self.assertIn("نسخه رسمی دادنامه", ruling.notes)
