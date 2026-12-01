@@ -5077,6 +5077,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
   Map<String, dynamic>? _result;
   Map<String, dynamic>? _review;
   bool _reviewLocked = false;
+  String? _reviewError;
 
   @override
   void initState() {
@@ -5128,8 +5129,19 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
         throw Exception('نتیجه آزمون از سرور معتبر نیست.');
       }
       final result = Map<String, dynamic>.from(response);
+      // Persist the successful submission in the UI before requesting the
+      // optional premium review. A review/network failure must never invite
+      // the user to submit the same quiz a second time.
+      if (!mounted) return;
+      setState(() {
+        _result = result;
+        _submitting = false;
+        _reviewError = null;
+      });
+
       Map<String, dynamic>? reviewData;
       var reviewLocked = false;
+      String? reviewError;
       try {
         final review = await widget.api.request(
           response['review_url'].toString().replaceFirst('/api/v1/', ''),
@@ -5140,15 +5152,16 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
         if (error.statusCode == 403) {
           reviewLocked = true;
         } else {
-          rethrow;
+          reviewError = 'نتیجه آزمون ثبت شد؛ دریافت تحلیل با خطا روبه‌رو شد. بعداً دوباره تلاش کنید.';
         }
+      } catch (_) {
+        reviewError = 'نتیجه آزمون ثبت شد؛ دریافت تحلیل با خطا روبه‌رو شد. بعداً دوباره تلاش کنید.';
       }
       if (!mounted) return;
       setState(() {
-        _result = result;
         _review = reviewData;
         _reviewLocked = reviewLocked;
-        _submitting = false;
+        _reviewError = reviewError;
       });
     } catch (e) {
       if (!mounted) return;
@@ -5218,6 +5231,15 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                     ),
                                   ],
                                 ),
+                              ),
+                            ),
+                          if (_reviewError != null)
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Text(_reviewError!,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(height: 1.8)),
                               ),
                             ),
                           if (_reviewLocked)
