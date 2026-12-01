@@ -1193,3 +1193,51 @@ class AcademyInheritanceArticle26AndTaxBaseTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyTaxpayerCircular32ScopeAndPenaltyTests(TestCase):
+    def test_circular_32_distinguishes_articles_22_a_b_p_and_partial_use(self):
+        from datetime import date
+        from .models import AcademySource, AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="taxpayer-system-electronic-invoices-and-deductible-costs"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="بخشنامه شماره ۲۰۰/۱۴۰۵/۳۲ سازمان امور مالیاتی",
+        )
+        questions = {
+            q.position: q
+            for q in AcademyQuizQuestion.objects.filter(
+                content=content, position__in=[4, 5, 6]
+            )
+        }
+
+        self.assertIn("بند «الف» ماده ۲۲", content.body)
+        self.assertIn("بند «ب» ماده ۲۲", content.body)
+        self.assertIn("بند «پ» ماده ۲۲", content.body)
+        self.assertIn("قسمتی از فروش", content.body)
+        self.assertIn("در اظهارنامه عملکرد همان سال", content.body)
+        self.assertIn("مکلف به رعایت تکالیف بوده", content.body)
+        self.assertIn("حافظه مالیاتی متعلق به دیگری", content.body)
+
+        self.assertEqual(source.source_type, AcademySource.SourceType.CIRCULAR)
+        self.assertEqual(source.published_on, date(2026, 7, 14))
+        self.assertIsNone(source.effective_from)
+        self.assertFalse(source.is_primary)
+        self.assertIn("نسخه رسمی ابلاغی", source.notes)
+
+        self.assertEqual(set(questions), {4, 5, 6})
+        self.assertEqual(questions[4].correct_option_key, "B")
+        self.assertEqual(questions[5].correct_option_key, "C")
+        self.assertEqual(questions[6].correct_option_key, "B")
+        for question in questions.values():
+            self.assertEqual(len(question.options), 4)
+            self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+            self.assertEqual(question.difficulty, "advanced")
+            self.assertFalse(question.is_active)
+
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertIsNone(content.legal_effective_date)
