@@ -122,7 +122,7 @@ def seed_inheritance_content(apps, schema_editor):
             "body": BODY,
             "source_title": "مواد ۱۷، ۱۸ و ۲۶ قانون مالیات‌های مستقیم، اصلاحی ۱۳۹۴",
             "source_url": "https://law-ir.ir/law/cat/1668/",
-            "legal_effective_date": date(1395, 1, 1),
+            "legal_effective_date": date(2016, 3, 20),
             "trap_type": "تفکیک نوع دارایی، طبقه وراث، تاریخ مأخذ و اثبات دیون",
             "learning_objectives": [
                 "طبقه‌بندی وراث بر اساس ماده ۱۸",
