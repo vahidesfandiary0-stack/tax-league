@@ -923,3 +923,19 @@ class AcademyDepreciationSourceAuthorityTests(TestCase):
             title="قانون مالیات‌های مستقیم؛ مواد ۱۴۷ و ۱۴۹",
         )
         self.assertFalse(source.is_primary)
+
+
+class AcademyInheritanceValuationDateTests(TestCase):
+    def test_inheritance_calculation_states_the_statutory_valuation_dates(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertIn("سود متعلق تا تاریخ پرداخت یا ثبت انتقال", question.prompt)
+        self.assertIn("بهای اعلامی سازمان امور مالیاتی", question.prompt)
+        self.assertIn("در تاریخ ثبت انتقال", question.prompt)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
