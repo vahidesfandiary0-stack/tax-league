@@ -4474,7 +4474,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
   String _money(dynamic value) {
     final n = int.tryParse(value?.toString() ?? '') ?? 0;
     return n.toString().replaceAllMapped(
-      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => ',',
     );
   }
@@ -4691,7 +4691,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
                 else
                   Text(
                     active
-                        ? 'طرح: $planName\\nاعتبار تا: $endsAt'
+                        ? 'طرح: $planName\nاعتبار تا: $endsAt'
                         : 'در حال حاضر اشتراک فعالی برای این حساب ثبت نشده است.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(height: 1.8),
