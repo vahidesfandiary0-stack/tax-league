@@ -4374,11 +4374,54 @@ class _AcademyDetailPage extends StatelessWidget {
 
   final Map<String, dynamic> content;
 
+  String _confidenceLabel(String? value) {
+    switch (value) {
+      case 'high':
+        return 'اطمینان علمی: بالا';
+      case 'medium':
+        return 'اطمینان علمی: متوسط';
+      case 'low':
+        return 'نیازمند بررسی بیشتر';
+      default:
+        return '';
+    }
+  }
+
+  String _sourceTypeLabel(String? value) {
+    switch (value) {
+      case 'law':
+        return 'قانون';
+      case 'bylaw':
+        return 'آیین‌نامه';
+      case 'circular':
+        return 'بخشنامه';
+      case 'ruling':
+        return 'رأی یا نظریه';
+      default:
+        return 'سایر منابع';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sourceTitle = content['source_title']?.toString() ?? '';
     final sourceUrl = content['source_url']?.toString() ?? '';
     final effectiveDate = content['legal_effective_date']?.toString() ?? '';
+    final trapType = content['trap_type']?.toString() ?? '';
+    final confidence = _confidenceLabel(content['confidence']?.toString());
+    final objectives = content['learning_objectives'] is List
+        ? (content['learning_objectives'] as List)
+            .map((item) => item.toString())
+            .where((item) => item.trim().isNotEmpty)
+            .toList()
+        : <String>[];
+    final sources = content['sources'] is List
+        ? (content['sources'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList()
+        : <Map<String, dynamic>>[];
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -4396,21 +4439,130 @@ class _AcademyDetailPage extends StatelessWidget {
                 height: 1.8,
               ),
             ),
-            const Divider(height: 28),
+            if (trapType.isNotEmpty || confidence.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (trapType.isNotEmpty)
+                        Text('نوع تله مالیاتی: $trapType',
+                            style: const TextStyle(height: 1.8)),
+                      if (confidence.isNotEmpty)
+                        Text(confidence,
+                            style: const TextStyle(
+                              color: RaqtivaColors.gold,
+                              fontWeight: FontWeight.w800,
+                            )),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (objectives.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              const Text('پس از مطالعه باید بتوانید:',
+                  style: TextStyle(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              for (final objective in objectives)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.check_circle_outline,
+                          size: 18, color: RaqtivaColors.gold),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(objective,
+                            style: const TextStyle(height: 1.8)),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const Divider(height: 30),
             SelectableText(
               content['body']?.toString() ?? '',
               style: const TextStyle(height: 2, fontSize: 14),
             ),
-            if (sourceTitle.isNotEmpty || sourceUrl.isNotEmpty) ...[
-              const Divider(height: 28),
+            if (sourceTitle.isNotEmpty ||
+                sourceUrl.isNotEmpty ||
+                effectiveDate.isNotEmpty ||
+                sources.isNotEmpty) ...[
+              const Divider(height: 30),
               const Text(
-                'منبع و اعتبار',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                'منابع و اعتبار حقوقی',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
               ),
-              if (sourceTitle.isNotEmpty) Text(sourceTitle),
-              if (sourceUrl.isNotEmpty) SelectableText(sourceUrl),
-              if (effectiveDate.isNotEmpty)
-                Text('تاریخ اعتبار: $effectiveDate'),
+              if (sourceTitle.isNotEmpty || sourceUrl.isNotEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('منبع اصلی',
+                            style: TextStyle(
+                                color: RaqtivaColors.gold,
+                                fontWeight: FontWeight.w800)),
+                        if (sourceTitle.isNotEmpty) Text(sourceTitle),
+                        if (sourceUrl.isNotEmpty)
+                          SelectableText(sourceUrl,
+                              style: const TextStyle(height: 1.8)),
+                        if (effectiveDate.isNotEmpty)
+                          Text('تاریخ اثر/اعتبار: $effectiveDate'),
+                      ],
+                    ),
+                  ),
+                ),
+              for (final source in sources)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _sourceTypeLabel(
+                                    source['source_type']?.toString()),
+                                style: const TextStyle(
+                                  color: RaqtivaColors.gold,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            if (source['is_primary'] == true)
+                              const RaqtivaGoldBadge('منبع اصلی'),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(source['title']?.toString() ?? '',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
+                        if ((source['citation']?.toString() ?? '').isNotEmpty)
+                          Text('استناد: ${source['citation']}'),
+                        if ((source['url']?.toString() ?? '').isNotEmpty)
+                          SelectableText(source['url'].toString(),
+                              style: const TextStyle(height: 1.8)),
+                        if ((source['published_on']?.toString() ?? '').isNotEmpty)
+                          Text('تاریخ انتشار: ${source['published_on']}'),
+                        if ((source['effective_from']?.toString() ?? '').isNotEmpty)
+                          Text('شروع اعتبار: ${source['effective_from']}'),
+                        if ((source['effective_until']?.toString() ?? '').isNotEmpty)
+                          Text('پایان اعتبار: ${source['effective_until']}'),
+                        if ((source['notes']?.toString() ?? '').isNotEmpty)
+                          Text(source['notes'].toString(),
+                              style: const TextStyle(height: 1.8)),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ],
         ),
@@ -4418,7 +4570,6 @@ class _AcademyDetailPage extends StatelessWidget {
     );
   }
 }
-
 
 class _SubscriptionStatusPage extends StatefulWidget {
   const _SubscriptionStatusPage({required this.api});
