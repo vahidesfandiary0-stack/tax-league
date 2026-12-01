@@ -1305,7 +1305,8 @@ class AcademyCapitalGainsTransitionTimingTests(TestCase):
 
         self.assertIn("ماده ۲۸ را با ماده ۲۰ خلط نکنید", content.body)
         self.assertIn("ماده ۱۰ همان قانون", content.body)
-        self.assertIn("نه ماده ۱۰۵ قانون مالیات‌های مستقیم", content.body)
+        self.assertIn("ماده ۱۰۵ قانون مالیات", content.body)
+        self.assertIn("ماده ۱۰ قانون مالیات بر سوداگری است", content.body)
         self.assertIn("استقرار بستر اجرایی ماده ۱۶ مکرر", content.body)
         self.assertIn("تاریخ انتشار رسمی و لازم‌الاجرا شدن قانون", content.body)
 
