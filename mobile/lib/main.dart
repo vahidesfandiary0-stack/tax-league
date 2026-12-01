@@ -4478,6 +4478,20 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
         return 'شرایط تخفیف نرخ مالیات شرکت';
       case 'exempt_entity_filing_deadline':
         return 'مهلت اظهارنامه اشخاص معاف';
+      case 'capital_gain_transition_first_transfer':
+        return 'معافیت انتقال نخست و حکم انتقالی';
+      case 'article22_clause_a_vs_b_partial_usage_safe_harbor':
+        return 'تفکیک جریمه بندهای الف و ب ماده ۲۲';
+      case 'tax_undepreciated_value_after_revaluation':
+        return 'ارزش مستهلک‌نشده و اثر تجدید ارزیابی';
+      case 'inheritance_asset_rate_and_heir_class_multiplier':
+        return 'نرخ نوع دارایی و ضریب طبقه وراث';
+      case 'amended_article_105_nonprofit_entity_scope':
+        return 'دامنه تبصره اصلاح‌شده ماده ۱۰۵';
+      case 'agricultural_processing_case_law_sequence':
+        return 'حدود آرای قضایی فرآوری محصولات کشاورزی';
+      case 'mixed_activity_input_credit_and_production_line_equipment':
+        return 'اعتبار خرید در فعالیت مختلط و ماشین‌آلات خط تولید';
       default:
         return (value ?? '').replaceAll('_', ' ');
     }
