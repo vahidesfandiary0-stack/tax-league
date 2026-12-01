@@ -170,7 +170,7 @@ class LatestNightExamLeaderboardTests(TestCase):
             title="فصل پوشش‌دهنده آزمون",
             starts_at=exam.starts_at - timedelta(days=1),
             ends_at=exam.ends_at,
-            status=LeagueSeason.Status.ACTIVE,
+            status=LeagueSeason.Status.CLOSED,
         )
         started_at = exam.starts_at + timedelta(minutes=10)
         attempt = ExamAttempt.objects.create(
