@@ -271,15 +271,15 @@ def top_records_for_user(user, limit=5):
         submitted_at__isnull=False,
         submitted_at__gte=F("started_at"),
     ).filter(
-        Q(
-            status=ExamAttempt.Status.SUBMITTED,
-            submitted_at__lte=F("deadline_at"),
-            submitted_at__lte=F("exam__ends_at"),
+        (
+            Q(status=ExamAttempt.Status.SUBMITTED)
+            & Q(submitted_at__lte=F("deadline_at"))
+            & Q(submitted_at__lte=F("exam__ends_at"))
         )
-        | Q(
-            status=ExamAttempt.Status.EXPIRED,
-            submitted_at__gte=F("deadline_at"),
-            deadline_at__lte=F("exam__ends_at"),
+        | (
+            Q(status=ExamAttempt.Status.EXPIRED)
+            & Q(submitted_at__gte=F("deadline_at"))
+            & Q(deadline_at__lte=F("exam__ends_at"))
         )
     ).select_related("exam").order_by("submitted_at", "id")
 
@@ -348,15 +348,15 @@ def latest_night_exam_ranking(limit=100):
         started_at__lt=exam.ends_at,
         submitted_at__gte=F("started_at"),
     ).filter(
-        Q(
-            status=ExamAttempt.Status.SUBMITTED,
-            submitted_at__lte=F("deadline_at"),
-            submitted_at__lte=exam.ends_at,
+        (
+            Q(status=ExamAttempt.Status.SUBMITTED)
+            & Q(submitted_at__lte=F("deadline_at"))
+            & Q(submitted_at__lte=exam.ends_at)
         )
-        | Q(
-            status=ExamAttempt.Status.EXPIRED,
-            submitted_at__gte=F("deadline_at"),
-            deadline_at__lte=exam.ends_at,
+        | (
+            Q(status=ExamAttempt.Status.EXPIRED)
+            & Q(submitted_at__gte=F("deadline_at"))
+            & Q(deadline_at__lte=exam.ends_at)
         )
     ).select_related("user").order_by("user_id", "id")
 
