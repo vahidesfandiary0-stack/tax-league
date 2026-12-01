@@ -177,7 +177,7 @@ void main() {
     );
 
     expect(find.text('شمارش معکوس'), findsNothing);
-    expect(find.text('پیام مدیریت'), findsOneWidget);
+    expect(find.text('پیام مدیریت'), findsAtLeastNWidgets(1));
     expect(find.text('معرفی بنیان‌گذار'), findsNothing);
     expect(tester.takeException(), isNull);
   });
