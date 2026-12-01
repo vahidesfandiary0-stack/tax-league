@@ -5060,7 +5060,9 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
   String? _error;
   List<Map<String, dynamic>> _questions = [];
   final Map<String, String> _selected = {};
+  Map<String, dynamic>? _result;
   Map<String, dynamic>? _review;
+  bool _reviewLocked = false;
 
   @override
   void initState() {
@@ -5111,13 +5113,27 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
       if (response is! Map || response['review_url'] == null) {
         throw Exception('نتیجه آزمون از سرور معتبر نیست.');
       }
-      final review = await widget.api.request(
-        response['review_url'].toString().replaceFirst('/api/v1/', ''),
-      );
-      if (review is! Map) throw Exception('تحلیل پاسخ‌ها دریافت نشد.');
+      final result = Map<String, dynamic>.from(response);
+      Map<String, dynamic>? reviewData;
+      var reviewLocked = false;
+      try {
+        final review = await widget.api.request(
+          response['review_url'].toString().replaceFirst('/api/v1/', ''),
+        );
+        if (review is! Map) throw Exception('تحلیل پاسخ‌ها دریافت نشد.');
+        reviewData = Map<String, dynamic>.from(review);
+      } on ApiException catch (error) {
+        if (error.statusCode == 403) {
+          reviewLocked = true;
+        } else {
+          rethrow;
+        }
+      }
       if (!mounted) return;
       setState(() {
-        _review = Map<String, dynamic>.from(review);
+        _result = result;
+        _review = reviewData;
+        _reviewLocked = reviewLocked;
         _submitting = false;
       });
     } catch (e) {
@@ -5164,7 +5180,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                     : ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          if (_review != null)
+                          if (_result != null)
                             Card(
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
@@ -5174,17 +5190,49 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                         color: RaqtivaColors.gold, size: 36),
                                     const SizedBox(height: 8),
                                     Text(
-                                      '${_review!['correct_answers']} پاسخ صحیح از ${_review!['total_questions']} سؤال',
+                                      '${_result!['correct_answers']} پاسخ صحیح از ${_result!['total_questions']} سؤال',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 17,
                                       ),
                                     ),
-                                    Text('درصد پاسخ صحیح: ${_review!['percentage']}٪'),
+                                    Text('درصد پاسخ صحیح: ${_result!['percentage']}٪'),
                                     const Text(
                                       'این نتیجه صرفاً آموزشی است و امتیازی به رتبه لیگ اضافه نمی‌کند.',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(height: 1.8),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (_reviewLocked)
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  children: [
+                                    const Icon(Icons.lock_outline,
+                                        color: RaqtivaColors.gold, size: 30),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'تحلیل تفصیلی پاسخ‌ها، علت رد گزینه‌ها و گزارش تله‌های شخصی برای کاربران دارای اشتراک فعال است.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(height: 1.8),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    OutlinedButton.icon(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => _SubscriptionStatusPage(
+                                              api: widget.api,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.workspace_premium_outlined),
+                                      label: const Text('بررسی وضعیت اشتراک'),
                                     ),
                                   ],
                                 ),
@@ -5196,7 +5244,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                               index,
                               reviewById[_questions[index]['id']?.toString()],
                             ),
-                          if (_review == null) ...[
+                          if (_result == null) ...[
                             const SizedBox(height: 12),
                             FilledButton(
                               onPressed: _submitting ? null : _submit,
@@ -5254,7 +5302,7 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
             ),
             const SizedBox(height: 8),
             for (final option in options)
-              if (review == null)
+              if (review == null && _result == null)
                 RadioListTile<String>(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
@@ -5267,6 +5315,16 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                     if (value == null) return;
                     setState(() => _selected[id] = value);
                   },
+                )
+              else if (review == null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(option['text']?.toString() ?? '',
+                      style: const TextStyle(height: 1.7)),
+                  subtitle: option['key'].toString() == selectedKey
+                      ? const Text('گزینه انتخاب‌شده شما')
+                      : null,
                 )
               else
                 Container(
