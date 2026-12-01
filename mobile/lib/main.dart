@@ -4661,7 +4661,7 @@ class _AcademyDetailPage extends StatelessWidget {
           : () async {
               try {
                 final opened = await launchUrl(
-                  uri!,
+                  uri,
                   mode: LaunchMode.externalApplication,
                 );
                 if (!opened && context.mounted) {
