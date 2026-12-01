@@ -4453,7 +4453,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
   @override
   void dispose() {
     if (_connected) {
-      BazaarPoolakeyBridge.disconnect();
+      BazaarPoolakeyBridge.disconnect().catchError((_) {});
     }
     super.dispose();
   }
@@ -4514,31 +4514,43 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       _connecting = true;
       _error = null;
     });
+    final connected = Completer<void>();
     try {
       await BazaarPoolakeyBridge.connect(
         onConnected: () {
-          if (!mounted) return;
-          setState(() {
-            _connected = true;
-            _connecting = false;
-          });
+          if (mounted) {
+            setState(() {
+              _connected = true;
+              _connecting = false;
+            });
+          }
+          if (!connected.isCompleted) connected.complete();
         },
         onFailed: () {
-          if (!mounted) return;
-          setState(() {
-            _connected = false;
-            _connecting = false;
-            _error = 'اتصال به برنامه کافه‌بازار برقرار نشد.';
-          });
+          if (mounted) {
+            setState(() {
+              _connected = false;
+              _connecting = false;
+              _error = 'اتصال به برنامه کافه‌بازار برقرار نشد.';
+            });
+          }
+          if (!connected.isCompleted) {
+            connected.completeError(Exception('اتصال به کافه‌بازار ناموفق بود.'));
+          }
         },
         onDisconnected: () {
-          if (!mounted) return;
-          setState(() {
-            _connected = false;
-            _connecting = false;
-          });
+          if (mounted) {
+            setState(() {
+              _connected = false;
+              _connecting = false;
+            });
+          }
+          if (!connected.isCompleted) {
+            connected.completeError(Exception('اتصال کافه‌بازار قطع شد.'));
+          }
         },
       );
+      await connected.future.timeout(const Duration(seconds: 15));
     } catch (e) {
       if (!mounted) return;
       setState(() {
