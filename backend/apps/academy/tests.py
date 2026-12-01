@@ -834,3 +834,21 @@ class AcademyLossMakingCapitalGainQuestionTests(TestCase):
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
 
+class AcademyVatCreditDistractorTests(TestCase):
+    def test_mixed_activity_question_distinguishes_production_machinery_from_office_furniture(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="vat-input-credit-exempt-mixed-activities"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        options = {item["key"]: item["text"] for item in question.options}
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("۱۴۴ میلیون ریال", options["A"])
+        self.assertIn("۱۲۴ میلیون ریال", options["B"])
+        self.assertIn("۲۰ میلیون ریال", question.rationales["A"])
+        self.assertIn("۴۰", question.rationales["B"])
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
