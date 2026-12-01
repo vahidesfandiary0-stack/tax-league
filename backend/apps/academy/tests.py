@@ -1316,3 +1316,25 @@ class AcademyCapitalGainsTransitionTimingTests(TestCase):
         self.assertIn("تاریخ لازم‌الاجرا شدن عمداً خالی مانده", source.notes)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyArticle105RateReductionTests(TestCase):
+    def test_rate_reduction_is_based_on_declared_taxable_income_and_conditions(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="corporate-income-tax-rate-tax-base-and-return-deadline"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=7)
+
+        self.assertIn("تبصره‌های ۶ و ۷ ماده ۱۰۵", content.body)
+        self.assertIn("درآمد ابرازی مشمول مالیات", content.body)
+        self.assertIn("تسویه بدهی مالیاتی سال قبل", content.body)
+        self.assertEqual(question.correct_option_key, "A")
+        self.assertIn("۳۰ درصد", question.prompt)
+        self.assertIn("۲۲ درصد", question.options[0]["text"])
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
