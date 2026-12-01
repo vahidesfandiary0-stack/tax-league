@@ -218,6 +218,7 @@ class AcademyQuizQuestion(models.Model):
     correct_option_key = models.CharField(max_length=1)
     rationales = models.JSONField(default=dict)
     explanation = models.TextField(blank=True)
+    trap_type = models.CharField(max_length=80, blank=True, db_index=True)
     difficulty = models.CharField(
         max_length=12, choices=Difficulty.choices, default=Difficulty.STANDARD
     )
