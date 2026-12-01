@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .models import AcademyContent, AcademySource, Course, Lesson, Section
+from .models import (\n    AcademyContent, AcademySource, AcademyQuizQuestion, AcademyQuizAttempt,\n    AcademyQuizAnswer, Course, Lesson, Section,\n)
 
 
 class SectionInline(admin.TabularInline):
@@ -114,6 +114,72 @@ class AcademyContentAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+@admin.register(AcademyQuizQuestion)
+class AcademyQuizQuestionAdmin(admin.ModelAdmin):
+    list_display = ("content", "position", "difficulty", "is_active", "updated_at")
+    list_filter = ("difficulty", "is_active", "content__category")
+    search_fields = ("prompt", "content__title")
+    ordering = ("content", "position")
+    readonly_fields = ("created_at", "updated_at")
+
+    def save_model(self, request, obj, form, change):
+        obj.full_clean()
+        super().save_model(request, obj, form, change)
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+class AcademyQuizAnswerInline(admin.TabularInline):
+    model = AcademyQuizAnswer
+    extra = 0
+    can_delete = False
+    readonly_fields = (
+        "question", "selected_option_key", "is_correct", "review_snapshot", "answered_at"
+    )
+
+
+@admin.register(AcademyQuizAttempt)
+class AcademyQuizAttemptAdmin(admin.ModelAdmin):
+    list_display = (
+        "id", "user", "content", "correct_answers", "total_questions", "started_at"
+    )
+    list_filter = ("content", "started_at")
+    search_fields = ("user__phone_number", "content__title")
+    readonly_fields = (
+        "user", "content", "total_questions", "correct_answers",
+        "started_at", "completed_at",
+    )
+    inlines = (AcademyQuizAnswerInline,)
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
