@@ -31,6 +31,7 @@ class AcademySubscriptionAccessTests(TestCase):
             source_url="https://regulation.tax.gov.ir/",
             is_exclusive=True,
             is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
         )
         self.free = AcademyContent.objects.create(
             slug="public-tax-basics",
