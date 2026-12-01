@@ -462,6 +462,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       exams = [],
       results = [];
   List<dynamic> topRecords = [];
+  List<dynamic> latestNightBoard = [];
+  Map<String, dynamic>? latestNightExam;
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
@@ -664,6 +666,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       exams = [];
       results = [];
       topRecords = [];
+      latestNightBoard = [];
+      latestNightExam = null;
       showcaseSlides = [];
       focusMode = false;
       focusEndsAt = null;
@@ -685,6 +689,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       // unavailable endpoint must not prevent the rest of the dashboard loading.
     }
     return <String, dynamic>{'results': <dynamic>[]};
+  }
+
+  Future<Map<String, dynamic>> _loadLatestNightBoardSafely() async {
+    try {
+      final response =
+          await api.request('league/night/latest-leaderboard/?limit=20');
+      if (response is Map) {
+        return Map<String, dynamic>.from(response);
+      }
+    } catch (_) {
+      // This public league table must not block the rest of the dashboard.
+    }
+    return <String, dynamic>{'exam': null, 'results': <dynamic>[]};
   }
 
   Future<void> loadDashboard() async {
@@ -716,6 +733,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/'),
           api.request('exams/results/'),
           _loadTopRecordsSafely(),
+          _loadLatestNightBoardSafely(),
         ]);
         List<dynamic> provincialRows = [];
         String? province;
@@ -745,6 +763,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           exams = _stampExams(data[3]);
           results = List<dynamic>.from(data[4] as List);
           topRecords = List<dynamic>.from((data[5] as Map)['results'] ?? []);
+          latestNightExam = (data[6] as Map)['exam'] is Map
+              ? Map<String, dynamic>.from((data[6] as Map)['exam'] as Map)
+              : null;
+          latestNightBoard =
+              List<dynamic>.from((data[6] as Map)['results'] ?? []);
         });
       }
     } catch (e) {
@@ -1964,7 +1987,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     Widget boardRow(dynamic row, {bool provincial = false}) {
       final position = (row['rank'] ?? '—').toString();
       final name = (row['display_name'] ?? 'کاربر').toString();
-      final points = (row['total_score'] ?? 0).toString();
+      final points = (row['total_score'] ?? row['score'] ?? 0).toString();
       final isFirst = position == '1';
       final isPodium = position == '1' || position == '2' || position == '3';
       final medalColor = position == '1'
@@ -2352,6 +2375,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           child: Padding(
         padding: const EdgeInsets.all(17),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading(
+            Icons.nightlight_round,
+            'رتبه‌بندی آخرین آزمون شبانه',
+            subtitle: latestNightExam == null
+                ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
+                : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه').toString(),
+          ),
+          if (latestNightBoard.isEmpty)
+            const Text('هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.'),
+          for (final row in latestNightBoard) boardRow(row),
+          const Divider(height: 28, color: Color(0x334F6684)),
           heading(Icons.leaderboard_rounded, 'رتبه‌بندی ملی',
               subtitle: 'برترین شرکت‌کنندگان لیگ'),
           if (board.isEmpty) const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
