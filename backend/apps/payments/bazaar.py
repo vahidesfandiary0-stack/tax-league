@@ -131,7 +131,7 @@ def _verify_subscription_with_bazaar(product_id, purchase_token):
 
 def verify_and_activate_bazaar_subscription(user, product_id, purchase_token):
     """Verify with Bazaar's developer API, then grant the matching server plan once."""
-    if product_id not in BAZAAR_SKU_PERIODS:
+    if not isinstance(product_id, str) or product_id not in BAZAAR_SKU_PERIODS:
         raise ValidationError("شناسه طرح اشتراک کافه‌بازار معتبر نیست.")
     if not isinstance(purchase_token, str) or not purchase_token.strip():
         raise ValidationError("شناسه خرید کافه‌بازار الزامی است.")
