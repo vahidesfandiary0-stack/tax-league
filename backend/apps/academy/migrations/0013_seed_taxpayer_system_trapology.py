@@ -116,7 +116,7 @@ def seed_taxpayer_system_content(apps, schema_editor):
             "body": BODY,
             "source_title": "قانون پایانه‌های فروشگاهی و سامانه مؤدیان، با اصلاحات ۱۴۰۴/۰۴/۰۸",
             "source_url": "https://dadyar.org/library/laws/taxpayer-terminals-system-law-1398",
-            "legal_effective_date": date(1404, 4, 8),
+            "legal_effective_date": date(2025, 6, 29),
             "trap_type": "تفکیک عضویت، تکلیف صدور، اعتبار خرید و پذیرش هزینه",
             "learning_objectives": [
                 "تفکیک تکلیف عضویت سازمان از تکلیف صدور صورتحساب مودی",
