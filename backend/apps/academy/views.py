@@ -319,7 +319,8 @@ class AcademyQuizAttemptListView(APIView):
             "league_score_added": 0,
         } for attempt in attempts]
 
-        content_ids = {attempt.content_id for attempt in attempts}
+        has_subscription = has_active_subscription(request.user)
+        content_ids = {attempt.content_id for attempt in attempts} if has_subscription else set()
         gaps = {}
         if content_ids:
             answer_rows = (
@@ -372,6 +373,8 @@ class AcademyQuizAttemptListView(APIView):
         return Response({
             "history": history,
             "learning_gaps": learning_gaps[:30],
+            "learning_gaps_locked": not has_subscription,
+            "has_active_subscription": has_subscription,
             "league_score_added": 0,
             "note": "این تحلیل فقط برای یادگیری است و هیچ امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.",
         })
