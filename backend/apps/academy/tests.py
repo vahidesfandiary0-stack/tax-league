@@ -1138,3 +1138,20 @@ class AcademyArticle147ExpenseRuleCorrectionTests(TestCase):
         self.assertIsNone(source.effective_until)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyDepreciationSaleBasisPrecisionTests(TestCase):
+    def test_sale_loss_question_states_pre_revaluation_book_value_explicitly(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-depreciation-revaluation-disposal-loss"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertIn("ارزش دفتری دارایی بدون اعمال تجدید ارزیابی ۴ میلیارد ریال", question.prompt)
+        self.assertIn("طبق جداول و مقررات مالیاتی نیز قابل قبول", question.prompt)
+        self.assertIn("۴ منهای ۳٫۲", question.explanation)
+        self.assertIn("۰٫۸ میلیارد ریال", question.explanation)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
