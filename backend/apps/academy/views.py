@@ -294,7 +294,7 @@ class AcademyQuizAttemptListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        from django.db.models import Count, Q
+        from collections import Counter
 
         try:
             limit = int(request.query_params.get("limit", 20))
@@ -305,7 +305,6 @@ class AcademyQuizAttemptListView(APIView):
         attempts = list(
             AcademyQuizAttempt.objects.filter(user=request.user)
             .select_related("content")
-            .prefetch_related("answers")
             .order_by("-started_at")[:limit]
         )
         history = [{
@@ -321,55 +320,58 @@ class AcademyQuizAttemptListView(APIView):
         } for attempt in attempts]
 
         content_ids = {attempt.content_id for attempt in attempts}
-        weakness = []
+        gaps = {}
         if content_ids:
-            rows = (
+            answer_rows = (
                 AcademyQuizAnswer.objects.filter(
                     attempt__user=request.user,
                     attempt__content_id__in=content_ids,
                 )
-                .values("attempt__content__slug", "attempt__content__title",
-                        "question_id", "review_snapshot")
-                .annotate(
-                    attempts=Count("id"),
-                    wrong=Count("id", filter=Q(is_correct=False)),
-                )
-                .order_by("-wrong", "attempt__content__title")
+                .select_related("attempt__content")
+                .order_by("-answered_at")
             )
-            for row in rows:
-                wrong = row["wrong"]
-                if not wrong:
-                    continue
-                snapshot = row["review_snapshot"] or {}
-                weakness.append({
-                    "content_slug": row["attempt__content__slug"],
-                    "content_title": row["attempt__content__title"],
-                    "question_id": str(row["question_id"]),
-                    "prompt": snapshot.get("prompt", ""),
-                    "attempts": row["attempts"],
-                    "wrong_answers": wrong,
-                    "error_rate": round(wrong * 100 / row["attempts"], 1),
-                    "common_wrong_options": self._wrong_options(
-                        request.user, row["question_id"], row["attempt__content__slug"]
-                    ),
-                    "league_score_added": 0,
+            for answer in answer_rows:
+                key = (answer.attempt.content_id, answer.question_id)
+                row = gaps.setdefault(key, {
+                    "content_slug": answer.attempt.content.slug,
+                    "content_title": answer.attempt.content.title,
+                    "question_id": str(answer.question_id),
+                    "prompt": (answer.review_snapshot or {}).get("prompt", ""),
+                    "attempts": 0,
+                    "wrong_answers": 0,
+                    "wrong_options": Counter(),
                 })
+                row["attempts"] += 1
+                if not answer.is_correct:
+                    row["wrong_answers"] += 1
+                    if answer.selected_option_key:
+                        row["wrong_options"][answer.selected_option_key] += 1
+
+        learning_gaps = []
+        for row in gaps.values():
+            if not row["wrong_answers"]:
+                continue
+            learning_gaps.append({
+                "content_slug": row["content_slug"],
+                "content_title": row["content_title"],
+                "question_id": row["question_id"],
+                "prompt": row["prompt"],
+                "attempts": row["attempts"],
+                "wrong_answers": row["wrong_answers"],
+                "error_rate": round(row["wrong_answers"] * 100 / row["attempts"], 1),
+                "common_wrong_options": [
+                    {"option_key": option, "count": count}
+                    for option, count in row["wrong_options"].most_common(4)
+                ],
+                "league_score_added": 0,
+            })
+        learning_gaps.sort(
+            key=lambda item: (-item["wrong_answers"], -item["error_rate"], item["content_title"])
+        )
 
         return Response({
             "history": history,
-            "learning_gaps": weakness[:30],
+            "learning_gaps": learning_gaps[:30],
             "league_score_added": 0,
             "note": "این تحلیل فقط برای یادگیری است و هیچ امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.",
         })
-
-    @staticmethod
-    def _wrong_options(user, question_id, content_slug):
-        from collections import Counter
-
-        keys = AcademyQuizAnswer.objects.filter(
-            attempt__user=user,
-            question_id=question_id,
-            attempt__content__slug=content_slug,
-            is_correct=False,
-        ).exclude(selected_option_key="").values_list("selected_option_key", flat=True)
-        return [{"option_key": key, "count": count} for key, count in Counter(keys).most_common(4)]
