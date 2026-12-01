@@ -1,3 +1,4 @@
+import uuid
 from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
@@ -183,6 +184,11 @@ class AcademyQuizView(APIView):
         question_ids = [str(item.get("question_id", "")) for item in submitted if isinstance(item, dict)]
         if len(question_ids) != len(submitted) or len(set(question_ids)) != len(question_ids):
             return Response({"detail": "شناسه سؤال تکراری یا نامعتبر است."}, status=400)
+        try:
+            for question_id in question_ids:
+                uuid.UUID(question_id)
+        except (ValueError, TypeError, AttributeError):
+            return Response({"detail": "شناسه سؤال معتبر نیست."}, status=400)
 
         questions = list(AcademyQuizQuestion.objects.filter(
             content=content, is_active=True
@@ -196,7 +202,7 @@ class AcademyQuizView(APIView):
 
         selected_by_id = {}
         for item in submitted:
-            selected = str(item.get("selected_option_key", "")).upper()
+            selected = str(item.get("selected_option_key") or "").upper()
             question_id = str(item["question_id"])
             if selected and selected not in {"A", "B", "C", "D"}:
                 return Response({"detail": "کلید گزینه انتخابی معتبر نیست."}, status=400)
@@ -237,7 +243,7 @@ class AcademyQuizView(APIView):
         return Response({
             "attempt_id": str(attempt.id),
             "total_questions": attempt.total_questions,
-            "answered_questions": len(selected_by_id),
+            "answered_questions": sum(bool(value) for value in selected_by_id.values()),
             "correct_answers": attempt.correct_answers,
             "percentage": attempt.percentage,
             "review_url": f"/api/v1/academy/quiz/attempts/{attempt.id}/",
