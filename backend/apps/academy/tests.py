@@ -939,3 +939,20 @@ class AcademyInheritanceValuationDateTests(TestCase):
         self.assertEqual(question.correct_option_key, "B")
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
+
+
+class AcademyAgriculturalSourceAuthorityTests(TestCase):
+    def test_republished_agricultural_law_pdf_is_not_mislabeled_as_primary(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="vat-unprocessed-agricultural-products-processing-boundary"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰",
+        )
+        self.assertFalse(source.is_primary)
+        self.assertIn("بازنشرشده PDF", source.notes)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
