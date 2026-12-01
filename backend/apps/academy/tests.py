@@ -874,3 +874,37 @@ class AcademyAgriculturalRulingReferenceTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyCalculationQuestionSlugIntegrityTests(TestCase):
+    def test_depreciation_sale_loss_calculation_is_seeded_on_the_actual_lesson(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-depreciation-revaluation-disposal-loss"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("۱۰ میلیارد ریال", question.prompt)
+        self.assertIn("۰٫۸ میلیارد ریال", question.options[1]["text"])
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+    def test_inheritance_calculation_is_seeded_on_the_actual_lesson(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("۲٫۴ میلیارد ریال", question.prompt)
+        self.assertIn("۲۰۴ میلیون ریال", question.options[1]["text"])
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
