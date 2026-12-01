@@ -280,3 +280,33 @@ class AcademyQuizApiTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+
+
+    def test_premium_quiz_requires_active_subscription(self):
+        premium = AcademyContent.objects.create(
+            slug="premium-quiz-trap-test",
+            title="آزمون اختصاصی",
+            summary="محتوای اختصاصی",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن",
+            source_title="قانون نمونه",
+            source_url="https://regulation.tax.gov.ir/",
+            is_exclusive=True,
+            is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+        )
+        response = self.client.get(
+            f"/api/v1/academy/content/{premium.slug}/quiz/"
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_malformed_question_id_is_rejected_without_server_error(self):
+        response = self.client.post(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/",
+            {"answers": [{
+                "question_id": "not-a-uuid",
+                "selected_option_key": "A",
+            }]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
