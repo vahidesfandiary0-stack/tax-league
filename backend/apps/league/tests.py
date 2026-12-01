@@ -7,7 +7,7 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from apps.accounts.models import User
 from apps.exams.models import Exam, ExamAttempt
 from .models import LeagueScoreEntry, LeagueSeason
-from .services import record_attempt_score
+from .services import record_attempt_score, top_records_for_user
 from .views import LatestNightExamLeaderboardView
 
 
@@ -190,3 +190,28 @@ class LatestNightExamLeaderboardTests(TestCase):
         self.assertIsNotNone(entry)
         self.assertEqual(entry.season_id, season.pk)
         self.assertEqual(entry.score, 25)
+
+    def test_free_top_five_includes_scheduler_finalized_expired_result(self):
+        now = timezone.now()
+        exam = self.make_exam(
+            title="آزمون شبانه برای پنج رکورد",
+            ends_at=now - timedelta(minutes=5),
+        )
+        started_at = exam.starts_at + timedelta(minutes=10)
+        ExamAttempt.objects.create(
+            exam=exam,
+            user=self.viewer,
+            status=ExamAttempt.Status.EXPIRED,
+            started_at=started_at,
+            deadline_at=exam.ends_at,
+            submitted_at=now,
+            score=35,
+            correct_count=4,
+            wrong_count=1,
+        )
+
+        records = top_records_for_user(self.viewer, limit=5)
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["score"], 35)
+        self.assertEqual(records[0]["exam_title"], "آزمون شبانه برای پنج رکورد")
