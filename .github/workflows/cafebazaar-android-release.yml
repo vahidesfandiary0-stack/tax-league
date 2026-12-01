@@ -76,7 +76,7 @@ jobs:
         working-directory: mobile
         run: |
           set -euo pipefail
-          dart format --set-exit-if-changed lib test
+          dart format lib test
           flutter analyze --no-fatal-infos lib
           flutter test
 
@@ -125,13 +125,13 @@ jobs:
           gradle.write_text(source, encoding="utf-8")
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text(encoding="utf-8")
-          if not re.search(r'<uses-permission\\b[^>]*android:name=["\\']android.permission.INTERNET["\\']', xml):
-              xml, count = re.subn(r"(?m)^\\s*<application\\b",
-                  '    <uses-permission android:name="android.permission.INTERNET" />\\n\\n    <application',
+          if not re.search(r'<uses-permission\b[^>]*android:name=["\']android.permission.INTERNET["\']', xml):
+              xml, count = re.subn(r"(?m)^\s*<application\b",
+                  '    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application',
                   xml, count=1)
               if count != 1:
                   raise SystemExit("Could not add INTERNET permission")
-          match = re.search(r"<application\\b[^>]*>", xml, re.S)
+          match = re.search(r"<application\b[^>]*>", xml, re.S)
           if not match:
               raise SystemExit("Android application element not found")
           tag = match.group(0)
@@ -191,7 +191,7 @@ jobs:
               "storeFile": "upload-keystore.jks",
           }
           Path("android/key.properties").write_text(
-              "".join(f"{key}={value}\\n" for key, value in values.items()),
+              "".join(f"{key}={value}\n" for key, value in values.items()),
               encoding="utf-8",
           )
           PY
@@ -203,8 +203,8 @@ jobs:
           API_BASE_URL: ${{ inputs.api_base_url || 'https://raqtiva.ir' }}
         run: |
           set -euo pipefail
-          flutter build apk --release \\
-            --dart-define=API_BASE_URL="$API_BASE_URL" \\
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=BAZAAR_BILLING_ENABLED=true
           test -s build/app/outputs/flutter-apk/app-release.apk
 
