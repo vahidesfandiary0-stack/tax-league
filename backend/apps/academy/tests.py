@@ -604,6 +604,45 @@ class AcademyEditorialApprovalTests(TestCase):
         self.assertIsNone(content.reviewer_id)
 
 
+    def test_moving_question_reopens_both_approved_lessons(self):
+        from django.contrib.admin.sites import AdminSite
+        from .admin import AcademyQuizQuestionAdmin
+        from .models import AcademyQuizQuestion
+
+        def approved_content(slug):
+            return AcademyContent.objects.create(
+                slug=slug, title="درس تأییدشده", summary="خلاصه",
+                category=AcademyContent.Category.TRAPOLOGY, body="متن",
+                source_title="قانون", source_url="https://qavanin.ir/",
+                author=self.author, reviewer=self.reviewer, reviewed_at=timezone.now(),
+                review_status=AcademyContent.ReviewStatus.APPROVED, is_active=True,
+            )
+
+        original = approved_content("question-move-original")
+        destination = approved_content("question-move-destination")
+        question = AcademyQuizQuestion.objects.create(
+            content=original, prompt="سؤال قابل انتقال", options=[
+                {"key": "A", "text": "الف"}, {"key": "B", "text": "ب"},
+                {"key": "C", "text": "ج"}, {"key": "D", "text": "د"},
+            ], correct_option_key="B",
+            rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
+            trap_type="legal_interpretation", is_active=True,
+        )
+        admin = AcademyQuizQuestionAdmin(AcademyQuizQuestion, AdminSite())
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        question.content = destination
+        admin.save_model(request, question, None, True)
+
+        question.refresh_from_db()
+        original.refresh_from_db()
+        destination.refresh_from_db()
+        self.assertFalse(question.is_active)
+        for content in (original, destination):
+            self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+            self.assertFalse(content.is_active)
+            self.assertIsNone(content.reviewer_id)
+
     def test_editing_inactive_question_reopens_approved_content(self):
         from django.contrib.admin.sites import AdminSite
         from .admin import AcademyQuizQuestionAdmin
