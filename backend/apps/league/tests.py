@@ -6,6 +6,8 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 
 from apps.accounts.models import User
 from apps.exams.models import Exam, ExamAttempt
+from .models import LeagueScoreEntry, LeagueSeason
+from .services import record_attempt_score
 from .views import LatestNightExamLeaderboardView
 
 
@@ -141,3 +143,34 @@ class LatestNightExamLeaderboardTests(TestCase):
     def test_rejects_invalid_limit(self):
         response = self.get_response(limit=0)
         self.assertEqual(response.status_code, 400)
+
+    def test_scheduler_finalized_expired_attempt_counts_for_night_exam(self):
+        now = timezone.now()
+        exam = self.make_exam(
+            title="آزمون شبانه منقضی‌شده",
+            ends_at=now - timedelta(minutes=5),
+        )
+        season = LeagueSeason.objects.create(
+            title="فصل پوشش‌دهنده آزمون",
+            starts_at=exam.starts_at - timedelta(days=1),
+            ends_at=exam.ends_at,
+            status=LeagueSeason.Status.ACTIVE,
+        )
+        started_at = exam.starts_at + timedelta(minutes=10)
+        attempt = ExamAttempt.objects.create(
+            exam=exam,
+            user=self.viewer,
+            status=ExamAttempt.Status.EXPIRED,
+            started_at=started_at,
+            deadline_at=exam.ends_at,
+            submitted_at=now,
+            score=25,
+            correct_count=3,
+            wrong_count=1,
+        )
+
+        entry = record_attempt_score(attempt.pk)
+
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry.season_id, season.pk)
+        self.assertEqual(entry.score, 25)
