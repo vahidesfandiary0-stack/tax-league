@@ -233,6 +233,29 @@ class AcademyQuizQuestionAdmin(admin.ModelAdmin):
         obj.full_clean()
         super().save_model(request, obj, form, change)
 
+    def _reopen_parent_lessons(self, content_ids):
+        # Removing a question changes the approved learning assessment just as
+        # editing one does; force a fresh independent review before publication.
+        AcademyContent.objects.filter(
+            pk__in=set(content_ids),
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+        ).update(
+            review_status=AcademyContent.ReviewStatus.IN_REVIEW,
+            is_active=False,
+            reviewer=None,
+            reviewed_at=None,
+            updated_at=timezone.now(),
+        )
+
+    def delete_model(self, request, obj):
+        self._reopen_parent_lessons([obj.content_id])
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        content_ids = queryset.values_list("content_id", flat=True).distinct()
+        self._reopen_parent_lessons(content_ids)
+        super().delete_queryset(request, queryset)
+
     def has_module_permission(self, request):
         return request.user.is_superuser
 
