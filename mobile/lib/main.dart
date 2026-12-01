@@ -4407,6 +4407,7 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
