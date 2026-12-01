@@ -4535,6 +4535,12 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                   const SizedBox(height: 6),
                                   Text(gap['prompt']?.toString() ?? '',
                                       style: const TextStyle(height: 1.8)),
+                                  if ((gap['trap_type']?.toString() ?? '').isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Text('نوع تله: ${gap['trap_type']}',
+                                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    ),
                                   const SizedBox(height: 6),
                                   Text('خطا: ${gap['wrong_answers']} از ${gap['attempts']} پاسخ · نرخ خطا: ${gap['error_rate']}٪',
                                       style: const TextStyle(color: RaqtivaColors.gold, fontWeight: FontWeight.w800)),
