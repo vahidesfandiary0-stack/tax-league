@@ -314,6 +314,14 @@ class AcademyQuizApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
+
+    def test_active_question_requires_trap_taxonomy(self):
+        from django.core.exceptions import ValidationError
+
+        self.question.trap_type = ""
+        with self.assertRaises(ValidationError):
+            self.question.full_clean()
+
     def test_quiz_options_reject_hidden_answer_metadata(self):
         from django.core.exceptions import ValidationError
 
