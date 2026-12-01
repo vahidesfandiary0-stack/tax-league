@@ -1155,3 +1155,40 @@ class AcademyDepreciationSaleBasisPrecisionTests(TestCase):
         self.assertEqual(question.correct_option_key, "B")
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
+
+
+class AcademyInheritanceArticle26AndTaxBaseTests(TestCase):
+    def test_debt_deduction_timing_and_article17_tax_bases_are_separated(self):
+        from datetime import date
+        from .models import AcademySource, AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        ruling = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۳۳۱۳۹۰۰۰۰۴۹۵۷۵۴ درباره تفکیک مأخذ ماده ۱۷ و کسر دیون ماده ۲۶",
+        )
+        brochure = AcademySource.objects.get(
+            content=content,
+            title="راهنمای سازمان امور مالیاتی درباره اظهارنامه و کسر دیون موضوع ماده ۲۶",
+        )
+
+        self.assertIn("ظرف یک سال از تاریخ فوت", content.body)
+        self.assertIn("ارزش روز ماترک در زمان فوت", content.body)
+        self.assertIn("مأخذ مالیات نهایی هر دارایی", content.body)
+        self.assertIn("بند ۶ ماده ۱۷", content.body)
+        self.assertIn("هیچ دین محقق", question.prompt)
+        self.assertIn("با احتساب سود متعلق تا تاریخ پرداخت یا ثبت انتقال", question.prompt)
+        self.assertIn("بهای اعلامی سازمان امور مالیاتی", question.prompt)
+        self.assertIn("در تاریخ ثبت انتقال", question.prompt)
+        self.assertIn("۲۰۴ میلیون ریال", question.explanation)
+        self.assertFalse(ruling.is_primary)
+        self.assertEqual(ruling.published_on, date(2024, 5, 20))
+        self.assertIn("نسخه رسمی دادنامه", ruling.notes)
+        self.assertFalse(brochure.is_primary)
+        self.assertIn("بازنشرشده", brochure.notes)
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
