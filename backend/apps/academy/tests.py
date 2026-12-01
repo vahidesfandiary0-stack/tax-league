@@ -1387,3 +1387,36 @@ class AcademyTaxpayerBankTransferYearEndRuleTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyAgriculturalIndividualRulingSourceTests(TestCase):
+    def test_each_agricultural_ruling_has_its_own_secondary_source_record(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="vat-unprocessed-agricultural-products-processing-boundary"
+        )
+        processing_ruling = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۴۳۱۳۹۰۰۰۰۹۵۶۲۱۸ هیأت عمومی؛ طعم‌دارکردن با افزودنی، خردکردن و پودرکردن",
+        )
+        salting_ruling = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۴۳۱۳۹۰۰۰۱۶۱۶۴۲۵ هیأت عمومی؛ نمک‌زنی محصولات کشاورزی",
+        )
+
+        self.assertEqual(processing_ruling.source_type, AcademySource.SourceType.RULING)
+        self.assertIn("۲۰۰/۱۴۰۳/۱۶", processing_ruling.citation)
+        self.assertIn("خردکردن و پودرکردن", processing_ruling.citation)
+        self.assertEqual(salting_ruling.source_type, AcademySource.SourceType.RULING)
+        self.assertIn("۲۱۲/۱۷۱۱۲/ص", salting_ruling.citation)
+        self.assertIn("نمک‌زنی", salting_ruling.citation)
+
+        for source in (processing_ruling, salting_ruling):
+            self.assertFalse(source.is_primary)
+            self.assertIsNone(source.published_on)
+            self.assertIsNone(source.effective_from)
+            self.assertIn("نسخه رسمی دادنامه", source.notes)
+
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
