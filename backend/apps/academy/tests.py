@@ -1076,3 +1076,32 @@ class AcademyVatGuaranteeReleaseRulingTests(TestCase):
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
         self.assertEqual(question.correct_option_key, "B")
         self.assertIn("مبلمان", question.rationales["A"])
+
+
+class AcademyVatMachineryScopeTests(TestCase):
+    def test_instruction_distinguishes_production_line_machinery_from_equipment(self):
+        from .models import AcademySource, AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="vat-input-credit-exempt-mixed-activities"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="دستورالعمل شماره ۲۰۰/۱۴۰۲/۵۱۲ درباره اعتبار مالیات خرید ماشین‌آلات خطوط تولید",
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        options = {item["key"]: item["text"] for item in question.options}
+
+        self.assertIn("تبصره همان بند", content.body)
+        self.assertIn("تجهیزات", content.body)
+        self.assertIn("تبصره‌های ۲ و ۳", content.body)
+        self.assertIn("۱۴۰۱۰۹۹۷۰۹۰۵۸۱۱۴۲۲", content.body)
+        self.assertIn("۱۴۰۴۳۱۳۹۰۰۰۳۰۰۳۶۳۰", content.body)
+        self.assertFalse(source.is_primary)
+        self.assertIn("نسخه رسمی", source.notes)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("۱۲۴ میلیون ریال", options["B"])
+        self.assertIn("۲۴ میلیون ریال مازاد", options["B"])
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
