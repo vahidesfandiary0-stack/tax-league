@@ -1,0 +1,72 @@
+name: CafeBazaar subscription regression
+
+on:
+  push:
+    branches: ["feature/cafebazaar-subscriptions-20261201"]
+  pull_request:
+    branches: ["integration/production-safe-20261130"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-for-production
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: Migration consistency
+        run: python manage.py makemigrations --check --dry-run
+      - name: Backend tests
+        run: python -m pytest -q
+
+  mobile-bazaar-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - name: Select CafeBazaar manifest and native adapter
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          cp pubspec.bazaar.yaml pubspec.yaml
+          cp bazaar_native_src/bazaar_poolakey_native.dart lib/bazaar_poolakey_native.dart
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("lib/main.dart")
+          source = path.read_text(encoding="utf-8")
+          old = "import 'bazaar_poolakey_stub.dart';"
+          new = "import 'bazaar_poolakey_native.dart';"
+          if old not in source:
+              raise SystemExit("Expected billing bridge import was not found")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+      - name: Resolve Poolakey and Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Format, analyze, and test CafeBazaar Dart code
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          dart format lib test
+          flutter analyze --no-fatal-infos lib
+          flutter test
