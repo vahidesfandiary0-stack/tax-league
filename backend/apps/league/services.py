@@ -2,7 +2,7 @@ import uuid
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum, OuterRef, Subquery, IntegerField, Value, F
+from django.db.models import Sum, OuterRef, Subquery, IntegerField, Value, F, Q
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -331,7 +331,16 @@ def latest_night_exam_ranking(limit=100):
         started_at__gte=exam.starts_at,
         started_at__lt=exam.ends_at,
         submitted_at__gte=F("started_at"),
-        submitted_at__lte=exam.ends_at,
+        deadline_at__lte=exam.ends_at,
+    ).filter(
+        Q(
+            status=ExamAttempt.Status.SUBMITTED,
+            submitted_at__lte=F("deadline_at"),
+        )
+        | Q(
+            status=ExamAttempt.Status.EXPIRED,
+            submitted_at__gte=F("deadline_at"),
+        )
     ).select_related("user").order_by("user_id", "id")
 
     entries = {
