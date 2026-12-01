@@ -4627,16 +4627,281 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                         for (final attempt in _history)
                           Card(
                             child: ListTile(
+                              onTap: () {
+                                final attemptId = attempt['attempt_id']?.toString() ?? '';
+                                if (attemptId.isEmpty) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => _AcademyAttemptReviewPage(
+                                      api: widget.api,
+                                      attemptId: attemptId,
+                                    ),
+                                  ),
+                                );
+                              },
                               leading: const Icon(Icons.assignment_turned_in_outlined,
                                   color: RaqtivaColors.gold),
                               title: Text(attempt['content_title']?.toString() ?? 'آزمون آکادمی'),
                               subtitle: Text('${attempt['correct_answers']} پاسخ صحیح از ${attempt['total_questions']} · ${attempt['percentage']}٪'),
-                              trailing: const Icon(Icons.school_outlined),
+                              trailing: const Icon(Icons.chevron_left_rounded),
                             ),
                           ),
                       ],
                     ),
                   ),
+      ),
+    );
+  }
+}
+
+class _AcademyAttemptReviewPage extends StatefulWidget {
+  const _AcademyAttemptReviewPage({
+    required this.api,
+    required this.attemptId,
+  });
+
+  final LeagueApi api;
+  final String attemptId;
+
+  @override
+  State<_AcademyAttemptReviewPage> createState() =>
+      _AcademyAttemptReviewPageState();
+}
+
+class _AcademyAttemptReviewPageState extends State<_AcademyAttemptReviewPage> {
+  bool _loading = true;
+  bool _locked = false;
+  String? _error;
+  Map<String, dynamic>? _attempt;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _locked = false;
+      _error = null;
+    });
+    try {
+      final response = await widget.api
+          .request('academy/quiz/attempts/${Uri.encodeComponent(widget.attemptId)}/')
+          .timeout(const Duration(seconds: 15));
+      if (response is! Map) throw Exception('جزئیات آزمون معتبر نیست.');
+      if (!mounted) return;
+      setState(() {
+        _attempt = Map<String, dynamic>.from(response);
+        _loading = false;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _locked = error.statusCode == 403;
+        _error = _locked
+            ? null
+            : 'دریافت تحلیل آزمون با خطا روبه‌رو شد.';
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openSubscription() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(
+            title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+          ),
+          body: kIsWeb
+              ? _ManualSubscriptionPage(api: widget.api)
+              : _SubscriptionStatusPage(api: widget.api),
+        ),
+      ),
+    );
+    if (mounted) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final answers = _attempt?['answers'] is List
+        ? (_attempt!['answers'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList()
+        : <Map<String, dynamic>>[];
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_attempt?['content_title']?.toString() ?? 'مرور آزمون'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _locked
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.lock_outline,
+                                  color: RaqtivaColors.gold, size: 36),
+                              const SizedBox(height: 10),
+                              const Text(
+                                'مرور پاسخ‌ها و تحلیل گزینه‌ها ویژه کاربران دارای اشتراک فعال است. نتیجه خلاصه آزمون در تاریخچه شما رایگان باقی می‌ماند.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(height: 1.8),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _openSubscription,
+                                icon: const Icon(Icons.workspace_premium_outlined),
+                                label: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'بررسی اشتراک'),
+                              ),
+                              TextButton(
+                                onPressed: _load,
+                                child: const Text('تلاش دوباره برای دریافت تحلیل'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_error!, textAlign: TextAlign.center),
+                              TextButton.icon(
+                                onPressed: _load,
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text('تلاش دوباره'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    '${_attempt?['correct_answers'] ?? 0} پاسخ صحیح از ${_attempt?['total_questions'] ?? 0} سؤال',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 17,
+                                    ),
+                                  ),
+                                  Text('درصد پاسخ صحیح: ${_attempt?['percentage'] ?? 0}٪'),
+                                  const Text(
+                                    'این آزمون آموزشی است و امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(height: 1.8),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          for (var index = 0; index < answers.length; index++)
+                            _buildAnswer(answers[index], index),
+                        ],
+                      ),
+      ),
+    );
+  }
+
+  Widget _buildAnswer(Map<String, dynamic> answer, int index) {
+    final options = answer['options'] is List
+        ? (answer['options'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final rationales = answer['rationales'] is Map
+        ? Map<String, dynamic>.from(answer['rationales'] as Map)
+        : <String, dynamic>{};
+    final selected = answer['selected_option_key']?.toString();
+    final correct = answer['correct_option_key']?.toString();
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('سؤال ${index + 1}',
+                style: const TextStyle(
+                    color: RaqtivaColors.gold,
+                    fontWeight: FontWeight.w900)),
+            const SizedBox(height: 7),
+            Text(answer['prompt']?.toString() ?? '',
+                style: const TextStyle(fontWeight: FontWeight.w800, height: 1.9)),
+            const SizedBox(height: 8),
+            for (final option in options)
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: option['key'].toString() == correct
+                        ? RaqtivaColors.gold
+                        : Colors.white12,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${option['key']}. ${option['text']}'
+                      '${option['key'].toString() == correct ? '  ✓ پاسخ صحیح' : ''}'
+                      '${option['key'].toString() == selected && selected != correct ? '  · انتخاب شما' : ''}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    if (rationales[option['key'].toString()] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          rationales[option['key'].toString()].toString(),
+                          style: const TextStyle(height: 1.8),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            if ((answer['explanation']?.toString() ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'جمع‌بندی: ${answer['explanation']}',
+                  style: const TextStyle(height: 1.9),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
