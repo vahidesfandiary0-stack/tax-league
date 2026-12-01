@@ -382,3 +382,61 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["history"], [])
         self.assertEqual(response.data["learning_gaps"], [])
+
+
+class AcademyEditorialApprovalTests(TestCase):
+    def setUp(self):
+        from django.contrib.admin.sites import AdminSite
+        from django.test import RequestFactory
+        from .admin import AcademyContentAdmin
+
+        self.author = User.objects.create_user(phone_number="09120000998")
+        self.reviewer = User.objects.create_user(phone_number="09120000999")
+        self.reviewer.is_superuser = True
+        self.reviewer.is_staff = True
+        self.reviewer.save(update_fields=["is_superuser", "is_staff"])
+        self.factory = RequestFactory()
+        self.model_admin = AcademyContentAdmin(AcademyContent, AdminSite())
+        self.content = AcademyContent.objects.create(
+            slug="editorial-approval-test",
+            title="محتوای در انتظار بازبینی",
+            summary="خلاصه",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن",
+            source_title="قانون",
+            source_url="https://regulation.tax.gov.ir/",
+            author=self.author,
+            is_active=False,
+            review_status=AcademyContent.ReviewStatus.DRAFT,
+        )
+
+    def test_approval_requires_separate_review_step_by_another_user(self):
+        request = self.factory.post("/admin/")
+        request.user = self.reviewer
+        self.content.review_status = AcademyContent.ReviewStatus.APPROVED
+        self.content.is_active = True
+        self.model_admin.save_model(request, self.content, None, True)
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(self.content.is_active)
+        self.assertIsNone(self.content.reviewer_id)
+
+        self.content.review_status = AcademyContent.ReviewStatus.APPROVED
+        self.content.is_active = True
+        self.model_admin.save_model(request, self.content, None, True)
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.review_status, AcademyContent.ReviewStatus.APPROVED)
+        self.assertTrue(self.content.is_active)
+        self.assertEqual(self.content.reviewer_id, self.reviewer.id)
+
+    def test_author_cannot_approve_own_content(self):
+        request = self.factory.post("/admin/")
+        request.user = self.author
+        self.content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+        self.content.save(update_fields=["review_status"])
+        self.content.review_status = AcademyContent.ReviewStatus.APPROVED
+        self.content.is_active = True
+        self.model_admin.save_model(request, self.content, None, True)
+        self.content.refresh_from_db()
+        self.assertEqual(self.content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(self.content.is_active)
