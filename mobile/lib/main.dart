@@ -4514,7 +4514,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       _connecting = true;
       _error = null;
     });
-    final connected = Completer<void>();
+    final connectionResult = Completer<bool>();
     try {
       await BazaarPoolakeyBridge.connect(
         onConnected: () {
@@ -4524,7 +4524,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
               _connecting = false;
             });
           }
-          if (!connected.isCompleted) connected.complete();
+          if (!connectionResult.isCompleted) connectionResult.complete(true);
         },
         onFailed: () {
           if (mounted) {
@@ -4534,9 +4534,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
               _error = 'اتصال به برنامه کافه‌بازار برقرار نشد.';
             });
           }
-          if (!connected.isCompleted) {
-            connected.completeError(Exception('اتصال به کافه‌بازار ناموفق بود.'));
-          }
+          if (!connectionResult.isCompleted) connectionResult.complete(false);
         },
         onDisconnected: () {
           if (mounted) {
@@ -4545,12 +4543,11 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
               _connecting = false;
             });
           }
-          if (!connected.isCompleted) {
-            connected.completeError(Exception('اتصال کافه‌بازار قطع شد.'));
-          }
+          if (!connectionResult.isCompleted) connectionResult.complete(false);
         },
       );
-      await connected.future.timeout(const Duration(seconds: 15));
+      final connected = await connectionResult.future.timeout(const Duration(seconds: 15));
+      if (!connected) throw Exception('اتصال به کافه‌بازار برقرار نشد.');
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -4563,13 +4560,13 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
 
   Future<void> _connectAndRestore() async {
     await _connect();
-    if (_connected) {
+    if (mounted && _connected) {
       await _restore();
     }
   }
 
   Future<void> _purchase(String sku) async {
-    if (_busy) return;
+    if (!mounted || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -4605,7 +4602,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
   }
 
   Future<void> _restore() async {
-    if (_busy) return;
+    if (!mounted || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
