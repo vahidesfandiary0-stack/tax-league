@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import AcademyContent, Course, Lesson, Section
+from .models import AcademyContent, AcademySource, Course, Lesson, Section
 
 
 class LessonSerializer(serializers.ModelSerializer):
@@ -46,10 +46,22 @@ class AcademyContentListSerializer(serializers.ModelSerializer):
         return obj.source_title
 
 
+class AcademySourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AcademySource
+        fields = (
+            "source_type", "title", "citation", "url", "published_on",
+            "effective_from", "effective_until", "is_primary", "notes",
+        )
+
+
 class AcademyContentDetailSerializer(serializers.ModelSerializer):
+    sources = AcademySourceSerializer(many=True, read_only=True)
+
+
     class Meta:
         model = AcademyContent
         fields = [
             "id", "slug", "title", "summary", "category", "body",
-            "source_title", "source_url", "legal_effective_date", "updated_at",
+            "source_title", "source_url", "legal_effective_date", "trap_type",\n            "learning_objectives", "confidence", "sources", "updated_at",
         ]
