@@ -9,12 +9,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.subscriptions.models import UserSubscription
-from .models import (\n    AcademyContent, AcademyQuizAnswer, AcademyQuizAttempt, AcademyQuizQuestion,\n    Course, Lesson, Section,\n)
-from .serializers import (
-    AcademyContentDetailSerializer,
-    AcademyContentListSerializer,
-    CourseSerializer,
-    LessonSerializer,
+from .models import (
+    AcademyContent, AcademyQuizAnswer, AcademyQuizAttempt, AcademyQuizQuestion,
+    Course, Lesson, Section,
 )
 
 
