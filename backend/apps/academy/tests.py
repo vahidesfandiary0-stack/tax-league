@@ -358,6 +358,7 @@ class AcademyQuizHistoryTests(TestCase):
             correct_option_key="B",
             rationales={"A": "الف", "B": "ب", "C": "ج", "D": "د"},
             explanation="توضیح",
+            trap_type="legal_interpretation",
             is_active=True,
         )
 
