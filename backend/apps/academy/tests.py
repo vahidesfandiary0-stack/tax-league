@@ -1189,7 +1189,7 @@ class AcademyInheritanceArticle26AndTaxBaseTests(TestCase):
         self.assertEqual(ruling.published_on, date(2024, 5, 20))
         self.assertIn("نسخه رسمی دادنامه", ruling.notes)
         self.assertFalse(brochure.is_primary)
-        self.assertIn("بازنشرشده", brochure.notes)
+        self.assertIn("مستقیماً از دامنه سازمان دریافت شده", brochure.notes)
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
