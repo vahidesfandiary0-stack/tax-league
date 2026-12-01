@@ -5,10 +5,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'ui/raqtiva_design.dart';
+import 'bazaar_poolakey_stub.dart';
 import 'widgets/raqtiva_showcase_carousel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+
+const bool _bazaarBillingEnabled = bool.fromEnvironment('BAZAAR_BILLING_ENABLED', defaultValue: false);
 
 void main() => runApp(const TaxLeagueApp());
 
@@ -1586,7 +1589,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     if (accountPage == 4) {
       return kIsWeb
           ? _ManualSubscriptionPage(api: api)
-          : _SubscriptionStatusPage(api: api);
+          : _BazaarSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -4419,6 +4422,371 @@ class _AcademyDetailPage extends StatelessWidget {
   }
 }
 
+
+
+class _BazaarSubscriptionPage extends StatefulWidget {
+  const _BazaarSubscriptionPage({required this.api});
+  final LeagueApi api;
+
+  @override
+  State<_BazaarSubscriptionPage> createState() => _BazaarSubscriptionPageState();
+}
+
+class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
+  bool _loading = true;
+  bool _busy = false;
+  bool _connected = false;
+  bool _connecting = false;
+  String? _error;
+  List<dynamic> _plans = [];
+  Map<String, dynamic> _subscription = const {'active': false};
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+    if (_bazaarBillingEnabled) {
+      _connectAndRestore();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_connected) {
+      BazaarPoolakeyBridge.disconnect();
+    }
+    super.dispose();
+  }
+
+  String? _skuFor(Map<String, dynamic> plan) {
+    switch (plan['period']?.toString()) {
+      case 'monthly':
+        return 'raqtiva_monthly';
+      case 'quarterly':
+        return 'raqtiva_quarterly';
+      case 'annual':
+        return 'raqtiva_annual';
+      default:
+        return null;
+    }
+  }
+
+  String _money(dynamic value) {
+    final n = int.tryParse(value?.toString() ?? '') ?? 0;
+    return n.toString().replaceAllMapped(
+      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),
+      (match) => ',',
+    );
+  }
+
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await Future.wait<dynamic>([
+        widget.api.request('payments/plans/'),
+        widget.api.request('payments/subscription/me/'),
+      ]);
+      if (!mounted) return;
+      if (data[0] is! List || data[1] is! Map) {
+        throw Exception('پاسخ طرح‌ها یا وضعیت اشتراک معتبر نیست.');
+      }
+      setState(() {
+        _plans = List<dynamic>.from(data[0] as List);
+        _subscription = Map<String, dynamic>.from(data[1] as Map);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _connect() async {
+    if (!_bazaarBillingEnabled || _connected || _connecting) return;
+    setState(() {
+      _connecting = true;
+      _error = null;
+    });
+    try {
+      await BazaarPoolakeyBridge.connect(
+        onConnected: () {
+          if (!mounted) return;
+          setState(() {
+            _connected = true;
+            _connecting = false;
+          });
+        },
+        onFailed: () {
+          if (!mounted) return;
+          setState(() {
+            _connected = false;
+            _connecting = false;
+            _error = 'اتصال به برنامه کافه‌بازار برقرار نشد.';
+          });
+        },
+        onDisconnected: () {
+          if (!mounted) return;
+          setState(() {
+            _connected = false;
+            _connecting = false;
+          });
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _connecting = false;
+        _connected = false;
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _connectAndRestore() async {
+    await _connect();
+    if (_connected) {
+      await _restore();
+    }
+  }
+
+  Future<void> _purchase(String sku) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (!_connected) await _connect();
+      if (!_connected) {
+        throw Exception('ابتدا اتصال کافه‌بازار را برقرار کنید.');
+      }
+      final purchase = await BazaarPoolakeyBridge.subscribe(sku);
+      if (purchase['purchased'] != true) {
+        throw Exception('وضعیت خرید در کافه‌بازار تأیید نشد.');
+      }
+      await widget.api.requestPost('payments/' + 'bazaar/verify/', {
+        'product_id': purchase['product_id'],
+        'purchase_token': purchase['purchase_token'],
+      });
+      await _refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('خرید تأیید و اشتراک فعال شد.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (!_connected) await _connect();
+      if (!_connected) {
+        throw Exception('اتصال کافه‌بازار برای بازیابی خرید برقرار نشد.');
+      }
+      final inventory = await BazaarPoolakeyBridge.restore();
+      final purchases = inventory
+          .where((item) => item['purchased'] == true)
+          .map((item) => {
+                'product_id': item['product_id'],
+                'purchase_token': item['purchase_token'],
+              })
+          .toList();
+      if (purchases.isEmpty) {
+        await _refresh();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('خرید فعالی برای بازیابی پیدا نشد.')),
+          );
+        }
+        return;
+      }
+      final result = await widget.api.requestPost(
+        'payments/' + 'bazaar/restore/',
+        {'purchases': purchases},
+      );
+      await _refresh();
+      if (mounted) {
+        final restored = result is Map && result['restored'] is List
+            ? (result['restored'] as List).length
+            : 0;
+        final rejected = result is Map && result['rejected'] is List
+            ? (result['rejected'] as List).length
+            : 0;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              rejected == 0
+                  ? '$restored خرید با موفقیت بررسی شد.'
+                  : '$restored خرید بازیابی شد؛ $rejected مورد نیازمند بررسی است.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _subscription['active'] == true;
+    final planName = _subscription['plan']?.toString() ?? 'اشتراک ویژه';
+    final endsAt = _subscription['ends_at']?.toString() ?? '—';
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 20),
+      children: [
+        if (_error != null)
+          Card(
+            color: const Color(0xFF542B32),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(_error!, style: const TextStyle(color: Colors.white)),
+            ),
+          ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                Icon(
+                  active ? Icons.verified_rounded : Icons.workspace_premium_outlined,
+                  size: 42,
+                  color: RaqtivaColors.gold,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  active ? 'اشتراک شما فعال است' : 'وضعیت اشتراک',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 8),
+                if (_loading)
+                  const CircularProgressIndicator()
+                else
+                  Text(
+                    active
+                        ? 'طرح: $planName\\nاعتبار تا: $endsAt'
+                        : 'در حال حاضر اشتراک فعالی برای این حساب ثبت نشده است.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _loading || _busy ? null : _refresh,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('به‌روزرسانی وضعیت'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (!_bazaarBillingEnabled)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'خرید و بازیابی اشتراک کافه‌بازار فقط در نسخه مخصوص کافه‌بازار فعال است. این نسخه برای حفظ سازگاری انتشار گوگل‌پلی، بدون SDK پرداخت بازار ساخته می‌شود.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+            ),
+          )
+        else ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'خرید اشتراک از کافه‌بازار',
+                    style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFFFE4A8)),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _connected
+                        ? 'اتصال به کافه‌بازار برقرار است.'
+                        : _connecting
+                            ? 'در حال اتصال به کافه‌بازار…'
+                            : 'برای خرید، برنامه کافه‌بازار باید روی دستگاه نصب و وارد حساب شده باشد.',
+                    style: const TextStyle(height: 1.7),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _busy || _connecting ? null : _restore,
+                    icon: const Icon(Icons.restore_rounded),
+                    label: const Text('بازیابی خریدهای قبلی'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          for (final raw in _plans)
+            Builder(builder: (context) {
+              final plan = Map<String, dynamic>.from(raw as Map);
+              final sku = _skuFor(plan);
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.workspace_premium_rounded, color: RaqtivaColors.gold, size: 30),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(plan['title']?.toString() ?? 'اشتراک',
+                                style: const TextStyle(fontWeight: FontWeight.w900)),
+                            Text(
+                              '${plan['duration_days']} روز · ${_money(plan['price_irr'])} ریال',
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: _busy || _loading || sku == null
+                            ? null
+                            : () => _purchase(sku),
+                        child: const Text('خرید'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+        ],
+      ],
+    );
+  }
+}
 
 class _SubscriptionStatusPage extends StatefulWidget {
   const _SubscriptionStatusPage({required this.api});
