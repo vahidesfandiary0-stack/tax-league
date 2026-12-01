@@ -816,3 +816,21 @@ class AcademyCapitalGainQuestionMigrationTests(TestCase):
         self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+class AcademyLossMakingCapitalGainQuestionTests(TestCase):
+    def test_loss_making_entity_aggregates_full_gain_when_holding_is_at_least_two_years(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="corporate-income-tax-rate-tax-base-and-return-deadline"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=6)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertIn("۳۰ ماه", question.prompt)
+        self.assertIn("۰٫۸ میلیارد", question.prompt)
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
