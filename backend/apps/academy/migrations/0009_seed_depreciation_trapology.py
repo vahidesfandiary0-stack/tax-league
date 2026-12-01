@@ -132,7 +132,7 @@ def seed_content(apps, schema_editor):
             "body": BODY,
             "source_title": "مواد ۱۴۷ و ۱۴۹ قانون مالیات‌های مستقیم، اصلاحی ۱۳۹۴/۰۴/۳۱",
             "source_url": "https://hoghogh.ai/laws/قانون-مالیات-های-مستقیم/149",
-            "legal_effective_date": date(1395, 1, 1),
+            "legal_effective_date": date(2016, 3, 20),
             "trap_type": "شرایط تجمعی هزینه قابل قبول؛ تفکیک افزایش ارزش از استهلاک تجدید ارزیابی؛ مبنای زیان فروش دارایی",
             "learning_objectives": [
                 "اعمال معیارهای ماده ۱۴۷ برای تشخیص هزینه قابل قبول مالیاتی",
