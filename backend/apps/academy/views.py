@@ -287,3 +287,89 @@ class AcademyQuizAttemptDetailView(APIView):
                 "explanation": answer.review_snapshot.get("explanation", ""),
             } for answer in attempt.answers.all()],
         })
+
+
+class AcademyQuizAttemptListView(APIView):
+    """Private attempt history and evidence-based learning gaps for the signed-in user."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from django.db.models import Count, Q
+
+        try:
+            limit = int(request.query_params.get("limit", 20))
+        except (TypeError, ValueError):
+            limit = 20
+        limit = max(1, min(limit, 50))
+
+        attempts = list(
+            AcademyQuizAttempt.objects.filter(user=request.user)
+            .select_related("content")
+            .prefetch_related("answers")
+            .order_by("-started_at")[:limit]
+        )
+        history = [{
+            "attempt_id": str(attempt.id),
+            "content_slug": attempt.content.slug,
+            "content_title": attempt.content.title,
+            "started_at": attempt.started_at,
+            "completed_at": attempt.completed_at,
+            "total_questions": attempt.total_questions,
+            "correct_answers": attempt.correct_answers,
+            "percentage": attempt.percentage,
+            "league_score_added": 0,
+        } for attempt in attempts]
+
+        content_ids = {attempt.content_id for attempt in attempts}
+        weakness = []
+        if content_ids:
+            rows = (
+                AcademyQuizAnswer.objects.filter(
+                    attempt__user=request.user,
+                    attempt__content_id__in=content_ids,
+                )
+                .values("attempt__content__slug", "attempt__content__title",
+                        "question_id", "review_snapshot")
+                .annotate(
+                    attempts=Count("id"),
+                    wrong=Count("id", filter=Q(is_correct=False)),
+                )
+                .order_by("-wrong", "attempt__content__title")
+            )
+            for row in rows:
+                wrong = row["wrong"]
+                if not wrong:
+                    continue
+                snapshot = row["review_snapshot"] or {}
+                weakness.append({
+                    "content_slug": row["attempt__content__slug"],
+                    "content_title": row["attempt__content__title"],
+                    "question_id": str(row["question_id"]),
+                    "prompt": snapshot.get("prompt", ""),
+                    "attempts": row["attempts"],
+                    "wrong_answers": wrong,
+                    "error_rate": round(wrong * 100 / row["attempts"], 1),
+                    "common_wrong_options": self._wrong_options(
+                        request.user, row["question_id"], row["attempt__content__slug"]
+                    ),
+                    "league_score_added": 0,
+                })
+
+        return Response({
+            "history": history,
+            "learning_gaps": weakness[:30],
+            "league_score_added": 0,
+            "note": "این تحلیل فقط برای یادگیری است و هیچ امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.",
+        })
+
+    @staticmethod
+    def _wrong_options(user, question_id, content_slug):
+        from collections import Counter
+
+        keys = AcademyQuizAnswer.objects.filter(
+            attempt__user=user,
+            question_id=question_id,
+            attempt__content__slug=content_slug,
+            is_correct=False,
+        ).exclude(selected_option_key="").values_list("selected_option_key", flat=True)
+        return [{"option_key": key, "count": count} for key, count in Counter(keys).most_common(4)]
