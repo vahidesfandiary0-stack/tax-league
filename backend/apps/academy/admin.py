@@ -198,7 +198,7 @@ class AcademyQuizQuestionAdmin(admin.ModelAdmin):
                 # Any edited question must be reviewed again before it is active.
                 obj.is_active = False
                 content = AcademyContent.objects.get(pk=previous.content_id)
-                if previous.is_active and content.review_status == AcademyContent.ReviewStatus.APPROVED:
+                if content.review_status == AcademyContent.ReviewStatus.APPROVED:
                     content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
                     content.is_active = False
                     content.reviewer = None
@@ -207,8 +207,18 @@ class AcademyQuizQuestionAdmin(admin.ModelAdmin):
                         "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
                     ))
         else:
-            # New questions are always staged inactive; activation is a separate save.
+            # New questions are always staged inactive and reopen editorial review
+            # when appended to an already approved lesson.
             obj.is_active = False
+            content = AcademyContent.objects.get(pk=obj.content_id)
+            if content.review_status == AcademyContent.ReviewStatus.APPROVED:
+                content.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+                content.is_active = False
+                content.reviewer = None
+                content.reviewed_at = None
+                content.save(update_fields=(
+                    "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
+                ))
 
         if obj.is_active:
             content = AcademyContent.objects.filter(
