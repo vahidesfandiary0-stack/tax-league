@@ -956,3 +956,21 @@ class AcademyAgriculturalSourceAuthorityTests(TestCase):
         self.assertIn("بازنشرشده PDF", source.notes)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyOfficialAgriculturalLawReferenceTests(TestCase):
+    def test_official_dotic_law_reference_is_recorded_but_not_preapproved(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="vat-unprocessed-agricultural-products-processing-boundary"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            url="https://media.dotic.ir/uploads/org/2021/07/06/162554707135235600.pdf",
+        )
+        self.assertEqual(source.source_type, AcademySource.SourceType.LAW)
+        self.assertFalse(source.is_primary)
+        self.assertIsNone(source.effective_from)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
