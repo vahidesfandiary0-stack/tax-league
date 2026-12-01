@@ -1364,3 +1364,26 @@ class AcademyTaxpayerCircular32PdfCopyTests(TestCase):
         self.assertIn("تاریخ درج‌شده در بخش گردش/توزیع اداری", source.notes)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyTaxpayerBankTransferYearEndRuleTests(TestCase):
+    def test_amended_transfer_deadline_is_distinct_from_timely_return_rule(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="taxpayer-system-electronic-invoices-and-deductible-costs"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=7)
+
+        self.assertIn("تا قبل از انتهای سال مالی مربوطه", content.body)
+        self.assertIn("تا انتهای مهلت پرداخت مالیات هر دوره مالیاتی مربوط", content.body)
+        self.assertIn("تبصره ۳ الحاقی بند ۶", content.body)
+        self.assertIn("انتقال عین وجوه", content.body)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("تبصره ۲", question.rationales["B"])
+        self.assertIn("تبصره ۳", question.rationales["B"])
+        self.assertEqual(len(question.options), 4)
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
