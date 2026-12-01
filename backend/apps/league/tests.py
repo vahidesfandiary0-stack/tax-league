@@ -68,12 +68,17 @@ class LatestNightExamLeaderboardTests(TestCase):
             title="آزمون شبانه جدید",
             ends_at=now - timedelta(minutes=5),
         )
-        slower = User.objects.create_user("+989120000012", display_name="کاربر کندتر")
-        faster = User.objects.create_user("+989120000013", display_name="کاربر سریع‌تر")
-        more_correct = User.objects.create_user("+989120000014", display_name="پاسخ صحیح بیشتر")
-        self.add_attempt(latest, slower, score=20, correct=2, wrong=0, elapsed=120)
-        self.add_attempt(latest, faster, score=20, correct=2, wrong=0, elapsed=60)
-        self.add_attempt(latest, more_correct, score=20, correct=3, wrong=0, elapsed=90)
+        more_correct = User.objects.create_user("+989120000012", display_name="پاسخ صحیح بیشتر")
+        fewer_wrong = User.objects.create_user("+989120000013", display_name="غلط کمتر")
+        faster = User.objects.create_user("+989120000014", display_name="سریع‌تر")
+        same_metrics_later_id = User.objects.create_user("+989120000015", display_name="شناسه بزرگ‌تر")
+        slower_more_wrong = User.objects.create_user("+989120000016", display_name="غلط بیشتر")
+
+        self.add_attempt(latest, more_correct, score=20, correct=4, wrong=0, elapsed=200)
+        self.add_attempt(latest, fewer_wrong, score=20, correct=3, wrong=0, elapsed=120)
+        self.add_attempt(latest, faster, score=20, correct=3, wrong=0, elapsed=60)
+        self.add_attempt(latest, same_metrics_later_id, score=20, correct=3, wrong=0, elapsed=60)
+        self.add_attempt(latest, slower_more_wrong, score=20, correct=3, wrong=1, elapsed=10)
 
         response = self.get_response()
 
@@ -81,9 +86,9 @@ class LatestNightExamLeaderboardTests(TestCase):
         self.assertEqual(response.data["exam"]["title"], "آزمون شبانه جدید")
         self.assertEqual(
             [row["display_name"] for row in response.data["results"]],
-            ["پاسخ صحیح بیشتر", "کاربر سریع‌تر", "کاربر کندتر"],
+            ["پاسخ صحیح بیشتر", "غلط کمتر", "سریع‌تر", "شناسه بزرگ‌تر", "غلط بیشتر"],
         )
-        self.assertEqual([row["rank"] for row in response.data["results"]], [1, 2, 3])
+        self.assertEqual([row["rank"] for row in response.data["results"]], [1, 2, 3, 4, 5])
         self.assertNotIn("phone_number", response.data["results"][0])
 
     def test_ignores_paid_exams_and_non_night_exams(self):
