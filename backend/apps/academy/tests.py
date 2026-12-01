@@ -259,6 +259,8 @@ class AcademyQuizApiTests(TestCase):
         self.assertEqual(submitted.status_code, 201)
         self.assertEqual(submitted.data["correct_answers"], 0)
         self.assertEqual(submitted.data["league_score_added"], 0)
+        self.assertNotIn("correct_option_key", submitted.data)
+        self.assertNotIn("rationales", submitted.data)
 
         # A free lesson may be practiced by everyone, but detailed answer
         # review is part of the subscriber-only personal analysis.
