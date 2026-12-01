@@ -991,3 +991,32 @@ class AcademyInheritanceTransitionDateClarityTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyTaxpayerExpenseTransitionDateTests(TestCase):
+    def test_expense_invoice_rule_is_not_applied_to_tax_year_1404(self):
+        from .models import AcademyQuizQuestion, AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="taxpayer-system-electronic-invoices-and-deductible-costs"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=3)
+        source = AcademySource.objects.get(
+            content=content,
+            title="قانون مالیات بر سوداگری و سفته‌بازی؛ مواد ۱۰ و ۲۸",
+        )
+
+        self.assertIn("تبصره ۵ ماده ۲۵", content.body)
+        self.assertIn("موعد بیست‌ماهه ۱۴۰۶/۰۲/۰۷", content.body)
+        self.assertNotIn("تبصره ۵ ماده ۲۲", content.body)
+        self.assertIsNone(content.legal_effective_date)
+        self.assertIn("۱۴۰۶/۰۲/۰۷", question.prompt)
+        self.assertIn("ماده ۲۵", question.prompt)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("۱۴۷ و ۱۴۸", question.rationales["B"])
+        self.assertEqual(set(question.rationales), {"A", "B", "C", "D"})
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertFalse(source.is_primary)
+        self.assertEqual(source.published_on.isoformat(), "2025-08-19")
