@@ -82,6 +82,15 @@ class AcademyContentAdmin(admin.ModelAdmin):
                 obj.review_status = AcademyContent.ReviewStatus.DRAFT
         else:
             previous = AcademyContent.objects.get(pk=obj.pk)
+            # Keep the pre-edit legal-source state on this request's model
+            # instance, not on the shared ModelAdmin object.
+            obj._academy_source_snapshot = list(
+                previous.sources.order_by("pk").values_list(
+                    "pk", "source_type", "title", "citation", "url",
+                    "published_on", "effective_from", "effective_until",
+                    "is_primary", "notes", "position",
+                )
+            )
             if previous.author_id is None:
                 # Legacy/imported material must acquire an author before review.
                 obj.author = request.user
@@ -124,6 +133,30 @@ class AcademyContentAdmin(admin.ModelAdmin):
 
         obj.full_clean()
         super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if change and form.instance.review_status == AcademyContent.ReviewStatus.APPROVED:
+            previous_sources = getattr(form.instance, "_academy_source_snapshot", None)
+            if previous_sources is not None:
+                current_sources = list(
+                    form.instance.sources.order_by("pk").values_list(
+                        "pk", "source_type", "title", "citation", "url",
+                        "published_on", "effective_from", "effective_until",
+                        "is_primary", "notes", "position",
+                    )
+                )
+                if current_sources != previous_sources:
+                    # An approval cannot include unreviewed source edits.
+                    form.instance.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+                    form.instance.is_active = False
+                    form.instance.reviewer = None
+                    form.instance.reviewed_at = None
+                    form.instance.save(update_fields=(
+                        "review_status", "is_active", "reviewer", "reviewed_at", "updated_at"
+                    ))
+        if hasattr(form.instance, "_academy_source_snapshot"):
+            delattr(form.instance, "_academy_source_snapshot")
 
     def has_module_permission(self, request):
         return request.user.is_superuser
