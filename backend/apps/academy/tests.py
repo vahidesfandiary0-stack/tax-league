@@ -1342,3 +1342,25 @@ class AcademyArticle105RateReductionTests(TestCase):
         self.assertFalse(question.is_active)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyTaxpayerCircular32PdfCopyTests(TestCase):
+    def test_pdf_copy_is_traceable_but_not_misclassified_as_primary_source(self):
+        from .models import AcademySource
+
+        content = AcademyContent.objects.get(
+            slug="taxpayer-system-electronic-invoices-and-deductible-costs"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="نسخه PDF سه‌صفحه‌ای بخشنامه ۲۰۰/۱۴۰۵/۳۲؛ پیوست بازنشر ثانویه",
+        )
+
+        self.assertEqual(source.source_type, AcademySource.SourceType.CIRCULAR)
+        self.assertIn("api.gzita.com/api/v1/legal/attachments/tax-27/download", source.url)
+        self.assertIsNone(source.published_on)
+        self.assertIsNone(source.effective_from)
+        self.assertFalse(source.is_primary)
+        self.assertIn("تاریخ درج‌شده در بخش گردش/توزیع اداری", source.notes)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
