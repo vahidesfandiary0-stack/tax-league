@@ -1008,6 +1008,8 @@ class AcademyTaxpayerExpenseTransitionDateTests(TestCase):
 
         self.assertIn("تبصره ۵ ماده ۲۵", content.body)
         self.assertIn("موعد بیست‌ماهه ۱۴۰۶/۰۲/۰۷", content.body)
+        self.assertIn("صادرات و سود تسعیر ارز", content.body)
+        self.assertIn("مشمول حکم ماده ۹", content.body)
         self.assertNotIn("تبصره ۵ ماده ۲۲", content.body)
         self.assertIsNone(content.legal_effective_date)
         self.assertIn("۱۴۰۶/۰۲/۰۷", question.prompt)
