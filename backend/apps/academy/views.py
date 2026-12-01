@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.subscriptions.models import UserSubscription
-from .models import AcademyContent, Course, Lesson, Section
+from .models import (\n    AcademyContent, AcademyQuizAnswer, AcademyQuizAttempt, AcademyQuizQuestion,\n    Course, Lesson, Section,\n)
 from .serializers import (
     AcademyContentDetailSerializer,
     AcademyContentListSerializer,
@@ -141,3 +142,138 @@ class AcademyContentDetailView(APIView):
         if content.is_exclusive and not has_active_subscription(request.user):
             raise PermissionDenied("برای مشاهده این محتوای اختصاصی، اشتراک فعال لازم است.")
         return Response(AcademyContentDetailSerializer(content).data)
+
+
+def get_accessible_academy_content(request, slug):
+    content = get_object_or_404(
+        AcademyContent,
+        slug=slug,
+        is_active=True,
+        review_status=AcademyContent.ReviewStatus.APPROVED,
+    )
+    if content.is_exclusive and not has_active_subscription(request.user):
+        raise PermissionDenied("برای مشاهده این محتوای اختصاصی، اشتراک فعال لازم است.")
+    return content
+
+
+class AcademyQuizView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, slug):
+        content = get_accessible_academy_content(request, slug)
+        questions = AcademyQuizQuestion.objects.filter(
+            content=content, is_active=True
+        ).order_by("position", "created_at")
+        return Response({
+            "content_slug": content.slug,
+            "content_title": content.title,
+            "total_questions": questions.count(),
+            "questions": [{
+                "id": str(question.id),
+                "prompt": question.prompt,
+                "options": question.options,
+                "difficulty": question.difficulty,
+                "position": question.position,
+            } for question in questions],
+        })
+
+    def post(self, request, slug):
+        content = get_accessible_academy_content(request, slug)
+        submitted = request.data.get("answers")
+        if not isinstance(submitted, list):
+            return Response({"detail": "فهرست پاسخ‌ها معتبر نیست."}, status=400)
+
+        question_ids = [str(item.get("question_id", "")) for item in submitted if isinstance(item, dict)]
+        if len(question_ids) != len(submitted) or len(set(question_ids)) != len(question_ids):
+            return Response({"detail": "شناسه سؤال تکراری یا نامعتبر است."}, status=400)
+
+        questions = list(AcademyQuizQuestion.objects.filter(
+            content=content, is_active=True
+        ).order_by("position", "created_at"))
+        if not questions:
+            return Response({"detail": "برای این درس هنوز آزمون فعالی ثبت نشده است."}, status=404)
+
+        by_id = {str(question.id): question for question in questions}
+        if not set(question_ids).issubset(by_id):
+            return Response({"detail": "یک یا چند سؤال به این آزمون تعلق ندارند."}, status=400)
+
+        selected_by_id = {}
+        for item in submitted:
+            selected = str(item.get("selected_option_key", "")).upper()
+            question_id = str(item["question_id"])
+            if selected and selected not in {"A", "B", "C", "D"}:
+                return Response({"detail": "کلید گزینه انتخابی معتبر نیست."}, status=400)
+            selected_by_id[question_id] = selected
+
+        correct_count = 0
+        with transaction.atomic():
+            attempt = AcademyQuizAttempt.objects.create(
+                user=request.user,
+                content=content,
+                total_questions=len(questions),
+            )
+            answer_rows = []
+            for question in questions:
+                selected = selected_by_id.get(str(question.id), "")
+                correct = bool(selected and selected == question.correct_option_key)
+                correct_count += int(correct)
+                snapshot = {
+                    "prompt": question.prompt,
+                    "options": question.options,
+                    "correct_option_key": question.correct_option_key,
+                    "rationales": question.rationales,
+                    "explanation": question.explanation,
+                    "difficulty": question.difficulty,
+                }
+                answer_rows.append(AcademyQuizAnswer(
+                    attempt=attempt,
+                    question=question,
+                    selected_option_key=selected,
+                    is_correct=correct,
+                    review_snapshot=snapshot,
+                ))
+            AcademyQuizAnswer.objects.bulk_create(answer_rows)
+            attempt.correct_answers = correct_count
+            attempt.completed_at = timezone.now()
+            attempt.save(update_fields=["correct_answers", "completed_at"])
+
+        return Response({
+            "attempt_id": str(attempt.id),
+            "total_questions": attempt.total_questions,
+            "answered_questions": len(selected_by_id),
+            "correct_answers": attempt.correct_answers,
+            "percentage": attempt.percentage,
+            "review_url": f"/api/v1/academy/quiz/attempts/{attempt.id}/",
+            "league_score_added": 0,
+        }, status=201)
+
+
+class AcademyQuizAttemptDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, attempt_id):
+        attempt = get_object_or_404(
+            AcademyQuizAttempt.objects.prefetch_related("answers"),
+            id=attempt_id,
+            user=request.user,
+        )
+        return Response({
+            "attempt_id": str(attempt.id),
+            "content_title": attempt.content.title,
+            "started_at": attempt.started_at,
+            "completed_at": attempt.completed_at,
+            "total_questions": attempt.total_questions,
+            "correct_answers": attempt.correct_answers,
+            "percentage": attempt.percentage,
+            "league_score_added": 0,
+            "answers": [{
+                "question_id": str(answer.question_id),
+                "prompt": answer.review_snapshot.get("prompt", ""),
+                "options": answer.review_snapshot.get("options", []),
+                "selected_option_key": answer.selected_option_key or None,
+                "correct_option_key": answer.review_snapshot.get("correct_option_key"),
+                "is_correct": answer.is_correct,
+                "rationales": answer.review_snapshot.get("rationales", {}),
+                "explanation": answer.review_snapshot.get("explanation", ""),
+            } for answer in attempt.answers.all()],
+        })
