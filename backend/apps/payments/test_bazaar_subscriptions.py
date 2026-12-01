@@ -103,10 +103,15 @@ class BazaarSubscriptionServiceTests(TestCase):
 
     @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
     def test_restore_marks_existing_subscription_expired_when_bazaar_says_expired(self, verify):
+        original_purchase_time = timezone.now() - timedelta(days=40)
         verify.side_effect = [
-            self.verified,
             {
-                "purchased_at": self.verified["purchased_at"],
+                "purchased_at": original_purchase_time,
+                "valid_until": timezone.now() + timedelta(days=30),
+                "auto_renewing": True,
+            },
+            {
+                "purchased_at": original_purchase_time,
                 "valid_until": timezone.now() - timedelta(days=1),
                 "auto_renewing": False,
             },
