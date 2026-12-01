@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AcademyContent, Course, Lesson, Section
+from .models import AcademyContent, AcademySource, Course, Lesson, Section
 
 
 class SectionInline(admin.TabularInline):
@@ -41,22 +41,22 @@ class LessonAdmin(admin.ModelAdmin):
     ordering = ("section", "position")
 
 
-@admin.register(AcademyContent)
+class AcademySourceInline(admin.TabularInline):\n    model = AcademySource\n    extra = 0\n\n\n@admin.register(AcademyContent)
 class AcademyContentAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "is_exclusive", "is_active", "sort_order", "updated_at")
+    list_display = ("title", "category", "review_status", "confidence", "is_exclusive", "is_active", "sort_order", "updated_at")
     list_editable = ("is_exclusive", "is_active", "sort_order")
-    list_filter = ("category", "is_exclusive", "is_active")
+    list_filter = ("category", "review_status", "confidence", "is_exclusive", "is_active")
     search_fields = ("title", "summary", "body", "source_title")
     ordering = ("sort_order", "-updated_at")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "reviewed_at")\n    inlines = (AcademySourceInline,)
     fieldsets = (
-        ("محتوا", {"fields": ("slug", "title", "summary", "category", "body")}),
+        ("محتوا", {"fields": ("slug", "title", "summary", "category", "body", "trap_type", "learning_objectives")}),
         ("منبع و اعتبار", {"fields": ("source_title", "source_url", "legal_effective_date")}),
-        ("دسترسی و انتشار", {"fields": ("is_exclusive", "is_active", "sort_order")}),
+        ("بازبینی علمی و حقوقی", {"fields": ("review_status", "confidence", "reviewer", "reviewed_at", "review_notes")}),\n        ("دسترسی و انتشار", {"fields": ("is_exclusive", "is_active", "sort_order")}),
         ("سوابق", {"fields": ("created_at", "updated_at")}),
     )
 
-    def has_module_permission(self, request):
+    def save_model(self, request, obj, form, change):\n        if obj.review_status == AcademyContent.ReviewStatus.APPROVED and obj.reviewer_id is None:\n            obj.reviewer = request.user\n        super().save_model(request, obj, form, change)\n\n    def has_module_permission(self, request):
         return request.user.is_superuser
 
     def has_view_permission(self, request, obj=None):
