@@ -2,7 +2,10 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .models import (\n    AcademyContent, AcademySource, AcademyQuizQuestion, AcademyQuizAttempt,\n    AcademyQuizAnswer, Course, Lesson, Section,\n)
+from .models import (
+    AcademyContent, AcademySource, AcademyQuizQuestion, AcademyQuizAttempt,
+    AcademyQuizAnswer, Course, Lesson, Section,
+)
 
 
 class SectionInline(admin.TabularInline):
