@@ -549,6 +549,7 @@ class AcademyEditorialApprovalTests(TestCase):
         self.assertIsNone(self.content.reviewed_at)
 
     def test_editing_active_question_deactivates_it_and_reopens_content_review(self):
+        from django.contrib.admin.sites import AdminSite
         from .admin import AcademyQuizQuestionAdmin
         from .models import AcademyQuizQuestion
 
