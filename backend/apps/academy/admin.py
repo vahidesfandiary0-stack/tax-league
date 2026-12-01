@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import AcademyContent, AcademySource, Course, Lesson, Section
 
@@ -53,19 +54,32 @@ class AcademyContentAdmin(admin.ModelAdmin):
     list_filter = ("category", "review_status", "confidence", "is_exclusive", "is_active")
     search_fields = ("title", "summary", "body", "source_title")
     ordering = ("sort_order", "-updated_at")
-    readonly_fields = ("created_at", "updated_at", "reviewed_at")
+    readonly_fields = ("created_at", "updated_at", "reviewed_at", "author")
     inlines = (AcademySourceInline,)
     fieldsets = (
         ("محتوا", {"fields": ("slug", "title", "summary", "category", "body", "trap_type", "learning_objectives")}),
         ("منبع و اعتبار", {"fields": ("source_title", "source_url", "legal_effective_date")}),
-        ("بازبینی علمی و حقوقی", {"fields": ("review_status", "confidence", "reviewer", "reviewed_at", "review_notes")}),
+        ("بازبینی علمی و حقوقی", {"fields": ("review_status", "confidence", "author", "reviewer", "reviewed_at", "review_notes")}),
         ("دسترسی و انتشار", {"fields": ("is_exclusive", "is_active", "sort_order")}),
         ("سوابق", {"fields": ("created_at", "updated_at")}),
     )
 
     def save_model(self, request, obj, form, change):
-        if obj.review_status == AcademyContent.ReviewStatus.APPROVED and obj.reviewer_id is None:
-            obj.reviewer = request.user
+        if not change and obj.author_id is None:
+            obj.author = request.user
+            # A newly authored item must pass through a separate review action.
+            if obj.review_status == AcademyContent.ReviewStatus.APPROVED:
+                obj.review_status = AcademyContent.ReviewStatus.DRAFT
+            obj.reviewer = None
+            obj.reviewed_at = None
+        elif obj.review_status == AcademyContent.ReviewStatus.APPROVED:
+            if obj.author_id == request.user.id:
+                obj.review_status = AcademyContent.ReviewStatus.IN_REVIEW
+                obj.reviewer = None
+                obj.reviewed_at = None
+            else:
+                obj.reviewer = request.user
+                obj.reviewed_at = timezone.now()
         super().save_model(request, obj, form, change)
 
     def has_module_permission(self, request):
