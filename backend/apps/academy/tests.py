@@ -181,3 +181,102 @@ class AcademyEditorialWorkflowTests(TestCase):
         self.assertNotIn(content.slug, [item["slug"] for item in listing.data["results"]])
         detail = self.client.get(f"/api/v1/academy/content/{content.slug}/")
         self.assertEqual(detail.status_code, 404)
+
+
+class AcademyQuizApiTests(TestCase):
+    def setUp(self):
+        from .models import AcademyQuizQuestion
+
+        self.user = User.objects.create_user(phone_number="09120000994")
+        self.other_user = User.objects.create_user(phone_number="09120000995")
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+        self.content = AcademyContent.objects.create(
+            slug="quiz-trap-test",
+            title="آزمون تله مالیاتی",
+            summary="آزمون آزمایشی",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن آموزشی",
+            source_title="قانون نمونه",
+            source_url="https://regulation.tax.gov.ir/",
+            is_exclusive=False,
+            is_active=True,
+            review_status=AcademyContent.ReviewStatus.APPROVED,
+        )
+        self.question = AcademyQuizQuestion.objects.create(
+            content=self.content,
+            prompt="کدام گزینه صحیح است؟",
+            options=[
+                {"key": "A", "text": "گزینه الف"},
+                {"key": "B", "text": "گزینه ب"},
+                {"key": "C", "text": "گزینه ج"},
+                {"key": "D", "text": "گزینه د"},
+            ],
+            correct_option_key="B",
+            rationales={
+                "A": "این گزینه به دلیل اول نادرست است.",
+                "B": "این گزینه با حکم قانونی منطبق است.",
+                "C": "این گزینه دام محاسباتی دارد.",
+                "D": "این گزینه دام زمانی دارد.",
+            },
+            explanation="توضیح مستقل پاسخ صحیح.",
+            is_active=True,
+        )
+
+    def test_quiz_endpoint_does_not_disclose_answer_or_rationales(self):
+        response = self.client.get(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/"
+        )
+        self.assertEqual(response.status_code, 200)
+        question = response.data["questions"][0]
+        self.assertEqual(len(question["options"]), 4)
+        self.assertNotIn("correct_option_key", question)
+        self.assertNotIn("rationales", question)
+
+    def test_submission_returns_result_and_option_by_option_review(self):
+        submitted = self.client.post(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/",
+            {
+                "answers": [{
+                    "question_id": str(self.question.id),
+                    "selected_option_key": "A",
+                }]
+            },
+            format="json",
+        )
+        self.assertEqual(submitted.status_code, 201)
+        self.assertEqual(submitted.data["correct_answers"], 0)
+        self.assertEqual(submitted.data["league_score_added"], 0)
+
+        review = self.client.get(submitted.data["review_url"])
+        self.assertEqual(review.status_code, 200)
+        answer = review.data["answers"][0]
+        self.assertEqual(answer["correct_option_key"], "B")
+        self.assertEqual(answer["selected_option_key"], "A")
+        self.assertEqual(len(answer["rationales"]), 4)
+        self.assertIn("دام محاسباتی", answer["rationales"]["C"])
+
+    def test_user_cannot_read_another_users_attempt(self):
+        submitted = self.client.post(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/",
+            {"answers": []},
+            format="json",
+        )
+        self.assertEqual(submitted.status_code, 201)
+        attempt_id = submitted.data["attempt_id"]
+        self.client.force_authenticate(user=self.other_user)
+        response = self.client.get(
+            f"/api/v1/academy/quiz/attempts/{attempt_id}/"
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_invalid_or_foreign_question_is_rejected(self):
+        response = self.client.post(
+            f"/api/v1/academy/content/{self.content.slug}/quiz/",
+            {"answers": [{
+                "question_id": "00000000-0000-0000-0000-000000000001",
+                "selected_option_key": "A",
+            }]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
