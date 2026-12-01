@@ -264,10 +264,14 @@ class AcademyQuizAttemptDetailView(APIView):
 
     def get(self, request, attempt_id):
         attempt = get_object_or_404(
-            AcademyQuizAttempt.objects.prefetch_related("answers"),
+            AcademyQuizAttempt.objects.select_related("content").prefetch_related("answers"),
             id=attempt_id,
             user=request.user,
         )
+        # A saved review is still premium learning material. Do not let an
+        # expired subscriber reopen the answer-by-answer analysis indefinitely.
+        if attempt.content.is_exclusive and not has_active_subscription(request.user):
+            raise PermissionDenied("برای مشاهده تحلیل این آزمون، اشتراک فعال لازم است.")
         return Response({
             "attempt_id": str(attempt.id),
             "content_title": attempt.content.title,
@@ -322,13 +326,13 @@ class AcademyQuizAttemptListView(APIView):
         } for attempt in attempts]
 
         has_subscription = has_active_subscription(request.user)
-        content_ids = {attempt.content_id for attempt in attempts} if has_subscription else set()
+        attempt_ids = {attempt.id for attempt in attempts} if has_subscription else set()
         gaps = {}
-        if content_ids:
+        if attempt_ids:
             answer_rows = (
                 AcademyQuizAnswer.objects.filter(
                     attempt__user=request.user,
-                    attempt__content_id__in=content_ids,
+                    attempt_id__in=attempt_ids,
                 )
                 .select_related("attempt__content")
                 .order_by("-answered_at")
@@ -342,13 +346,16 @@ class AcademyQuizAttemptListView(APIView):
                     "prompt": (answer.review_snapshot or {}).get("prompt", ""),
                     "trap_type": (answer.review_snapshot or {}).get("trap_type", ""),
                     "attempts": 0,
+                    "answered_attempts": 0,
                     "wrong_answers": 0,
                     "wrong_options": Counter(),
                 })
                 row["attempts"] += 1
-                if not answer.is_correct:
-                    row["wrong_answers"] += 1
-                    if answer.selected_option_key:
+                # Skipped questions are not evidence of choosing a wrong option.
+                if answer.selected_option_key:
+                    row["answered_attempts"] += 1
+                    if not answer.is_correct:
+                        row["wrong_answers"] += 1
                         row["wrong_options"][answer.selected_option_key] += 1
 
         learning_gaps = []
@@ -362,8 +369,11 @@ class AcademyQuizAttemptListView(APIView):
                 "prompt": row["prompt"],
                 "trap_type": row["trap_type"],
                 "attempts": row["attempts"],
+                "answered_attempts": row["answered_attempts"],
                 "wrong_answers": row["wrong_answers"],
-                "error_rate": round(row["wrong_answers"] * 100 / row["attempts"], 1),
+                "error_rate": round(
+                    row["wrong_answers"] * 100 / row["answered_attempts"], 1
+                ) if row["answered_attempts"] else 0.0,
                 "common_wrong_options": [
                     {"option_key": option, "count": count}
                     for option, count in row["wrong_options"].most_common(4)
