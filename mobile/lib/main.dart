@@ -4442,6 +4442,33 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
     }
   }
 
+  String _trapTypeLabel(String? value) {
+    switch (value) {
+      case 'credit_allocation_and_machinery_exception':
+        return 'تخصیص اعتبار و استثنای ماشین‌آلات';
+      case 'exempt_activity_machinery_exception':
+        return 'فعالیت معاف و استثنای ماشین‌آلات';
+      case 'refund_deadline_and_late_compensation':
+        return 'مهلت استرداد و خسارت تأخیر';
+      case 'unprocessed_product_and_post_harvest_operations':
+        return 'محصول فرآوری‌نشده و عملیات پس از برداشت';
+      case 'judicial_ruling_scope_and_non_exhaustive_list':
+        return 'دامنه رأی قضایی و غیرحصری بودن فهرست';
+      case 'penalty_for_tax_on_exempt_supply':
+        return 'جریمه دریافت مالیات از عرضه معاف';
+      case 'deductible_expense_conditions':
+        return 'شرایط هزینه قابل قبول';
+      case 'revaluation_and_tax_depreciation':
+        return 'تجدید ارزیابی و استهلاک مالیاتی';
+      case 'disposal_loss_tax_basis':
+        return 'مبنای مالیاتی زیان فروش دارایی';
+      case 'legal_interpretation':
+        return 'برداشت و تفسیر حقوقی';
+      default:
+        return (value ?? '').replaceAll('_', ' ');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -4538,7 +4565,7 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                   if ((gap['trap_type']?.toString() ?? '').isNotEmpty)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 5),
-                                      child: Text('نوع تله: ${gap['trap_type']}',
+                                      child: Text('نوع تله: ${_trapTypeLabel(gap['trap_type']?.toString())}',
                                           style: const TextStyle(fontWeight: FontWeight.w700)),
                                     ),
                                   const SizedBox(height: 6),
