@@ -974,3 +974,19 @@ class AcademyOfficialAgriculturalLawReferenceTests(TestCase):
         self.assertIsNone(source.effective_from)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyInheritanceTransitionDateClarityTests(TestCase):
+    def test_inheritance_calculation_explicitly_uses_post_1395_death_rule(self):
+        from .models import AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="direct-tax-inheritance-tax-asset-categories-and-heir-classes"
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+        self.assertIn("پس از ۱/۱/۱۳۹۵ فوت کرده", question.prompt)
+        self.assertNotIn("پس از لازم‌الاجرا شدن مقررات فعلی", question.prompt)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertFalse(question.is_active)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
