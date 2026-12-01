@@ -1,3 +1,5 @@
+import re
+
 from django.db import migrations
 
 
@@ -16,12 +18,13 @@ def clean_inheritance_date_prompt(apps, schema_editor):
     if question is None:
         return
 
-    incorrect = (
-        "متوفی در تاریخ ۱/۱/۱۳۹۵ یا پس از آن ۱۳۹۴/۰۴/۳۱ قانون مالیات‌های مستقیم"
+    question.prompt, changed = re.subn(
+        r"متوفی در تاریخ ۱/۱/۱۳۹۵ یا پس از آن .*? فوت کرده",
+        "متوفی در تاریخ ۱/۱/۱۳۹۵ یا پس از آن فوت کرده",
+        question.prompt,
+        count=1,
     )
-    correct = "متوفی در تاریخ ۱/۱/۱۳۹۵ یا پس از آن"
-    if incorrect in question.prompt:
-        question.prompt = question.prompt.replace(incorrect, correct, 1)
+    if changed:
         question.is_active = False
         question.save(update_fields=["prompt", "is_active", "updated_at"])
 
