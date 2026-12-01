@@ -1049,3 +1049,30 @@ class AcademyAgriculturalCircular94ScopeTests(TestCase):
         self.assertIn("متن امضاشده", source.notes)
         self.assertFalse(content.is_active)
         self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+
+
+class AcademyVatGuaranteeReleaseRulingTests(TestCase):
+    def test_guarantee_release_ruling_is_limited_and_not_treated_as_general_equipment_credit(self):
+        from .models import AcademySource, AcademyQuizQuestion
+
+        content = AcademyContent.objects.get(
+            slug="vat-input-credit-exempt-mixed-activities"
+        )
+        source = AcademySource.objects.get(
+            content=content,
+            title="دادنامه ۱۴۰۴۳۱۳۹۰۰۰۳۰۰۳۶۳۰ هیأت عمومی دیوان عدالت اداری",
+        )
+        question = AcademyQuizQuestion.objects.get(content=content, position=4)
+
+        self.assertIn("۱۴۰۴۳۱۳۹۰۰۰۳۰۰۳۶۳۰", content.body)
+        self.assertIn("آزادسازی تضمین", content.body)
+        self.assertIn("بند ۲ و تبصره بند ۶", content.body)
+        self.assertIn("به‌خودی‌خود به معنای ابطال بند ۴", content.body)
+        self.assertIn("نوع واقعی دارایی", content.body)
+        self.assertFalse(source.is_primary)
+        self.assertIsNone(source.effective_from)
+        self.assertIn("نسخه رسمی امضاشده", source.notes)
+        self.assertFalse(content.is_active)
+        self.assertEqual(content.review_status, AcademyContent.ReviewStatus.IN_REVIEW)
+        self.assertEqual(question.correct_option_key, "B")
+        self.assertIn("مبلمان", question.rationales["A"])
