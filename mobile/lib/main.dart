@@ -9,6 +9,7 @@ import 'widgets/raqtiva_showcase_carousel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 void main() => runApp(const TaxLeagueApp());
 
@@ -4647,6 +4648,55 @@ class _AcademyDetailPage extends StatelessWidget {
       default:
         return 'سایر منابع';
     }
+  }
+
+  Widget _sourceLink(BuildContext context, String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    final valid = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+    return InkWell(
+      onTap: !valid
+          ? null
+          : () async {
+              try {
+                final opened = await launchUrl(
+                  uri,
+                  mode: LaunchMode.externalApplication,
+                );
+                if (!opened && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('باز کردن پیوند منبع ممکن نشد.')),
+                  );
+                }
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('خطا در باز کردن پیوند منبع.')),
+                  );
+                }
+              }
+            },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            const Icon(Icons.open_in_new, size: 16, color: RaqtivaColors.gold),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                rawUrl,
+                style: const TextStyle(
+                  height: 1.8,
+                  color: RaqtivaColors.gold,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
