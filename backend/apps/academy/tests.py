@@ -1215,7 +1215,8 @@ class AcademyTaxpayerCircular32ScopeAndPenaltyTests(TestCase):
         }
 
         self.assertIn("بند «الف» ماده ۲۲", content.body)
-        self.assertIn("بند «ب» ماده ۲۲", content.body)
+        self.assertIn("بندهای «ب» و «پ» ماده ۲۲", content.body)
+        self.assertIn("جریمه بند «ب»", content.body)
         self.assertIn("بند «پ» ماده ۲۲", content.body)
         self.assertIn("قسمتی از فروش", content.body)
         self.assertIn("در اظهارنامه عملکرد همان سال", content.body)
