@@ -201,3 +201,101 @@ class AcademySource(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class AcademyQuizQuestion(models.Model):
+    class Difficulty(models.TextChoices):
+        STANDARD = "standard", "استاندارد"
+        HARD = "hard", "دشوار"
+        ADVANCED = "advanced", "پیشرفته"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    content = models.ForeignKey(
+        AcademyContent, on_delete=models.CASCADE, related_name="quiz_questions"
+    )
+    prompt = models.TextField()
+    options = models.JSONField(default=list)
+    correct_option_key = models.CharField(max_length=1)
+    rationales = models.JSONField(default=dict)
+    explanation = models.TextField(blank=True)
+    difficulty = models.CharField(
+        max_length=12, choices=Difficulty.choices, default=Difficulty.STANDARD
+    )
+    position = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+
+    def clean(self):
+        super().clean()
+        if not isinstance(self.options, list) or len(self.options) != 4:
+            raise ValidationError({"options": "هر سؤال باید دقیقاً چهار گزینه داشته باشد."})
+        keys = [item.get("key") for item in self.options if isinstance(item, dict)]
+        if len(keys) != 4 or set(keys) != {"A", "B", "C", "D"}:
+            raise ValidationError({"options": "کلید گزینه‌ها باید دقیقاً A، B، C و D باشد."})
+        if any(not str(item.get("text", "")).strip() for item in self.options):
+            raise ValidationError({"options": "متن هر چهار گزینه الزامی است."})
+        if self.correct_option_key not in keys:
+            raise ValidationError({"correct_option_key": "گزینه صحیح باید یکی از چهار گزینه باشد."})
+        if not isinstance(self.rationales, dict) or set(self.rationales.keys()) != set(keys):
+            raise ValidationError({"rationales": "برای هر چهار گزینه باید تحلیل مستقل ثبت شود."})
+        if any(not str(self.rationales.get(key, "")).strip() for key in keys):
+            raise ValidationError({"rationales": "تحلیل درستی یا نادرستی هر گزینه الزامی است."})
+        if self.is_active and not self.prompt.strip():
+            raise ValidationError({"prompt": "متن سؤال فعال نمی‌تواند خالی باشد."})
+
+    def __str__(self):
+        return f"{self.content.title} · سؤال {self.position}"
+
+
+class AcademyQuizAttempt(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="academy_quiz_attempts"
+    )
+    content = models.ForeignKey(
+        AcademyContent, on_delete=models.PROTECT, related_name="quiz_attempts"
+    )
+    total_questions = models.PositiveSmallIntegerField(default=0)
+    correct_answers = models.PositiveSmallIntegerField(default=0)
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    @property
+    def percentage(self):
+        if not self.total_questions:
+            return 0
+        return round(self.correct_answers * 100 / self.total_questions, 1)
+
+    def __str__(self):
+        return f"{self.user} · {self.content.title} · {self.percentage}%"
+
+
+class AcademyQuizAnswer(models.Model):
+    attempt = models.ForeignKey(
+        AcademyQuizAttempt, on_delete=models.CASCADE, related_name="answers"
+    )
+    question = models.ForeignKey(
+        AcademyQuizQuestion, on_delete=models.PROTECT, related_name="submitted_answers"
+    )
+    selected_option_key = models.CharField(max_length=1, blank=True)
+    is_correct = models.BooleanField(default=False)
+    review_snapshot = models.JSONField(default=dict)
+    answered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["attempt", "question"], name="academy_quiz_attempt_question_uniq"
+            )
+        ]
+        ordering = ["question__position", "answered_at"]
+
+    def __str__(self):
+        return f"{self.attempt_id} · {self.question_id}"
