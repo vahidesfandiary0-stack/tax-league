@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 
 from .models import LeagueSeason
 from .serializers import LeagueSeasonSerializer
-from .services import leaderboard_for_season, league_rows_for_season, top_records_for_user
+from .services import leaderboard_for_season, latest_night_exam_ranking, league_rows_for_season, top_records_for_user
 
 
 def requested_season(request):
@@ -188,3 +188,27 @@ class MyTopRecordsView(APIView):
 
     def get(self, request):
         return Response({"results": top_records_for_user(request.user, limit=5)})
+
+class LatestNightExamLeaderboardView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            limit = int(request.query_params.get("limit", 100))
+        except (TypeError, ValueError):
+            return Response({"detail": "پارامتر limit باید عدد صحیح باشد."}, status=400)
+        if not 1 <= limit <= 500:
+            return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
+
+        exam, results = latest_night_exam_ranking(limit=limit)
+        if exam is None:
+            return Response({"exam": None, "results": []})
+        return Response({
+            "exam": {
+                "id": str(exam.pk),
+                "title": exam.title,
+                "starts_at": exam.starts_at,
+                "ends_at": exam.ends_at,
+            },
+            "results": results,
+        })

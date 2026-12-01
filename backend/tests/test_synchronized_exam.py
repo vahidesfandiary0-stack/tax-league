@@ -120,12 +120,12 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: late_now)
     late_attempt = start_attempt(exam.pk, late)
 
-    expected_deadline = scheduled_start + timedelta(minutes=30)
+    expected_deadline = scheduled_end
     assert first_attempt.deadline_at == expected_deadline
     assert late_attempt.deadline_at == expected_deadline
     assert late_attempt.started_at == late_now
 
-    after_deadline = scheduled_start + timedelta(minutes=30, seconds=1)
+    after_deadline = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
     too_late = user_model.objects.create_user(phone_number="09120000024")
     with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):

@@ -212,3 +212,40 @@ class NightExamRulesTests(TestCase):
             item.full_clean()
         with self.assertRaises(ValidationError):
             item.save()
+
+    def test_night_exam_deadline_is_shared_exam_end_not_duration(self):
+        now = timezone.now()
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال برای آزمون با بازه مشترک",
+            explanation="توضیح",
+            status=Question.Status.PENDING,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
+        shared_end = now + timedelta(minutes=90)
+        exam = Exam.objects.create(
+            title="آزمون شبانه با مهلت مشترک",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=30,
+            starts_at=now - timedelta(minutes=10),
+            ends_at=shared_end,
+            counts_for_league=True,
+            requires_purchase=False,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
+
+        attempt = start_attempt(exam.pk, self.user)
+
+        self.assertEqual(attempt.deadline_at, shared_end)
+        self.assertGreater(
+            attempt.deadline_at,
+            exam.starts_at + timedelta(minutes=exam.duration_minutes),
+        )
