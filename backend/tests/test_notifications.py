@@ -48,3 +48,31 @@ def test_user_cannot_mark_another_users_notification_read():
     assert response.status_code == 404
     notification.refresh_from_db()
     assert notification.read_at is None
+
+
+@pytest.mark.django_db
+def test_founder_slide_is_never_returned_by_home_showcase_api():
+    from apps.notifications.models import ShowcaseSlide
+
+    user = get_user_model().objects.create_user(phone_number="09120000005")
+    ShowcaseSlide.objects.create(
+        kind=ShowcaseSlide.Kind.FOUNDER,
+        title="معرفی بنیان‌گذار",
+        body="اطلاعات بنیان‌گذار",
+        is_active=True,
+        sort_order=1,
+    )
+    logo = ShowcaseSlide.objects.create(
+        kind=ShowcaseSlide.Kind.LOGO,
+        title="لوگوی لیگ",
+        is_active=True,
+        sort_order=2,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get("/api/v1/notifications/showcase/")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.data] == [logo.pk]
+    assert all(item["kind"] != ShowcaseSlide.Kind.FOUNDER for item in response.data)
