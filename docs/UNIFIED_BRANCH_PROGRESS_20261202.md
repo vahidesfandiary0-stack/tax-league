@@ -70,3 +70,20 @@
 - commit اصلاح API: `b2027e07eb4222a257682553792fe5b0ee6d41b0`
 - commit تست: `1a47dd34bc826a6ae7acbf421efede62c05de8c9`
 - این تست هنوز اجرا نشده است؛ نتیجه اجرایی تأیید نشده است.
+
+
+## نتیجه اولین اجرای واقعی CI و اصلاح تست‌ها — 2026-12-02
+
+- برای commit قبلی شاخه، GitHub Actions با workflow مربوط به backend اجرا شد.
+- مراحل نصب وابستگی‌ها، Django system check و بررسی سازگاری migrationها موفق شدند.
+- مرحله pytest شکست خورد: **207 passed, 7 failed**.
+- یک شکست مربوط به تست قدیمی زمان‌بندی NIGHT بود: تست انتظار ValidationError برای زمان‌های خالی داشت، اما مدل فعلی به‌صورت عمدی برای NIGHT یک بازه مشترک پیش‌فرض می‌سازد. تست به بررسی مقداردهی خودکار `starts_at` و `ends_at` اصلاح شد.
+- شش شکست دیگر از تست‌های قدیمی اسلایدر بودند که هنوز انتظار نمایش اسلاید FOUNDER را داشتند. این تست‌ها با تصمیم قطعی محصول (عدم نمایش بنیان‌گذار در اسلایدر خانه) هم‌راستا شدند؛ انتظار پاسخ فقط شامل اسلایدهای مجاز مانند LOGO و COUNTDOWN است.
+- چهار فایل تست به‌روزرسانی شد:
+  - `backend/apps/exams/tests/test_night_exam_rules.py`
+  - `backend/apps/notifications/tests.py`
+  - `backend/tests/test_notifications.py`
+  - `backend/tests/test_notifications_showcase.py`
+- commitهای این اصلاح: `950ab0e1b9a486f53a3fda02f993fb699e06f1a3`, `597a4ff628ebdc3776017a36df094515c3ab9abd`, `f8633417ead012c66b704f0a1da247b8e99855e1`, `c7d0409334244a41f410df7567d9cc718f8f801d`.
+- اجرای CI جدید برای HEAD `c7d0409334244a41f410df7567d9cc718f8f801d` شروع شده است. در زمان نگارش این یادداشت، job هنوز در مرحله نصب وابستگی‌هاست؛ نتیجه pytest جدید هنوز در دسترس نیست.
+- هیچ تغییری روی production یا دیتابیس زنده انجام نشده است.
