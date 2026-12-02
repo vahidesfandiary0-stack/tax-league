@@ -42,6 +42,15 @@ def correct_inheritance_deposit_rate_guidance(apps, schema_editor):
             "را در ردیف سایر اموال و حقوق مالی موضوع بند ۳ ماده ۱۷ با نرخ ۱۰ درصد ارزش روز در تاریخ انتقال/تحویل درج می‌کند؛ "
             "نرخ ۲ درصد جدول مربوط به ردیف دیگری است.",
         )
+    elif not (
+        "مؤسسات اعتباری غیربانکی فاقد مجوز بانک مرکزی" in body
+        and "با نرخ ۱۰ درصد ارزش روز" in body
+        and "بند ۳ ماده ۱۷" in body
+    ):
+        raise RuntimeError(
+            "Expected inheritance deposit-rate text was not found; "
+            "review the lesson before applying this migration."
+        )
 
     if body != (content.body or ""):
         content.body = body
