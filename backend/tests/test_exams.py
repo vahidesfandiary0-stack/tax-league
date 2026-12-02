@@ -294,3 +294,41 @@ def test_published_night_exam_question_cannot_be_reused_in_another_night_exam():
     with pytest.raises(DjangoValidationError):
         publish_exam(second.pk)
 
+
+
+@pytest.mark.django_db
+def test_admin_can_publish_night_exam_with_unverified_question_and_default_shared_window():
+    user = get_user_model().objects.create_user(phone_number="09123339991")
+    exam = Exam(
+        title="آزمون شبانه فوری",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=25,
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+    )
+    before = timezone.now()
+    exam.full_clean()
+    after = timezone.now()
+    assert before <= exam.starts_at <= after
+    assert exam.ends_at == exam.starts_at + timedelta(minutes=25)
+    exam.save()
+
+    question = Question.objects.create(
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="سؤال جدید در انتظار بررسی",
+        author=user,
+        status=Question.Status.DRAFT,
+    )
+    for position in range(1, 5):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=f"گزینه {position}",
+            is_correct=position == 2,
+        )
+    ExamQuestion.objects.create(exam=exam, question=question, position=1)
+
+    published = publish_exam(exam.pk)
+    assert published.status == Exam.Status.PUBLISHED
+    assert question.status == Question.Status.DRAFT
