@@ -2,7 +2,7 @@ name: Backend tests
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "release/raqtiva-unified-*"]
   pull_request:
     branches: ["main", "integration/production-safe-*", "release/googleplay-slider-*", "release/raqtiva-unified-*"]
 
