@@ -54,6 +54,7 @@ def test_user_cannot_mark_another_users_notification_read():
 def test_founder_slide_is_never_returned_by_home_showcase_api():
     from apps.notifications.models import ShowcaseSlide
 
+    ShowcaseSlide.objects.all().delete()
     user = get_user_model().objects.create_user(phone_number="09120000005")
     founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
