@@ -419,6 +419,7 @@ class LeagueHomePage extends StatefulWidget {
 class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
+  final cityController = TextEditingController();
   static const List<String> provinces = [
     'آذربایجان شرقی',
     'آذربایجان غربی',
@@ -462,6 +463,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Map<String, dynamic>? stats;
   List<dynamic> board = [],
       provincialBoard = [],
+      cityBoard = [],
       appeals = [],
       exams = [],
       results = [];
@@ -471,6 +473,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
+  Map<String, dynamic> locationProfile = {};
+  String? cityName;
+  String? cityMessage;
 
   Timer? focusPoller;
   Timer? showcasePoller;
@@ -495,6 +500,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     otpResendTimer?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -614,6 +620,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         'code': code.text.trim(),
       };
       if (selectedProvince != null) payload['province'] = selectedProvince;
+      if (cityController.text.trim().isNotEmpty) payload['city'] = cityController.text.trim();
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
       otpResendTimer?.cancel();
@@ -664,6 +671,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       stats = null;
       board = [];
       provincialBoard = [];
+      cityBoard = [];
+      locationProfile = {};
+      cityName = null;
+      cityMessage = null;
+      selectedProvince = null;
+      cityController.clear();
       provincialName = null;
       provincialMessage = null;
       appeals = [];
@@ -680,6 +693,31 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       selectedHomeSection = null;
       code.clear();
     });
+  }
+
+  Future<void> _saveProfileLocation() async {
+    if (busy) return;
+    if (selectedProvince == null || selectedProvince!.trim().isEmpty) {
+      setState(() => error = 'انتخاب استان الزامی است.');
+      return;
+    }
+    setState(() { busy = true; error = null; });
+    try {
+      final profile = await api.requestPatch('auth/profile/location/', {
+        'province': selectedProvince,
+        'city': cityController.text.trim(),
+      });
+      if (!mounted) return;
+      setState(() => locationProfile = Map<String, dynamic>.from(profile as Map));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('محل سکونت ثبت شد؛ رتبه‌بندی پس از تأیید مدیر فعال می‌شود.')),
+      );
+      await loadDashboard();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   Future<Map<String, dynamic>> _loadTopRecordsSafely() async {
@@ -754,8 +792,34 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         } catch (e) {
           provinceNotice = e.toString().replaceFirst('Exception: ', '');
         }
+        Map<String, dynamic> profile = {};
+        try {
+          final response = await api.request('auth/profile/location/');
+          if (response is Map) profile = Map<String, dynamic>.from(response);
+        } catch (_) {}
+        List<dynamic> cityRows = [];
+        String? city;
+        String? cityNotice;
+        try {
+          final response = await api.request('league/city-leaderboard/?limit=20');
+          cityRows = List<dynamic>.from(response['results'] ?? []);
+          city = response['city']?.toString();
+          if (response['verified'] != true) {
+            cityNotice = 'برای حضور در رتبه‌بندی شهر، تأیید استان و شهر لازم است.';
+          } else if (cityRows.isEmpty) {
+            cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          }
+        } catch (e) {
+          cityNotice = e.toString().replaceFirst('Exception: ', '');
+        }
         if (!mounted) return;
         setState(() {
+          locationProfile = profile;
+          if ((profile['province']?.toString() ?? '').isNotEmpty) selectedProvince = profile['province'].toString();
+          cityController.text = profile['city']?.toString() ?? cityController.text;
+          cityBoard = cityRows;
+          cityName = city;
+          cityMessage = cityNotice;
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
@@ -1331,6 +1395,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                                       () => selectedProvince = value,
                                     ),
                           ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: cityController,
+                            enabled: !busy,
+                            decoration: const InputDecoration(
+                              labelText: 'شهر محل سکونت',
+                              hintText: 'نام شهر را وارد کنید',
+                              prefixIcon: Icon(Icons.location_city_outlined),
+                            ),
+                          ),
                         ],
                       ),
               ),
@@ -1876,14 +1950,27 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(Icons.location_on_outlined,
-                    color: RaqtivaColors.gold),
-                title: const Text('استان محل سکونت'),
-                subtitle: Text(
-                  provincialName ??
-                      'وضعیت استان هنوز از سرویس لیگ دریافت نشده است.',
-                ),
+              DropdownButtonFormField<String>(
+                value: selectedProvince,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'استان محل سکونت'),
+                items: provinces.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: busy ? null : (value) => setState(() => selectedProvince = value),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: cityController,
+                enabled: !busy,
+                decoration: const InputDecoration(labelText: 'شهر محل سکونت', prefixIcon: Icon(Icons.location_city_outlined)),
+              ),
+              const SizedBox(height: 10),
+              Text('وضعیت تأیید استان: ${locationProfile['province_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              Text('وضعیت تأیید شهر: ${locationProfile['city_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: busy ? null : _saveProfileLocation,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('ثبت یا اصلاح محل سکونت'),
               ),
               const Divider(),
               const ListTile(
@@ -2413,6 +2500,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             Text(
                 provincialMessage ?? 'اطلاعات رتبه‌بندی استانی در دسترس نیست.'),
           for (final row in provincialBoard) boardRow(row, provincial: true),
+        ]),
+      )),
+      Card(
+          child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading(
+            Icons.location_city_rounded,
+            cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های شهر $cityName',
+            subtitle: 'فقط کاربران دارای استان و شهر تأییدشده',
+          ),
+          if (cityBoard.isEmpty) Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
+          for (final row in cityBoard) boardRow(row),
         ]),
       )),
       Card(
