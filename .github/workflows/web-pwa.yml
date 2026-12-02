@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "release/raqtiva-unified-*"
+      - "integration/raqtiva-release-unified-*"
   pull_request:
     paths:
       - "mobile/**"
