@@ -14,10 +14,10 @@ def test_regulations_scan_lists_same_host_pdf_links_without_persisting_documents
         base_url="https://example.gov.ir/list/",
     )
     html = (
-        b'<a href="/law.pdf">قانون نمونه</a>'
-        b'<a href="https://outside.example/other.pdf">خارجی</a>'
-        b'<a href="http://example.gov.ir/insecure.pdf">ناامن</a>'
-    )
+        '<a href="/law.pdf">قانون نمونه</a>'
+        '<a href="https://outside.example/other.pdf">خارجی</a>'
+        '<a href="http://example.gov.ir/insecure.pdf">ناامن</a>'
+    ).encode("utf-8")
     with patch(
         "apps.regulations.management.commands.regulations_scan.fetch_url",
         return_value=(html, "text/html"),
