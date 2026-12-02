@@ -5492,14 +5492,27 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       if (purchase['purchased'] != true) {
         throw Exception('وضعیت خرید در کافه‌بازار تأیید نشد.');
       }
-      await widget.api.requestPost('payments/' + 'bazaar/verify/', {
-        'product_id': purchase['product_id'],
-        'purchase_token': purchase['purchase_token'],
-      });
+      final verification = await widget.api.requestPost(
+        'payments/' + 'bazaar/verify/',
+        {
+          'product_id': purchase['product_id'],
+          'purchase_token': purchase['purchase_token'],
+        },
+      );
+      if (verification is! Map || verification['verified'] != true) {
+        throw Exception('خرید از سوی سرور کافه‌بازار تأیید نشد.');
+      }
       await _refresh();
       if (mounted) {
+        final activated = verification['activated'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('خرید تأیید و اشتراک فعال شد.')),
+          SnackBar(
+            content: Text(
+              activated
+                  ? 'خرید تأیید شد و اشتراک فعال است.'
+                  : 'خرید تأیید شد، اما دوره اعتبار آن پایان یافته و اشتراک فعالی ایجاد نشد.',
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -5547,18 +5560,24 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       );
       await _refresh();
       if (mounted) {
-        final restored = result is Map && result['restored'] is List
-            ? (result['restored'] as List).length
-            : 0;
+        final restoredItems = result is Map && result['restored'] is List
+            ? (result['restored'] as List)
+            : const <dynamic>[];
+        final activeRestored = restoredItems
+            .where((item) => item is Map && item['active'] == true)
+            .length;
+        final inactiveRestored = restoredItems
+            .where((item) => item is Map && item['active'] != true)
+            .length;
         final rejected = result is Map && result['rejected'] is List
             ? (result['rejected'] as List).length
             : 0;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              rejected == 0
-                  ? '$restored خرید با موفقیت بررسی شد.'
-                  : '$restored خرید بازیابی شد؛ $rejected مورد نیازمند بررسی است.',
+              'اشتراک فعال بازیابی‌شده: $activeRestored؛ '
+              'خرید تأییدشده اما غیرفعال/منقضی: $inactiveRestored؛ '
+              'موارد ردشده: $rejected. وضعیت نهایی از سرور به‌روزرسانی شد.',
             ),
           ),
         );
