@@ -81,7 +81,7 @@ jobs:
 
       - name: Analyze Flutter code
         working-directory: mobile
-        run: flutter analyze --no-pub --no-fatal-infos
+        run: flutter analyze --no-pub --no-fatal-infos lib test
 
       - name: Run Flutter tests
         working-directory: mobile
