@@ -112,19 +112,19 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          path = Path("android/settings.gradle.kts")
+          from pathlib import Path
+          import re
+
+          path = Path("android/build.gradle.kts")
           if not path.is_file():
-              raise SystemExit("Generated Android settings.gradle.kts was not found")
+              raise SystemExit("Generated Android build.gradle.kts was not found")
           source = path.read_text(encoding="utf-8")
-          anchor = source.find("dependencyResolutionManagement")
-          if anchor < 0:
-              raise SystemExit("dependencyResolutionManagement block not found")
-          start = source.find("repositories {", anchor)
-          if start < 0:
-              raise SystemExit("Dependency repositories block not found")
-          insertion = start + len("repositories {")
+          match = re.search(r"allprojects\\s*\\{\\s*repositories\\s*\\{", source)
+          if not match:
+              raise SystemExit("allprojects.repositories block not found in generated build.gradle.kts")
           if "https://jitpack.io" not in source:
-              source = source[:insertion] + '\n        maven(url = "https://jitpack.io")' + source[insertion:]
+              insertion = match.end()
+              source = source[:insertion] + '\\n        maven(url = "https://jitpack.io")' + source[insertion:]
           path.write_text(source, encoding="utf-8")
           if "https://jitpack.io" not in path.read_text(encoding="utf-8"):
               raise SystemExit("JitPack repository insertion failed")
