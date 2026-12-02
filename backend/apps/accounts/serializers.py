@@ -20,8 +20,16 @@ class VerifyOTPSerializer(serializers.Serializer):
 
 
 class ProfileLocationSerializer(serializers.Serializer):
-    province = serializers.CharField(max_length=32)
+    province = serializers.CharField(max_length=32, required=False)
     city = serializers.CharField(max_length=64, allow_blank=True, required=False)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("حداقل یکی از فیلدهای استان یا شهر باید ارسال شود.")
+        user = self.context["request"].user
+        if "city" in attrs and "province" not in attrs and not user.province:
+            raise serializers.ValidationError({"province": "برای ثبت شهر، ابتدا باید استان را انتخاب کنید."})
+        return attrs
 
     def validate_province(self, value):
         value = value.strip()
