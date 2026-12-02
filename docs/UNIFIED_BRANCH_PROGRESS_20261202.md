@@ -154,6 +154,7 @@
 ### وضعیت CI
 - اجرای Backend روی commit قدیمی‌تر `9053f55` موفق شد.
 - اجرای اولیه بعد از افزودن تست sync به‌علت دو ایراد تستی (رشته بایت غیر ASCII و انتظار نادرست درباره پیوند PDF هم‌میزبان) شکست خورد؛ هر دو تست اصلاح شده‌اند.
-- اجرای تازه روی HEAD فعلی `a6ffe2f` در GitHub Actions در حال اجراست؛ تا اعلام نتیجه، موفقیت این مجموعه تست‌های جدید تأییدشده محسوب نمی‌شود.
-- اجرای وب/PWA روی commit `362de0a` موفق بود؛ اجرای جدیدتر روی HEAD فعلی نیز باید جداگانه بررسی شود.
+- اجرای Backend روی commit `df6c8f0` موفق شد: **224 تست موفق، صفر شکست، 78 هشدار**؛ Django system check و migration consistency نیز موفق.
+- اجرای وب/PWA روی commit `df6c8f0` موفق شد: flutter analyze، flutter test، بررسی سلامت API عملیاتی و ساخت Release PWA موفق؛ Artifact با نام `raqtiva-web-pwa` و حجم 16,574,138 بایت ذخیره شد.
+- HEAD فعلی شاخه پس از آن فقط workflowهای Android را برای شاخه integration آماده کرده است؛ در GitHub هنوز اجرای Android signed release یا CafeBazaar release روی این شاخه ثبت نشده است. بنابراین APK/AAB رسمی جدید و مسیر پرداخت native هنوز اعتبارسنجی ساخت ندارند.
 - هیچ‌یک از این تغییرات روی production اجرا یا migration نشده‌اند.
