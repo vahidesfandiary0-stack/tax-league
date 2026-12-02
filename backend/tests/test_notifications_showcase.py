@@ -15,7 +15,7 @@ def test_showcase_endpoint_requires_authentication():
 
 
 @pytest.mark.django_db
-def test_showcase_shows_founder_first_and_hides_countdown_without_exam():
+def test_showcase_hides_founder_and_countdown_without_exam():
     ShowcaseSlide.objects.all().delete()
     user = User.objects.create_user(phone_number="09120000001")
     founder = ShowcaseSlide.objects.create(
@@ -40,9 +40,8 @@ def test_showcase_shows_founder_first_and_hides_countdown_without_exam():
     response = client.get("/api/v1/notifications/showcase/")
 
     assert response.status_code == 200
-    assert [item["id"] for item in response.data] == [founder.pk, logo.pk]
-    assert response.data[0]["title"] == "بنیانگذار: وحید اسفندیاری نژاد"
-    assert response.data[0]["body"] == "حسابرس ارشد مالیاتی استان خوزستان"
+    assert [item["id"] for item in response.data] == [logo.pk]
+    assert all(item["kind"] != "founder" for item in response.data)
 
 
 @pytest.mark.django_db
@@ -78,11 +77,10 @@ def test_showcase_returns_countdown_for_first_published_free_night_exam():
     response = client.get("/api/v1/notifications/showcase/")
 
     assert response.status_code == 200
-    assert [item["id"] for item in response.data] == [founder.pk, logo.pk, countdown.pk]
-    assert response.data[0]["title"] == "بنیانگذار: وحید اسفندیاری نژاد"
-    assert response.data[0]["body"] == "حسابرس ارشد مالیاتی استان خوزستان"
-    assert response.data[2]["target_at"] == exam.starts_at
-    assert response.data[2]["countdown_phase"] == "starting"
+    assert [item["id"] for item in response.data] == [logo.pk, countdown.pk]
+    assert all(item["kind"] != "founder" for item in response.data)
+    assert response.data[1]["target_at"] == exam.starts_at
+    assert response.data[1]["countdown_phase"] == "starting"
 
 
 @pytest.mark.django_db
