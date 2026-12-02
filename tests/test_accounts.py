@@ -45,7 +45,12 @@ def test_verify_otp_creates_user_and_token():
     challenge, code = issue_challenge(phone)
     response = APIClient().post(
         "/api/v1/auth/verify-otp/",
-        {"phone_number": phone, "code": code},
+        {
+            "phone_number": phone,
+            "code": code,
+            "province": "خوزستان",
+            "city": "اهواز",
+        },
         format="json",
     )
     assert response.status_code == 200
