@@ -5,6 +5,7 @@ on:
     branches:
       - "release/googleplay-slider-*"
       - "release/raqtiva-unified-*"
+      - "integration/raqtiva-release-unified-*"
   pull_request:
     branches:
       - "release/googleplay-slider-*"
