@@ -28,9 +28,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
-      // Founder identity and biography belong only in Account > About League > Founder.
-      // Never render founder identity in the home showcase, even if legacy admin data sends it.
-      if (slide['kind']?.toString() == 'founder') continue;
+      // Founder is the first home slide; the server returns it before all other slides.
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
             DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
@@ -256,7 +254,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Text(
-                      title.isEmpty ? 'بنیانگذار لیگ : وحید اسفندیاری نژاد' : title,
+                      'بنیانگذار: وحید اسفندیاری نژاد',
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.right,
@@ -268,25 +266,23 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
                       ),
                     ),
                   ),
-                  if (body.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        body,
-                        textAlign: TextAlign.right,
-                        maxLines: 2,
-                        softWrap: true,
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'حسابرس ارشد مالیاتی استان خوزستان',
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      softWrap: false,
                         style: const TextStyle(
                           color: Color(0xFFD7E4FA),
                           fontSize: 12,
                           height: 1.7,
                           fontWeight: FontWeight.w700,
                         ),
-                      ),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
