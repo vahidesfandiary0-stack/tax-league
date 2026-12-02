@@ -5,6 +5,7 @@ on:
     branches:
       - "release/cafebazaar-*"
       - "release/raqtiva-unified-*"
+      - "integration/raqtiva-release-unified-*"
   workflow_dispatch:
     inputs:
       api_base_url:
