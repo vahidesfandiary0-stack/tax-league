@@ -21,7 +21,7 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 401)
 
-    def test_authenticated_user_receives_founder_first_then_logo_and_countdown(self):
+    def test_authenticated_user_receives_logo_and_countdown_without_founder(self):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
@@ -72,16 +72,14 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk, countdown.pk])
-        self.assertEqual(response.data[0]["kind"], ShowcaseSlide.Kind.FOUNDER)
-        self.assertEqual(response.data[0]["title"], "بنیانگذار: وحید اسفندیاری نژاد")
-        self.assertEqual(response.data[0]["body"], "حسابرس ارشد مالیاتی استان خوزستان")
-        self.assertEqual(response.data[1]["kind"], ShowcaseSlide.Kind.LOGO)
-        self.assertEqual(response.data[2]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
-        self.assertEqual(response.data[2]["target_at"], exam.starts_at)
-        self.assertEqual(response.data[2]["countdown_phase"], "starting")
-        self.assertEqual(response.data[2]["exam_title"], exam.title)
-        self.assertEqual(response.data[2]["image_url"], "https://cdn.example.test/countdown.png")
+        self.assertEqual([item["id"] for item in response.data], [logo.pk, countdown.pk])
+        self.assertTrue(all(item["kind"] != ShowcaseSlide.Kind.FOUNDER for item in response.data))
+        self.assertEqual(response.data[0]["kind"], ShowcaseSlide.Kind.LOGO)
+        self.assertEqual(response.data[1]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
+        self.assertEqual(response.data[1]["target_at"], exam.starts_at)
+        self.assertEqual(response.data[1]["countdown_phase"], "starting")
+        self.assertEqual(response.data[1]["exam_title"], exam.title)
+        self.assertEqual(response.data[1]["image_url"], "https://cdn.example.test/countdown.png")
         self.assertNotIn(later.pk, [item["id"] for item in response.data])
         self.assertNotIn(inactive.pk, [item["id"] for item in response.data])
 
@@ -107,7 +105,7 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
+        self.assertEqual([item["id"] for item in response.data], [logo.pk])
 
     def test_staff_manager_can_manage_all_showcase_slides(self):
         manager = get_user_model().objects.create_user(
@@ -183,4 +181,4 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
+        self.assertEqual([item["id"] for item in response.data], [logo.pk])
