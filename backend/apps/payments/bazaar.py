@@ -139,7 +139,7 @@ def _refresh_existing_purchase(existing, user, product_id, verified):
         raise ValidationError("شناسه طرح این خرید با سابقه ثبت‌شده مطابقت ندارد.")
     with transaction.atomic():
         purchase = BazaarSubscriptionPurchase.objects.select_for_update().select_related(
-            "order"
+            "order", "order__user", "order__plan"
         ).get(pk=existing.pk)
         if purchase.order.user_id != user.pk:
             raise ValidationError("این خرید قبلاً به حساب دیگری متصل شده است.")
@@ -160,6 +160,21 @@ def _refresh_existing_purchase(existing, user, product_id, verified):
                 else UserSubscription.Status.EXPIRED
             )
             subscription.save(update_fields=["ends_at", "status"])
+        else:
+            if purchase.order.plan_id is None:
+                raise ValidationError("سفارش خرید ثبت‌شده، طرح اشتراک معتبری ندارد.")
+            UserSubscription.objects.create(
+                user=purchase.order.user,
+                plan=purchase.order.plan,
+                starts_at=purchase.purchased_at,
+                ends_at=verified["valid_until"],
+                status=(
+                    UserSubscription.Status.ACTIVE
+                    if verified["valid_until"] > timezone.now()
+                    else UserSubscription.Status.EXPIRED
+                ),
+                source_order=purchase.order,
+            )
         return purchase
 
 
