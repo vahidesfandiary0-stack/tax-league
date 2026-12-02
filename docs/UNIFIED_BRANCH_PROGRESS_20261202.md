@@ -223,3 +223,21 @@
 - فایل داده کامل استان/شهر و helper جست‌وجو هنوز در شاخه کاری موجود نیست.
 - پنج بسته JSON سؤال اصلی هنوز در شاخه کاری موجود نیستند.
 - هیچ Merge، Deploy، اجرای migration، تغییر دیتابیس زنده یا عملیات روی `/opt/tax-league` انجام نشده است.
+
+
+
+## تأیید دقیق Artifactهای اندروید روی commit قدیمی‌تر — 2026-12-02
+
+- اجرای Google Play Android signed release برای SHA `c239049de2f535e640b2dc11e8de0a0ffbc20b8d` با نتیجه success خاتمه یافته است. همه مراحل Flutter format/analyze/test، ساخت APK امضاشده، بررسی مجوز INTERNET، بررسی امضا و گواهی مجاز، بررسی مجوزها و سازگاری Android و بارگذاری Artifact موفق‌اند.
+- Artifactهای تأییدشده در اجرای فوق:
+  - `tax-league-release-apk`، حجم 27,216,840 بایت.
+  - `tax-league-google-play-aab`، حجم 54,537,752 بایت.
+  - گزارش تشخیصی و Flutter lock نیز بارگذاری شده‌اند.
+- اجرای CafeBazaar signed Android release برای همان SHA با نتیجه success خاتمه یافته است. نصب/تحلیل Poolakey، ساخت APK، بررسی هویت برنامه و امضای APK موفق‌اند.
+- Artifact کافه‌بازار: `raqtiva-cafebazaar-release-apk`، حجم 27,331,342 بایت.
+- اجرای Google Play: https://github.com/vahidesfandiary0-stack/tax-league/actions/runs/46942600269
+- اجرای CafeBazaar: https://github.com/vahidesfandiary0-stack/tax-league/actions/runs/46942600393
+- مقایسه commit `c239049` تا HEAD فعلی `1f6df14` نشان می‌دهد فقط سه فایل backend/docs تغییر کرده‌اند و هیچ فایل `mobile/` تغییر نکرده است. بنابراین کد موبایلِ Artifactهای موفق با کد موبایل فعلی شاخه یکسان است؛ با این حال Artifactها از نظر SHA، Artifactهای commit `c239049` هستند و نباید به‌عنوان build تولیدشده از HEAD فعلی معرفی شوند.
+- اجرای Web PWA روی SHA `c239049` نیز success بوده است؛ در مقایسه تا HEAD فعلی هیچ فایل frontend/mobile تغییر نکرده، ولی build مجدد روی HEAD فعلی ثبت نشده است.
+- اجرای Backend روی SHA `c239049` شکست آزمون داشت (228 موفق، 2 ناموفق)؛ دو تست throttle پس از آن اصلاح شده‌اند، اما به دلیل نبود اجرای تازه روی HEAD فعلی، Backend هنوز تأیید سبز ندارد.
+- این Artifactها در GitHub Actions ذخیره شده‌اند؛ هیچ انتشار در Google Play یا CafeBazaar و هیچ Deploy روی وب انجام نشده است.
