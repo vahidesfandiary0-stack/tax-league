@@ -25,8 +25,8 @@ class ShowcaseSlideApiTests(APITestCase):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
-            body="معرفی قابل ویرایش از پنل مدیریت",
+            title="بنیانگذار: وحید اسفندیاری نژاد",
+            body="حسابرس ارشد مالیاتی استان خوزستان",
             duration_seconds=6,
             sort_order=0,
         )
@@ -88,7 +88,8 @@ class ShowcaseSlideApiTests(APITestCase):
     def test_countdown_slide_is_hidden_without_published_official_exam(self):
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="معرفی بنیان‌گذار",
+            title="بنیانگذار: وحید اسفندیاری نژاد",
+            body="حسابرس ارشد مالیاتی استان خوزستان",
             sort_order=0,
         )
         logo = ShowcaseSlide.objects.create(
@@ -154,7 +155,10 @@ class ShowcaseSlideApiTests(APITestCase):
     def test_paid_night_exam_does_not_make_countdown_visible(self):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
-            kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0
+            kind=ShowcaseSlide.Kind.FOUNDER,
+            title="بنیانگذار: وحید اسفندیاری نژاد",
+            body="حسابرس ارشد مالیاتی استان خوزستان",
+            sort_order=0,
         )
         logo = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.LOGO, sort_order=1
