@@ -1,6 +1,9 @@
 name: Web PWA build
 
 on:
+  push:
+    branches:
+      - "release/raqtiva-unified-*"
   pull_request:
     paths:
       - "mobile/**"
