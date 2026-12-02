@@ -4,12 +4,14 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .otp import issue_challenge, verify_challenge
 from .serializers import RequestOTPSerializer, VerifyOTPSerializer, ProfileLocationSerializer
 from .sms import SMSDeliveryError, SMSDeliveryNotConfigured, send_login_code
+from .throttles import PhoneNumberScopedRateThrottle
 
 User = get_user_model()
 
@@ -17,7 +19,8 @@ User = get_user_model()
 class RequestOTPView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_scope = "otp_request"
+    throttle_scope = "otp_phone_request"
+    throttle_classes = [AnonRateThrottle, PhoneNumberScopedRateThrottle]
 
     def post(self, request):
         serializer = RequestOTPSerializer(data=request.data)
@@ -100,7 +103,8 @@ class ProfileLocationView(APIView):
 class VerifyOTPView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_scope = "otp_verify"
+    throttle_scope = "otp_phone_verify"
+    throttle_classes = [AnonRateThrottle, PhoneNumberScopedRateThrottle]
 
     def post(self, request):
         serializer = VerifyOTPSerializer(data=request.data)
