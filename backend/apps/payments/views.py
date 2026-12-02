@@ -193,7 +193,7 @@ class BazaarSubscriptionRestoreView(APIView):
                 )
                 restored.append({
                     "verified": True,
-                    "active": purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now(),
+                    "active": purchase.valid_until > timezone.now(),
                     "product_id": purchase.product_id,
                     "valid_until": purchase.valid_until,
                     "already_processed": not created,
