@@ -17,7 +17,7 @@ def test_regulations_sync_stores_private_pdf_and_records_new_version():
         name="منبع آزمایشی",
         base_url="https://example.gov.ir/regulations/",
     )
-    html = b'<html><a href="/files/law-1.pdf">قانون نمونه</a></html>'
+    html = '<html><a href="/files/law-1.pdf">قانون نمونه</a></html>'.encode("utf-8")
     pdf = b"%PDF-1.7\nminimal test fixture"
     def fake_fetch(url, max_bytes=0, timeout=20):
         if url == source.base_url:
