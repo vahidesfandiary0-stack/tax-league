@@ -434,10 +434,8 @@ def test_night_exam_publication_rejects_rejected_questions():
         ends_at=now + timedelta(minutes=35),
         counts_for_league=True,
     )
-    ExamQuestion.objects.create(exam=exam, question=question, position=1)
-
     with pytest.raises(DjangoValidationError, match="سؤال ردشده"):
-        publish_exam(exam.pk)
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
 
     exam.refresh_from_db()
     assert exam.status == Exam.Status.DRAFT
