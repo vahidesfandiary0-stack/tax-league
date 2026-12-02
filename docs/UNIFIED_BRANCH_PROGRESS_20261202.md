@@ -158,3 +158,13 @@
 - اجرای وب/PWA روی commit `df6c8f0` موفق شد: flutter analyze، flutter test، بررسی سلامت API عملیاتی و ساخت Release PWA موفق؛ Artifact با نام `raqtiva-web-pwa` و حجم 16,574,138 بایت ذخیره شد.
 - HEAD فعلی شاخه پس از آن فقط workflowهای Android را برای شاخه integration آماده کرده است؛ در GitHub هنوز اجرای Android signed release یا CafeBazaar release روی این شاخه ثبت نشده است. بنابراین APK/AAB رسمی جدید و مسیر پرداخت native هنوز اعتبارسنجی ساخت ندارند.
 - هیچ‌یک از این تغییرات روی production اجرا یا migration نشده‌اند.
+
+
+## بررسی انتشار اندروید و کافه‌بازار — 2026-12-02
+
+- Backend روی commit `1f42301` موفق شد: **225 تست موفق، صفر شکست، 79 هشدار**.
+- اجرای وب/PWA روی همان commit موفق شد.
+- اجرای Google Play روی commit قبلی به علت آن‌که Flutter analyzer فایل منبع اختصاصی Poolakey را در build بدون SDK کافه‌بازار بررسی می‌کرد، شکست خورد. workflow اصلاح شد تا فقط `lib` و `test` نسخه Google Play را تحلیل کند؛ این فایل منبع در build کافه‌بازار جداگانه وارد `lib` و با dependency مربوطه تحلیل می‌شود.
+- اجرای CafeBazaar: ورودی‌ها و secrets امضای تأییدشده، انتخاب manifest/adapter، نصب Poolakey، patch مخزن JCenter، analyze/test، تولید پروژه Android، flags سازگاری، JitPack و پیکربندی امضا موفق شده‌اند؛ مرحله ساخت APK هنوز در حال اجراست و امضای APK نهایی/Artifact هنوز تأیید نشده است.
+- اجرای مجدد Google Play با workflow اصلاح‌شده باید روی HEAD تازه انجام شود؛ تا قبل از آن APK/AAB جدید Play تأییدشده نیست.
+- نسخه فعلی mobile برابر `0.1.6+7` است؛ شناسه برنامه `ir.raqtiva.tax_league` حفظ شده است.
