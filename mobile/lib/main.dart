@@ -1,3 +1,4 @@
+// CI-only candidate snapshot: verified-city leaderboard integration; not a production release.
 import 'dart:async';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
