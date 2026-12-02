@@ -85,10 +85,15 @@ class ProfileLocationView(APIView):
         })
 
     def patch(self, request):
-        serializer = ProfileLocationSerializer(data=request.data)
+        serializer = ProfileLocationSerializer(
+            data=request.data, context={"request": request}
+        )
         serializer.is_valid(raise_exception=True)
-        update_user_location(request.user, province=serializer.validated_data["province"],
-                             city=serializer.validated_data.get("city"))
+        update_user_location(
+            request.user,
+            province=serializer.validated_data.get("province"),
+            city=serializer.validated_data.get("city"),
+        )
         return self.get(request)
 
 
