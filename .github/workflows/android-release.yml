@@ -60,10 +60,12 @@ jobs:
             echo "CafeBazaar Poolakey must not be present in the resolved dependency graph." >&2
             exit 1
           fi
-          if grep -R -nE 'flutter_poolakey|FlutterPoolakey|payments/bazaar/' lib --exclude='bazaar_poolakey_stub.dart'; then
-            echo "CafeBazaar-specific mobile integration must not ship in the Google Play build." >&2
+          if grep -R -nE 'flutter_poolakey|FlutterPoolakey|bazaar_poolakey_native.dart' lib --exclude='bazaar_poolakey_stub.dart'; then
+            echo "The native CafeBazaar SDK must not ship in the Google Play build." >&2
             exit 1
           fi
+          grep -Fq "import 'bazaar_poolakey_stub.dart';" lib/main.dart
+          grep -Fq "const bool _bazaarBillingEnabled = bool.fromEnvironment('BAZAAR_BILLING_ENABLED', defaultValue: false);" lib/main.dart
 
       - name: Upload resolved Flutter lock file
         uses: actions/upload-artifact@v4
@@ -79,7 +81,7 @@ jobs:
 
       - name: Analyze Flutter code
         working-directory: mobile
-        run: flutter analyze --no-pub --no-fatal-infos
+        run: flutter analyze --no-pub --no-fatal-infos lib test
 
       - name: Run Flutter tests
         working-directory: mobile
@@ -235,7 +237,7 @@ jobs:
             local target="$1"
             local attempt=1
             while true; do
-              if flutter build "$target" --release --dart-define=API_BASE_URL="$API_BASE_URL"; then
+              if flutter build "$target" --release --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=BAZAAR_BILLING_ENABLED=false; then
                 return 0
               fi
               if [ "$attempt" -ge 3 ]; then

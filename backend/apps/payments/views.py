@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import FileResponse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView
@@ -17,6 +18,7 @@ from .serializers import (
     CreateOrderSerializer, PaymentOrderSerializer, SubmitPaymentSerializer,
     SubscriptionPlanSerializer,
 )
+from .bazaar import verify_and_activate_bazaar_subscription
 from .services import (
     create_exam_order, create_subscription_order, get_payment_instructions,
     submit_payment,
@@ -139,3 +141,67 @@ class PaymentOrderDetailView(RetrieveAPIView):
 
     def get_queryset(self):
         return PaymentOrder.objects.filter(user=self.request.user).select_related("plan", "exam")
+
+
+class BazaarSubscriptionVerifyView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_scope = "bazaar_verify"
+
+    def post(self, request):
+        product_id = request.data.get("product_id")
+        purchase_token = request.data.get("purchase_token")
+        if not isinstance(product_id, str) or not isinstance(purchase_token, str):
+            raise ValidationError({"detail": "شناسه طرح و شناسه خرید الزامی است."})
+        try:
+            purchase, created = verify_and_activate_bazaar_subscription(
+                request.user, product_id, purchase_token
+            )
+        except DjangoValidationError as exc:
+            raise service_error(exc)
+        is_active = purchase.valid_until > timezone.now()
+        return Response({
+            "verified": True,
+            "activated": is_active,
+            "already_processed": not created,
+            "product_id": purchase.product_id,
+            "valid_until": purchase.valid_until,
+            "auto_renewing": purchase.auto_renewing,
+        }, status=status.HTTP_200_OK)
+
+
+class BazaarSubscriptionRestoreView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_scope = "bazaar_verify"
+
+    def post(self, request):
+        purchases = request.data.get("purchases")
+        if not isinstance(purchases, list) or len(purchases) > 20:
+            raise ValidationError({
+                "purchases": "فهرست خریدها الزامی است و حداکثر ۲۰ مورد می‌تواند داشته باشد."
+            })
+        restored = []
+        rejected = []
+        for item in purchases:
+            if not isinstance(item, dict):
+                rejected.append({"verified": False, "detail": "ساختار خرید معتبر نیست."})
+                continue
+            product_id = item.get("product_id")
+            purchase_token = item.get("purchase_token")
+            try:
+                purchase, created = verify_and_activate_bazaar_subscription(
+                    request.user, product_id, purchase_token
+                )
+                restored.append({
+                    "verified": True,
+                    "active": purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now(),
+                    "product_id": purchase.product_id,
+                    "valid_until": purchase.valid_until,
+                    "already_processed": not created,
+                })
+            except DjangoValidationError as exc:
+                rejected.append({
+                    "verified": False,
+                    "product_id": product_id if isinstance(product_id, str) else "",
+                    "detail": exc.messages if hasattr(exc, "messages") else str(exc),
+                })
+        return Response({"restored": restored, "rejected": rejected})

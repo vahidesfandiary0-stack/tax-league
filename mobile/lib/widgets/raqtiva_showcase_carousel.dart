@@ -28,6 +28,9 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
+      // Founder identity and biography belong only in Account > About League > Founder.
+      // Never render founder identity in the home showcase, even if legacy admin data sends it.
+      if (slide['kind']?.toString() == 'founder') continue;
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
             DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();

@@ -1,0 +1,260 @@
+name: CafeBazaar signed Android release
+
+on:
+  push:
+    branches:
+      - "release/cafebazaar-*"
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "HTTPS API origin, normally https://raqtiva.ir"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bazaar-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+
+      - name: Validate release inputs and signing secrets
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url || 'https://raqtiva.ir' }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          case "$API_BASE_URL" in https://*) ;; *) echo "API_BASE_URL must use HTTPS" >&2; exit 1 ;; esac
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+
+      - name: Select CafeBazaar-only Flutter manifest and native adapter
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          cp pubspec.bazaar.yaml pubspec.yaml
+          cp bazaar_native_src/bazaar_poolakey_native.dart lib/bazaar_poolakey_native.dart
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("lib/main.dart")
+          source = path.read_text(encoding="utf-8")
+          old = "import 'bazaar_poolakey_stub.dart';"
+          new = "import 'bazaar_poolakey_native.dart';"
+          if old not in source:
+              raise SystemExit("Expected default billing bridge import was not found")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print("CafeBazaar-only Poolakey adapter selected.")
+          PY
+          grep -q '^  flutter_poolakey:' pubspec.yaml
+          grep -q "import 'bazaar_poolakey_native.dart';" lib/main.dart
+
+      - name: Install Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Verify Poolakey dependency is isolated to the Bazaar build
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          grep -q '^  flutter_poolakey:' pubspec.lock
+          test -s pubspec.lock
+
+      - name: Check Dart formatting, analyze, and tests
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          dart format lib test
+          flutter analyze --no-fatal-infos lib
+          flutter test
+
+      - name: Generate Android project
+        working-directory: mobile
+        run: flutter create --platforms=android --org ir.raqtiva --project-name tax_league .
+
+      - name: Pin Android Kotlin migration flags for plugin compatibility
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("android/gradle.properties")
+          if not path.is_file():
+              raise SystemExit("Generated Android gradle.properties was not found")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          required = {
+              "android.builtInKotlin": "false",
+              "android.newDsl": "false",
+          }
+          for key, value in required.items():
+              prefix = key + "="
+              lines = [line for line in lines if not line.startswith(prefix)]
+              lines.append(prefix + value)
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("AGP compatibility flags pinned.")
+          PY
+
+      - name: Add JitPack repository required by Poolakey
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from pathlib import Path
+          import re
+
+          path = Path("android/build.gradle.kts")
+          if not path.is_file():
+              raise SystemExit("Generated Android build.gradle.kts was not found")
+          source = path.read_text(encoding="utf-8")
+          match = re.search(r"allprojects\s*\{\s*repositories\s*\{", source)
+          if not match:
+              raise SystemExit("allprojects.repositories block not found in generated build.gradle.kts")
+          if "https://jitpack.io" not in source:
+              insertion = match.end()
+              source = source[:insertion] + '\n        maven(url = "https://jitpack.io")' + source[insertion:]
+          path.write_text(source, encoding="utf-8")
+          if "https://jitpack.io" not in path.read_text(encoding="utf-8"):
+              raise SystemExit("JitPack repository insertion failed")
+          print("JitPack repository configured.")
+          PY
+
+      - name: Configure Android API level and secure manifest defaults
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          gradle = Path("android/app/build.gradle.kts")
+          source = gradle.read_text(encoding="utf-8")
+          source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36", 1)
+          source = source.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 36", 1)
+          if "compileSdk = 36" not in source or "targetSdk = 36" not in source:
+              raise SystemExit("Could not safely configure Android API 36")
+          gradle.write_text(source, encoding="utf-8")
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text(encoding="utf-8")
+          if not re.search(r'<uses-permission\b[^>]*android:name=["\']android.permission.INTERNET["\']', xml):
+              xml, count = re.subn(r"(?m)^\s*<application\b",
+                  '    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application',
+                  xml, count=1)
+              if count != 1:
+                  raise SystemExit("Could not add INTERNET permission")
+          match = re.search(r"<application\b[^>]*>", xml, re.S)
+          if not match:
+              raise SystemExit("Android application element not found")
+          tag = match.group(0)
+          for name, value in (("android:allowBackup", "false"), ("android:usesCleartextTraffic", "false")):
+              pattern = re.escape(name) + r'="[^"]*"'
+              if re.search(pattern, tag):
+                  tag = re.sub(pattern, name + '="' + value + '"', tag, count=1)
+              else:
+                  tag = tag[:-1] + " " + name + '="' + value + '">'
+          xml = xml[:match.start()] + tag + xml[match.end():]
+          manifest.write_text(xml, encoding="utf-8")
+          print("Android API 36 and secure manifest defaults configured.")
+          PY
+
+      - name: Verify permanent app identity and generate official icon
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          GRADLE=android/app/build.gradle.kts
+          grep -F 'namespace = "ir.raqtiva.tax_league"' "$GRADLE"
+          grep -F 'applicationId = "ir.raqtiva.tax_league"' "$GRADLE"
+          dart run flutter_launcher_icons
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          source = path.read_text(encoding="utf-8")
+          if 'android:label="لیگ نخبگان مالیاتی"' not in source:
+              source = source.replace('android:label="tax_league"', 'android:label="لیگ نخبگان مالیاتی"', 1)
+              path.write_text(source, encoding="utf-8")
+          if 'android:label="لیگ نخبگان مالیاتی"' not in path.read_text(encoding="utf-8"):
+              raise SystemExit("Official Persian app label not configured")
+          PY
+
+      - name: Configure approved release signing
+        working-directory: mobile
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          ACTUAL_SHA256=$(sha256sum android/app/upload-keystore.jks | cut -d ' ' -f 1)
+          EXPECTED_SHA256=87fa733f659a864667a03e8eb040d2423b7751ba7a822c0e8b74048672ec7fb0
+          test "$ACTUAL_SHA256" = "$EXPECTED_SHA256"
+          keytool -list -storetype JKS -keystore android/app/upload-keystore.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -certreq -storetype JKS -keystore android/app/upload-keystore.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/raqtiva-bazaar-check.csr" >/dev/null
+          rm -f "$RUNNER_TEMP/raqtiva-bazaar-check.csr"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          values = {
+              "storePassword": os.environ["KEYSTORE_PASSWORD"],
+              "keyPassword": os.environ["KEY_PASSWORD"],
+              "keyAlias": os.environ["KEY_ALIAS"],
+              "storeFile": "upload-keystore.jks",
+          }
+          Path("android/key.properties").write_text(
+              "".join(f"{key}={value}\n" for key, value in values.items()),
+              encoding="utf-8",
+          )
+          PY
+          python scripts/configure_android_signing.py
+
+      - name: Build CafeBazaar signed APK
+        working-directory: mobile
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url || 'https://raqtiva.ir' }}
+        run: |
+          set -euo pipefail
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BAZAAR_BILLING_ENABLED=true
+          test -s build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Verify signed APK identity and report permissions
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          mkdir -p build/reports
+          "$AAPT" dump badging "$APK" | grep -F "package: name='ir.raqtiva.tax_league'"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee build/reports/bazaar-apk-signature.txt
+          EXPECTED_CERT_SHA256=d0748f8bfda87ae5582de9b560637f88348fb9b39d43e7759227983cbebd24b8
+          grep -E "^(Signer #1 certificate SHA-256 digest|V2 Signer: certificate SHA-256 digest): ${EXPECTED_CERT_SHA256}$" build/reports/bazaar-apk-signature.txt
+          APP_VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)"
+          VERSION_CODE="${APP_VERSION##*+}"
+          test -n "$VERSION_CODE"
+          test "$VERSION_CODE" -gt 4
+          "$AAPT" dump permissions "$APK" > build/reports/bazaar-apk-permissions.txt
+          sha256sum "$APK" > build/reports/bazaar-apk-sha256.txt
+
+      - name: Upload signed CafeBazaar APK and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: raqtiva-cafebazaar-release-apk
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-release.apk
+            mobile/build/reports/
+          if-no-files-found: error
+          retention-days: 14

@@ -44,7 +44,7 @@ void main() {
     expect(fallbackBrandSlides(), isEmpty);
   });
 
-  testWidgets('renders founder first and logo second as admin content',
+  testWidgets('never renders founder identity in the home showcase',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -68,9 +68,7 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
-    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
-    await moveToSlide(tester, 1);
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsNothing);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -82,7 +80,7 @@ void main() {
         home: Scaffold(
           body: RaqtivaShowcaseCarousel(
             slides: [
-              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'message', 'title': 'پیام مدیریت'},
               {'kind': 'logo', 'body': 'لوگوی لیگ'},
             ],
           ),
@@ -105,7 +103,7 @@ void main() {
         home: Scaffold(
           body: RaqtivaShowcaseCarousel(
             slides: [
-              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'message', 'title': 'پیام مدیریت'},
               {'kind': 'logo', 'body': 'لوگوی لیگ'},
               countdownSlide(
                 now: now,
@@ -134,7 +132,7 @@ void main() {
         home: Scaffold(
           body: RaqtivaShowcaseCarousel(
             slides: [
-              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'message', 'title': 'پیام مدیریت'},
               {'kind': 'logo', 'body': 'لوگوی لیگ'},
               countdownSlide(
                 now: now,
@@ -162,7 +160,7 @@ void main() {
         home: Scaffold(
           body: RaqtivaShowcaseCarousel(
             slides: [
-              {'kind': 'founder', 'title': 'معرفی بنیان‌گذار'},
+              {'kind': 'message', 'title': 'پیام مدیریت'},
               {'kind': 'logo', 'body': 'لوگوی لیگ'},
               {
                 'kind': 'exam_countdown',
@@ -179,7 +177,8 @@ void main() {
     );
 
     expect(find.text('شمارش معکوس'), findsNothing);
-    expect(find.text('معرفی بنیان‌گذار'), findsOneWidget);
+    expect(find.text('پیام مدیریت'), findsAtLeastNWidgets(1));
+    expect(find.text('معرفی بنیان‌گذار'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -190,7 +189,7 @@ void main() {
         home: Scaffold(
           body: RaqtivaShowcaseCarousel(
             slides: [
-              {'kind': 'founder', 'title': 'اسلاید اول'},
+              {'kind': 'message', 'title': 'اسلاید اول'},
               {'kind': 'logo', 'body': 'اسلاید دوم'},
               {'kind': 'message', 'title': 'اسلاید سوم', 'body': 'متن سوم'},
             ],
