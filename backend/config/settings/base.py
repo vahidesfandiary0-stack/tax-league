@@ -82,7 +82,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = [
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "anon": "100/hour",
     "user": "1000/hour",
-    "otp_request": "3/hour",
-    "otp_verify": "10/hour",
+    "otp_phone_request": "3/hour",
+    "otp_phone_verify": "10/hour",
     "bazaar_verify": "30/hour",
 }
