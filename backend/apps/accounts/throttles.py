@@ -19,7 +19,7 @@ class PhoneNumberScopedRateThrottle(ScopedRateThrottle):
         if not phone:
             return super().get_cache_key(request, view)
 
-        normalized = re.sub(r"[\\s()-]", "", str(phone))
+        normalized = re.sub(r"[\s()-]", "", str(phone))
         digest = hmac.new(
             settings.SECRET_KEY.encode("utf-8"),
             normalized.encode("utf-8"),
