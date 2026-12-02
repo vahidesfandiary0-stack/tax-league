@@ -20,7 +20,8 @@ def test_showcase_shows_founder_first_and_hides_countdown_without_exam():
     user = User.objects.create_user(phone_number="09120000001")
     founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
-        title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
+        title="بنیانگذار: وحید اسفندیاری نژاد",
+        body="حسابرس ارشد مالیاتی استان خوزستان",
         sort_order=0,
     )
     logo = ShowcaseSlide.objects.create(
@@ -51,7 +52,12 @@ def test_showcase_returns_countdown_for_first_published_free_night_exam():
     ShowcaseSlide.objects.all().delete()
     user = User.objects.create_user(phone_number="09120000002")
     now = timezone.now()
-    founder = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.FOUNDER, sort_order=0)
+    founder = ShowcaseSlide.objects.create(
+        kind=ShowcaseSlide.Kind.FOUNDER,
+        title="بنیانگذار: وحید اسفندیاری نژاد",
+        body="حسابرس ارشد مالیاتی استان خوزستان",
+        sort_order=0,
+    )
     logo = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.LOGO, sort_order=1)
     countdown = ShowcaseSlide.objects.create(kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, sort_order=2)
     exam = Exam.objects.create(
