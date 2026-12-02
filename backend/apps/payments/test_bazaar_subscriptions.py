@@ -102,6 +102,30 @@ class BazaarSubscriptionServiceTests(TestCase):
         self.assertEqual(PaymentOrder.objects.count(), 1)
 
     @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_restore_recreates_missing_subscription_for_existing_purchase(self, verify):
+        verify.return_value = self.verified
+        purchase, created = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-repair"
+        )
+        self.assertTrue(created)
+        original_subscription = UserSubscription.objects.get(source_order=purchase.order)
+        original_subscription.delete()
+
+        refreshed, created_again = verify_and_activate_bazaar_subscription(
+            self.user, "raqtiva_monthly", "bazaar-token-repair"
+        )
+
+        self.assertFalse(created_again)
+        self.assertEqual(refreshed.pk, purchase.pk)
+        repaired = UserSubscription.objects.get(source_order=purchase.order)
+        self.assertEqual(repaired.user, self.user)
+        self.assertEqual(repaired.plan, self.plan)
+        self.assertEqual(repaired.starts_at, purchase.purchased_at)
+        self.assertEqual(repaired.ends_at, self.verified["valid_until"])
+        self.assertEqual(repaired.status, UserSubscription.Status.ACTIVE)
+        self.assertEqual(PaymentOrder.objects.count(), 1)
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
     def test_restore_marks_existing_subscription_expired_when_bazaar_says_expired(self, verify):
         original_purchase_time = timezone.now() - timedelta(days=40)
         verify.side_effect = [
