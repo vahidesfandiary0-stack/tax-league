@@ -21,14 +21,14 @@ class ShowcaseSlideApiTests(APITestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 401)
 
-    def test_authenticated_user_receives_logo_and_countdown_in_order(self):
+    def test_authenticated_user_receives_founder_first_then_logo_and_countdown(self):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
             title="بنیانگذار: وحید اسفندیاری نژاد",
             body="حسابرس ارشد مالیاتی استان خوزستان",
             duration_seconds=6,
-            sort_order=0,
+            sort_order=10,
         )
         logo = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.LOGO,
