@@ -28,6 +28,8 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
+      // Founder identity is shown only in Account → About League → Founder Introduction.
+      if (slide['kind']?.toString() == 'founder') continue;
       // Founder is the first home slide; the server returns it before all other slides.
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
