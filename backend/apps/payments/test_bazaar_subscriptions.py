@@ -251,6 +251,24 @@ class BazaarSubscriptionApiTests(TestCase):
         self.assertFalse(second.data["activated"])
 
     @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
+    def test_restore_endpoint_rejects_malformed_inventory_items_without_failing_batch(self, verify):
+        payload = {
+            "purchases": [
+                None,
+                {"product_id": ["not-a-sku"], "purchase_token": "token"},
+                {"product_id": "raqtiva_quarterly", "purchase_token": ""},
+                {"product_id": "unknown_sku", "purchase_token": "token"},
+            ]
+        }
+        response = self.client.post(
+            "/api/v1/payments/bazaar/restore/", payload, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["restored"], [])
+        self.assertEqual(len(response.data["rejected"]), 4)
+        verify.assert_not_called()
+
+    @patch("apps.payments.bazaar._verify_subscription_with_bazaar")
     def test_restore_endpoint_processes_inventory_idempotently(self, verify):
         verify.return_value = self.verified
         payload = {
