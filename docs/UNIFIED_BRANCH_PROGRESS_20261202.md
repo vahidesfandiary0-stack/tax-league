@@ -96,3 +96,12 @@
 - تست اصلاح شد تا قبل از ایجاد داده‌های خودش `ShowcaseSlide.objects.all().delete()` اجرا کند.
 - commit اصلاح: `0271778076e8457d20c8d7e6b83e0edf49e71fb7`.
 - CI جدید برای commit اصلاح‌شده باید اجرا و نتیجه آن جداگانه بررسی شود؛ هنوز نتیجه سبز تأیید نشده است.
+
+
+### اجرای سوم CI — موفق
+- پس از ایزوله‌سازی تست با حذف داده‌های seed شده در ابتدای تست، اجرای backend CI برای commit کد `0271778076e8457d20c8d7e6b83e0edf49e71fb7` موفق شد.
+- نتیجه: **214 passed, 0 failed** (78 warnings).
+- Django system check موفق: `System check identified no issues`.
+- بررسی migration موفق: `makemigrations --check --dry-run` خروجی `No changes detected`.
+- لینک اجرای موفق: https://github.com/vahidesfandiary0-stack/tax-league/actions/runs/46935023707
+- آخرین commit شاخه بعد از این اجرای موفق، فقط به‌روزرسانی مستندات است: `d80c7d02ff8753cb5c0d8e5992e79a2fb9160e09`. چون این commit بعد از اجرای تست و صرفاً مستنداتی است، برای اعلام وضعیت نهایی کد باید CI روی HEAD جدید نیز در صورت نیاز اجرا شود.
