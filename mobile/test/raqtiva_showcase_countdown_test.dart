@@ -44,7 +44,7 @@ void main() {
     expect(fallbackBrandSlides(), isEmpty);
   });
 
-  testWidgets('never renders founder slide even if supplied by stale API data',
+  testWidgets('renders official founder portrait and exact unbroken copy first',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -68,16 +68,16 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار: وحید اسفندیاری نژاد'), findsNothing);
-    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsNothing);
-    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
+    expect(find.text('بنیانگذار: وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
+    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
     expect(
       find.byWidgetPredicate(
         (widget) => widget is Image && widget.image is AssetImage &&
             (widget.image as AssetImage).assetName ==
                 'assets/brand/founder_vahid_esfandiary.jpg',
       ),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });

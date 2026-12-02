@@ -28,9 +28,7 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
-      // Founder identity is shown only in Account → About League → Founder Introduction.
-      if (slide['kind']?.toString() == 'founder') continue;
-      // Founder is the first home slide; the server returns it before all other slides.
+      // The API supplies the founder as the first slide; keep its official portrait and exact copy.
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
             DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
@@ -212,6 +210,34 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     final title = slide['title']?.toString() ?? '';
     final body = slide['body']?.toString() ?? '';
     final imageUrl = slide['image_url']?.toString() ?? '';
+
+    if (kind == 'founder') {
+      Widget founderImage() {
+        if (imageUrl.isNotEmpty) {
+          return Image.network(imageUrl, width: 108, height: 154, fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain));
+        }
+        return Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain);
+      }
+      Widget unbrokenLine(String value, TextStyle style) => FittedBox(
+        fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
+        child: Text(value, maxLines: 1, softWrap: false, style: style));
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 26),
+        child: Row(textDirection: TextDirection.rtl, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(14), child: founderImage()),
+          const SizedBox(width: 12),
+          Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              unbrokenLine('بنیانگذار: وحید اسفندیاری نژاد', const TextStyle(
+                color: Color(0xFFFFE4A8), fontSize: 17, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              unbrokenLine('حسابرس ارشد مالیاتی استان خوزستان', const TextStyle(
+                color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+            ])),
+        ]),
+      );
+    }
 
     if (kind == 'exam_countdown') {
       final targetAt =

@@ -42,7 +42,6 @@ class ShowcaseSlideListView(APIView):
         now = timezone.now()
         slides = list(
             ShowcaseSlide.objects.filter(is_active=True)
-            .exclude(kind=ShowcaseSlide.Kind.FOUNDER)
             .filter(
                 Q(starts_at__isnull=True) | Q(starts_at__lte=now),
                 Q(ends_at__isnull=True) | Q(ends_at__gt=now),
