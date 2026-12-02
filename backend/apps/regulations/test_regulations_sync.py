@@ -58,7 +58,7 @@ def test_regulations_sync_stores_private_pdf_and_records_new_version():
 
 
 @pytest.mark.django_db
-def test_regulations_sync_does_not_fetch_external_host_pdf_links():
+def test_regulations_sync_fetches_only_same_host_https_pdf_links():
     source = RegulationSource.objects.create(
         name="منبع امن",
         base_url="https://example.gov.ir/list/",
@@ -68,14 +68,28 @@ def test_regulations_sync_does_not_fetch_external_host_pdf_links():
         b'<a href="http://example.gov.ir/file.pdf">insecure</a>'
         b'<a href="/local.pdf">local</a>'
     )
-    with patch(
-        "apps.regulations.management.commands.regulations_sync.fetch_url",
-        return_value=(html, "text/html"),
-    ) as fetch:
+    pdf = b"%PDF-1.7\\nlocal test"
+    def fake_fetch(url, max_bytes=0, timeout=20):
+        if url == source.base_url:
+            return html, "text/html"
+        if url == "https://example.gov.ir/local.pdf":
+            return pdf, "application/pdf"
+        raise AssertionError(f"unsafe URL was fetched: {url}")
+
+    with (
+        patch("apps.regulations.management.commands.regulations_sync.fetch_url", side_effect=fake_fetch) as fetch,
+        patch("apps.regulations.management.commands.regulations_sync.store_private_pdf", return_value="ab/local.pdf"),
+        patch(
+            "apps.regulations.management.commands.regulations_sync.extract_pdf_text",
+            return_value={"content": "", "method": "pypdf", "quality": 0, "metadata": {}},
+        ),
+    ):
         call_command("regulations_sync", source_id=source.pk, force=True)
 
-    fetch.assert_called_once_with(source.base_url, max_bytes=2 * 1024 * 1024)
-    assert RegulationDocument.objects.filter(source=source).count() == 0
+    assert fetch.call_count == 2
+    assert fetch.call_args_list[0].args[0] == source.base_url
+    assert fetch.call_args_list[1].args[0] == "https://example.gov.ir/local.pdf"
+    assert RegulationDocument.objects.filter(source=source).count() == 1
     assert source.__class__.objects.get(pk=source.pk).last_success_at is not None
 
 
