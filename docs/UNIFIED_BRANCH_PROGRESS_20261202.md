@@ -105,3 +105,32 @@
 - بررسی migration موفق: `makemigrations --check --dry-run` خروجی `No changes detected`.
 - لینک اجرای موفق: https://github.com/vahidesfandiary0-stack/tax-league/actions/runs/46935023707
 - آخرین commit شاخه بعد از این اجرای موفق، فقط به‌روزرسانی مستندات است: `d80c7d02ff8753cb5c0d8e5992e79a2fb9160e09`. چون این commit بعد از اجرای تست و صرفاً مستنداتی است، برای اعلام وضعیت نهایی کد باید CI روی HEAD جدید نیز در صورت نیاز اجرا شود.
+
+
+## اصلاح اسلایدر بنیان‌گذار طبق تأیید مالک — 2026-12-02
+
+### رفتار قطعی مورد انتظار
+- اسلاید بنیان‌گذار باید اولین اسلاید اسلایدر صفحه اصلی پس از ورود باشد.
+- تصویر از asset موجود `mobile/assets/brand/founder_vahid_esfandiary.jpg` استفاده می‌کند؛ اگر برای اسلاید تصویر اختصاصی از پنل مدیریت بارگذاری شود، همان تصویر نمایش داده می‌شود و در صورت نبودن/خطای تصویر شبکه، asset محلی fallback است.
+- دو عبارت در سمت تصویر، هر کدام در یک خط مستقل و بدون شکستن متن:
+  1. `بنیانگذار: وحید اسفندیاری نژاد`
+  2. `حسابرس ارشد مالیاتی استان خوزستان`
+- backend در endpoint اسلایدر نوع FOUNDER را دیگر حذف نمی‌کند و با اولویت قطعی قبل از سایر اسلایدها مرتب می‌کند؛ ترتیب سایر اسلایدها همچنان بر اساس sort_order و pk است.
+- اپ Flutter دیگر founder را فیلتر نمی‌کند و متن دقیق بالا را به صورت تک‌خطی با FittedBox نمایش می‌دهد.
+- migration `0014_exact_founder_slide_copy.py` متن دقیق را روی اسلاید founder موجود اعمال می‌کند، آن را فعال و در sort_order صفر قرار می‌دهد.
+- فایل‌های تست backend و Flutter برای حضور بنیان‌گذار در اولین جایگاه و متن دقیق به‌روزرسانی شدند.
+
+### فایل‌های تغییرکرده
+- `backend/apps/notifications/views.py`
+- `backend/apps/notifications/migrations/0014_exact_founder_slide_copy.py`
+- `backend/apps/notifications/tests.py`
+- `backend/tests/test_notifications.py`
+- `backend/tests/test_notifications_showcase.py`
+- `mobile/lib/widgets/raqtiva_showcase_carousel.dart`
+- `mobile/test/raqtiva_showcase_countdown_test.dart`
+
+### اعتبارسنجی
+- فایل‌ها از GitHub دوباره خوانده شدند و منطق اولویت FOUNDER در query backend و متن ثابت دوخطی در Flutter قابل مشاهده است.
+- هنوز اجرای تازه backend CI و Flutter analyze/test برای commitهای اسلایدر در GitHub Actions مشاهده نشده است؛ بنابراین در این لحظه تست اجرایی موفق برای این تغییرات ادعا نمی‌شود.
+- آخرین اجرای موفق قبلی 214 تست backend مربوط به commit قدیمی‌تر است و این تغییرات جدید را پوشش نمی‌دهد.
+- این تغییرات فقط روی شاخه integration ثبت شده‌اند؛ هیچ migration روی production اجرا نشده است.
