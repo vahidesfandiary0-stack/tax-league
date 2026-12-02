@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from .storage import PrivateRegulationStorage
+
 
 class RegulationSource(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name="نام منبع")
@@ -113,6 +115,7 @@ class RegulationVersion(models.Model):
     content_sha256 = models.CharField(max_length=64)
     original_file = models.FileField(
         upload_to="private-regulations/%Y/%m/",
+        storage=PrivateRegulationStorage(),
         blank=True,
     )
     extraction_method = models.CharField(max_length=30, blank=True)
