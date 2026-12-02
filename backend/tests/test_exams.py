@@ -332,3 +332,146 @@ def test_admin_can_publish_night_exam_with_unverified_question_and_default_share
     published = publish_exam(exam.pk)
     assert published.status == Exam.Status.PUBLISHED
     assert question.status == Question.Status.DRAFT
+
+
+
+@pytest.mark.django_db
+def test_late_night_exam_participants_share_the_same_absolute_deadline():
+    first_user = get_user_model().objects.create_user(phone_number="09123330101")
+    second_user = get_user_model().objects.create_user(phone_number="09123330102")
+    schedule_start = timezone.now() - timedelta(minutes=5)
+    schedule_end = timezone.now() + timedelta(minutes=25)
+    exam = make_published_exam(
+        first_user,
+        kind=Exam.Kind.NIGHT,
+        starts_at=schedule_start,
+        ends_at=schedule_end,
+        counts_for_league=True,
+        max_attempts=1,
+    )
+
+    first_join_time = schedule_start + timedelta(minutes=1)
+    late_join_time = schedule_start + timedelta(minutes=20)
+    with patch("apps.exams.services.timezone.now", return_value=first_join_time):
+        first_attempt = start_attempt(exam.pk, first_user)
+    with patch("apps.exams.services.timezone.now", return_value=late_join_time):
+        late_attempt = start_attempt(exam.pk, second_user)
+
+    assert first_attempt.started_at == first_join_time
+    assert late_attempt.started_at == late_join_time
+    assert first_attempt.deadline_at == schedule_end
+    assert late_attempt.deadline_at == schedule_end
+    assert late_attempt.deadline_at - late_attempt.started_at < (
+        first_attempt.deadline_at - first_attempt.started_at
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "question_status",
+    [Question.Status.DRAFT, Question.Status.PENDING, Question.Status.APPROVED],
+)
+def test_night_exam_can_be_published_with_unpublished_non_rejected_questions(question_status):
+    user = get_user_model().objects.create_user(
+        phone_number=f"0912333011{len(question_status)}"
+    )
+    question = Question.objects.create(
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="سؤال در انتظار انتشار برای آزمون شبانه",
+        author=user,
+        status=question_status,
+    )
+    for position in range(1, 5):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=f"گزینه {position}",
+            is_correct=(position == 3),
+        )
+
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه با سؤال بررسی‌نشده",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        starts_at=now + timedelta(minutes=5),
+        ends_at=now + timedelta(minutes=35),
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+    )
+    ExamQuestion.objects.create(exam=exam, question=question, position=1)
+
+    published = publish_exam(exam.pk)
+
+    assert published.status == Exam.Status.PUBLISHED
+    question.refresh_from_db()
+    assert question.status == question_status
+
+
+@pytest.mark.django_db
+def test_night_exam_publication_rejects_rejected_questions():
+    user = get_user_model().objects.create_user(phone_number="09123330120")
+    question = Question.objects.create(
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="سؤال ردشده",
+        author=user,
+        status=Question.Status.REJECTED,
+    )
+    for position in range(1, 5):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=f"گزینه {position}",
+            is_correct=(position == 1),
+        )
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه با سؤال ردشده",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        starts_at=now + timedelta(minutes=5),
+        ends_at=now + timedelta(minutes=35),
+        counts_for_league=True,
+    )
+    ExamQuestion.objects.create(exam=exam, question=question, position=1)
+
+    with pytest.raises(DjangoValidationError, match="سؤال ردشده"):
+        publish_exam(exam.pk)
+
+    exam.refresh_from_db()
+    assert exam.status == Exam.Status.DRAFT
+
+
+@pytest.mark.django_db
+def test_night_exam_publication_requires_exactly_four_options_and_one_correct_answer():
+    user = get_user_model().objects.create_user(phone_number="09123330121")
+    question = Question.objects.create(
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="سؤال با گزینه‌های ناقص",
+        author=user,
+        status=Question.Status.DRAFT,
+    )
+    for position in range(1, 4):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=f"گزینه {position}",
+            is_correct=(position == 1),
+        )
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه با گزینه ناقص",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        starts_at=now + timedelta(minutes=5),
+        ends_at=now + timedelta(minutes=35),
+        counts_for_league=True,
+    )
+    ExamQuestion.objects.create(exam=exam, question=question, position=1)
+
+    with pytest.raises(DjangoValidationError, match="چهار گزینه"):
+        publish_exam(exam.pk)
+
+    exam.refresh_from_db()
+    assert exam.status == Exam.Status.DRAFT
