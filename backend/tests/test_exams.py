@@ -444,20 +444,28 @@ def test_night_exam_publication_rejects_rejected_questions():
 
 
 @pytest.mark.django_db
-def test_night_exam_publication_requires_exactly_four_options_and_one_correct_answer():
-    user = get_user_model().objects.create_user(phone_number="09123330121")
+@pytest.mark.parametrize(
+    "option_count,correct_count",
+    [(3, 1), (4, 2)],
+)
+def test_night_exam_publication_requires_exactly_four_options_and_one_correct_answer(
+    option_count, correct_count
+):
+    user = get_user_model().objects.create_user(
+        phone_number=f"0912333012{option_count}{correct_count}"
+    )
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX,
-        prompt="سؤال با گزینه‌های ناقص",
+        prompt="سؤال با ساختار گزینه نامعتبر",
         author=user,
         status=Question.Status.DRAFT,
     )
-    for position in range(1, 4):
+    for position in range(1, option_count + 1):
         QuestionOption.objects.create(
             question=question,
             position=position,
             text=f"گزینه {position}",
-            is_correct=(position == 1),
+            is_correct=(position <= correct_count),
         )
     now = timezone.now()
     exam = Exam.objects.create(
