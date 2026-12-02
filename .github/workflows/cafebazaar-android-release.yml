@@ -65,6 +65,31 @@ jobs:
         working-directory: mobile
         run: flutter pub get
 
+      - name: Patch legacy JCenter declaration in Poolakey plugin
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import glob
+
+          matches = [
+              Path(p) for p in glob.glob(
+                  str(Path.home() / ".pub-cache/hosted/pub.dev/flutter_poolakey-*/android/build.gradle")
+              )
+          ]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one Poolakey Gradle file, found {len(matches)}")
+          path = matches[0]
+          source = path.read_text(encoding="utf-8")
+          count = source.count("jcenter()")
+          if count != 1:
+              raise SystemExit(f"Expected exactly one jcenter() declaration, found {count}")
+          path.write_text(source.replace("jcenter()", "mavenCentral()", 1), encoding="utf-8")
+          if "jcenter()" in path.read_text(encoding="utf-8"):
+              raise SystemExit("Legacy JCenter declaration remains")
+          print(f"Patched {path.name}: jcenter() -> mavenCentral()")
+          PY
+
       - name: Verify Poolakey dependency is isolated to the Bazaar build
         working-directory: mobile
         run: |
