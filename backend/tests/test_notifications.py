@@ -55,7 +55,7 @@ def test_founder_slide_is_never_returned_by_home_showcase_api():
     from apps.notifications.models import ShowcaseSlide
 
     user = get_user_model().objects.create_user(phone_number="09120000005")
-    ShowcaseSlide.objects.create(
+    founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
         title="معرفی بنیان‌گذار",
         body="اطلاعات بنیان‌گذار",
