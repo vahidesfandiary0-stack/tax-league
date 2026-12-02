@@ -1,18 +1,10 @@
 from types import SimpleNamespace
 
-from rest_framework.request import Request
-from rest_framework.test import APIRequestFactory
-
 from apps.accounts.throttles import PhoneNumberScopedRateThrottle
 
 
 def _cache_key(phone):
-    raw = APIRequestFactory().post(
-        "/api/v1/auth/request-otp/",
-        {"phone_number": phone},
-        format="json",
-    )
-    request = Request(raw)
+    request = SimpleNamespace(data={"phone_number": phone})
     throttle = PhoneNumberScopedRateThrottle()
     throttle.scope = "otp_phone_request"
     return throttle.get_cache_key(
