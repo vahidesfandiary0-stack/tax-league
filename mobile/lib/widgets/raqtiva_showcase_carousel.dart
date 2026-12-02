@@ -229,10 +229,10 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
           const SizedBox(width: 12),
           Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              unbrokenLine('بنیانگذار: وحید اسفندیاری نژاد', const TextStyle(
+              unbrokenLine(title.isNotEmpty ? title : 'بنیانگذار: وحید اسفندیاری نژاد', const TextStyle(
                 color: Color(0xFFFFE4A8), fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              unbrokenLine('حسابرس ارشد مالیاتی استان خوزستان', const TextStyle(
+              unbrokenLine(body.isNotEmpty ? body : 'حسابرس ارشد مالیاتی استان خوزستان', const TextStyle(
                 color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
             ])),
         ]),
