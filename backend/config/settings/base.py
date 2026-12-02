@@ -84,4 +84,5 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "user": "1000/hour",
     "otp_request": "3/hour",
     "otp_verify": "10/hour",
+    "bazaar_verify": "30/hour",
 }
