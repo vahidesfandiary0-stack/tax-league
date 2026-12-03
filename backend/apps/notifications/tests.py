@@ -123,6 +123,21 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertTrue(model_admin.has_add_permission(request))
         self.assertTrue(model_admin.has_change_permission(request))
         self.assertTrue(model_admin.has_delete_permission(request))
+
+    def test_superuser_can_manage_all_showcase_slides(self):
+        owner = get_user_model().objects.create_superuser(
+            phone_number="09120000003",
+            password="test-only-password",
+        )
+        request = RequestFactory().get("/admin/notifications/showcaseslide/")
+        request.user = owner
+        model_admin = ShowcaseSlideAdmin(ShowcaseSlide, admin.site)
+
+        self.assertTrue(model_admin.has_module_permission(request))
+        self.assertTrue(model_admin.has_view_permission(request))
+        self.assertTrue(model_admin.has_add_permission(request))
+        self.assertTrue(model_admin.has_change_permission(request))
+        self.assertTrue(model_admin.has_delete_permission(request))
         editable_fields = {
             field
             for section in model_admin.fieldsets
