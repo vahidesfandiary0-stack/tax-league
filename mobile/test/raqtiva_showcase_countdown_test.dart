@@ -214,4 +214,72 @@ void main() {
     expect(find.text('اسلاید سوم'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('automatically advances after the administrator slide duration',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {
+                'kind': 'message',
+                'title': 'اسلاید خودکار اول',
+                'duration_seconds': 3,
+              },
+              {
+                'kind': 'logo',
+                'body': 'اسلاید خودکار دوم',
+                'duration_seconds': 3,
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('اسلاید خودکار اول'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('اسلاید خودکار دوم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('resets safely when administrator removes the current slide',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'message', 'title': 'اسلاید باقی‌مانده'},
+              {'kind': 'logo', 'body': 'اسلایدی که حذف می‌شود'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await moveToSlide(tester, 1);
+    expect(find.text('اسلایدی که حذف می‌شود'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'message', 'title': 'اسلاید باقی‌مانده'},
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('اسلاید باقی‌مانده'), findsOneWidget);
+    expect(find.byType(PageView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

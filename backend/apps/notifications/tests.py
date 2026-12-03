@@ -109,6 +109,49 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
 
+    def test_core_slides_keep_fixed_order_before_admin_slides(self):
+        now = timezone.now()
+        ad = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.ADVERTISEMENT,
+            title="تبلیغ مدیریتی",
+            sort_order=0,
+        )
+        countdown = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN,
+            title="شمارش معکوس",
+            sort_order=1,
+        )
+        logo = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.LOGO,
+            title="لوگوی لیگ",
+            sort_order=100,
+        )
+        founder = ShowcaseSlide.objects.create(
+            kind=ShowcaseSlide.Kind.FOUNDER,
+            title="بنیانگذار: وحید اسفندیاری نژاد",
+            body="حسابرس ارشد مالیاتی استان خوزستان",
+            sort_order=200,
+        )
+        Exam.objects.create(
+            title="آزمون رسمی آینده",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=30,
+            max_attempts=1,
+            starts_at=now + timedelta(hours=1),
+            ends_at=now + timedelta(hours=2),
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["id"] for item in response.data],
+            [founder.pk, logo.pk, countdown.pk, ad.pk],
+        )
+
     def test_staff_manager_can_manage_all_showcase_slides(self):
         manager = get_user_model().objects.create_user(
             phone_number="09120000002",

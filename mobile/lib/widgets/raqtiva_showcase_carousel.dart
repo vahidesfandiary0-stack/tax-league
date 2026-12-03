@@ -77,11 +77,12 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     _scheduleNext();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted ||
-          !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
+          !widget.slides.any((slide) =>
+              slide is Map && slide['kind'] == 'exam_countdown')) {
         return;
       }
-      // Recompute the start/end phase and hide an expired countdown immediately.
-      if (_index >= _count && _count > 0) {
+      // Rebuild even after expiry so a removed countdown cannot remain visible.
+      if (_index >= _count) {
         _index = 0;
         if (_controller.hasClients) _controller.jumpToPage(0);
         _scheduleNext();
