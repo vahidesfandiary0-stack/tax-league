@@ -460,6 +460,17 @@ List<Widget> raqtivaFocusModeCards({
 }) =>
     <Widget>[focusNotice, competitionCard];
 
+({int accountPage, int? selectedHomeSection}) raqtivaFocusModeNavigation({
+  required bool active,
+  required int currentAccountPage,
+  required int? currentHomeSection,
+}) => active
+    ? (accountPage: 0, selectedHomeSection: null)
+    : (
+        accountPage: currentAccountPage,
+        selectedHomeSection: currentHomeSection,
+      );
+
 /// The exact competition card used by both normal and focus-mode dashboards.
 /// Keeping it public allows a widget test to exercise the real exam-entry tile.
 Widget raqtivaCompetitionFieldCard({
@@ -753,13 +764,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       if (!mounted) return;
       final modeChanged = active != focusMode;
       if (modeChanged || endsAt != focusEndsAt) {
+        final navigation = raqtivaFocusModeNavigation(
+          active: active,
+          currentAccountPage: accountPage,
+          currentHomeSection: selectedHomeSection,
+        );
         setState(() {
           focusMode = active;
           focusEndsAt = endsAt;
-          if (active) {
-            accountPage = 0;
-            selectedHomeSection = null;
-          }
+          accountPage = navigation.accountPage;
+          selectedHomeSection = navigation.selectedHomeSection;
         });
       }
       if (modeChanged) await loadDashboard();
@@ -1018,11 +1032,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/results/'),
         ]);
         if (!mounted) return;
+        final navigation = raqtivaFocusModeNavigation(
+          active: true,
+          currentAccountPage: accountPage,
+          currentHomeSection: selectedHomeSection,
+        );
         setState(() {
           focusMode = true;
           focusEndsAt = focus['ends_at']?.toString();
-          accountPage = 0;
-          selectedHomeSection = null;
+          accountPage = navigation.accountPage;
+          selectedHomeSection = navigation.selectedHomeSection;
           stats ??= <String, dynamic>{};
           exams = _stampExams(data[0]);
           results = List<dynamic>.from(data[1] as List);
