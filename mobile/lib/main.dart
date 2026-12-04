@@ -5403,10 +5403,16 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                       Navigator.of(context).push(
                                         MaterialPageRoute<void>(
                                           builder: (_) => Scaffold(
-                                            appBar: AppBar(title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک')),
-                                            body: kIsWeb
-                                                ? _ManualSubscriptionPage(api: widget.api)
-                                                : _SubscriptionStatusPage(api: widget.api),
+                                            appBar: AppBar(
+                                              title: Text(
+                                                !kIsWeb && _bazaarBillingEnabled
+                                                    ? 'خرید اشتراک کافه‌بازار'
+                                                    : 'طرح‌های اشتراک',
+                                              ),
+                                            ),
+                                            body: (!kIsWeb && _bazaarBillingEnabled)
+                                                ? _BazaarSubscriptionPage(api: widget.api)
+                                                : _ManualSubscriptionPage(api: widget.api),
                                           ),
                                         ),
                                       );
@@ -5567,11 +5573,15 @@ class _AcademyAttemptReviewPageState extends State<_AcademyAttemptReviewPage> {
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
           appBar: AppBar(
-            title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+            title: Text(
+              !kIsWeb && _bazaarBillingEnabled
+                  ? 'خرید اشتراک کافه‌بازار'
+                  : 'طرح‌های اشتراک',
+            ),
           ),
-          body: kIsWeb
-              ? _ManualSubscriptionPage(api: widget.api)
-              : _SubscriptionStatusPage(api: widget.api),
+          body: (!kIsWeb && _bazaarBillingEnabled)
+              ? _BazaarSubscriptionPage(api: widget.api)
+              : _ManualSubscriptionPage(api: widget.api),
         ),
       ),
     );
