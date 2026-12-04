@@ -6,10 +6,10 @@ from .models import OTPChallenge, User
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ("phone_number", "display_name", "province", "province_verified", "city", "city_verified", "is_staff", "is_active", "date_joined")
+    list_display = ("phone_number", "display_name", "display_name_change_count", "province", "province_verified", "city", "city_verified", "is_staff", "is_active", "date_joined")
     list_filter = ("province", "province_verified", "city", "city_verified", "is_staff", "is_active", "is_superuser")
     search_fields = ("phone_number", "display_name", "province", "city")
-    readonly_fields = ("password", "last_login", "date_joined", "province_verified_at", "province_verified_by", "city_verified_at", "city_verified_by")
+    readonly_fields = ("password", "last_login", "date_joined", "display_name_change_count", "province_verified_at", "province_verified_by", "city_verified_at", "city_verified_by")
     fields = (
         "phone_number", "display_name", "province", "province_verified", "province_verified_at", "province_verified_by",
         "city", "city_verified", "city_verified_at", "city_verified_by", "is_active", "is_staff",

@@ -107,49 +107,27 @@ def test_city_leaderboard_is_hidden_until_city_and_province_are_verified():
 
 
 @pytest.mark.django_db
-def test_profile_location_change_resets_only_the_affected_approvals():
+def test_profile_location_cannot_be_changed():
     user = make_city_user("09120000106")
     client = APIClient()
     client.force_authenticate(user=user)
 
-    city_change = client.patch(
+    response = client.patch(
         "/api/v1/auth/profile/location/",
         {"province": "خوزستان", "city": "دزفول"},
         format="json",
     )
-    assert city_change.status_code == 200
+    assert response.status_code == 403
     user.refresh_from_db()
+    assert user.province == "خوزستان"
+    assert user.city == "اهواز"
     assert user.province_verified is True
-    assert user.city == "دزفول"
-    assert user.city_verified is False
+    assert user.city_verified is True
 
-    province_change = client.patch(
-        "/api/v1/auth/profile/location/",
-        {"province": "فارس", "city": "شیراز"},
-        format="json",
-    )
-    assert province_change.status_code == 200
-    user.refresh_from_db()
-    assert user.province == "فارس"
-    assert user.city == "شیراز"
-    assert user.province_verified is False
-    assert user.city_verified is False
-
-    partial_update = client.patch(
-        "/api/v1/auth/profile/location/",
-        {"province": "فارس"},
-        format="json",
-    )
-    assert partial_update.status_code == 200
-    user.refresh_from_db()
-    assert user.province == "فارس"
-    assert user.city == "شیراز"
-    assert user.province_verified is False
-    assert user.city_verified is False
 
 
 @pytest.mark.django_db
-def test_otp_signup_saves_optional_location_without_auto_approval():
+def test_otp_signup_confirms_valid_location_automatically():
     client = APIClient()
     with patch("apps.accounts.views.verify_challenge", return_value=True):
         response = client.post(
@@ -166,12 +144,13 @@ def test_otp_signup_saves_optional_location_without_auto_approval():
     user = get_user_model().objects.get(phone_number="09120000991")
     assert user.province == "خوزستان"
     assert user.city == "اهواز"
-    assert user.province_verified is False
-    assert user.city_verified is False
+    assert user.province_verified is True
+    assert user.city_verified is True
+
 
 
 @pytest.mark.django_db
-def test_legacy_client_can_create_account_without_location():
+def test_new_account_requires_province_and_city():
     client = APIClient()
     with patch("apps.accounts.views.verify_challenge", return_value=True):
         response = client.post(
@@ -179,12 +158,31 @@ def test_legacy_client_can_create_account_without_location():
             {"phone_number": "09120000990", "code": "123456"},
             format="json",
         )
+    assert response.status_code == 400
+    assert not get_user_model().objects.filter(
+        phone_number="09120000990"
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_existing_admin_can_sign_in_without_location():
+    user_model = get_user_model()
+    admin = user_model.objects.create_superuser(
+        phone_number="09120000989", password="test-password"
+    )
+    client = APIClient()
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {"phone_number": admin.phone_number, "code": "123456"},
+            format="json",
+        )
     assert response.status_code == 200
-    user = get_user_model().objects.get(phone_number="09120000990")
-    assert user.province == ""
-    assert user.city == ""
-    assert user.province_verified is False
-    assert user.city_verified is False
+    admin.refresh_from_db()
+    assert admin.is_staff is True
+    assert admin.is_superuser is True
+    assert admin.province == ""
+    assert admin.city == ""
 
 
 @pytest.mark.django_db
@@ -203,6 +201,63 @@ def test_existing_user_can_sign_in_without_changing_verified_location():
     assert user.city == "اهواز"
     assert user.province_verified is True
     assert user.city_verified is True
+
+
+@pytest.mark.django_db
+def test_legacy_user_with_only_city_can_complete_matching_province():
+    user = get_user_model().objects.create_user(
+        phone_number="09120000981",
+        display_name="legacy-city-only",
+        city="اهواز",
+    )
+    client = APIClient()
+
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {
+                "phone_number": user.phone_number,
+                "code": "123456",
+                "province": "خوزستان",
+                "city": "اهواز",
+            },
+            format="json",
+        )
+
+    assert response.status_code == 200
+    user.refresh_from_db()
+    assert user.province == "خوزستان"
+    assert user.city == "اهواز"
+    assert user.province_verified is True
+    assert user.city_verified is True
+
+
+@pytest.mark.django_db
+def test_legacy_user_cannot_replace_existing_city_during_completion():
+    user = get_user_model().objects.create_user(
+        phone_number="09120000982",
+        display_name="legacy-city-only",
+        city="اهواز",
+    )
+    client = APIClient()
+
+    with patch("apps.accounts.views.verify_challenge", return_value=True):
+        response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {
+                "phone_number": user.phone_number,
+                "code": "123456",
+                "province": "خوزستان",
+                "city": "دزفول",
+            },
+            format="json",
+        )
+
+    assert response.status_code == 400
+    user.refresh_from_db()
+    assert user.province == ""
+    assert user.city == "اهواز"
+    assert user.city_verified is False
 
 
 @pytest.mark.django_db
@@ -261,3 +316,72 @@ def test_admin_backfills_missing_approval_audit_for_legacy_verified_user():
     assert user.province_verified_by_id == actor.pk
     assert user.city_verified_at is not None
     assert user.city_verified_by_id == actor.pk
+
+@pytest.mark.django_db
+def test_invalid_otp_does_not_disclose_existing_account_location():
+    existing = make_city_user("09120000881")
+    client = APIClient()
+
+    with patch("apps.accounts.views.verify_challenge", return_value=False) as verify:
+        existing_response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {
+                "phone_number": existing.phone_number,
+                "code": "000000",
+                "province": "فارس",
+                "city": "شیراز",
+            },
+            format="json",
+        )
+        new_response = client.post(
+            "/api/v1/auth/verify-otp/",
+            {
+                "phone_number": "09120000882",
+                "code": "000000",
+                "province": "فارس",
+                "city": "شیراز",
+            },
+            format="json",
+        )
+
+    assert verify.call_count == 2
+    assert existing_response.status_code == 400
+    assert new_response.status_code == 400
+    assert existing_response.data == new_response.data
+    assert existing_response.data["detail"] == "کد نامعتبر یا منقضی شده است."
+    existing.refresh_from_db()
+    assert existing.province == "خوزستان"
+    assert existing.city == "اهواز"
+    assert not get_user_model().objects.filter(
+        phone_number="09120000882"
+    ).exists()
+
+@pytest.mark.django_db
+def test_locations_api_returns_all_provinces():
+    response = APIClient().get("/api/v1/auth/locations/")
+
+    assert response.status_code == 200
+    assert len(response.data["provinces"]) == 31
+    assert response.data["cities"] == []
+
+
+@pytest.mark.django_db
+def test_locations_api_returns_cities_for_valid_province():
+    response = APIClient().get(
+        "/api/v1/auth/locations/", {"province": "خوزستان"}
+    )
+
+    assert response.status_code == 200
+    assert response.data["provinces"]
+    assert "اهواز" in response.data["cities"]
+    assert len(response.data["cities"]) > 0
+
+
+@pytest.mark.django_db
+def test_locations_api_rejects_unknown_province():
+    response = APIClient().get(
+        "/api/v1/auth/locations/", {"province": "استان نامعتبر"}
+    )
+
+    assert response.status_code == 400
+    assert "detail" in response.data

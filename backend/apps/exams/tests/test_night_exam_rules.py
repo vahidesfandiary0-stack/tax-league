@@ -14,7 +14,7 @@ from apps.exams.services import finalize_attempt, publish_exam, save_answer, sta
 
 class NightExamRulesTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("+989120000001")
+        self.user = User.objects.create_user("+989120000001", display_name="کاربر آزمایشی")
 
     def test_non_night_exam_cannot_count_for_league(self):
         exam = Exam(

@@ -12,9 +12,9 @@ from apps.questions.models import Question, QuestionOption
 @pytest.mark.django_db
 def test_scheduled_exam_gives_every_participant_the_same_server_deadline(monkeypatch):
     user_model = get_user_model()
-    owner = user_model.objects.create_user(phone_number="09120000001")
-    first = user_model.objects.create_user(phone_number="09120000002")
-    second = user_model.objects.create_user(phone_number="09120000003")
+    owner = user_model.objects.create_user(phone_number="09120000001", display_name="کاربر آزمایشی")
+    first = user_model.objects.create_user(phone_number="09120000002", display_name="کاربر آزمایشی")
+    second = user_model.objects.create_user(phone_number="09120000003", display_name="کاربر آزمایشی")
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX, prompt="سؤال زمان‌بندی", author=owner,
     )
@@ -55,8 +55,8 @@ def test_scheduled_exam_gives_every_participant_the_same_server_deadline(monkeyp
 @pytest.mark.django_db
 def test_scheduled_exam_cannot_be_finalized_before_shared_deadline(monkeypatch):
     user_model = get_user_model()
-    owner = user_model.objects.create_user(phone_number="09120000011")
-    participant = user_model.objects.create_user(phone_number="09120000012")
+    owner = user_model.objects.create_user(phone_number="09120000011", display_name="کاربر آزمایشی")
+    participant = user_model.objects.create_user(phone_number="09120000012", display_name="کاربر آزمایشی")
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX, prompt="سؤال پایان", author=owner,
     )
@@ -88,9 +88,9 @@ def test_scheduled_exam_cannot_be_finalized_before_shared_deadline(monkeypatch):
 @pytest.mark.django_db
 def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
     user_model = get_user_model()
-    owner = user_model.objects.create_user(phone_number="09120000021")
-    first = user_model.objects.create_user(phone_number="09120000022")
-    late = user_model.objects.create_user(phone_number="09120000023")
+    owner = user_model.objects.create_user(phone_number="09120000021", display_name="کاربر آزمایشی")
+    first = user_model.objects.create_user(phone_number="09120000022", display_name="کاربر آزمایشی")
+    late = user_model.objects.create_user(phone_number="09120000023", display_name="کاربر آزمایشی")
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX, prompt="سؤال شبانه مشترک", author=owner,
     )
@@ -127,7 +127,7 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
 
     after_deadline = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
-    too_late = user_model.objects.create_user(phone_number="09120000024")
+    too_late = user_model.objects.create_user(phone_number="09120000024", display_name="کاربر آزمایشی")
     with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):
         start_attempt(exam.pk, too_late)
 

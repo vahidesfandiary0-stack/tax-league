@@ -58,7 +58,7 @@ def make_published_exam(
 
 @pytest.mark.django_db
 def test_attempt_deadline_never_exceeds_exam_closing_time():
-    user = get_user_model().objects.create_user(phone_number="09123330001")
+    user = get_user_model().objects.create_user(phone_number="09123330001", display_name="کاربر آزمایشی")
     close_time = timezone.now() + timedelta(minutes=10)
     exam = make_published_exam(user, ends_at=close_time)
 
@@ -70,7 +70,7 @@ def test_attempt_deadline_never_exceeds_exam_closing_time():
 
 @pytest.mark.django_db
 def test_exam_cannot_be_started_at_or_after_closing_time():
-    user = get_user_model().objects.create_user(phone_number="09123330002")
+    user = get_user_model().objects.create_user(phone_number="09123330002", display_name="کاربر آزمایشی")
     now = timezone.now()
     exam = make_published_exam(user, ends_at=now)
 
@@ -81,7 +81,7 @@ def test_exam_cannot_be_started_at_or_after_closing_time():
 
 @pytest.mark.django_db
 def test_answer_cannot_use_option_from_another_question():
-    user = get_user_model().objects.create_user(phone_number="09123330003")
+    user = get_user_model().objects.create_user(phone_number="09123330003", display_name="کاربر آزمایشی")
     exam = make_published_exam(user, question_count=2)
     attempt = start_attempt(exam.pk, user)
     questions = list(attempt.questions.order_by("position"))
@@ -95,7 +95,7 @@ def test_answer_cannot_use_option_from_another_question():
 
 @pytest.mark.django_db
 def test_answer_is_rejected_after_server_deadline():
-    user = get_user_model().objects.create_user(phone_number="09123330004")
+    user = get_user_model().objects.create_user(phone_number="09123330004", display_name="کاربر آزمایشی")
     exam = make_published_exam(user)
     attempt = start_attempt(exam.pk, user)
     attempt.started_at = timezone.now() - timedelta(minutes=10)
@@ -110,7 +110,7 @@ def test_answer_is_rejected_after_server_deadline():
 
 @pytest.mark.django_db
 def test_scoring_is_server_side_and_finalization_is_idempotent():
-    user = get_user_model().objects.create_user(phone_number="09123330005")
+    user = get_user_model().objects.create_user(phone_number="09123330005", display_name="کاربر آزمایشی")
     exam = make_published_exam(user, question_count=2)
     attempt = start_attempt(exam.pk, user)
     questions = list(attempt.questions.order_by("position"))
@@ -141,8 +141,8 @@ def test_scoring_is_server_side_and_finalization_is_idempotent():
 
 @pytest.mark.django_db
 def test_user_cannot_answer_or_finalize_another_users_attempt():
-    owner = get_user_model().objects.create_user(phone_number="09123330006")
-    stranger = get_user_model().objects.create_user(phone_number="09123330007")
+    owner = get_user_model().objects.create_user(phone_number="09123330006", display_name="کاربر آزمایشی")
+    stranger = get_user_model().objects.create_user(phone_number="09123330007", display_name="کاربر آزمایشی")
     exam = make_published_exam(owner)
     attempt = start_attempt(exam.pk, owner)
     question = attempt.questions.first()
@@ -157,7 +157,7 @@ def test_user_cannot_answer_or_finalize_another_users_attempt():
 
 @pytest.mark.django_db
 def test_restarting_active_exam_returns_same_attempt():
-    user = get_user_model().objects.create_user(phone_number="09123330008")
+    user = get_user_model().objects.create_user(phone_number="09123330008", display_name="کاربر آزمایشی")
     exam = make_published_exam(user)
 
     first = start_attempt(exam.pk, user)
@@ -169,7 +169,7 @@ def test_restarting_active_exam_returns_same_attempt():
 
 @pytest.mark.django_db
 def test_attempt_payload_never_exposes_correct_answer_flag():
-    user = get_user_model().objects.create_user(phone_number="09123330009")
+    user = get_user_model().objects.create_user(phone_number="09123330009", display_name="کاربر آزمایشی")
     exam = make_published_exam(user)
     attempt = start_attempt(exam.pk, user)
 
@@ -182,7 +182,7 @@ def test_attempt_payload_never_exposes_correct_answer_flag():
 
 @pytest.mark.django_db
 def test_finalization_after_deadline_marks_attempt_expired():
-    user = get_user_model().objects.create_user(phone_number="09123330010")
+    user = get_user_model().objects.create_user(phone_number="09123330010", display_name="کاربر آزمایشی")
     exam = make_published_exam(user)
     attempt = start_attempt(exam.pk, user)
     attempt.started_at = timezone.now() - timedelta(minutes=10)
@@ -196,7 +196,7 @@ def test_finalization_after_deadline_marks_attempt_expired():
 
 @pytest.mark.django_db
 def test_night_exam_is_free_and_can_be_submitted_only_once():
-    user = get_user_model().objects.create_user(phone_number="09123330011")
+    user = get_user_model().objects.create_user(phone_number="09123330011", display_name="کاربر آزمایشی")
     now = timezone.now()
     exam = make_published_exam(
         user,
@@ -221,7 +221,7 @@ def test_night_exam_is_free_and_can_be_submitted_only_once():
 
 @pytest.mark.django_db
 def test_night_exam_start_rejects_outside_published_schedule():
-    user = get_user_model().objects.create_user(phone_number="09123330012")
+    user = get_user_model().objects.create_user(phone_number="09123330012", display_name="کاربر آزمایشی")
     now = timezone.now()
     exam = make_published_exam(
         user,
@@ -238,7 +238,7 @@ def test_night_exam_start_rejects_outside_published_schedule():
 
 @pytest.mark.django_db
 def test_expired_night_attempt_is_finalized_and_shared_window_is_closed():
-    user = get_user_model().objects.create_user(phone_number="09123330013")
+    user = get_user_model().objects.create_user(phone_number="09123330013", display_name="کاربر آزمایشی")
     now = timezone.now()
     exam = make_published_exam(
         user,
@@ -260,7 +260,7 @@ def test_expired_night_attempt_is_finalized_and_shared_window_is_closed():
 
 @pytest.mark.django_db
 def test_published_night_exam_question_cannot_be_reused_in_another_night_exam():
-    user = get_user_model().objects.create_user(phone_number="09123330014")
+    user = get_user_model().objects.create_user(phone_number="09123330014", display_name="کاربر آزمایشی")
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX,
         prompt="سؤال یکتای آزمون شبانه",
@@ -298,7 +298,7 @@ def test_published_night_exam_question_cannot_be_reused_in_another_night_exam():
 
 @pytest.mark.django_db
 def test_admin_can_publish_night_exam_with_unverified_question_and_default_shared_window():
-    user = get_user_model().objects.create_user(phone_number="09123339991")
+    user = get_user_model().objects.create_user(phone_number="09123339991", display_name="کاربر آزمایشی")
     exam = Exam(
         title="آزمون شبانه فوری",
         kind=Exam.Kind.NIGHT,
@@ -337,8 +337,8 @@ def test_admin_can_publish_night_exam_with_unverified_question_and_default_share
 
 @pytest.mark.django_db
 def test_late_night_exam_participants_share_the_same_absolute_deadline():
-    first_user = get_user_model().objects.create_user(phone_number="09123330101")
-    second_user = get_user_model().objects.create_user(phone_number="09123330102")
+    first_user = get_user_model().objects.create_user(phone_number="09123330101", display_name="کاربر آزمایشی")
+    second_user = get_user_model().objects.create_user(phone_number="09123330102", display_name="کاربر آزمایشی")
     schedule_start = timezone.now() - timedelta(minutes=5)
     schedule_end = timezone.now() + timedelta(minutes=25)
     exam = make_published_exam(
@@ -411,7 +411,7 @@ def test_night_exam_can_be_published_with_unpublished_non_rejected_questions(que
 
 @pytest.mark.django_db
 def test_night_exam_publication_rejects_rejected_questions():
-    user = get_user_model().objects.create_user(phone_number="09123330120")
+    user = get_user_model().objects.create_user(phone_number="09123330120", display_name="کاربر آزمایشی")
     question = Question.objects.create(
         subject=Question.Subject.DIRECT_TAX,
         prompt="سؤال ردشده",

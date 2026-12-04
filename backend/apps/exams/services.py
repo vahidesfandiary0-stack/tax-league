@@ -125,6 +125,8 @@ def _start_attempt(exam_id, user):
             return existing, True
     if is_night and now >= shared_deadline:
         return None, True
+    if not (user.display_name or "").strip():
+        raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
     if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
         raise ValidationError("هر کاربر فقط یک‌بار می‌تواند در هر آزمون شبانه شرکت کند.")
     if not is_night and ExamAttempt.objects.filter(exam=exam, user=user).count() >= exam.max_attempts:

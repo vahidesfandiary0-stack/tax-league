@@ -11,9 +11,9 @@ from apps.questions.models import Question, QuestionOption
 @pytest.mark.django_db
 def test_each_participant_gets_independent_question_option_order_and_numeric_values(monkeypatch):
     user_model = get_user_model()
-    author = user_model.objects.create_user(phone_number="09120000101")
-    first = user_model.objects.create_user(phone_number="09120000102")
-    second = user_model.objects.create_user(phone_number="09120000103")
+    author = user_model.objects.create_user(phone_number="09120000101", display_name="کاربر آزمایشی")
+    first = user_model.objects.create_user(phone_number="09120000102", display_name="کاربر آزمایشی")
+    second = user_model.objects.create_user(phone_number="09120000103", display_name="کاربر آزمایشی")
     exam = Exam.objects.create(
         title="آزمون نسخه‌های متفاوت", kind=Exam.Kind.MOCK, duration_minutes=30,
     )
