@@ -3502,7 +3502,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         {'question_id': questionId, 'option_id': optionId, 'confidence_level': level},
       );
     } catch (_) {
-      if (mounted) setState(() => error = 'میزان اطمینان روی گوشی انتخاب شد، اما هنوز به سرور نرسیده است. پس از اتصال، پاسخ را دوباره انتخاب کنید.');
+      if (mounted) {
+        setState(() {
+          pendingAnswers[questionId] = optionId;
+          error = 'میزان اطمینان روی گوشی انتخاب شد، اما هنوز به سرور نرسیده است؛ از گزینه ارسال پاسخ‌های ذخیره‌شده دوباره تلاش کنید.';
+        });
+        await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+      }
     }
   }
 
