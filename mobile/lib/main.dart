@@ -3290,7 +3290,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       for (final entry in snapshot.entries) {
         await widget.api.requestPost(
           'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-          {'question_id': entry.key, 'option_id': entry.value},
+          {
+            'question_id': entry.key,
+            'option_id': entry.value,
+            if ((questionElapsedSeconds[entry.key] ?? 0) > 0)
+              'time_spent_seconds': questionElapsedSeconds[entry.key],
+            if (confidenceByQuestion[entry.key] != null)
+              'confidence_level': confidenceByQuestion[entry.key],
+          },
         );
         if (!mounted) return;
         setState(() => pendingAnswers.remove(entry.key));
