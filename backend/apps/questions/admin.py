@@ -150,6 +150,16 @@ class QuestionAdmin(admin.ModelAdmin):
     inlines = [QuestionOptionInline]
     actions = [submit_selected, approve_selected, reject_selected, publish_selected]
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj and obj.status == Question.Status.PUBLISHED:
+            fields.extend([
+                "subject", "difficulty", "prompt", "variant_config", "explanation",
+                "source_reference", "valid_from", "valid_until", "provenance",
+                "provenance_note", "status", "version", "author",
+            ])
+        return tuple(dict.fromkeys(fields))
+
     def save_model(self, request, obj, form, change):
         content = dict(obj.premium_analysis or {})
         if not request.user.is_superuser:
@@ -164,7 +174,12 @@ class QuestionAdmin(admin.ModelAdmin):
                     level=messages.ERROR,
                 )
         obj.premium_analysis = content
-        super().save_model(request, obj, form, change)
+        if change and obj.status == Question.Status.PUBLISHED:
+            # Keep the published question immutable while allowing owner-only
+            # updates to its separate premium learning payload.
+            Question.objects.filter(pk=obj.pk).update(premium_analysis=content)
+        else:
+            super().save_model(request, obj, form, change)
 
     def changelist_view(self, request, extra_context=None):
         warn_admin_during_exam(request)
