@@ -73,6 +73,32 @@ class LeagueApi {
     }
   }
 
+  static String encodePendingQuestionTimes(Map<int, int> times) => jsonEncode(
+        times.map((questionId, seconds) =>
+            MapEntry(questionId.toString(), seconds)),
+      );
+
+  static Map<int, int> decodePendingQuestionTimes(String raw) {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    return decoded.map((key, value) => MapEntry(int.parse(key), value as int));
+  }
+
+  Future<Map<int, int>> readPendingQuestionTimes(String attemptId) async {
+    final raw = await storage.read(key: 'pending_question_times_$attemptId');
+    if (raw == null || raw.isEmpty) return {};
+    return decodePendingQuestionTimes(raw);
+  }
+
+  Future<void> writePendingQuestionTimes(
+      String attemptId, Map<int, int> times) async {
+    final key = 'pending_question_times_$attemptId';
+    if (times.isEmpty) {
+      await storage.delete(key: key);
+    } else {
+      await storage.write(key: key, value: encodePendingQuestionTimes(times));
+    }
+  }
+
   dynamic decode(http.Response response) {
     final body = utf8.decode(response.bodyBytes).trim();
     dynamic data;
@@ -3380,6 +3406,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   late final List<dynamic> questions;
   final Map<int, int> selected = {};
   final Map<int, int> pendingAnswers = {};
+  final Map<int, int> pendingQuestionTimes = {};
   final Map<int, DateTime> questionOpenedAt = {};
   final Map<int, int> questionElapsedSeconds = {};
   final Map<int, int> confidenceByQuestion = {};
@@ -3418,14 +3445,20 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _restorePendingAnswers() async {
     try {
+      final attemptId = widget.attempt['id'].toString();
       final saved = await widget.api
-          .readPendingAnswers(widget.attempt['id'].toString())
+          .readPendingAnswers(attemptId)
+          .timeout(const Duration(seconds: 10));
+      final savedTimes = await widget.api
+          .readPendingQuestionTimes(attemptId)
           .timeout(const Duration(seconds: 10));
       if (!mounted) return;
-      if (saved.isNotEmpty) {
+      if (saved.isNotEmpty || savedTimes.isNotEmpty) {
         setState(() {
           pendingAnswers.addAll(saved);
           selected.addAll(saved);
+          pendingQuestionTimes.addAll(savedTimes);
+          questionElapsedSeconds.addAll(savedTimes);
         });
       }
     } catch (_) {
@@ -3489,11 +3522,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           if (!mounted) return;
           setState(() {
             if (optionId != null) pendingAnswers[questionId] = optionId;
-            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ در صورت داشتن پاسخ، هنگام همگام‌سازی دوباره تلاش می‌شود.';
+            pendingQuestionTimes[questionId] = seconds;
+            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ هنگام همگام‌سازی دوباره ارسال می‌شود.';
           });
           if (optionId != null) {
             await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
           }
+          await widget.api.writePendingQuestionTimes(
+              widget.attempt['id'].toString(), pendingQuestionTimes);
         }
       }
     }
@@ -3579,30 +3615,40 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _syncPendingAnswers() async {
-    if (busy || pendingAnswers.isEmpty) return;
+    if (busy || (pendingAnswers.isEmpty && pendingQuestionTimes.isEmpty)) return;
     setState(() {
       busy = true;
       error = null;
     });
     try {
-      final snapshot = Map<int, int>.from(pendingAnswers);
-      for (final entry in snapshot.entries) {
+      final answerSnapshot = Map<int, int>.from(pendingAnswers);
+      final timeSnapshot = Map<int, int>.from(pendingQuestionTimes);
+      final questionIds = <int>{...answerSnapshot.keys, ...timeSnapshot.keys};
+      for (final questionId in questionIds) {
+        final optionId = answerSnapshot[questionId] ?? selected[questionId];
+        final seconds = questionElapsedSeconds[questionId] ?? timeSnapshot[questionId] ?? 0;
         await widget.api.requestPost(
           'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
           {
-            'question_id': entry.key,
-            'option_id': entry.value,
-            if ((questionElapsedSeconds[entry.key] ?? 0) > 0)
-              'time_spent_seconds': questionElapsedSeconds[entry.key],
-            if (confidenceByQuestion[entry.key] != null)
-              'confidence_level': confidenceByQuestion[entry.key],
+            'question_id': questionId,
+            'option_id': optionId,
+            if (seconds > 0) 'time_spent_seconds': seconds,
+            if (confidenceByQuestion[questionId] != null)
+              'confidence_level': confidenceByQuestion[questionId],
           },
         );
         if (!mounted) return;
-        setState(() => pendingAnswers.remove(entry.key));
+        setState(() {
+          pendingAnswers.remove(questionId);
+          pendingQuestionTimes.remove(questionId);
+        });
         await widget.api
             .writePendingAnswers(
                 widget.attempt['id'].toString(), pendingAnswers)
+            .timeout(const Duration(seconds: 10));
+        await widget.api
+            .writePendingQuestionTimes(
+                widget.attempt['id'].toString(), pendingQuestionTimes)
             .timeout(const Duration(seconds: 10));
       }
       if (mounted) {
@@ -3687,9 +3733,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _finalize({bool auto = false}) async {
     if (busy || finished || restoringPending) return;
-    if (pendingAnswers.isNotEmpty) {
+    if (pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty) {
       await _syncPendingAnswers();
-      if (!mounted || pendingAnswers.isNotEmpty) return;
+      if (!mounted || pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty) return;
     }
     setState(() {
       busy = true;
