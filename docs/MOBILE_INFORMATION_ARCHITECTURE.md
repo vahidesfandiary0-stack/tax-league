@@ -12,7 +12,7 @@ Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
 - Preserve existing working flows while adding navigation.
 - A planned feature must be visibly marked as unavailable / in preparation until its real API, permissions, data, and acceptance tests exist. Never simulate scores, XP, duels, lessons, payments, support tickets, or AI answers.
 - Paid access must never affect the main league score, rank, exam validity, or XP.
-- Founder information remains private and available only after sign-in under Account > About the League > Founder.
+- Founder information is displayed only in the first admin-managed home carousel slide after sign-in. Remove the founder introduction from Account navigation entirely; never show founder identity or image before login.
 - The home screen remains a concise competition dashboard, not a directory of every product capability.
 
 ## Global navigation (fixed)
@@ -83,8 +83,7 @@ This is a separate first-level product area, not a subsection of Academy and not
 - Province selection / verification status.
 - Exam history and finalized results.
 - Appeals and support: existing appeal submissions/status plus future help center, FAQ, and contact/support-ticket channel when implemented.
-- About the League.
-- Founder introduction (authenticated only).
+- No Founder/About-the-Founder page or navigation entry in Account. The founder introduction belongs exclusively to the authenticated home carousel.
 - Submitted-question history and designer contribution details are accessible through the Question Designers Club; account may link to that destination.
 - Settings, privacy, terms, notification preferences, and sign out.
 - No founder data or image on splash, login, registration, OTP, public API, or pre-login pages.
@@ -106,7 +105,7 @@ This is a separate first-level product area, not a subsection of Academy and not
 | Designer national / province leaderboard | حساب کاربری > خدمات > باشگاه طراحان سؤال > رتبه‌بندی طراحان | No separate Home card |
 | Designer review, approvals, audit trail | Admin panel > مدیریت طراحان و بررسی سؤالات | Admin-only |
 | Appeals / support / FAQ | حساب کاربری > پیگیری و پشتیبانی | Not on Home |
-| Founder introduction | حساب کاربری > درباره لیگ > معرفی بنیان‌گذار | Never on public Home |
+| Founder introduction | Home > authenticated admin-managed carousel (first default slide) | Never in Account, login, registration, OTP, or public/pre-login pages |
 | Subscription / restore | اشتراک | Existing bottom tab |
 
 ## Implementation order and acceptance gates
