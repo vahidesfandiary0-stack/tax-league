@@ -2356,57 +2356,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
 
-    Widget statBox(String label, String value, IconData icon) {
-      return Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 7),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF203653), Color(0xFF111E32)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x44D2B477)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x22000000),
-                blurRadius: 12,
-                offset: Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: const Color(0xFFE4C98F), size: 23),
-              const SizedBox(height: 9),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFE4A8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFFB8C5D6),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     Widget boardRow(dynamic row, {bool provincial = false}) {
       final position = (row['rank'] ?? '—').toString();
       final name = (row['display_name'] ?? 'کاربر').toString();
@@ -2540,30 +2489,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           subtitle: const Text('اطلاعات و تنظیمات حساب'),
           trailing: const Icon(Icons.chevron_left),
           onTap: () => setState(() => accountPage = 1),
-        ),
-      ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading(
-                Icons.emoji_events_outlined,
-                'جایگاه من در لیگ',
-                subtitle: 'عملکرد شما در آزمون‌های رسمی',
-              ),
-              Row(
-                children: [
-                  statBox('رتبه', rank, Icons.military_tech),
-                  const SizedBox(width: 9),
-                  statBox('امتیاز کل', score, Icons.stars_rounded),
-                  const SizedBox(width: 9),
-                  statBox('آزمون رسمی', examCount, Icons.assignment_turned_in),
-                ],
-              ),
-            ],
-          ),
         ),
       ),
       Card(
@@ -2948,7 +2873,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[3, 5, 4];
+      const sectionCards = <int>[2, 4, 3];
       Widget accountStrip() => InkWell(
         borderRadius: BorderRadius.circular(28),
         onTap: () => setState(() {
@@ -3111,7 +3036,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ),
       cards[1],
       cards[2],
-      cards[3],
     ];
   }
 
