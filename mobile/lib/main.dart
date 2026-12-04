@@ -2889,6 +2889,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
         ),
       ),
+      // Keep card indices stable for existing dashboard section mappings.
+      const SizedBox.shrink(),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(17),
@@ -3092,19 +3094,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               3,
               Icons.bar_chart_rounded,
               'جدول برترین‌ها',
-              board.isEmpty
-                  ? 'هنوز رتبه‌ای برای نمایش نیست.'
-                  : 'مشاهده رتبه‌بندی ملی',
-            ),
-            tile(
-              4,
-              Icons.location_on_rounded,
-              provincialName == null
-                  ? 'برترین‌های استان'
-                  : 'برترین‌های $provincialName',
-              provincialBoard.isEmpty
-                  ? (provincialMessage ?? 'رتبه استانی هنوز ثبت نشده است.')
-                  : 'مشاهده رتبه‌بندی استان',
+              'مشاهده چهار جدول رتبه‌بندی',
             ),
             tile(
               5,
