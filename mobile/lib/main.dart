@@ -2885,30 +2885,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               heading(
-                Icons.location_on_outlined,
-                provincialName == null
-                    ? 'رتبه‌بندی استانی'
-                    : 'برترین‌های استان $provincialName',
-                subtitle: 'رتبه‌بندی بر اساس نتایج معتبر استان',
-              ),
-              if (provincialBoard.isEmpty)
-                Text(
-                  provincialMessage ??
-                      'اطلاعات رتبه‌بندی استانی در دسترس نیست.',
-                ),
-              for (final row in provincialBoard)
-                boardRow(row, provincial: true),
-            ],
-          ),
-        ),
-      ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading(
                 Icons.history_rounded,
                 'تاریخچه نتایج',
                 subtitle: 'مشاهده عملکرد و ثبت اعتراض',
@@ -2972,7 +2948,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[3, 6, 4];
+      const sectionCards = <int>[3, 5, 4];
       Widget accountStrip() => InkWell(
         borderRadius: BorderRadius.circular(28),
         onTap: () => setState(() {
