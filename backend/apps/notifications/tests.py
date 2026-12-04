@@ -25,7 +25,7 @@ class ShowcaseSlideApiTests(APITestCase):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیانگذار: وحید اسفندیاری نژاد",
+            title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
             body="حسابرس ارشد مالیاتی استان خوزستان",
             duration_seconds=6,
             sort_order=0,
@@ -74,7 +74,7 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk, countdown.pk])
         self.assertEqual(response.data[0]["kind"], ShowcaseSlide.Kind.FOUNDER)
-        self.assertEqual(response.data[0]["title"], "بنیانگذار: وحید اسفندیاری نژاد")
+        self.assertEqual(response.data[0]["title"], "بنیانگذار لیگ : وحید اسفندیاری نژاد")
         self.assertEqual(response.data[0]["body"], "حسابرس ارشد مالیاتی استان خوزستان")
         self.assertEqual(response.data[1]["kind"], ShowcaseSlide.Kind.LOGO)
         self.assertEqual(response.data[2]["kind"], ShowcaseSlide.Kind.EXAM_COUNTDOWN)
@@ -88,7 +88,7 @@ class ShowcaseSlideApiTests(APITestCase):
     def test_countdown_slide_is_hidden_without_published_official_exam(self):
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیانگذار: وحید اسفندیاری نژاد",
+            title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
             body="حسابرس ارشد مالیاتی استان خوزستان",
             sort_order=0,
         )
@@ -128,7 +128,7 @@ class ShowcaseSlideApiTests(APITestCase):
         )
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیانگذار: وحید اسفندیاری نژاد",
+            title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
             body="حسابرس ارشد مالیاتی استان خوزستان",
             sort_order=200,
         )
@@ -214,7 +214,7 @@ class ShowcaseSlideApiTests(APITestCase):
         now = timezone.now()
         founder = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.FOUNDER,
-            title="بنیانگذار: وحید اسفندیاری نژاد",
+            title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
             body="حسابرس ارشد مالیاتی استان خوزستان",
             sort_order=0,
         )
