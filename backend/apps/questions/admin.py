@@ -40,17 +40,23 @@ PREMIUM_CONTENT_FIELDS = (
 
 def premium_option_analysis_issue(question, content):
     """Return a review warning unless every real option has one exact analysis."""
-    options = list(question.options.values_list("text", flat=True))
+    options = list(question.options.values_list("text", "is_correct"))
     notes = content.get("option_analyses", []) if isinstance(content, dict) else []
+    if not question.explanation.strip():
+        return "توضیح عمومی پاسخ باید پیش از آماده‌سازی محتوای اختصاصی تکمیل شود."
+    if not question.source_reference.strip():
+        return "مستند یا منبع قانونی سؤال باید پیش از آماده‌سازی محتوای اختصاصی ثبت شود."
     if len(options) != 4:
         return "برای آماده‌سازی تحلیل اختصاصی، سؤال باید دقیقاً چهار گزینه داشته باشد."
+    if sum(1 for _, is_correct in options if is_correct) != 1:
+        return "سؤال باید دقیقاً یک گزینه صحیح داشته باشد."
     if not isinstance(notes, list) or len(notes) != 4:
         return "برای آماده‌سازی تحلیل اختصاصی، تحلیل جداگانه هر چهار گزینه الزامی است."
 
     def normalize(value):
         return unicodedata.normalize("NFC", str(value or "")).strip()
 
-    expected = [normalize(option) for option in options]
+    expected = [normalize(option_text) for option_text, _ in options]
     if any(not value for value in expected) or len(set(expected)) != 4:
         return "متن چهار گزینه باید غیرخالی و یکتا باشد."
     supplied = {}
