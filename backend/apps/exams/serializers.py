@@ -17,6 +17,10 @@ PREMIUM_REQUIRED_FIELDS = (
 )
 
 
+def normalize_option_text(value):
+    return unicodedata.normalize("NFC", str(value or "")).strip()
+
+
 def premium_analysis_is_publishable(question):
     premium = question.premium_analysis
     if not isinstance(premium, dict) or premium.get("is_ready") is not True:
@@ -29,10 +33,7 @@ def premium_analysis_is_publishable(question):
     if len(options) != 4 or sum(1 for option in options if option.is_correct) != 1:
         return False
 
-    def normalize(value):
-        return unicodedata.normalize("NFC", str(value or "")).strip()
-
-    expected = [normalize(option.text) for option in options]
+    expected = [normalize_option_text(option.text) for option in options]
     if any(not value for value in expected) or len(set(expected)) != 4:
         return False
     notes = premium.get("option_analyses")
@@ -42,8 +43,8 @@ def premium_analysis_is_publishable(question):
     for note in notes:
         if not isinstance(note, dict):
             return False
-        option_text = normalize(note.get("option_text"))
-        analysis = normalize(note.get("analysis"))
+        option_text = normalize_option_text(note.get("option_text"))
+        analysis = normalize_option_text(note.get("analysis"))
         if not option_text or not analysis or option_text in supplied:
             return False
         supplied[option_text] = analysis
@@ -152,6 +153,7 @@ class ResultSerializer(serializers.ModelSerializer):
         for question in questions:
             answer = getattr(question, "answer", None)
             selected = answer.selected_option if answer else None
+            premium_ready = is_subscriber and premium_analysis_is_publishable(question)
             options = []
             for option in question.options.all():
                 row = {
@@ -159,16 +161,16 @@ class ResultSerializer(serializers.ModelSerializer):
                     "is_correct": option.is_correct,
                     "selected": bool(selected and selected.pk == option.pk),
                 }
-                if is_subscriber and premium_analysis_is_publishable(question):
+                if premium_ready:
                     premium = question.premium_analysis or {}
                     option_notes = premium.get("option_analyses", [])
                     if isinstance(option_notes, list):
                         for note in option_notes:
                             if not isinstance(note, dict):
                                 continue
-                            note_text = str(note.get("option_text") or "").strip()
-                            note_analysis = str(note.get("analysis") or "").strip()
-                            if note_text and note_text == option.text.strip() and note_analysis:
+                            note_text = normalize_option_text(note.get("option_text"))
+                            note_analysis = normalize_option_text(note.get("analysis"))
+                            if note_text and note_text == normalize_option_text(option.text) and note_analysis:
                                 row["premium_analysis"] = note_analysis
                                 break
                 options.append(row)
