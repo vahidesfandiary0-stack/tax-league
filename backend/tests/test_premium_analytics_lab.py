@@ -76,7 +76,10 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
         text="پاسخ",
         is_correct=True,
     )
-    AttemptAnswer.objects.create(attempt_question=question, selected_option=option)
+    AttemptAnswer.objects.create(
+        attempt_question=question, selected_option=option,
+        time_spent_seconds=42, confidence_level=4,
+    )
 
     client = APIClient()
     client.force_authenticate(user=user)
@@ -90,4 +93,6 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
     assert response.data["metrics"]["blank"] == 1
     assert response.data["subject_heatmap"][0]["subject"] == "direct_tax"
     assert response.data["league_score_impact"] is False
-    assert any("زمان اختصاص‌یافته به هر سؤال" in item for item in response.data["limitations"])
+    assert response.data["metrics"]["average_question_time_seconds"] == 42
+    assert response.data["confidence_calibration"]["4"]["correct"] == 1
+    assert any("سوابق قدیمی فاقد این اطلاعات هستند" in item for item in response.data["limitations"])
