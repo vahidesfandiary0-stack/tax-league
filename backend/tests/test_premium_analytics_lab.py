@@ -81,6 +81,28 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
         time_spent_seconds=42, confidence_level=4,
     )
 
+    # Another user's stronger attempt must never leak into this report.
+    other_user = User.objects.create_user(phone_number="09120000999")
+    other_attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=other_user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=5),
+        deadline_at=now + timedelta(minutes=25),
+        submitted_at=now,
+        score=999,
+        correct_count=99,
+        wrong_count=0,
+        blank_count=0,
+    )
+    AttemptQuestion.objects.create(
+        attempt=other_attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="سؤال کاربر دیگر",
+        subject="indirect_tax",
+    )
+
     client = APIClient()
     client.force_authenticate(user=user)
     response = client.get("/api/v1/exams/analytics/lab/")
