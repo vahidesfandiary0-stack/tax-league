@@ -99,6 +99,22 @@ class LeagueApi {
     }
   }
 
+  Future<Map<int, int>> readPendingConfidence(String attemptId) async {
+    final raw = await storage.read(key: 'pending_confidence_$attemptId');
+    if (raw == null || raw.isEmpty) return {};
+    return decodePendingQuestionTimes(raw);
+  }
+
+  Future<void> writePendingConfidence(
+      String attemptId, Map<int, int> confidence) async {
+    final key = 'pending_confidence_$attemptId';
+    if (confidence.isEmpty) {
+      await storage.delete(key: key);
+    } else {
+      await storage.write(key: key, value: encodePendingQuestionTimes(confidence));
+    }
+  }
+
   dynamic decode(http.Response response) {
     final body = utf8.decode(response.bodyBytes).trim();
     dynamic data;
@@ -3407,6 +3423,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   final Map<int, int> selected = {};
   final Map<int, int> pendingAnswers = {};
   final Map<int, int> pendingQuestionTimes = {};
+  final Map<int, int> pendingConfidence = {};
   final Map<int, DateTime> questionOpenedAt = {};
   final Map<int, int> questionElapsedSeconds = {};
   final Map<int, int> confidenceByQuestion = {};
@@ -3452,13 +3469,18 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       final savedTimes = await widget.api
           .readPendingQuestionTimes(attemptId)
           .timeout(const Duration(seconds: 10));
+      final savedConfidence = await widget.api
+          .readPendingConfidence(attemptId)
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
-      if (saved.isNotEmpty || savedTimes.isNotEmpty) {
+      if (saved.isNotEmpty || savedTimes.isNotEmpty || savedConfidence.isNotEmpty) {
         setState(() {
           pendingAnswers.addAll(saved);
           selected.addAll(saved);
           pendingQuestionTimes.addAll(savedTimes);
           questionElapsedSeconds.addAll(savedTimes);
+          pendingConfidence.addAll(savedConfidence);
+          confidenceByQuestion.addAll(savedConfidence);
         });
       }
     } catch (_) {
@@ -3518,6 +3540,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                 'confidence_level': confidenceByQuestion[questionId],
             },
           );
+          pendingQuestionTimes.remove(questionId);
+          pendingConfidence.remove(questionId);
+          await widget.api.writePendingQuestionTimes(
+              widget.attempt['id'].toString(), pendingQuestionTimes);
+          await widget.api.writePendingConfidence(
+              widget.attempt['id'].toString(), pendingConfidence);
         } catch (_) {
           if (!mounted) return;
           setState(() {
@@ -3528,8 +3556,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           if (optionId != null) {
             await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
           }
+          if (confidenceByQuestion[questionId] != null) {
+            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+          }
           await widget.api.writePendingQuestionTimes(
               widget.attempt['id'].toString(), pendingQuestionTimes);
+          await widget.api.writePendingConfidence(
+              widget.attempt['id'].toString(), pendingConfidence);
         }
       }
     }
@@ -3553,9 +3586,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (mounted) {
         setState(() {
           pendingAnswers[questionId] = optionId;
-          error = 'میزان اطمینان روی گوشی انتخاب شد، اما هنوز به سرور نرسیده است؛ از گزینه ارسال پاسخ‌های ذخیره‌شده دوباره تلاش کنید.';
+          pendingConfidence[questionId] = level;
+          error = 'میزان اطمینان روی گوشی ذخیره شد، اما هنوز به سرور نرسیده است؛ همگام‌سازی را دوباره انجام دهید.';
         });
         await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+        await widget.api.writePendingConfidence(
+            widget.attempt['id'].toString(), pendingConfidence);
       }
     }
   }
@@ -3601,21 +3637,42 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         },
       );
       if (!mounted) return;
-      setState(() => pendingAnswers.remove(questionId));
+      setState(() {
+        pendingAnswers.remove(questionId);
+        pendingQuestionTimes.remove(questionId);
+        pendingConfidence.remove(questionId);
+      });
       await widget.api
           .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
           .timeout(const Duration(seconds: 10));
+      await widget.api
+          .writePendingQuestionTimes(widget.attempt['id'].toString(), pendingQuestionTimes)
+          .timeout(const Duration(seconds: 10));
+      await widget.api
+          .writePendingConfidence(widget.attempt['id'].toString(), pendingConfidence)
+          .timeout(const Duration(seconds: 10));
     } catch (e) {
-      if (mounted)
-        setState(() => error =
-            'پاسخ در حافظه امن گوشی ذخیره شد اما هنوز به سرور نرسیده است. اینترنت را بررسی و «ارسال پاسخ‌های ذخیره‌شده» را بزنید. (${e.toString().replaceFirst('Exception: ', '')})');
+      if (mounted) {
+        setState(() {
+          pendingQuestionTimes[questionId] = questionSeconds;
+          if (confidenceByQuestion[questionId] != null) {
+            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+          }
+          error =
+              'پاسخ در حافظه امن گوشی ذخیره شد اما هنوز به سرور نرسیده است. اینترنت را بررسی و «ارسال داده‌های ذخیره‌شده» را بزنید. (${e.toString().replaceFirst('Exception: ', '')})';
+        });
+        await widget.api.writePendingQuestionTimes(
+            widget.attempt['id'].toString(), pendingQuestionTimes);
+        await widget.api.writePendingConfidence(
+            widget.attempt['id'].toString(), pendingConfidence);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   Future<void> _syncPendingAnswers() async {
-    if (busy || (pendingAnswers.isEmpty && pendingQuestionTimes.isEmpty)) return;
+    if (busy || (pendingAnswers.isEmpty && pendingQuestionTimes.isEmpty && pendingConfidence.isEmpty)) return;
     setState(() {
       busy = true;
       error = null;
@@ -3623,7 +3680,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     try {
       final answerSnapshot = Map<int, int>.from(pendingAnswers);
       final timeSnapshot = Map<int, int>.from(pendingQuestionTimes);
-      final questionIds = <int>{...answerSnapshot.keys, ...timeSnapshot.keys};
+      final confidenceSnapshot = Map<int, int>.from(pendingConfidence);
+      final questionIds = <int>{
+        ...answerSnapshot.keys,
+        ...timeSnapshot.keys,
+        ...confidenceSnapshot.keys,
+      };
       for (final questionId in questionIds) {
         final optionId = answerSnapshot[questionId] ?? selected[questionId];
         final seconds = questionElapsedSeconds[questionId] ?? timeSnapshot[questionId] ?? 0;
@@ -3633,14 +3695,15 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             'question_id': questionId,
             'option_id': optionId,
             if (seconds > 0) 'time_spent_seconds': seconds,
-            if (confidenceByQuestion[questionId] != null)
-              'confidence_level': confidenceByQuestion[questionId],
+            if (confidenceSnapshot[questionId] != null)
+              'confidence_level': confidenceSnapshot[questionId],
           },
         );
         if (!mounted) return;
         setState(() {
           pendingAnswers.remove(questionId);
           pendingQuestionTimes.remove(questionId);
+          pendingConfidence.remove(questionId);
         });
         await widget.api
             .writePendingAnswers(
@@ -3649,6 +3712,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         await widget.api
             .writePendingQuestionTimes(
                 widget.attempt['id'].toString(), pendingQuestionTimes)
+            .timeout(const Duration(seconds: 10));
+        await widget.api
+            .writePendingConfidence(
+                widget.attempt['id'].toString(), pendingConfidence)
             .timeout(const Duration(seconds: 10));
       }
       if (mounted) {
@@ -3733,9 +3800,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _finalize({bool auto = false}) async {
     if (busy || finished || restoringPending) return;
-    if (pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty) {
+    if (pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) {
       await _syncPendingAnswers();
-      if (!mounted || pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty) return;
+      if (!mounted || pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) return;
     }
     setState(() {
       busy = true;
@@ -3969,7 +4036,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                         ),
                       ],
                       if (pendingAnswers.isNotEmpty ||
-                          pendingQuestionTimes.isNotEmpty) ...[
+                          pendingQuestionTimes.isNotEmpty ||
+                          pendingConfidence.isNotEmpty) ...[
                         const SizedBox(height: 13),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -4190,7 +4258,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                         onPressed: busy ||
                                 restoringPending ||
                                 pendingAnswers.isNotEmpty ||
-                                pendingQuestionTimes.isNotEmpty
+                                pendingQuestionTimes.isNotEmpty ||
+                                pendingConfidence.isNotEmpty
                             ? null
                             : () => _finalize(),
                         icon: const Icon(Icons.task_alt_rounded),
