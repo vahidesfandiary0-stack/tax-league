@@ -45,7 +45,7 @@ jobs:
             -e DJANGO_DEBUG=false \
             -e DJANGO_ALLOWED_HOSTS=raqtiva-smoke.invalid \
             -e DJANGO_SECURE_SSL_REDIRECT=true \
-            -e DJANGO_HSTS_SECONDS=31536000 \
+            -e DJANGO_SECURE_HSTS_SECONDS=31536000 \
             -e DJANGO_CSRF_TRUSTED_ORIGINS=https://raqtiva-smoke.invalid \
             -e DATABASE_URL='postgresql://raqtiva_smoke:smoke-only-password@127.0.0.1:5432/raqtiva_smoke' \
             raqtiva-backend:smoke python manage.py migrate --noinput
@@ -58,7 +58,7 @@ jobs:
             -e DJANGO_DEBUG=false \
             -e DJANGO_ALLOWED_HOSTS=raqtiva-smoke.invalid \
             -e DJANGO_SECURE_SSL_REDIRECT=true \
-            -e DJANGO_HSTS_SECONDS=31536000 \
+            -e DJANGO_SECURE_HSTS_SECONDS=31536000 \
             -e DJANGO_CSRF_TRUSTED_ORIGINS=https://raqtiva-smoke.invalid \
             -e DATABASE_URL='postgresql://raqtiva_smoke:smoke-only-password@127.0.0.1:5432/raqtiva_smoke' \
             raqtiva-backend:smoke python manage.py shell -c "from django.db import connection; from django.urls import resolve; from apps.notifications.models import ShowcaseSlide; from apps.academy.models import AcademyContent, AcademySource, AcademyQuizQuestion; print('showcase route:', resolve('/api/v1/notifications/showcase/').url_name); print('academy route:', resolve('/api/v1/academy/content/').url_name); tables=set(connection.introspection.table_names()); required={'notifications_showcaseslide','academy_academycontent','academy_academysource','academy_academyquizquestion','academy_academyquizattempt','academy_academyquizanswer'}; missing=required-tables; print('required tables:', sorted(required)); assert not missing, f'Missing tables: {sorted(missing)}'; print('showcase rows:', ShowcaseSlide.objects.count()); print('academy content rows:', AcademyContent.objects.count()); print('academy sources:', AcademySource.objects.count()); print('academy quiz questions:', AcademyQuizQuestion.objects.count())"
