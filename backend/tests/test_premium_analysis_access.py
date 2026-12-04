@@ -377,6 +377,13 @@ def test_premium_ready_requires_exact_analysis_for_each_real_option():
     }
     assert premium_option_analysis_issue(question, valid_content) is None
 
+    question.source_reference = ""
+    assert "منبع قانونی" in premium_option_analysis_issue(question, valid_content)
+    question.source_reference = "ماده قانونی مرتبط"
+    question.explanation = ""
+    assert "توضیح عمومی" in premium_option_analysis_issue(question, valid_content)
+    question.explanation = "توضیح عمومی پاسخ"
+
     missing_option = {
         "option_analyses": valid_content["option_analyses"][:-1]
     }
