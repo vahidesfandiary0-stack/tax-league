@@ -3202,6 +3202,9 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
     final limitations = report?['limitations'] is List
         ? List<dynamic>.from(report!['limitations'] as List)
         : <dynamic>[];
+    final confidenceInsights = report?['confidence_insights'] is Map
+        ? Map<String, dynamic>.from(report!['confidence_insights'] as Map)
+        : <String, dynamic>{};
 
     return Card(
       child: Padding(
@@ -3333,10 +3336,17 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     title: Text('سطح $level'),
-                    subtitle: Text('صحیح: ${row['correct'] ?? 0} · غلط: ${row['wrong'] ?? 0}'),
+                    subtitle: Text('صحیح: ${row['correct'] ?? 0} · غلط: ${row['wrong'] ?? 0} · دقت: ${row['accuracy_percent'] ?? '—'}٪'),
                     trailing: Text('${row['total'] ?? 0} پاسخ'),
                   );
                 }),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'پاسخ غلط با اطمینان زیاد: ${confidenceInsights['high_confidence_wrong'] ?? 0} · پاسخ صحیح با اطمینان کم: ${confidenceInsights['low_confidence_correct'] ?? 0}',
+                  style: const TextStyle(fontSize: 11, color: RaqtivaColors.goldLight, height: 1.7),
+                ),
+              ),
               const Divider(height: 25),
               const Text('محدودیت‌های تحلیل', style: TextStyle(fontWeight: FontWeight.w900)),
               for (final item in limitations)
