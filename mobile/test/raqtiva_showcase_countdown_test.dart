@@ -66,7 +66,7 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار: وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
     expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
     expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
     final founderImageFinder = find.byWidgetPredicate(
