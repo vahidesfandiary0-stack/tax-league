@@ -49,7 +49,7 @@ class AttemptSerializer(serializers.ModelSerializer):
 
 class AnswerInputSerializer(serializers.Serializer):
     question_id = serializers.IntegerField()
-    option_id = serializers.IntegerField()
+    option_id = serializers.IntegerField(required=False, allow_null=True)
     time_spent_seconds = serializers.IntegerField(min_value=0, max_value=86400, required=False)
     confidence_level = serializers.IntegerField(min_value=1, max_value=5, required=False, allow_null=True)
 
