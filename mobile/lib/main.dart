@@ -916,10 +916,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         List<dynamic> cityRows = [];
         String? city;
         String? cityNotice;
+        bool cityVerified = false;
         try {
           final response = await api.request(
             'league/city-leaderboard/?limit=20',
           );
+          cityVerified = response['verified'] == true;
           cityRows = List<dynamic>.from(response['results'] ?? []);
           city = response['city']?.toString();
           if (response['verified'] != true) {
@@ -943,7 +945,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           cityBoard = cityRows;
           cityName = city;
           cityMessage = cityNotice;
-          cityRankingVerified = cityRows.isNotEmpty || cityNotice == 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          cityRankingVerified = cityVerified;
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
