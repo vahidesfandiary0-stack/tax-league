@@ -1,6 +1,8 @@
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
+import json
+
 from django.core.exceptions import ValidationError
 
 from config.admin_audit import record_admin_action
@@ -43,6 +45,12 @@ class QuestionAdminForm(forms.ModelForm):
     fast_solution = forms.CharField(label="روش حل سریع", required=False, widget=forms.Textarea)
     similar_exercise = forms.CharField(label="تمرین مشابه", required=False, widget=forms.Textarea)
     learning_summary = forms.CharField(label="جمع‌بندی آموزشی", required=False, widget=forms.Textarea)
+    option_analyses_json = forms.CharField(
+        label="تحلیل جداگانه هر گزینه (JSON)",
+        required=False,
+        help_text='قالب: [{"option_text":"متن گزینه","analysis":"علت درستی یا انحراف گزینه"}]',
+        widget=forms.Textarea,
+    )
     premium_is_ready = forms.BooleanField(label="محتوای اختصاصی پس از بازبینی آماده نمایش است", required=False)
 
     class Meta:
@@ -54,10 +62,37 @@ class QuestionAdminForm(forms.ModelForm):
         content = self.instance.premium_analysis if self.instance and isinstance(self.instance.premium_analysis, dict) else {}
         for field in PREMIUM_CONTENT_FIELDS:
             self.fields[field].initial = content.get(field, "")
+        self.fields["option_analyses_json"].initial = json.dumps(
+            content.get("option_analyses", []), ensure_ascii=False, indent=2
+        )
         self.fields["premium_is_ready"].initial = bool(content.get("is_ready"))
 
     def clean(self):
         cleaned = super().clean()
+        raw_option_analyses = (cleaned.get("option_analyses_json") or "").strip()
+        try:
+            option_analyses = json.loads(raw_option_analyses) if raw_option_analyses else []
+        except (TypeError, ValueError):
+            self.add_error("option_analyses_json", "ساختار باید JSON معتبر باشد.")
+            option_analyses = []
+        if not isinstance(option_analyses, list) or len(option_analyses) > 4:
+            self.add_error("option_analyses_json", "حداکثر چهار تحلیل گزینه در قالب فهرست JSON مجاز است.")
+            option_analyses = []
+        seen_option_texts = set()
+        for index, row in enumerate(option_analyses):
+            if not isinstance(row, dict):
+                self.add_error("option_analyses_json", f"ردیف {index + 1} باید یک شیء JSON باشد.")
+                continue
+            option_text = str(row.get("option_text") or "").strip()
+            analysis = str(row.get("analysis") or "").strip()
+            if not option_text or not analysis:
+                self.add_error("option_analyses_json", f"متن گزینه و تحلیل ردیف {index + 1} الزامی است.")
+            if option_text in seen_option_texts:
+                self.add_error("option_analyses_json", "برای هر متن گزینه فقط یک تحلیل ثبت کنید.")
+            seen_option_texts.add(option_text)
+            row["option_text"] = option_text
+            row["analysis"] = analysis
+        cleaned["premium_option_analyses"] = option_analyses
         if cleaned.get("premium_is_ready") and not self.fields["premium_is_ready"].disabled:
             missing = [field for field in PREMIUM_CONTENT_FIELDS if not str(cleaned.get(field) or "").strip()]
             if missing:
@@ -74,6 +109,7 @@ class QuestionAdminForm(forms.ModelForm):
         content["trap"] = content["trap_analysis"]
         content["learning"] = content["learning_summary"]
         content["study_recommendation"] = content["golden_points"]
+        content["option_analyses"] = self.cleaned_data.get("premium_option_analyses", [])
         content["is_ready"] = bool(self.cleaned_data.get("premium_is_ready"))
         question.premium_analysis = content
         if commit:
