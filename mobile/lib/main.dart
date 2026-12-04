@@ -1033,7 +1033,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                               'آزمون‌های منتشرشده',
                               'تاریخچه نتایج من',
                               'جدول برترین‌ها',
-                              'برترین‌های استان',
                               'میدان رقابت و دوئل‌ها',
                             ][selectedHomeSection!])
                     : accountPage == 1
