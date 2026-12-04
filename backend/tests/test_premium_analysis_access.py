@@ -208,3 +208,142 @@ def test_premium_content_approval_requires_allowlisted_superuser():
     with override_settings(QUESTION_PREMIUM_OWNER_IDS=(owner.pk,)):
         assert is_premium_content_owner(owner) is True
         assert is_premium_content_owner(other_admin) is False
+
+
+
+@pytest.mark.django_db
+def test_question_speed_compares_only_with_prior_personal_topic_history():
+    user = User.objects.create_user(phone_number="09120000106")
+    plan = SubscriptionPlan.objects.create(
+        title="اشتراک ماهانه",
+        period=SubscriptionPlan.Period.MONTHLY,
+        duration_days=30,
+        price_irr=1_990_000,
+    )
+    order = PaymentOrder.objects.create(
+        user=user,
+        product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+        plan=plan,
+        amount_irr=plan.price_irr,
+        status=PaymentOrder.Status.APPROVED,
+    )
+    now = timezone.now()
+    UserSubscription.objects.create(
+        user=user,
+        plan=plan,
+        starts_at=now - timedelta(days=1),
+        ends_at=now + timedelta(days=30),
+        status=UserSubscription.Status.ACTIVE,
+        source_order=order,
+    )
+
+    exam = Exam.objects.create(title="آزمون سابقه سرعت", kind=Exam.Kind.DAILY)
+    prior_attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(days=2),
+        deadline_at=now - timedelta(days=1),
+        submitted_at=now - timedelta(days=1),
+        score=10,
+        correct_count=5,
+    )
+    for position, seconds in enumerate((20, 30, 40, 50, 60), start=1):
+        prior_question = AttemptQuestion.objects.create(
+            attempt=prior_attempt,
+            source_question_id=uuid.uuid4(),
+            position=position,
+            prompt=f"سؤال سابق {position}",
+            subject="direct_tax",
+        )
+        prior_option = AttemptOption.objects.create(
+            attempt_question=prior_question,
+            source_option_id=position,
+            position=1,
+            text="گزینه",
+            is_correct=True,
+        )
+        AttemptAnswer.objects.create(
+            attempt_question=prior_question,
+            selected_option=prior_option,
+            time_spent_seconds=seconds,
+        )
+
+    current_attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=5),
+        deadline_at=now + timedelta(minutes=25),
+        submitted_at=now,
+        score=2,
+        correct_count=1,
+    )
+    current_question = AttemptQuestion.objects.create(
+        attempt=current_attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="سؤال جدید",
+        subject="direct_tax",
+    )
+    current_option = AttemptOption.objects.create(
+        attempt_question=current_question,
+        source_option_id=10,
+        position=1,
+        text="گزینه",
+        is_correct=True,
+    )
+    AttemptAnswer.objects.create(
+        attempt_question=current_question,
+        selected_option=current_option,
+        time_spent_seconds=60,
+    )
+
+    review = ResultSerializer(current_attempt).data["question_reviews"][0]
+    speed = review["personal_analysis"]["historical_topic_timing"]
+    assert speed["status"] == "above_personal_average"
+    assert speed["prior_timed_answers"] == 5
+    assert speed["prior_average_seconds"] == 40
+    assert speed["difference_percent"] == 50
+
+
+@pytest.mark.django_db
+def test_question_speed_does_not_create_target_without_five_prior_answers():
+    user = User.objects.create_user(phone_number="09120000107")
+    exam = Exam.objects.create(title="آزمون داده ناکافی", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=5),
+        deadline_at=now + timedelta(minutes=25),
+        submitted_at=now,
+        score=1,
+        correct_count=1,
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="سؤال بدون سابقه",
+        subject="direct_tax",
+    )
+    option = AttemptOption.objects.create(
+        attempt_question=question,
+        source_option_id=1,
+        position=1,
+        text="گزینه",
+        is_correct=True,
+    )
+    AttemptAnswer.objects.create(
+        attempt_question=question,
+        selected_option=option,
+        time_spent_seconds=35,
+    )
+
+    review = ResultSerializer(attempt).data["question_reviews"][0]
+    speed = review["personal_analysis"]["historical_topic_timing"]
+    assert speed["status"] == "insufficient_data"
+    assert speed["prior_timed_answers"] == 0
+    assert "prior_average_seconds" not in speed
