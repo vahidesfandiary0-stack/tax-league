@@ -136,6 +136,12 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
     assert response.data["metrics"]["wrong"] == 1
     assert response.data["metrics"]["blank"] == 1
     assert {row["subject"] for row in response.data["subject_heatmap"]} == {"direct_tax", "vat"}
+    timed_topic = next(row for row in response.data["subject_heatmap"] if row["subject"] == "direct_tax")
+    untimed_topic = next(row for row in response.data["subject_heatmap"] if row["subject"] == "vat")
+    assert timed_topic["average_time_seconds"] == 42
+    assert timed_topic["timed_question_count"] == 1
+    assert untimed_topic["average_time_seconds"] is None
+    assert untimed_topic["timed_question_count"] == 0
     assert response.data["topic_diagnosis"]["minimum_answers_per_subject"] == 3
     assert response.data["topic_diagnosis"]["weaknesses"][0]["subject"] == "vat"
     assert response.data["personal_roadmap"]["items"][0]["basis"] == "low_observed_accuracy"
