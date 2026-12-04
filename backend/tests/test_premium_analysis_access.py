@@ -448,7 +448,7 @@ def test_attempt_variant_snapshot_keeps_premium_analysis_aligned_with_rendered_o
             text=option_text,
             is_correct=(position == 1),
         )
-    exam = Exam.objects.create(title="آزمون متغیر", kind=Exam.Kind.DAILY)
+    exam = Exam.objects.create(title="آزمون متغیر", kind=Exam.Kind.NIGHT, counts_for_league=True)
     now = timezone.now()
     attempt = ExamAttempt.objects.create(
         exam=exam,
