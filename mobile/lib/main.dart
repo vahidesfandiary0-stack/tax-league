@@ -4190,7 +4190,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             actions: [
               FilledButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('مشاهده داشبورد'))
+                  child: const Text('مشاهده صفحه نتیجه'))
             ],
           ),
         ),
