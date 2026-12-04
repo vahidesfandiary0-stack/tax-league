@@ -1664,11 +1664,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
     if (accountPage == 4) {
-      return kIsWeb
-          ? _ManualSubscriptionPage(api: api)
-          : (_bazaarBillingEnabled
-              ? _BazaarSubscriptionPage(api: api)
-              : _SubscriptionStatusPage(api: api));
+      // Bazaar remains opt-in. When it is disabled, show the existing manual
+      // subscription purchase flow on Android as well as web, rather than a
+      // status-only page that hides the active plans returned by the API.
+      return (!kIsWeb && _bazaarBillingEnabled)
+          ? _BazaarSubscriptionPage(api: api)
+          : _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -5075,11 +5076,11 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: const Text('طرح‌های اشتراک'),
                       ),
-                      body: kIsWeb
-                          ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                      body: (!kIsWeb && _bazaarBillingEnabled)
+                          ? _BazaarSubscriptionPage(api: widget.api)
+                          : _ManualSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
