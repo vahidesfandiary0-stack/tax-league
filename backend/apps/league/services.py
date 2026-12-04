@@ -331,8 +331,8 @@ def top_records_for_user(user, limit=5):
     ))
     return rows[:limit]
 
-def latest_night_exam_ranking(limit=100):
-    """Return the public ranking for the most recently ended official night exam."""
+def latest_night_exam_ranking(limit=100, user_id=None):
+    """Return the latest official night ranking and, optionally, the caller's true rank."""
     from apps.exams.models import ExamAttempt
 
     now = timezone.now()
@@ -346,7 +346,7 @@ def latest_night_exam_ranking(limit=100):
         ends_at__lte=now,
     ).order_by("-ends_at", "-created_at", "-id").first()
     if exam is None:
-        return None, []
+        return (None, [], None) if user_id is not None else (None, [])
 
     attempts = ExamAttempt.objects.filter(
         exam=exam,
@@ -387,6 +387,7 @@ def latest_night_exam_ranking(limit=100):
             0, int((attempt.submitted_at - attempt.started_at).total_seconds())
         )
         row = {
+            "user_id": attempt.user_id,
             "display_name": attempt.user.display_name or "کاربر",
             "score": score,
             "correct_count": attempt.correct_count,
@@ -402,8 +403,30 @@ def latest_night_exam_ranking(limit=100):
             best_by_user[attempt.user_id] = (sort_key, row)
 
     ordered = sorted(best_by_user.values(), key=lambda item: item[0])
+
+    def public_row(rank, row):
+        return {
+            "rank": rank,
+            "display_name": row["display_name"],
+            "score": row["score"],
+            "correct_count": row["correct_count"],
+            "wrong_count": row["wrong_count"],
+            "elapsed_seconds": row["elapsed_seconds"],
+        }
+
     results = [
-        {"rank": index, **row}
+        public_row(index, row)
         for index, (_, row) in enumerate(ordered[:limit], start=1)
     ]
-    return exam, results
+    if user_id is None:
+        return exam, results
+
+    personal_result = next(
+        (
+            public_row(index, row)
+            for index, (_, row) in enumerate(ordered, start=1)
+            if row["user_id"] == user_id
+        ),
+        None,
+    )
+    return exam, results, personal_result

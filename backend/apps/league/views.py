@@ -170,7 +170,8 @@ class MyLeagueStatsView(APIView):
         if not season:
             return Response({
                 "season": None, "rank": None, "provincial_rank": None,
-                "city_rank": None, "total_score": 0, "exams_count": 0
+                "city_rank": None, "total_score": 0, "exams_count": 0,
+                "display_name": request.user.display_name or "کاربر",
             })
         _, rows = league_rows_for_season(season.pk)
         rank = None
@@ -205,6 +206,7 @@ class MyLeagueStatsView(APIView):
             "city_rank": city_rank,
             "total_score": total_score,
             "exams_count": exams_count,
+            "display_name": request.user.display_name or "کاربر",
         })
 
 
@@ -265,9 +267,13 @@ class LatestNightExamLeaderboardView(APIView):
         if not 1 <= limit <= 500:
             return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
 
-        exam, results = latest_night_exam_ranking(limit=limit)
+        exam, results, personal_result = latest_night_exam_ranking(
+            limit=limit, user_id=request.user.pk
+        )
         if exam is None:
-            return Response({"exam": None, "results": []})
+            return Response({
+                "exam": None, "results": [], "personal_result": None
+            })
         return Response({
             "exam": {
                 "id": str(exam.pk),
@@ -276,4 +282,5 @@ class LatestNightExamLeaderboardView(APIView):
                 "ends_at": exam.ends_at,
             },
             "results": results,
+            "personal_result": personal_result,
         })
