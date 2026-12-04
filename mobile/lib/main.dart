@@ -1096,9 +1096,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           cityNotice = e.toString().replaceFirst('Exception: ', '');
         }
         if (!mounted) return;
+        final profileProvince = profile['province']?.toString();
         setState(() {
           locationProfile = profile;
-          if ((profile['province']?.toString() ?? '').isNotEmpty) selectedProvince = profile['province'].toString();
+          selectedProvince = provinces.contains(profileProvince) ? profileProvince : null;
           cityController.text = profile['city']?.toString() ?? cityController.text;
           cityBoard = cityRows;
           cityName = city;
