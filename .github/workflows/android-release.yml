@@ -1,19 +1,10 @@
-name: Android signed release
+name: Direct signed Android APK
 
 on:
-  push:
-    branches:
-      - "release/googleplay-slider-*"
-      - "release/raqtiva-unified-*"
-      - "integration/raqtiva-release-unified-*"
-  pull_request:
-    branches:
-      - "release/googleplay-slider-*"
-      - "release/raqtiva-unified-*"
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: "Production API base URL (HTTPS)"
+        description: "HTTPS API origin for direct RAQTIVA distribution"
         required: true
         type: string
 
@@ -21,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  android-release:
+  direct-android-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +45,7 @@ jobs:
         working-directory: mobile
         run: flutter pub get
 
-      - name: Verify Flutter lock file and exclude CafeBazaar SDK
+      - name: Verify direct-payment build excludes CafeBazaar SDK
         working-directory: mobile
         run: |
           set -euo pipefail
@@ -64,7 +55,7 @@ jobs:
             exit 1
           fi
           if grep -R -nE 'flutter_poolakey|FlutterPoolakey|bazaar_poolakey_native.dart' lib --exclude='bazaar_poolakey_stub.dart'; then
-            echo "The native CafeBazaar SDK must not ship in the Google Play build." >&2
+            echo "The native CafeBazaar SDK must not ship in the direct-payment build." >&2
             exit 1
           fi
           grep -Fq "import 'bazaar_poolakey_stub.dart';" lib/main.dart
@@ -254,7 +245,6 @@ jobs:
             done
           }
           build_with_retry apk
-          build_with_retry appbundle
 
       - name: Verify release internet permission
         working-directory: mobile
@@ -268,7 +258,7 @@ jobs:
           import re
           report = Path("build/reports/android-permissions.txt").read_text()
           permissions = set(re.findall(r"uses-permission(?:-sdk-\d+)?[^\n]*name='([^']+)'", report))
-          # Exact permission set observed in the owner-approved Play Protect baseline APK.
+          # Exact permission set observed in the owner-approved Android baseline APK.
           allowed = {"android.permission.INTERNET", "ir.raqtiva.tax_league.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
           sensitive = {
               "android.permission.READ_SMS", "android.permission.RECEIVE_SMS", "android.permission.SEND_SMS",
@@ -296,16 +286,13 @@ jobs:
         run: |
           set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
-          AAB=build/app/outputs/bundle/release/app-release.aab
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
           EXPECTED_CERT_SHA256=d0748f8bfda87ae5582de9b560637f88348fb9b39d43e7759227983cbebd24b8
           test -s "$APK"
-          test -s "$AAB"
           SIGNER_REPORT="$RUNNER_TEMP/raqtiva-apk-signer.txt"
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$SIGNER_REPORT"
           grep -E "^(Signer #1 certificate SHA-256 digest|V2 Signer: certificate SHA-256 digest): ${EXPECTED_CERT_SHA256}$" "$SIGNER_REPORT"
-          jarsigner -verify -verbose -certs "$AAB" >/dev/null
-          echo "PASS: APK signer matches the owner-approved certificate; APK and AAB signatures verified."
+          echo "PASS: APK signer matches the owner-approved certificate."
 
       - name: Inspect APK permissions and Android compatibility
         working-directory: mobile
@@ -325,9 +312,6 @@ jobs:
             echo
             echo "=== APK SHA-256 ==="
             sha256sum "$APK"
-            echo
-            echo "=== AAB SHA-256 ==="
-            sha256sum build/app/outputs/bundle/release/app-release.aab
             echo
             echo "=== APK package and Android SDK information ==="
             "$AAPT" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)"
@@ -357,18 +341,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload signed APK
+      - name: Upload direct-distribution signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: tax-league-release-apk
+          name: raqtiva-direct-release-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Google Play App Bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: tax-league-google-play-aab
-          path: mobile/build/app/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 30
