@@ -135,4 +135,32 @@ void main() {
       same(bazaarPurchasePage),
     );
   });
+
+  testWidgets('completed exam always shows a result and a home action',
+      (tester) async {
+    var returnedHome = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: app.raqtivaExamCompletionView(
+            result: const {
+              'score': 85,
+              'correct_count': 12,
+              'wrong_count': 2,
+              'blank_count': 1,
+            },
+            onReturnHome: () => returnedHome = true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('آزمون با موفقیت پایان یافت'), findsOneWidget);
+    expect(find.text('امتیاز: 85'), findsOneWidget);
+    expect(find.text('پاسخ صحیح: 12'), findsOneWidget);
+    expect(find.text('بازگشت به صفحه خانه'), findsOneWidget);
+    await tester.tap(find.text('بازگشت به صفحه خانه'));
+    expect(returnedHome, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }
