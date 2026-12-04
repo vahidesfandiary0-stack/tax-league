@@ -3371,6 +3371,12 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                           'میانگین زمان پاسخ: ${raw['average_time_seconds'] ?? '—'} ثانیه · سؤال دارای داده زمانی: ${raw['timed_question_count'] ?? 0}',
                           style: const TextStyle(fontSize: 10, color: Colors.white54),
                         ),
+                        if (raw['personal_timing_comparison'] is Map)
+                          Text(
+                            'مقایسه با میانگین شخصی: ${raw['personal_timing_comparison']['status'] == 'above_personal_average' ? 'بالاتر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'below_personal_average' ? 'پایین‌تر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'near_personal_average' ? 'نزدیک به میانگین زمان شما' : 'برای مقایسه، داده زمانی کافی نیست'}'
+                            '${raw['personal_timing_comparison']['difference_percent'] == null ? '' : ' · ${raw['personal_timing_comparison']['difference_percent']}٪ اختلاف'}',
+                            style: const TextStyle(fontSize: 10, color: Colors.white54),
+                          ),
                       ],
                     ),
                   ),
