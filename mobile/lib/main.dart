@@ -1063,7 +1063,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             ),
       body: RaqtivaStadiumBackdrop(
         child: SafeArea(
-          child: RefreshIndicator(
+          // Academy owns its scrollable list and refresh lifecycle. Keep it
+          // outside the dashboard ListView to avoid an unbounded nested viewport.
+          child: stats != null && accountPage == 5
+              ? _AcademyPage(api: api)
+              : RefreshIndicator(
             onRefresh: loadDashboard,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
