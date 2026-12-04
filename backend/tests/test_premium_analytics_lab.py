@@ -81,6 +81,49 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
         time_spent_seconds=42, confidence_level=4,
     )
 
+    # Build enough real timing history to compare one topic with this user's
+    # own baseline; no external or assumed "ideal" speed is used.
+    for position, seconds in enumerate((20, 20, 20, 20), start=5):
+        timed_question = AttemptQuestion.objects.create(
+            attempt=attempt,
+            source_question_id=uuid.uuid4(),
+            position=position,
+            prompt=f"سؤال زمان‌دار مالیات مستقیم {position}",
+            subject="direct_tax",
+        )
+        timed_option = AttemptOption.objects.create(
+            attempt_question=timed_question,
+            source_option_id=position,
+            position=1,
+            text="گزینه",
+            is_correct=True,
+        )
+        AttemptAnswer.objects.create(
+            attempt_question=timed_question,
+            selected_option=timed_option,
+            time_spent_seconds=seconds,
+        )
+
+    timed_vat_question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=9,
+        prompt="سؤال زمان‌دار ارزش افزوده",
+        subject="vat",
+    )
+    timed_vat_option = AttemptOption.objects.create(
+        attempt_question=timed_vat_question,
+        source_option_id=9,
+        position=1,
+        text="گزینه",
+        is_correct=True,
+    )
+    AttemptAnswer.objects.create(
+        attempt_question=timed_vat_question,
+        selected_option=timed_vat_option,
+        time_spent_seconds=100,
+    )
+
     # A topic with at least three observed wrong answers is surfaced as a
     # descriptive weakness, without inventing the cause of those errors.
     for position in range(2, 5):
@@ -138,10 +181,13 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
     assert {row["subject"] for row in response.data["subject_heatmap"]} == {"direct_tax", "vat"}
     timed_topic = next(row for row in response.data["subject_heatmap"] if row["subject"] == "direct_tax")
     untimed_topic = next(row for row in response.data["subject_heatmap"] if row["subject"] == "vat")
-    assert timed_topic["average_time_seconds"] == 42
-    assert timed_topic["timed_question_count"] == 1
-    assert untimed_topic["average_time_seconds"] is None
-    assert untimed_topic["timed_question_count"] == 0
+    assert timed_topic["average_time_seconds"] == 24.4
+    assert timed_topic["timed_question_count"] == 5
+    assert timed_topic["personal_timing_comparison"]["status"] == "below_personal_average"
+    assert timed_topic["personal_timing_comparison"]["overall_timed_answers"] == 6
+    assert untimed_topic["average_time_seconds"] == 100
+    assert untimed_topic["timed_question_count"] == 1
+    assert untimed_topic["personal_timing_comparison"]["status"] == "insufficient_data"
     assert response.data["topic_diagnosis"]["minimum_answers_per_subject"] == 3
     assert response.data["topic_diagnosis"]["weaknesses"][0]["subject"] == "vat"
     assert response.data["personal_roadmap"]["items"][0]["basis"] == "low_observed_accuracy"
