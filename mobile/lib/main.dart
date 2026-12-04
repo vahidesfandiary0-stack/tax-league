@@ -3441,8 +3441,17 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     super.initState();
     questions = List<dynamic>.from(widget.attempt['questions'] ?? []);
     for (final q in questions) {
+      final questionId = q['id'] as int;
       if (q['selected_option_id'] != null) {
-        selected[q['id'] as int] = q['selected_option_id'] as int;
+        selected[questionId] = q['selected_option_id'] as int;
+      }
+      final savedSeconds = q['time_spent_seconds'];
+      if (savedSeconds is num && savedSeconds > 0) {
+        questionElapsedSeconds[questionId] = savedSeconds.toInt();
+      }
+      final savedConfidence = q['confidence_level'];
+      if (savedConfidence is num && savedConfidence >= 1 && savedConfidence <= 5) {
+        confidenceByQuestion[questionId] = savedConfidence.toInt();
       }
     }
     deadline = DateTime.parse(widget.attempt['deadline_at']).toLocal();
