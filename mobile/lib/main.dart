@@ -3968,7 +3968,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           style: TextStyle(color: Colors.white60),
                         ),
                       ],
-                      if (pendingAnswers.isNotEmpty) ...[
+                      if (pendingAnswers.isNotEmpty ||
+                          pendingQuestionTimes.isNotEmpty) ...[
                         const SizedBox(height: 13),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -3987,7 +3988,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      '${pendingAnswers.length} پاسخ هنوز به سرور ارسال نشده است.',
+                                      'پاسخ‌ها یا داده‌های زمان سؤال هنوز به سرور ارسال نشده‌اند.',
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w600),
                                     ),
@@ -3998,7 +3999,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               OutlinedButton.icon(
                                 onPressed: busy ? null : _syncPendingAnswers,
                                 icon: const Icon(Icons.sync),
-                                label: const Text('ارسال پاسخ‌های ذخیره‌شده'),
+                                label: const Text('ارسال داده‌های ذخیره‌شده'),
                               ),
                             ],
                           ),
@@ -4188,7 +4189,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       FilledButton.icon(
                         onPressed: busy ||
                                 restoringPending ||
-                                pendingAnswers.isNotEmpty
+                                pendingAnswers.isNotEmpty ||
+                                pendingQuestionTimes.isNotEmpty
                             ? null
                             : () => _finalize(),
                         icon: const Icon(Icons.task_alt_rounded),
