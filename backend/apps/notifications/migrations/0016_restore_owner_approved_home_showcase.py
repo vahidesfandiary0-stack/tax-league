@@ -4,6 +4,11 @@ from django.db import migrations
 def configure_default_showcase(apps, schema_editor):
     Slide = apps.get_model("notifications", "ShowcaseSlide")
     manager = Slide.objects.using(schema_editor.connection.alias)
+    manager.update_or_create(kind="founder", defaults={
+        "title": "بنیانگذار: وحید اسفندیاری نژاد",
+        "body": "حسابرس ارشد مالیاتی استان خوزستان",
+        "sort_order": 0, "duration_seconds": 8, "is_active": True,
+    })
     manager.update_or_create(kind="logo", defaults={
         "title": "لوگوی لیگ نخبگان مالیاتی",
         "body": "رقابت کن، رتبه بگیر، نخبه شو!",
