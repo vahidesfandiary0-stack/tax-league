@@ -3363,8 +3363,14 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                           backgroundColor: Colors.white12,
                           valueColor: const AlwaysStoppedAnimation<Color>(RaqtivaColors.gold),
                         ),
-                        Text('صحیح: ${raw['correct'] ?? 0} · غلط: ${raw['wrong'] ?? 0} · نزده: ${raw['blank'] ?? 0}',
-                            style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                        Text(
+                          'صحیح: ${raw['correct'] ?? 0} · غلط: ${raw['wrong'] ?? 0} · نزده: ${raw['blank'] ?? 0}',
+                          style: const TextStyle(fontSize: 10, color: Colors.white60),
+                        ),
+                        Text(
+                          'میانگین زمان پاسخ: ${raw['average_time_seconds'] ?? '—'} ثانیه · سؤال دارای داده زمانی: ${raw['timed_question_count'] ?? 0}',
+                          style: const TextStyle(fontSize: 10, color: Colors.white54),
+                        ),
                       ],
                     ),
                   ),
