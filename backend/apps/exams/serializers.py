@@ -97,10 +97,16 @@ class ResultSerializer(serializers.ModelSerializer):
                 }
                 if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
                     premium = question.premium_analysis or {}
-                    for note in premium.get("option_analyses", []):
-                        if note.get("option_text") == option.text:
-                            row["premium_analysis"] = note.get("analysis", "")
-                            break
+                    option_notes = premium.get("option_analyses", [])
+                    if isinstance(option_notes, list):
+                        for note in option_notes:
+                            if not isinstance(note, dict):
+                                continue
+                            note_text = str(note.get("option_text") or "").strip()
+                            note_analysis = str(note.get("analysis") or "").strip()
+                            if note_text and note_text == option.text.strip() and note_analysis:
+                                row["premium_analysis"] = note_analysis
+                                break
                 options.append(row)
             item = {
                 "id": question.pk, "position": question.position, "prompt": question.prompt,
