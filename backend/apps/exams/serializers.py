@@ -212,7 +212,7 @@ class ResultSerializer(serializers.ModelSerializer):
                         historical_timing.get(question.subject, []),
                     ),
                 }
-            if is_subscriber and premium_analysis_is_publishable(question):
+            if premium_ready:
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
         return reviews
