@@ -1903,11 +1903,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
     if (accountPage == 4) {
-      return kIsWeb
-          ? _ManualSubscriptionPage(api: api)
-          : (_bazaarBillingEnabled
-                ? _BazaarSubscriptionPage(api: api)
-                : _SubscriptionStatusPage(api: api));
+      // Purchase entry point: direct builds use manual payment; Bazaar builds
+      // use the Bazaar purchase/restore flow. Status-only UI is not a paywall.
+      return (!kIsWeb && _bazaarBillingEnabled)
+          ? _BazaarSubscriptionPage(api: api)
+          : _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -5060,11 +5060,15 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: Text(
+                          !kIsWeb && _bazaarBillingEnabled
+                              ? 'خرید اشتراک کافه‌بازار'
+                              : 'طرح‌های اشتراک',
+                        ),
                       ),
-                      body: kIsWeb
-                          ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                      body: (!kIsWeb && _bazaarBillingEnabled)
+                          ? _BazaarSubscriptionPage(api: widget.api)
+                          : _ManualSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
@@ -5632,16 +5636,16 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                       builder: (_) => Scaffold(
                                         appBar: AppBar(
                                           title: Text(
-                                            kIsWeb
-                                                ? 'طرح‌های اشتراک'
-                                                : 'وضعیت اشتراک',
+                                            !kIsWeb && _bazaarBillingEnabled
+                                                ? 'خرید اشتراک کافه‌بازار'
+                                                : 'طرح‌های اشتراک',
                                           ),
                                         ),
-                                        body: kIsWeb
-                                            ? _ManualSubscriptionPage(
+                                        body: (!kIsWeb && _bazaarBillingEnabled)
+                                            ? _BazaarSubscriptionPage(
                                                 api: widget.api,
                                               )
-                                            : _SubscriptionStatusPage(
+                                            : _ManualSubscriptionPage(
                                                 api: widget.api,
                                               ),
                                       ),
@@ -5839,11 +5843,15 @@ class _AcademyAttemptReviewPageState extends State<_AcademyAttemptReviewPage> {
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
           appBar: AppBar(
-            title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+            title: Text(
+              !kIsWeb && _bazaarBillingEnabled
+                  ? 'خرید اشتراک کافه‌بازار'
+                  : 'طرح‌های اشتراک',
+            ),
           ),
-          body: kIsWeb
-              ? _ManualSubscriptionPage(api: widget.api)
-              : _SubscriptionStatusPage(api: widget.api),
+          body: (!kIsWeb && _bazaarBillingEnabled)
+              ? _BazaarSubscriptionPage(api: widget.api)
+              : _ManualSubscriptionPage(api: widget.api),
         ),
       ),
     );
@@ -7168,9 +7176,13 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
-                                    builder: (_) => _SubscriptionStatusPage(
-                                      api: widget.api,
-                                    ),
+                                    builder: (_) => (!kIsWeb && _bazaarBillingEnabled)
+                                        ? _BazaarSubscriptionPage(
+                                            api: widget.api,
+                                          )
+                                        : _ManualSubscriptionPage(
+                                            api: widget.api,
+                                          ),
                                   ),
                                 );
                               },
