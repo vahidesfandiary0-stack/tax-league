@@ -234,7 +234,7 @@ class LatestNightExamLeaderboardTests(TestCase):
                 exam,
                 user,
                 score=100 - index,
-                correct=10 - index,
+                correct=10 - (index // 2),
                 wrong=index,
                 elapsed=30 + index,
             )
