@@ -161,7 +161,19 @@ def test_finished_result_requires_explicit_premium_approval_for_active_subscribe
         premium_analysis={
             **({"is_ready": ready_marker} if ready_marker is not None else {}),
             "trap": "دام محاسباتی",
-            "option_analyses": [{"option_text": "گزینه الف", "analysis": "چرا گزینه غلط است"}],
+            "trap_analysis": "تحلیل تله",
+            "solving_technique": "تکنیک حل",
+            "option_analysis": "تحلیل چهار گزینه",
+            "golden_points": "نکات طلایی",
+            "fast_solution": "روش سریع",
+            "similar_exercise": "تمرین مشابه",
+            "learning_summary": "جمع‌بندی",
+            "option_analyses": [
+                {"option_text": "گزینه الف", "analysis": "چرا گزینه غلط است"},
+                {"option_text": "گزینه ب", "analysis": "چرا گزینه صحیح است"},
+                {"option_text": "گزینه پ", "analysis": "علت انحراف گزینه"},
+                {"option_text": "گزینه ت", "analysis": "علت انحراف گزینه"},
+            ],
         },
         subject="tax",
     )
@@ -172,6 +184,14 @@ def test_finished_result_requires_explicit_premium_approval_for_active_subscribe
         text="گزینه الف",
         is_correct=False,
     )
+    for position, option_text in enumerate(("گزینه ب", "گزینه پ", "گزینه ت"), start=2):
+        AttemptOption.objects.create(
+            attempt_question=question,
+            source_option_id=position,
+            position=position,
+            text=option_text,
+            is_correct=(position == 2),
+        )
     AttemptAnswer.objects.create(
         attempt_question=question,
         selected_option=option,
