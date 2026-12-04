@@ -85,7 +85,26 @@ class ResultSerializer(serializers.ModelSerializer):
             ends_at__gt=now,
         ).exists()
         reviews = []
-        for question in obj.questions.prefetch_related("options", "answer__selected_option"):
+        questions = list(
+            obj.questions.prefetch_related("options", "answer__selected_option")
+        )
+        subjects = {question.subject for question in questions if question.subject}
+        historical_timing = {}
+        if obj.submitted_at and subjects:
+            prior_timing_rows = AttemptQuestion.objects.filter(
+                attempt__user=obj.user,
+                attempt__status__in=[
+                    ExamAttempt.Status.SUBMITTED,
+                    ExamAttempt.Status.EXPIRED,
+                ],
+                attempt__submitted_at__lt=obj.submitted_at,
+                subject__in=subjects,
+                answer__time_spent_seconds__gt=0,
+            ).values_list("subject", "answer__time_spent_seconds")
+            for subject, seconds in prior_timing_rows:
+                historical_timing.setdefault(subject, []).append(seconds)
+
+        for question in questions:
             answer = getattr(question, "answer", None)
             selected = answer.selected_option if answer else None
             options = []
@@ -140,11 +159,45 @@ class ResultSerializer(serializers.ModelSerializer):
                         if answer and answer.time_spent_seconds > 0 else
                         "برای این سؤال داده زمانی ثبت نشده است."
                     ),
+                    "historical_topic_timing": self._historical_topic_timing(
+                        question.subject,
+                        answer.time_spent_seconds if answer else None,
+                        historical_timing.get(question.subject, []),
+                    ),
                 }
             if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
         return reviews
+
+
+    @staticmethod
+    def _historical_topic_timing(subject, current_seconds, prior_seconds):
+        # Only prior finalized attempts are used. The current attempt is never
+        # part of its own baseline, and no generic target speed is fabricated.
+        if not subject or not current_seconds or current_seconds <= 0 or len(prior_seconds) < 5:
+            return {
+                "status": "insufficient_data",
+                "prior_timed_answers": len(prior_seconds),
+                "minimum_prior_timed_answers": 5,
+            }
+        baseline = sum(prior_seconds) / len(prior_seconds)
+        difference = (current_seconds / baseline - 1) * 100 if baseline else 0
+        return {
+            "status": (
+                "above_personal_average" if difference > 15
+                else "below_personal_average" if difference < -15
+                else "near_personal_average"
+            ),
+            "current_seconds": current_seconds,
+            "prior_average_seconds": round(baseline, 1),
+            "difference_percent": round(difference, 1),
+            "prior_timed_answers": len(prior_seconds),
+            "interpretation": (
+                "مقایسه با میانگین زمان پاسخ‌های قبلی خودتان در همین مبحث است؛ "
+                "زمان کمتر به‌تنهایی به معنای پاسخ بهتر نیست و باید کنار درستی پاسخ سنجیده شود."
+            ),
+        }
 
 
 class ResultListSerializer(serializers.ModelSerializer):
