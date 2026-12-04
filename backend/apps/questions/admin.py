@@ -2,6 +2,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
 import json
+import unicodedata
 
 from django.core.exceptions import ValidationError
 
@@ -35,6 +36,37 @@ PREMIUM_CONTENT_FIELDS = (
     "similar_exercise",
     "learning_summary",
 )
+
+
+def premium_option_analysis_issue(question, content):
+    """Return a review warning unless every real option has one exact analysis."""
+    options = list(question.options.values_list("text", flat=True))
+    notes = content.get("option_analyses", []) if isinstance(content, dict) else []
+    if len(options) != 4:
+        return "برای آماده‌سازی تحلیل اختصاصی، سؤال باید دقیقاً چهار گزینه داشته باشد."
+    if not isinstance(notes, list) or len(notes) != 4:
+        return "برای آماده‌سازی تحلیل اختصاصی، تحلیل جداگانه هر چهار گزینه الزامی است."
+
+    def normalize(value):
+        return unicodedata.normalize("NFC", str(value or "")).strip()
+
+    expected = [normalize(option) for option in options]
+    if any(not value for value in expected) or len(set(expected)) != 4:
+        return "متن چهار گزینه باید غیرخالی و یکتا باشد."
+    supplied = {}
+    for row in notes:
+        if not isinstance(row, dict):
+            return "ساختار تحلیل گزینه‌ها معتبر نیست."
+        option_text = normalize(row.get("option_text"))
+        analysis = normalize(row.get("analysis"))
+        if not option_text or not analysis:
+            return "متن گزینه و تحلیل هر چهار ردیف باید تکمیل شود."
+        if option_text in supplied:
+            return "برای یک گزینه بیش از یک تحلیل ثبت شده است."
+        supplied[option_text] = analysis
+    if set(supplied) != set(expected):
+        return "متن گزینه‌های تحلیل‌شده باید دقیقاً با چهار گزینه واقعی سؤال مطابقت داشته باشد."
+    return None
 
 
 class QuestionAdminForm(forms.ModelForm):
@@ -247,6 +279,24 @@ class QuestionAdmin(admin.ModelAdmin):
             Question.objects.filter(pk=obj.pk).update(premium_analysis=content)
         else:
             super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if not is_premium_content_owner(request.user):
+            return
+        content = form.instance.premium_analysis
+        if not isinstance(content, dict) or not content.get("is_ready"):
+            return
+        issue = premium_option_analysis_issue(form.instance, content)
+        if issue:
+            content["is_ready"] = False
+            Question.objects.filter(pk=form.instance.pk).update(premium_analysis=content)
+            form.instance.premium_analysis = content
+            self.message_user(
+                request,
+                f"محتوای اختصاصی آماده نمایش نشد: {issue}",
+                level=messages.WARNING,
+            )
 
     def changelist_view(self, request, extra_context=None):
         warn_admin_during_exam(request)
