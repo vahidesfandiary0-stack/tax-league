@@ -97,6 +97,16 @@ class PaymentApiWorkflowTests(TestCase):
         self.client.force_authenticate(user=self.user)
 
     def test_authenticated_card_instructions_and_plan_listing(self):
+        before_order = self.client.get("/api/v1/payments/instructions/")
+        self.assertEqual(before_order.status_code, 200)
+        self.assertFalse(before_order.data["configured"])
+        self.assertNotIn("card_number", before_order.data)
+
+        created = self.client.post("/api/v1/payments/orders/create/", {
+            "product_type": "subscription", "plan_id": str(self.plan.pk),
+        }, format="json")
+        self.assertEqual(created.status_code, 201)
+
         response = self.client.get("/api/v1/payments/instructions/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["card_number"], "1111222233334444")
