@@ -73,4 +73,4 @@ jobs:
           set -euo pipefail
           dart format lib test
           flutter analyze --no-fatal-infos lib
-          flutter test
+          flutter test --dart-define=BAZAAR_BILLING_ENABLED=true
