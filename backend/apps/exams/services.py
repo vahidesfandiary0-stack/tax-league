@@ -150,7 +150,7 @@ def _start_attempt(exam_id, user):
 
 
 @transaction.atomic
-def save_answer(attempt_id, question_id, option_id, user):
+def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=None, confidence_level=None):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         raise ValidationError("این تلاش آزمون فعال نیست.")
@@ -161,8 +161,13 @@ def save_answer(attempt_id, question_id, option_id, user):
         option = AttemptOption.objects.get(pk=option_id, attempt_question=question)
     except (AttemptQuestion.DoesNotExist, AttemptOption.DoesNotExist):
         raise ValidationError("سؤال یا گزینه انتخاب‌شده متعلق به این آزمون نیست.")
+    defaults = {"selected_option": option}
+    if time_spent_seconds is not None:
+        defaults["time_spent_seconds"] = time_spent_seconds
+    if confidence_level is not None:
+        defaults["confidence_level"] = confidence_level
     answer, _ = AttemptAnswer.objects.update_or_create(
-        attempt_question=question, defaults={"selected_option": option}
+        attempt_question=question, defaults=defaults
     )
     return answer
 
