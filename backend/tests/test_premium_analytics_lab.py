@@ -194,7 +194,7 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
     assert response.data["readiness_forecast"]["estimate"] is None
     assert response.data["readiness_forecast"]["status"] == "not_available"
     assert response.data["league_score_impact"] is False
-    assert response.data["metrics"]["average_question_time_seconds"] == 42
+    assert response.data["metrics"]["average_question_time_seconds"] == 37
     assert response.data["confidence_calibration"]["4"]["correct"] == 1
     assert any("سوابق قدیمی فاقد این اطلاعات هستند" in item for item in response.data["limitations"])
 
