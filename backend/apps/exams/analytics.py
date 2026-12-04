@@ -93,6 +93,39 @@ class PremiumAnalyticsLabView(APIView):
             heatmap.append(bucket)
         heatmap.sort(key=lambda row: (row["accuracy_percent"] is None, row["accuracy_percent"] or 0))
 
+        # Descriptive topic diagnosis only: require a small minimum sample and
+        # never infer a legal/calculation/carelessness error type from accuracy.
+        minimum_topic_answers = 3
+        strengths = []
+        weaknesses = []
+        roadmap = []
+        for bucket in heatmap:
+            answered_in_topic = bucket["correct"] + bucket["wrong"]
+            accuracy = bucket["accuracy_percent"]
+            if answered_in_topic < minimum_topic_answers or accuracy is None:
+                continue
+            if accuracy >= 85:
+                strengths.append({
+                    "subject": bucket["subject"],
+                    "accuracy_percent": accuracy,
+                    "answered": answered_in_topic,
+                })
+            elif accuracy < 60:
+                weaknesses.append({
+                    "subject": bucket["subject"],
+                    "accuracy_percent": accuracy,
+                    "answered": answered_in_topic,
+                    "priority": "high" if accuracy < 40 else "normal",
+                })
+                roadmap.append({
+                    "subject": bucket["subject"],
+                    "priority": "high" if accuracy < 40 else "normal",
+                    "basis": "low_observed_accuracy",
+                    "accuracy_percent": accuracy,
+                    "answered": answered_in_topic,
+                    "recommendation": "مرور منبع معتبر مبحث و سپس تمرین هدفمند و بازآزمایی؛ نوع خطا از داده فعلی قابل تشخیص نیست.",
+                })
+
         trend = []
         for item in attempts[-10:]:
             answered_count = item.correct_count + item.wrong_count
@@ -121,6 +154,22 @@ class PremiumAnalyticsLabView(APIView):
             },
             "trend": trend,
             "subject_heatmap": heatmap,
+            "topic_diagnosis": {
+                "minimum_answers_per_subject": minimum_topic_answers,
+                "strengths": strengths,
+                "weaknesses": weaknesses,
+                "interpretation": "این دسته‌بندی توصیفی و مبتنی بر دقت مشاهده‌شده است؛ علت علمی، محاسباتی، حقوقی یا بی‌دقتی بدون داده برچسب‌گذاری‌شده تعیین نمی‌شود.",
+            },
+            "personal_roadmap": {
+                "items": roadmap,
+                "status": "available" if roadmap else "insufficient_or_no_weak_topic",
+            },
+            "readiness_forecast": {
+                "status": "not_available",
+                "estimate": None,
+                "confidence": None,
+                "reason": "مدل پیش‌بینی آمادگی هنوز با داده‌های معتبر کالیبره و اعتبارسنجی نشده است؛ از ارائه عدد حدسی خودداری می‌شود.",
+            },
             "confidence_calibration": confidence_stats,
             "confidence_insights": {
                 "high_confidence_wrong": high_confidence_wrong,
