@@ -174,3 +174,14 @@
 - اجرای موفق Flutter tests با فلگ Bazaar، به‌تنهایی اتصال واقعی به برنامه Bazaar یا خرید زنده را ثابت نمی‌کند. تنظیمات Developer API، credentials فروشنده، دستگاه دارای Bazaar و تراکنش واقعی هنوز باید جداگانه تأیید شوند.
 - هیچ APK/AAB ساخته نشد؛ workflow انتشار Android یا CafeBazaar release اجرا نشد.
 - هیچ Merge به شاخه مبنا، Deploy، Migration یا تغییر در سرور/دیتابیس عملیاتی انجام نشد.
+
+
+## پوشش رتبه واقعی کاربر خارج از ده نفر اول — 2026-12-05
+
+- تست تازه در `backend/apps/league/test_latest_night_leaderboard.py`: دوازده شرکت‌کننده، محدودیت پاسخ ده ردیف، بررسی عدم حضور رتبه دوازدهم در فهرست ده نفر اول و دریافت `personal_result.rank == 12`.
+- commit تست: `add41385491b2e44b2bb718f26cf1eef64c716f3`.
+- اجرای نخست تست، به علت داده نامعتبر fixture (تعداد پاسخ صحیح منفی برای آخرین شرکت‌کننده) شکست خورد؛ منطق رتبه‌بندی یا کد محصول تغییر نکرد. داده fixture اصلاح شد تا تعداد پاسخ صحیح همواره معتبر و مثبت بماند.
+- commit اصلاح fixture: `c44183e676f88987c9f5ae2d56a87936a6404e3b`.
+- CI روی commit اصلاح‌شده: Backend tests موفق (`47428686421`)، Backend image/migration smoke موفق (`47428686424`)، CafeBazaar regression شامل Flutter format/analyze/tests با فلگ فعال موفق (`47428686187`). Web analyze/tests و health check نیز موفق؛ PWA build و artifact upload عمداً skipped شدند (`47428686441`).
+- نتیجه: معیار رتبه شخصی خارج از ده نفر اول اکنون تست خودکار دارد؛ آزمایش رابط کاربری روی دستگاه فیزیکی همچنان انجام نشده است.
+- هیچ APK/AAB یا artifact وب تولید نشد؛ هیچ Merge به شاخه مبنا، Deploy یا تغییر عملیاتی انجام نشد.
