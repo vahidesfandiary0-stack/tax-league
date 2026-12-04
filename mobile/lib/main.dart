@@ -1029,12 +1029,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                     ? (selectedHomeSection == null
                           ? 'لیگ نخبگان مالیاتی'
                           : const [
-                              'وضعیت من در لیگ',
                               'آزمون‌های منتشرشده',
                               'تاریخچه نتایج من',
                               'جدول برترین‌ها',
-                              'برترین‌های استان',
-                              'میدان رقابت و دوئل‌ها',
                             ][selectedHomeSection!])
                     : accountPage == 1
                     ? 'حساب کاربری'
@@ -2849,6 +2846,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               if (board.isEmpty)
                 const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
               for (final row in board) boardRow(row),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_on_outlined,
+                provincialName == null
+                    ? 'رتبه‌بندی استانی'
+                    : 'برترین‌های استان ${provincialName}',
+                subtitle: 'رتبه‌بندی بر اساس نتایج معتبر استان',
+              ),
+              if (provincialBoard.isEmpty)
+                Text(
+                  provincialMessage ??
+                      'اطلاعات رتبه‌بندی استانی در دسترس نیست.',
+                ),
+              for (final row in provincialBoard)
+                boardRow(row, provincial: true),
               if (cityRankingVerified) ...[
                 const Divider(height: 28, color: Color(0x334F6684)),
                 heading(
@@ -2960,7 +2972,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[1, 3, 6, 4, 5, 7];
+      const sectionCards = <int>[3, 6, 4];
       Widget accountStrip() => InkWell(
         borderRadius: BorderRadius.circular(28),
         onTap: () => setState(() {
@@ -3045,7 +3057,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             title: title,
             subtitle: subtitle,
             onTap: () => setState(() {
-              if (section == 5) {
+              if (section == 3) {
                 accountPage = 10;
                 selectedHomeSection = null;
               } else {
@@ -3063,18 +3075,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 15,
+          mainAxisSpacing: 12,
           crossAxisSpacing: 13,
-          childAspectRatio: .98,
+          childAspectRatio: 1.08,
           children: [
             tile(
               0,
-              Icons.emoji_events_rounded,
-              'وضعیت من در لیگ',
-              'رتبه: $rank\nامتیاز: $score\nآزمون رسمی: $examCount',
-            ),
-            tile(
-              1,
               Icons.school_rounded,
               'آزمون‌های منتشرشده',
               exams.isEmpty
@@ -3082,7 +3088,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                   : '${exams.length} آزمون در دسترس',
             ),
             tile(
-              2,
+              1,
               Icons.fact_check_rounded,
               'تاریخچه نتایج من',
               results.isEmpty
@@ -3090,25 +3096,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                   : '${results.length} نتیجه ثبت‌شده',
             ),
             tile(
-              3,
+              2,
               Icons.bar_chart_rounded,
               'جدول برترین‌ها',
               board.isEmpty
                   ? 'هنوز رتبه‌ای برای نمایش نیست.'
-                  : 'مشاهده رتبه‌بندی ملی',
+                  : 'ملی، استانی، شهری و آخرین آزمون شبانه',
             ),
             tile(
-              4,
-              Icons.location_on_rounded,
-              provincialName == null
-                  ? 'برترین‌های استان'
-                  : 'برترین‌های $provincialName',
-              provincialBoard.isEmpty
-                  ? (provincialMessage ?? 'رتبه استانی هنوز ثبت نشده است.')
-                  : 'مشاهده رتبه‌بندی استان',
-            ),
-            tile(
-              5,
+              3,
               Icons.insights_rounded,
               'عملکرد من',
               results.isEmpty
