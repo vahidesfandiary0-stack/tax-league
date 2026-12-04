@@ -3547,6 +3547,46 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
   }
 }
 
+Widget raqtivaExamCompletionView({
+  required Map<String, dynamic> result,
+  required VoidCallback onReturnHome,
+}) {
+  return ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.emoji_events_rounded,
+                  color: Color(0xFFE4C98F), size: 52),
+              const SizedBox(height: 12),
+              const Text(
+                'آزمون با موفقیت پایان یافت',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 18),
+              Text('امتیاز: ${result['score'] ?? 0}'),
+              Text('پاسخ صحیح: ${result['correct_count'] ?? 0}'),
+              Text('پاسخ غلط: ${result['wrong_count'] ?? 0}'),
+              Text('بدون پاسخ: ${result['blank_count'] ?? 0}'),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                onPressed: onReturnHome,
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('بازگشت به صفحه خانه'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class ExamTakingPage extends StatefulWidget {
   const ExamTakingPage(
       {super.key,
@@ -3577,6 +3617,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool busy = false;
   bool restoringPending = true;
   bool finished = false;
+  Map<String, dynamic>? finalResult;
   String? error;
 
   @override
@@ -4082,7 +4123,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         {},
       );
       if (!mounted) return;
-      setState(() => finished = true);
+      setState(() {
+        finished = true;
+        finalResult = Map<String, dynamic>.from(result);
+      });
       ticker?.cancel();
       await showDialog<void>(
         context: context,
@@ -4151,7 +4195,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           ),
         ),
       );
-      if (mounted) Navigator.pop(context);
+      // Keep the completed attempt route alive and render its result summary.
+      // The user explicitly returns to the dashboard from the result view.
     } catch (e) {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
@@ -4224,9 +4269,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             ],
           ),
           body: RaqtivaStadiumBackdrop(
-            child: question == null
-                ? const Center(child: Text('این آزمون سؤال قابل نمایشی ندارد.'))
-                : ListView(
+            child: finalResult != null
+                ? raqtivaExamCompletionView(
+                    result: finalResult!,
+                    onReturnHome: () => Navigator.pop(context),
+                  )
+                : question == null
+                    ? const Center(child: Text('این آزمون سؤال قابل نمایشی ندارد.'))
+                    : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     children: [
                       Container(
