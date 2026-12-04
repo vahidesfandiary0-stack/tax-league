@@ -3,6 +3,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/main.dart' as app;
 
 void main() {
+  test('activating focus mode returns navigation to the home dashboard', () {
+    final navigation = app.raqtivaFocusModeNavigation(
+      active: true,
+      currentAccountPage: 7,
+      currentHomeSection: 2,
+    );
+
+    expect(navigation.accountPage, 0);
+    expect(navigation.selectedHomeSection, isNull);
+  });
+
+  test('leaving focus mode preserves the current navigation selection', () {
+    final navigation = app.raqtivaFocusModeNavigation(
+      active: false,
+      currentAccountPage: 4,
+      currentHomeSection: 1,
+    );
+
+    expect(navigation.accountPage, 4);
+    expect(navigation.selectedHomeSection, 1);
+  });
+
   testWidgets(
     'focus mode keeps the real competition card and starts the selected exam',
     (tester) async {
