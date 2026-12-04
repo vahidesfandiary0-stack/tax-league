@@ -35,16 +35,18 @@ Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
 
 The account strip on Home opens **حساب کاربری** as a secondary hub, not a bottom-navigation destination.
 
-## Home screen (keep the approved six-card visual grid)
+## Home screen (four primary shortcuts)
 
-- Account strip: profile, province verification status, account settings.
-- Card 1 — **وضعیت من در لیگ**: official night-exam score/rank only. A future XP indicator may appear as a visually separate secondary metric.
-- Card 2 — **آزمون‌های منتشرشده**: published official exams and night-exam entry.
-- Card 3 — **تاریخچه نتایج من**: recent finalized results; full history opens from Account.
-- Card 4 — **جدول برترین‌ها**: national ranking.
-- Card 5 — **برترین‌های استان**: verified-province ranking only.
-- Card 6 — **میدان رقابت / دوئل‌ها**: reserved slot for one-to-one duels. Until the duel flow is implemented and tested, show a clear “در حال آماده‌سازی” state and do not allow fake entry.
-- **اعتراض‌ها و پشتیبانی** are removed from the Home grid and live under Account > پیگیری و پشتیبانی. The existing appeal flow remains accessible there.
+- The authenticated Home carousel is administrator-managed; the founder slide is shown only here, after sign-in, in the administrator-configured order.
+- Account strip: profile, province verification status, and account settings. It is separate from the four-tile grid.
+- The Home grid contains exactly these four tiles:
+  1. **آزمون‌های منتشرشده** — published official exams and night-exam entry; in focus mode, the real interactive «میدان رقابت» card remains visible beneath the focus notice.
+  2. **تاریخچه نتایج من** — recent finalized results; full history also opens from Account.
+  3. **جدول برترین‌ها** — one combined card containing national, verified-province, verified-city, and latest-night-exam standings, with the user's true personal rank shown without replacing the top ten.
+  4. **عملکرد من** — personal performance and the official league metrics panel.
+- Do not restore separate Home cards for **وضعیت من در لیگ** or **برترین‌های استان**; their relevant information belongs in the performance panel and the combined «جدول برترین‌ها» card.
+- Do not add a separate Duel tile to the four-card Home grid. Duels remain unavailable until their complete invitation, connection, answer, and result flow is implemented and tested.
+- **اعتراض‌ها و پشتیبانی** remain under Account > پیگیری و پشتیبانی, not in the Home grid.
 
 ## Destination detail
 
@@ -101,9 +103,9 @@ This is a separate first-level product area, not a subsection of Academy and not
 
 | Capability | Permanent destination | Home shortcut |
 |---|---|---|
-| Night exam | آزمون‌ها | Published exams card |
-| National / province league | رتبه‌بندی | Two existing leaderboard cards |
-| Duel 1:1 | آزمون‌ها > میدان رقابت / دوئل‌ها | Reserved sixth card |
+| Night exam | آزمون‌ها | «آزمون‌های منتشرشده» tile; the interactive competition card remains available during focus mode |
+| National / province / city league | رتبه‌بندی | One combined «جدول برترین‌ها» tile |
+| Duel 1:1 | آزمون‌ها > میدان رقابت / دوئل‌ها | No separate Home tile; unavailable until the complete flow is implemented and tested |
 | Specialist question bank | آکادمی > بانک سؤالات | No separate card |
 | Trapology Academy | آکادمی > تله‌شناسی | Academy tab |
 | AI tutor | آکادمی > مربی هوشمند | Academy tab |
