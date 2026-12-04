@@ -1,8 +1,53 @@
 from django.utils import timezone
+import unicodedata
 from apps.subscriptions.models import UserSubscription
 from rest_framework import serializers
 
 from .models import AttemptAnswer, AttemptQuestion, Exam, ExamAttempt
+
+
+PREMIUM_REQUIRED_FIELDS = (
+    "trap_analysis",
+    "solving_technique",
+    "option_analysis",
+    "golden_points",
+    "fast_solution",
+    "similar_exercise",
+    "learning_summary",
+)
+
+
+def premium_analysis_is_publishable(question):
+    premium = question.premium_analysis
+    if not isinstance(premium, dict) or premium.get("is_ready") is not True:
+        return False
+    if any(not str(premium.get(field) or "").strip() for field in PREMIUM_REQUIRED_FIELDS):
+        return False
+    if not question.explanation.strip() or not question.source_reference.strip():
+        return False
+    options = list(question.options.all())
+    if len(options) != 4 or sum(1 for option in options if option.is_correct) != 1:
+        return False
+
+    def normalize(value):
+        return unicodedata.normalize("NFC", str(value or "")).strip()
+
+    expected = [normalize(option.text) for option in options]
+    if any(not value for value in expected) or len(set(expected)) != 4:
+        return False
+    notes = premium.get("option_analyses")
+    if not isinstance(notes, list) or len(notes) != 4:
+        return False
+    supplied = {}
+    for note in notes:
+        if not isinstance(note, dict):
+            return False
+        option_text = normalize(note.get("option_text"))
+        analysis = normalize(note.get("analysis"))
+        if not option_text or not analysis or option_text in supplied:
+            return False
+        supplied[option_text] = analysis
+    return set(supplied) == set(expected)
 
 
 class ExamListSerializer(serializers.ModelSerializer):
@@ -114,7 +159,7 @@ class ResultSerializer(serializers.ModelSerializer):
                     "is_correct": option.is_correct,
                     "selected": bool(selected and selected.pk == option.pk),
                 }
-                if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
+                if is_subscriber and premium_analysis_is_publishable(question):
                     premium = question.premium_analysis or {}
                     option_notes = premium.get("option_analyses", [])
                     if isinstance(option_notes, list):
@@ -165,7 +210,7 @@ class ResultSerializer(serializers.ModelSerializer):
                         historical_timing.get(question.subject, []),
                     ),
                 }
-            if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
+            if is_subscriber and premium_analysis_is_publishable(question):
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
         return reviews
