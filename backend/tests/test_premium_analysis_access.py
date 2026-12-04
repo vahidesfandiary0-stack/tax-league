@@ -3,6 +3,7 @@ import uuid
 
 import pytest
 from django.utils import timezone
+from django.test import override_settings
 
 from apps.accounts.models import User
 from apps.exams.models import (
@@ -13,6 +14,7 @@ from apps.exams.models import (
     ExamAttempt,
 )
 from apps.exams.serializers import AttemptSerializer, ResultSerializer
+from apps.questions.admin import is_premium_content_owner
 from apps.payments.models import PaymentOrder
 from apps.subscriptions.models import SubscriptionPlan, UserSubscription
 
@@ -103,7 +105,8 @@ def test_finished_result_hides_premium_analysis_without_active_subscription():
 
 
 @pytest.mark.django_db
-def test_finished_result_includes_premium_analysis_only_for_active_subscriber():
+@pytest.mark.parametrize("ready_marker, expected_visible", [(True, True), (False, False), (None, False)])
+def test_finished_result_requires_explicit_premium_approval_for_active_subscriber(ready_marker, expected_visible):
     user = User.objects.create_user(phone_number="09120000103")
     plan = SubscriptionPlan.objects.create(
         title="اشتراک ماهانه",
@@ -146,7 +149,7 @@ def test_finished_result_includes_premium_analysis_only_for_active_subscriber():
         explanation="توضیح عمومی",
         source_reference="منبع",
         premium_analysis={
-            "is_ready": True,
+            **({"is_ready": ready_marker} if ready_marker is not None else {}),
             "trap": "دام محاسباتی",
             "option_analyses": [{"option_text": "گزینه الف", "analysis": "چرا گزینه غلط است"}],
         },
@@ -166,5 +169,26 @@ def test_finished_result_includes_premium_analysis_only_for_active_subscriber():
 
     payload = ResultSerializer(attempt).data
     review = payload["question_reviews"][0]
-    assert review["premium_analysis"]["trap"] == "دام محاسباتی"
-    assert review["options"][0]["premium_analysis"] == "چرا گزینه غلط است"
+    if expected_visible:
+        assert review["premium_analysis"]["trap"] == "دام محاسباتی"
+        assert review["options"][0]["premium_analysis"] == "چرا گزینه غلط است"
+    else:
+        assert "premium_analysis" not in review
+        assert "premium_analysis" not in review["options"][0]
+
+
+@pytest.mark.django_db
+def test_premium_content_approval_requires_allowlisted_superuser():
+    owner = User.objects.create_user(phone_number="09120000104")
+    owner.is_staff = True
+    owner.is_superuser = True
+    owner.save(update_fields=["is_staff", "is_superuser"])
+
+    other_admin = User.objects.create_user(phone_number="09120000105")
+    other_admin.is_staff = True
+    other_admin.is_superuser = True
+    other_admin.save(update_fields=["is_staff", "is_superuser"])
+
+    with override_settings(QUESTION_PREMIUM_OWNER_IDS=(owner.pk,)):
+        assert is_premium_content_owner(owner) is True
+        assert is_premium_content_owner(other_admin) is False
