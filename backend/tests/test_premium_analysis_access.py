@@ -333,6 +333,28 @@ def test_question_speed_compares_only_with_prior_personal_topic_history():
 @pytest.mark.django_db
 def test_question_speed_does_not_create_target_without_five_prior_answers():
     user = User.objects.create_user(phone_number="09120000107")
+    plan = SubscriptionPlan.objects.create(
+        title="اشتراک سابقه سرعت",
+        period=SubscriptionPlan.Period.MONTHLY,
+        duration_days=30,
+        price_irr=1_990_000,
+    )
+    order = PaymentOrder.objects.create(
+        user=user,
+        product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+        plan=plan,
+        amount_irr=plan.price_irr,
+        status=PaymentOrder.Status.APPROVED,
+    )
+    now = timezone.now()
+    UserSubscription.objects.create(
+        user=user,
+        plan=plan,
+        starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(days=30),
+        status=UserSubscription.Status.ACTIVE,
+        source_order=order,
+    )
     exam = Exam.objects.create(title="آزمون داده ناکافی", kind=Exam.Kind.DAILY)
     now = timezone.now()
     attempt = ExamAttempt.objects.create(
