@@ -205,3 +205,51 @@ def test_answer_api_records_time_for_unanswered_question():
     answer = AttemptAnswer.objects.get(attempt_question=question)
     assert answer.selected_option is None
     assert answer.time_spent_seconds == 55
+
+@pytest.mark.django_db
+def test_timing_only_telemetry_does_not_clear_existing_answer():
+    user = User.objects.create_user(phone_number="09120000205")
+    exam = Exam.objects.create(title="آزمون حفظ پاسخ", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.IN_PROGRESS,
+        started_at=now,
+        deadline_at=now + timedelta(minutes=30),
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="سؤال دارای پاسخ",
+        subject="direct_tax",
+    )
+    option = AttemptOption.objects.create(
+        attempt_question=question,
+        source_option_id=1,
+        position=1,
+        text="گزینه انتخاب‌شده",
+        is_correct=True,
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    url = f"/api/v1/exams/attempts/{attempt.pk}/answers/"
+
+    selected_response = client.post(
+        url,
+        {"question_id": question.pk, "option_id": option.pk},
+        format="json",
+    )
+    assert selected_response.status_code == 200
+
+    telemetry_response = client.post(
+        url,
+        {"question_id": question.pk, "option_id": None, "time_spent_seconds": 19},
+        format="json",
+    )
+
+    assert telemetry_response.status_code == 200
+    answer = AttemptAnswer.objects.get(attempt_question=question)
+    assert answer.selected_option_id == option.pk
+    assert answer.time_spent_seconds == 19
