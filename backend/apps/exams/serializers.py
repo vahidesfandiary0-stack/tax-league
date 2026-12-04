@@ -92,7 +92,7 @@ class ResultSerializer(serializers.ModelSerializer):
                 "explanation": question.explanation, "source_reference": question.source_reference,
                 "options": options,
             }
-            if is_subscriber and (question.premium_analysis or {}).get("is_ready", True):
+            if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
         return reviews
