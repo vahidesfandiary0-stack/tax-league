@@ -473,6 +473,81 @@ def test_attempt_variant_snapshot_keeps_premium_analysis_aligned_with_rendered_o
 
 
 @pytest.mark.django_db
+def test_subscriber_result_exposes_only_matching_rendered_variant_option_analyses():
+    from apps.exams.services import _build_attempt_question
+
+    user = User.objects.create_user(phone_number="09120000111")
+    plan = SubscriptionPlan.objects.create(
+        title="اشتراک تحلیل", period=SubscriptionPlan.Period.MONTHLY,
+        duration_days=30, price_irr=1_990_000,
+    )
+    order = PaymentOrder.objects.create(
+        user=user, product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+        plan=plan, amount_irr=plan.price_irr, status=PaymentOrder.Status.APPROVED,
+    )
+    now = timezone.now()
+    UserSubscription.objects.create(
+        user=user, plan=plan, starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(days=30), status=UserSubscription.Status.ACTIVE,
+        source_order=order,
+    )
+
+    amount = 350
+    templates = [
+        "مبلغ {amount} ریال",
+        "مبلغ {amount} تومان",
+        "نصف مبلغ {amount}",
+        "دو برابر مبلغ {amount}",
+    ]
+    premium = {
+        "is_ready": True,
+        "trap_analysis": "واحد مبلغ {amount} را کنترل کنید.",
+        "solving_technique": "ابتدا مبلغ {amount} را هم‌واحد کنید.",
+        "option_analysis": "چهار گزینه را مقایسه کنید.",
+        "golden_points": "مبلغ پایه {amount} است.",
+        "fast_solution": "واحد را پیش از محاسبه تبدیل کنید.",
+        "similar_exercise": "با مبلغ {amount} دوباره حل کنید.",
+        "learning_summary": "مبنای تحلیل {amount} است.",
+        "option_analyses": [
+            {"option_text": text, "analysis": f"تحلیل {text}"}
+            for text in templates
+        ],
+    }
+    source_question = Question.objects.create(
+        author=user, subject=Question.Subject.DIRECT_TAX,
+        prompt="مبلغ {amount} را محاسبه کنید.",
+        variant_config={"variables": {"amount": {"min": amount, "max": amount, "step": 1}}},
+        explanation="پاسخ با مبلغ {amount} به دست می‌آید.",
+        source_reference="ماده قانونی نمونه", premium_analysis=premium,
+    )
+    for position, text in enumerate(templates, start=1):
+        QuestionOption.objects.create(
+            question=source_question, position=position, text=text,
+            is_correct=(position == 1),
+        )
+
+    exam = Exam.objects.create(title="نتیجه سؤال متغیر", kind=Exam.Kind.NIGHT, counts_for_league=True)
+    attempt = ExamAttempt.objects.create(
+        exam=exam, user=user, status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=5), deadline_at=now - timedelta(minutes=1),
+        submitted_at=now, score=10, correct_count=1,
+    )
+    exam_item = ExamQuestion.objects.create(exam=exam, question=source_question, position=1)
+    snapshot = _build_attempt_question(attempt, exam_item, random.Random(12), 1)
+    selected = snapshot.options.get(is_correct=True)
+    AttemptAnswer.objects.create(attempt_question=snapshot, selected_option=selected)
+
+    review = ResultSerializer(attempt).data["question_reviews"][0]
+    rendered_texts = {row["text"] for row in review["options"]}
+    option_analyses = {
+        row["text"]: row.get("premium_analysis") for row in review["options"]
+    }
+    assert rendered_texts == {text.format(amount=amount) for text in templates}
+    assert all(option_analyses[text] == f"تحلیل {text}" for text in rendered_texts)
+    assert review["premium_analysis"]["trap_analysis"] == "واحد مبلغ 350 را کنترل کنید."
+
+
+@pytest.mark.django_db
 def test_premium_ready_requires_exact_analysis_for_each_real_option():
     author = User.objects.create_user(phone_number="09120000108")
     question = Question.objects.create(
