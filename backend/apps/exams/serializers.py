@@ -90,7 +90,7 @@ class ResultSerializer(serializers.ModelSerializer):
         )
         subjects = {question.subject for question in questions if question.subject}
         historical_timing = {}
-        if obj.submitted_at and subjects:
+        if is_subscriber and obj.submitted_at and subjects:
             prior_timing_rows = AttemptQuestion.objects.filter(
                 attempt__user=obj.user,
                 attempt__status__in=[
