@@ -495,6 +495,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   @override
   void initState() {
     super.initState();
+    // Decode the founder portrait in advance so it is ready when the
+    // account's founder-introduction page is opened.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        precacheImage(
+          const AssetImage('assets/brand/founder_vahid_esfandiary.jpg'),
+          context,
+        );
+      }
+    });
     _loadLocationOptions();
     _loadIfSignedIn();
     focusPoller = Timer.periodic(
@@ -1883,8 +1893,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 borderRadius: BorderRadius.circular(14),
                 child: Image.asset(
                   'assets/brand/founder_vahid_esfandiary.jpg',
-                  width: 150,
-                  height: 170,
+                  width: 190,
+                  height: 215,
+                  cacheWidth: 570,
+                  cacheHeight: 645,
                   fit: BoxFit.cover,
                 ),
               ),
