@@ -3,6 +3,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/main.dart' as app;
 
 void main() {
+  test('the four home tiles open their agreed destinations', () {
+    final publishedExams = app.raqtivaHomeTileNavigation(0);
+    expect(publishedExams.accountPage, 0);
+    expect(publishedExams.selectedHomeSection, 0);
+    expect(app.raqtivaHomeSectionCardIndex(0), 2);
+
+    final resultHistory = app.raqtivaHomeTileNavigation(1);
+    expect(resultHistory.accountPage, 0);
+    expect(resultHistory.selectedHomeSection, 1);
+    expect(app.raqtivaHomeSectionCardIndex(1), 4);
+
+    final leaderboards = app.raqtivaHomeTileNavigation(2);
+    expect(leaderboards.accountPage, 0);
+    expect(leaderboards.selectedHomeSection, 2);
+    expect(app.raqtivaHomeSectionCardIndex(2), 3);
+
+    final performance = app.raqtivaHomeTileNavigation(3);
+    expect(performance.accountPage, 10);
+    expect(performance.selectedHomeSection, isNull);
+  });
+
+  test('home section mapping rejects unknown sections', () {
+    expect(() => app.raqtivaHomeSectionCardIndex(3), throwsRangeError);
+  });
+
   test('activating focus mode returns navigation to the home dashboard', () {
     final navigation = app.raqtivaFocusModeNavigation(
       active: true,
