@@ -3754,6 +3754,62 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     }
   }
 
+  List<Widget> _personalQuestionAnalysisWidgets(
+    Map<String, dynamic> raw,
+  ) {
+    final value = raw['personal_analysis'];
+    if (value is! Map) return const [];
+    final analysis = Map<String, dynamic>.from(value);
+    final status = switch (analysis['response_status']) {
+      'correct' => 'پاسخ شما صحیح بوده است.',
+      'incorrect' => 'پاسخ شما نادرست بوده است.',
+      _ => 'برای این سؤال پاسخی ثبت نشده است.',
+    };
+    final confidence = analysis['confidence_level'];
+    final seconds = analysis['time_spent_seconds'];
+    final signal = analysis['confidence_signal'];
+    final details = <Widget>[
+      const Text(
+        'تحلیل شخصی پاسخ شما',
+        style: TextStyle(fontWeight: FontWeight.w900),
+      ),
+      Text(status),
+      if (seconds is num)
+        Text('زمان ثبت‌شده: ${seconds.toInt()} ثانیه'),
+      if (confidence is num)
+        Text('میزان اطمینان ثبت‌شده: ${confidence.toInt()} از ۵'),
+      if (signal == 'high_confidence_incorrect')
+        const Text(
+          'نشانه قابل بررسی: پاسخ نادرست با اطمینان بالا؛ این مبحث را دوباره مرور کنید.',
+        ),
+      if (signal == 'low_confidence_correct')
+        const Text(
+          'نشانه قابل بررسی: پاسخ صحیح با اطمینان پایین؛ روی تثبیت اعتماد به دانسته‌ها کار کنید.',
+        ),
+      if ((analysis['time_measurement_note'] ?? '').toString().isNotEmpty)
+        Text(
+          analysis['time_measurement_note'].toString(),
+          style: const TextStyle(fontSize: 11),
+        ),
+    ];
+    return [
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF14243B),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFC6A45C)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: details,
+        ),
+      ),
+    ];
+  }
+
   List<Widget> _premiumAnalysisWidgets(Map<String, dynamic> raw) {
     final value = raw['premium_analysis'];
     if (value is! Map || value.isEmpty) return const [];
@@ -3914,6 +3970,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   ),
                               Text('توضیح پاسخ: ${raw['explanation'] ?? ''}', style: const TextStyle(fontSize: 12)),
                               Text('مستند: ${raw['source_reference'] ?? ''}', style: const TextStyle(fontSize: 11)),
+                              ..._personalQuestionAnalysisWidgets(
+                                Map<String, dynamic>.from(raw),
+                              ),
                               ..._premiumAnalysisWidgets(
                                 Map<String, dynamic>.from(raw),
                               ),
