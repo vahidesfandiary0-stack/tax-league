@@ -109,7 +109,7 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["id"] for item in response.data], [founder.pk, logo.pk])
 
-    def test_core_slides_keep_fixed_order_before_admin_slides(self):
+    def test_all_slide_kinds_follow_admin_configured_order(self):
         now = timezone.now()
         ad = ShowcaseSlide.objects.create(
             kind=ShowcaseSlide.Kind.ADVERTISEMENT,
@@ -149,7 +149,7 @@ class ShowcaseSlideApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             [item["id"] for item in response.data],
-            [founder.pk, logo.pk, countdown.pk, ad.pk],
+            [ad.pk, countdown.pk, logo.pk, founder.pk],
         )
 
     def test_staff_manager_can_manage_all_showcase_slides(self):

@@ -1,5 +1,5 @@
 from django.db import models
-from django.db.models import Case, IntegerField, Q, When, Value
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
@@ -46,17 +46,7 @@ class ShowcaseSlideListView(APIView):
                 Q(starts_at__isnull=True) | Q(starts_at__lte=now),
                 Q(ends_at__isnull=True) | Q(ends_at__gt=now),
             )
-            .order_by(
-                Case(
-                    When(kind=ShowcaseSlide.Kind.FOUNDER, then=Value(0)),
-                    When(kind=ShowcaseSlide.Kind.LOGO, then=Value(1)),
-                    When(kind=ShowcaseSlide.Kind.EXAM_COUNTDOWN, then=Value(2)),
-                    default=Value(3),
-                    output_field=IntegerField(),
-                ),
-                "sort_order",
-                "pk",
-            )
+            .order_by("sort_order", "pk")
         )
 
         # A countdown is shown only while a published, free official night exam
