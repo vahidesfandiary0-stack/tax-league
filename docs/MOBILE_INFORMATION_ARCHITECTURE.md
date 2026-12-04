@@ -1,9 +1,18 @@
 # RAQTIVA Mobile Information Architecture
 
-Status: approved structural plan for implementation
+Status: owner-approved permanent product rule (2026-12-04); implementation and acceptance requirements
 Scope: Android/mobile application navigation and future feature placement
 Visual authority: `docs/VISUAL_STANDARD_LOCK.md` and the owner's approved home-screen reference image
 Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
+
+## Permanent owner rule — founder introduction (approved 2026-12-04)
+
+- The founder introduction, founder identity, portrait, and founder biography must appear **only** in the authenticated Home screen's admin-managed carousel.
+- Remove the founder introduction entry and page from Account navigation; Account must not provide a duplicate route to founder information.
+- Never expose founder identity or portrait on splash, login, registration, OTP, public APIs, or any pre-login surface.
+- The founder carousel slide remains admin-managed and follows the administrator-configured slide order. The default configuration places it first; administrators may change the order.
+- This rule supersedes every older product note or implementation that placed founder information under Account > About the League.
+- Acceptance: after sign-in, founder content is available through the Home carousel only; no Account menu item, route, or account API response exposes a founder profile.
 
 ## Non-negotiable design constraints
 
