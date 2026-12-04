@@ -1769,6 +1769,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          PremiumAnalyticsLabPanel(
+            api: api,
+            onOpenSubscription: () => setState(() => accountPage = 4),
+          ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(17),
@@ -3092,6 +3097,258 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
           if (error != null)
             Text(error!, style: const TextStyle(color: Colors.orangeAccent)),
         ]));
+  }
+}
+
+
+class PremiumAnalyticsLabPanel extends StatefulWidget {
+  const PremiumAnalyticsLabPanel({
+    super.key,
+    required this.api,
+    required this.onOpenSubscription,
+  });
+
+  final LeagueApi api;
+  final VoidCallback onOpenSubscription;
+
+  @override
+  State<PremiumAnalyticsLabPanel> createState() =>
+      _PremiumAnalyticsLabPanelState();
+}
+
+class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
+  Map<String, dynamic>? report;
+  bool loading = true;
+  bool subscriberRequired = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      loading = true;
+      error = null;
+      subscriberRequired = false;
+    });
+    try {
+      final response = await widget.api.request('exams/analytics/lab/');
+      if (response is! Map) {
+        throw Exception('ساختار گزارش تحلیل معتبر نیست.');
+      }
+      if (!mounted) return;
+      setState(() => report = Map<String, dynamic>.from(response));
+    } catch (e) {
+      if (!mounted) return;
+      if (e is ApiException && e.statusCode == 403) {
+        setState(() {
+          subscriberRequired = true;
+          report = null;
+        });
+      } else {
+        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Widget _metric(String label, String value, IconData icon) {
+    return Container(
+      width: 145,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17263D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x55C6A96A)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: const Color(0xFFE4C98F), size: 19),
+          const SizedBox(height: 7),
+          Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 3),
+          Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+
+  String _duration(dynamic value) {
+    final seconds = int.tryParse(value?.toString() ?? '');
+    if (seconds == null) return '—';
+    if (seconds < 60) return '$seconds ثانیه';
+    return '${seconds ~/ 60} دقیقه و ${seconds % 60} ثانیه';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = report?['metrics'] is Map
+        ? Map<String, dynamic>.from(report!['metrics'] as Map)
+        : <String, dynamic>{};
+    final heatmap = report?['subject_heatmap'] is List
+        ? List<dynamic>.from(report!['subject_heatmap'] as List)
+        : <dynamic>[];
+    final trend = report?['trend'] is List
+        ? List<dynamic>.from(report!['trend'] as List)
+        : <dynamic>[];
+    final confidence = report?['confidence_calibration'] is Map
+        ? Map<String, dynamic>.from(report!['confidence_calibration'] as Map)
+        : <String, dynamic>{};
+    final limitations = report?['limitations'] is List
+        ? List<dynamic>.from(report!['limitations'] as List)
+        : <dynamic>[];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.analytics_rounded, color: RaqtivaColors.gold),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text('آزمایشگاه تحلیل اختصاصی',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+                IconButton(
+                  onPressed: loading ? null : _load,
+                  tooltip: 'به‌روزرسانی گزارش',
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
+            const Text(
+              'تحلیل شخصی فقط برای دارنده اشتراک فعال نمایش داده می‌شود و در امتیاز یا رتبه رسمی لیگ اثری ندارد.',
+              style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
+            ),
+            const SizedBox(height: 12),
+            if (loading)
+              const Center(child: Padding(
+                padding: EdgeInsets.all(14),
+                child: CircularProgressIndicator(),
+              ))
+            else if (subscriberRequired) ...[
+              const Icon(Icons.lock_outline_rounded, color: RaqtivaColors.gold, size: 32),
+              const SizedBox(height: 8),
+              const Text(
+                'گزارش تفصیلی عملکرد، نقاط ضعف، روند پیشرفت و تحلیل سرعت برای کاربران دارای اشتراک فعال است.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: widget.onOpenSubscription,
+                icon: const Icon(Icons.workspace_premium_outlined),
+                label: const Text('مشاهده وضعیت اشتراک'),
+              ),
+            ] else if (error != null) ...[
+              Text(error!, style: const TextStyle(color: Colors.orangeAccent, height: 1.7)),
+              OutlinedButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh),
+                label: const Text('تلاش دوباره'),
+              ),
+            ] else if (report != null) ...[
+              Text(
+                'تعداد آزمون‌های تحلیل‌شده: ${report!['sample_size'] ?? 0} · ${report!['data_sufficiency'] == 'usable' ? 'داده کافی' : report!['data_sufficiency'] == 'limited' ? 'داده محدود' : 'داده ناکافی'}',
+                style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 9,
+                runSpacing: 9,
+                children: [
+                  _metric('دقت پاسخ‌گویی', metrics['accuracy_percent'] == null ? '—' : '${metrics['accuracy_percent']}٪', Icons.track_changes_rounded),
+                  _metric('پاسخ صحیح', '${metrics['correct'] ?? 0}', Icons.check_circle_outline_rounded),
+                  _metric('پاسخ غلط', '${metrics['wrong'] ?? 0}', Icons.highlight_off_rounded),
+                  _metric('بدون پاسخ', '${metrics['blank'] ?? 0}', Icons.remove_circle_outline_rounded),
+                  _metric('میانگین زمان سؤال', _duration(metrics['average_question_time_seconds']), Icons.timer_outlined),
+                  _metric('میانگین زمان آزمون', _duration(metrics['average_attempt_duration_seconds']), Icons.hourglass_bottom_rounded),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text('نقشه تسلط موضوعی', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (heatmap.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 9),
+                  child: Text('برای تحلیل موضوعی هنوز پاسخ ثبت‌شده کافی وجود ندارد.'),
+                ),
+              for (final raw in heatmap)
+                if (raw is Map)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text(raw['subject']?.toString() ?? 'نامشخص')),
+                            Text(raw['accuracy_percent'] == null ? 'بدون داده' : '${raw['accuracy_percent']}٪'),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        LinearProgressIndicator(
+                          value: raw['accuracy_percent'] == null
+                              ? 0
+                              : (num.tryParse(raw['accuracy_percent'].toString()) ?? 0).clamp(0, 100) / 100,
+                          minHeight: 7,
+                          backgroundColor: Colors.white12,
+                          valueColor: const AlwaysStoppedAnimation<Color>(RaqtivaColors.gold),
+                        ),
+                        Text('صحیح: ${raw['correct'] ?? 0} · غلط: ${raw['wrong'] ?? 0} · نزده: ${raw['blank'] ?? 0}',
+                            style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                      ],
+                    ),
+                  ),
+              const Divider(height: 25),
+              const Text('روند آخرین آزمون‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (trend.isEmpty) const Text('هنوز روندی برای نمایش وجود ندارد.'),
+              for (final raw in trend.reversed)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(raw['exam_title']?.toString() ?? 'آزمون'),
+                    subtitle: Text('دقت: ${raw['accuracy_percent'] ?? '—'}٪ · زمان: ${_duration(raw['duration_seconds'])}'),
+                    trailing: Text('${raw['score'] ?? 0} امتیاز',
+                        style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.bold)),
+                  ),
+              const Divider(height: 25),
+              const Text('کالیبراسیون میزان اطمینان', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('مقایسه اطمینان اعلام‌شده با درست یا غلط بودن پاسخ‌ها.',
+                  style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.6)),
+              for (var level = 1; level <= 5; level++)
+                Builder(builder: (context) {
+                  final row = confidence['$level'] is Map
+                      ? Map<String, dynamic>.from(confidence['$level'] as Map)
+                      : <String, dynamic>{};
+                  return ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('سطح $level'),
+                    subtitle: Text('صحیح: ${row['correct'] ?? 0} · غلط: ${row['wrong'] ?? 0}'),
+                    trailing: Text('${row['total'] ?? 0} پاسخ'),
+                  );
+                }),
+              const Divider(height: 25),
+              const Text('محدودیت‌های تحلیل', style: TextStyle(fontWeight: FontWeight.w900)),
+              for (final item in limitations)
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text('• ${item.toString()}', style: const TextStyle(fontSize: 11, height: 1.7, color: Colors.white70)),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
