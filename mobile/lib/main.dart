@@ -3262,6 +3262,71 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     }
   }
 
+  List<Widget> _premiumAnalysisWidgets(Map<String, dynamic> raw) {
+    final value = raw['premium_analysis'];
+    if (value is! Map || value.isEmpty) return const [];
+    final premium = Map<String, dynamic>.from(value);
+    const labels = <String, String>{
+      'trap_analysis': 'کالبدشکافی دام سؤال',
+      'solving_technique': 'تکنیک تخصصی حل',
+      'option_analysis': 'تحلیل اختصاصی گزینه‌ها',
+      'golden_points': 'نکات طلایی',
+      'fast_solution': 'روش حل سریع',
+      'similar_exercise': 'تمرین مشابه',
+      'learning_summary': 'جمع‌بندی آموزشی',
+      'trap': 'دام سؤال',
+      'learning': 'نکته آموزشی',
+      'study_recommendation': 'پیشنهاد مطالعه',
+    };
+    final details = <Widget>[];
+    for (final entry in labels.entries) {
+      if (entry.key == 'trap' &&
+          (premium['trap_analysis']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      if (entry.key == 'learning' &&
+          (premium['learning_summary']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      if (entry.key == 'study_recommendation' &&
+          (premium['golden_points']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      final text = premium[entry.key]?.toString().trim() ?? '';
+      if (text.isEmpty) continue;
+      details.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Text(
+            '${entry.value}: $text',
+            style: const TextStyle(fontSize: 12, height: 1.8),
+          ),
+        ),
+      );
+    }
+    if (details.isEmpty) return const [];
+    return [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'آزمایشگاه تحلیل اختصاصی',
+                style: TextStyle(
+                  color: RaqtivaColors.gold,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              ...details,
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
   Future<void> _finalize({bool auto = false}) async {
     if (busy || finished || restoringPending) return;
     if (pendingAnswers.isNotEmpty) {
@@ -3325,13 +3390,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   ),
                               Text('توضیح پاسخ: ${raw['explanation'] ?? ''}', style: const TextStyle(fontSize: 12)),
                               Text('مستند: ${raw['source_reference'] ?? ''}', style: const TextStyle(fontSize: 11)),
-                              if ((raw['premium_analysis'] ?? {}) is Map &&
-                                  (raw['premium_analysis'] as Map).isNotEmpty) ...[
-                                const SizedBox(height: 5),
-                                Text('دام سؤال: ${raw['premium_analysis']['trap'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                                Text('نکته آموزشی: ${raw['premium_analysis']['learning'] ?? ''}', style: const TextStyle(fontSize: 12)),
-                                Text('پیشنهاد مطالعه: ${raw['premium_analysis']['study_recommendation'] ?? ''}', style: const TextStyle(fontSize: 12)),
-                              ],
+                              ..._premiumAnalysisWidgets(
+                                Map<String, dynamic>.from(raw),
+                              ),
                               const Divider(height: 20),
                             ],
                           ),
