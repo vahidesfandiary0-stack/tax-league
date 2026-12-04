@@ -4610,6 +4610,30 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
 
   Future<void> createOrder(Map<String, dynamic> plan) async {
     if (sending) return;
+    final amount = _money(plan['price_irr']);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأیید مبلغ اشتراک'),
+        content: Text(
+          'طرح «${plan['title']?.toString() ?? 'اشتراک'}» به مدت '
+          '${plan['duration_days']} روز\nمبلغ قابل پرداخت: $amount ریال\n\n'
+          'پس از تأیید و ایجاد سفارش، اطلاعات کارت مقصد نمایش داده می‌شود.',
+          textAlign: TextAlign.right,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('بازگشت'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('ادامه و پرداخت'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     setState(() {
       sending = true;
       error = null;
@@ -4624,7 +4648,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'سفارش ایجاد شد. اکنون مبلغ را کارت‌به‌کارت و رسید را ارسال کنید.',
+              'سفارش ایجاد شد. اطلاعات کارت مقصد نمایش داده شده است؛ پس از انتقال وجه، رسید را ارسال کنید.',
             ),
           ),
         );
@@ -4724,6 +4748,11 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
       );
     }
     final active = subscription['active'] == true;
+    final hasPaymentOrder = orders.any((raw) {
+      if (raw is! Map) return false;
+      final status = raw['status']?.toString();
+      return status == 'awaiting_payment' || status == 'rejected';
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -4814,8 +4843,17 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
               );
             },
           ),
-        _sectionTitle('اطلاعات کارت مقصد'),
-        if (instructions['configured'] == true)
+        if (instructions['configured'] != true)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text(
+                'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ امکان ثبت سفارش پرداخت تا زمان ثبت شماره کارت وجود ندارد.',
+              ),
+            ),
+          ),
+        if (hasPaymentOrder) ...[
+          _sectionTitle('اطلاعات پرداخت سفارش'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -4823,7 +4861,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'شماره کارت',
+                    'شماره کارت مقصد',
                     style: TextStyle(color: Colors.white70),
                   ),
                   const SizedBox(height: 5),
@@ -4862,16 +4900,8 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                 ],
               ),
             ),
-          )
-        else
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(14),
-              child: Text(
-                'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ امکان ثبت سفارش پرداخت تا زمان ثبت شماره کارت وجود ندارد.',
-              ),
-            ),
           ),
+        ],
         _sectionTitle('سفارش‌ها و ارسال رسید'),
         TextField(
           decoration: const InputDecoration(
