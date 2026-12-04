@@ -512,6 +512,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   List<dynamic> topRecords = [];
   List<dynamic> latestNightBoard = [];
   Map<String, dynamic>? latestNightExam;
+  Map<String, dynamic>? latestNightPersonalResult;
+  bool showFullLeaderboards = false;
+  bool cityRankingVerified = false;
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
@@ -558,6 +561,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         setState(() {
           focusMode = active;
           focusEndsAt = endsAt;
+          if (active) {
+            accountPage = 0;
+            selectedHomeSection = null;
+          }
         });
       }
       if (modeChanged) await loadDashboard();
@@ -727,6 +734,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       topRecords = [];
       latestNightBoard = [];
       latestNightExam = null;
+      latestNightPersonalResult = null;
+      showFullLeaderboards = false;
+      cityRankingVerified = false;
       showcaseSlides = [];
       focusMode = false;
       focusEndsAt = null;
@@ -777,15 +787,26 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Future<Map<String, dynamic>> _loadLatestNightBoardSafely() async {
     try {
+      final limit = showFullLeaderboards ? 500 : 10;
       final response =
-          await api.request('league/night/latest-leaderboard/?limit=20');
+          await api.request('league/night/latest-leaderboard/?limit=$limit');
       if (response is Map) {
         return Map<String, dynamic>.from(response);
       }
     } catch (_) {
       // This public league table must not block the rest of the dashboard.
     }
-    return <String, dynamic>{'exam': null, 'results': <dynamic>[]};
+    return <String, dynamic>{
+      'exam': null,
+      'results': <dynamic>[],
+      'personal_result': null,
+    };
+  }
+
+  Future<void> _toggleFullLeaderboards() async {
+    if (!mounted) return;
+    setState(() => showFullLeaderboards = !showFullLeaderboards);
+    await loadDashboard();
   }
 
   Future<void> loadDashboard() async {
@@ -805,6 +826,8 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         setState(() {
           focusMode = true;
           focusEndsAt = focus['ends_at']?.toString();
+          accountPage = 0;
+          selectedHomeSection = null;
           stats ??= <String, dynamic>{};
           exams = _stampExams(data[0]);
           results = List<dynamic>.from(data[1] as List);
@@ -812,7 +835,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       } else {
         final data = await Future.wait([
           api.request('league/me/'),
-          api.request('league/leaderboard/?limit=20'),
+          api.request('league/leaderboard/?limit=${showFullLeaderboards ? 500 : 10}'),
           api.request('league/appeals/'),
           api.request('exams/'),
           api.request('exams/results/'),
@@ -824,7 +847,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         String? provinceNotice;
         try {
           final provincial =
-              await api.request('league/provincial-leaderboard/?limit=20');
+              await api.request('league/provincial-leaderboard/?limit=${showFullLeaderboards ? 500 : 10}');
           provincialRows = List<dynamic>.from(provincial['results'] ?? []);
           province = provincial['province']?.toString();
           if (provincialRows.isEmpty) {
@@ -842,11 +865,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         List<dynamic> cityRows = [];
         String? city;
         String? cityNotice;
+        bool cityVerified = false;
         try {
-          final response = await api.request('league/city-leaderboard/?limit=20');
+          final response = await api.request(
+            'league/city-leaderboard/?limit=${showFullLeaderboards ? 500 : 10}',
+          );
           cityRows = List<dynamic>.from(response['results'] ?? []);
           city = response['city']?.toString();
-          if (response['verified'] != true) {
+          cityVerified = response['verified'] == true;
+          if (!cityVerified) {
             cityNotice = 'برای حضور در رتبه‌بندی شهر، تأیید استان و شهر لازم است.';
           } else if (cityRows.isEmpty) {
             cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
@@ -862,6 +889,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           cityBoard = cityRows;
           cityName = city;
           cityMessage = cityNotice;
+          cityRankingVerified = cityVerified;
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
@@ -878,6 +906,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               : null;
           latestNightBoard =
               List<dynamic>.from((data[6] as Map)['results'] ?? []);
+          latestNightPersonalResult =
+              (data[6] as Map)['personal_result'] is Map
+                  ? Map<String, dynamic>.from(
+                      (data[6] as Map)['personal_result'] as Map,
+                    )
+                  : null;
         });
       }
     } catch (e) {
@@ -922,12 +956,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                       ? (selectedHomeSection == null
                           ? 'لیگ نخبگان مالیاتی'
                           : const [
-                              'وضعیت من در لیگ',
                               'آزمون‌های منتشرشده',
                               'تاریخچه نتایج من',
                               'جدول برترین‌ها',
-                              'برترین‌های استان',
-                              'میدان رقابت و دوئل‌ها'
+                              'عملکرد من',
                             ][selectedHomeSection!])
                       : accountPage == 1
                           ? 'حساب کاربری'
@@ -1068,9 +1100,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ? 3
           : accountPage == 9
               ? 0
-              : selectedHomeSection == 1
+              : selectedHomeSection == 0
                   ? 1
-                  : selectedHomeSection == 3
+                  : selectedHomeSection == 2
                       ? 2
                       : 0;
 
@@ -1081,10 +1113,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         accountPage = 0;
       } else if (index == 1) {
         accountPage = 0;
-        selectedHomeSection = 1;
+        selectedHomeSection = 0;
       } else if (index == 2) {
         accountPage = 0;
-        selectedHomeSection = 3;
+        selectedHomeSection = 2;
       } else if (index == 3) {
         accountPage = 5;
       } else {
@@ -1972,10 +2004,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   }
 
   List<Widget> _content() {
-    final rank = stats?['rank']?.toString() ?? '—';
-    final score = stats?['total_score']?.toString() ?? '۰';
-    final examCount = stats?['exams_count']?.toString() ?? '۰';
-
     Widget heading(IconData icon, String title, {String? subtitle}) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -2011,58 +2039,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
 
-    Widget statBox(String label, String value, IconData icon) {
-      return Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 7),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF203653), Color(0xFF111E32)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x44D2B477)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x22000000),
-                blurRadius: 12,
-                offset: Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: const Color(0xFFE4C98F), size: 23),
-              const SizedBox(height: 9),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFE4A8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFFB8C5D6),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    Widget boardRow(dynamic row, {bool provincial = false}) {
+    Widget boardRow(
+      dynamic row, {
+      bool provincial = false,
+      bool personal = false,
+    }) {
       final position = (row['rank'] ?? '—').toString();
       final name = (row['display_name'] ?? 'کاربر').toString();
       final points = (row['total_score'] ?? row['score'] ?? 0).toString();
@@ -2087,13 +2068,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
-            color:
-                isPodium ? medalColor.withAlpha(140) : const Color(0x223D5575),
+            color: personal
+                ? const Color(0xFFFFD76A)
+                : isPodium
+                    ? medalColor.withAlpha(140)
+                    : const Color(0x223D5575),
           ),
-          boxShadow: isFirst
+          boxShadow: isFirst || personal
               ? const [
                   BoxShadow(
-                    color: Color(0x1FE7C779),
+                    color: Color(0x33E7C779),
                     blurRadius: 13,
                     offset: Offset(0, 4),
                   ),
@@ -2108,11 +2092,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isPodium
-                    ? medalColor.withAlpha(46)
-                    : const Color(0xFF263A55),
+                color: personal
+                    ? const Color(0x55E7C779)
+                    : isPodium
+                        ? medalColor.withAlpha(46)
+                        : const Color(0xFF263A55),
                 border: Border.all(
-                  color: isPodium ? medalColor : const Color(0x334F6684),
+                  color: personal
+                      ? const Color(0xFFFFD76A)
+                      : isPodium
+                          ? medalColor
+                          : const Color(0x334F6684),
                 ),
               ),
               child: Text(
@@ -2134,12 +2124,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: isFirst
+                      fontWeight: FontWeight.w900,
+                      color: personal || isFirst
                           ? const Color(0xFFFFE4A8)
                           : const Color(0xFFF5F1E8),
                     ),
                   ),
+                  if (personal)
+                    const Text(
+                      'رتبه شخصی شما',
+                      style: TextStyle(
+                        color: Color(0xFFFFD76A),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   if (provincial)
                     Text(
                       'آزمون معتبر: ${(row['exams_count'] ?? 0)}',
@@ -2158,7 +2157,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 Text(
                   points,
                   style: TextStyle(
-                    color: isFirst
+                    color: personal || isFirst
                         ? const Color(0xFFFFE4A8)
                         : const Color(0xFFE4C98F),
                     fontSize: 15,
@@ -2179,6 +2178,40 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
 
+    Widget personalRankSection(
+      dynamic rank, {
+      dynamic row,
+      bool provincial = false,
+    }) {
+      final rankNumber = int.tryParse(rank?.toString() ?? '');
+      if (rankNumber == null) return const SizedBox.shrink();
+      final visibleLimit = showFullLeaderboards ? 500 : 10;
+      if (rankNumber <= visibleLimit) return const SizedBox.shrink();
+      final personalRow = row is Map
+          ? Map<String, dynamic>.from(row)
+          : <String, dynamic>{
+              'rank': rankNumber,
+              'display_name': stats?['display_name'] ?? 'شما',
+              'total_score': stats?['total_score'] ?? 0,
+            };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 24, color: Color(0x334F6684)),
+          const Text(
+            'جایگاه شخصی شما خارج از فهرست برترین‌ها',
+            style: TextStyle(
+              color: Color(0xFFFFD76A),
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 8),
+          boardRow(personalRow, provincial: provincial, personal: true),
+        ],
+      );
+    }
+
     final cards = [
       Card(
           child: ListTile(
@@ -2192,21 +2225,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         subtitle: const Text('اطلاعات و تنظیمات حساب'),
         trailing: const Icon(Icons.chevron_left),
         onTap: () => setState(() => accountPage = 1),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.emoji_events_outlined, 'جایگاه من در لیگ',
-              subtitle: 'عملکرد شما در آزمون‌های رسمی'),
-          Row(children: [
-            statBox('رتبه', rank, Icons.military_tech),
-            const SizedBox(width: 9),
-            statBox('امتیاز کل', score, Icons.stars_rounded),
-            const SizedBox(width: 9),
-            statBox('آزمون رسمی', examCount, Icons.assignment_turned_in),
-          ]),
-        ]),
       )),
       Card(
         clipBehavior: Clip.antiAlias,
@@ -2450,55 +2468,118 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         ]),
       )),
       Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(
-            Icons.nightlight_round,
-            'رتبه‌بندی آخرین آزمون شبانه',
-            subtitle: latestNightExam == null
-                ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
-                : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه').toString(),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading(
+                Icons.nightlight_round,
+                'رتبه‌بندی آخرین آزمون شبانه',
+                subtitle: latestNightExam == null
+                    ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
+                    : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه').toString(),
+              ),
+              if (latestNightBoard.isEmpty)
+                const Text('هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.'),
+              for (final row in latestNightBoard)
+                boardRow(
+                  row,
+                  personal: row['rank']?.toString() ==
+                      latestNightPersonalResult?['rank']?.toString(),
+                ),
+              if (latestNightPersonalResult == null)
+                const Text('برای این آزمون هنوز رتبه شخصی ثبت‌شده‌ای ندارید.'),
+              personalRankSection(
+                latestNightPersonalResult?['rank'],
+                row: latestNightPersonalResult,
+              ),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.leaderboard_rounded,
+                'رتبه‌بندی ملی',
+                subtitle: '۱۰ نفر برتر و جایگاه واقعی شما',
+              ),
+              if (board.isEmpty)
+                const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
+              for (final row in board)
+                boardRow(
+                  row,
+                  personal: row['rank']?.toString() == stats?['rank']?.toString(),
+                ),
+              personalRankSection(stats?['rank']),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_on_outlined,
+                provincialName == null
+                    ? 'رتبه‌بندی استانی'
+                    : 'برترین‌های استان $provincialName',
+                subtitle: 'بر اساس نتایج معتبر استان تأییدشده',
+              ),
+              if (provincialBoard.isEmpty)
+                Text(
+                  provincialMessage ??
+                      'اطلاعات رتبه‌بندی استانی در دسترس نیست.',
+                ),
+              for (final row in provincialBoard)
+                boardRow(
+                  row,
+                  provincial: true,
+                  personal: row['rank']?.toString() ==
+                      stats?['provincial_rank']?.toString(),
+                ),
+              personalRankSection(
+                stats?['provincial_rank'],
+                provincial: true,
+              ),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_city_rounded,
+                cityName == null
+                    ? 'رتبه‌بندی شهری'
+                    : 'برترین‌های شهر $cityName',
+                subtitle: 'فقط کاربران دارای استان و شهر تأییدشده',
+              ),
+              if (!cityRankingVerified)
+                Text(
+                  cityMessage ??
+                      'برای نمایش رتبه شهری، تأیید استان و شهر لازم است.',
+                )
+              else if (cityBoard.isEmpty)
+                Text(
+                  cityMessage ??
+                      'هنوز امتیاز معتبری برای این شهر ثبت نشده است.',
+                ),
+              if (cityRankingVerified)
+                for (final row in cityBoard)
+                  boardRow(
+                    row,
+                    personal: row['rank']?.toString() ==
+                        stats?['city_rank']?.toString(),
+                  ),
+              if (cityRankingVerified)
+                personalRankSection(stats?['city_rank']),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.center,
+                child: OutlinedButton.icon(
+                  onPressed: busy ? null : _toggleFullLeaderboards,
+                  icon: Icon(
+                    showFullLeaderboards
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                  ),
+                  label: Text(
+                    showFullLeaderboards
+                        ? 'نمایش ۱۰ نفر برتر'
+                        : 'مشاهده جدول کامل (تا ۵۰۰ نفر)',
+                  ),
+                ),
+              ),
+            ],
           ),
-          if (latestNightBoard.isEmpty)
-            const Text('هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.'),
-          for (final row in latestNightBoard) boardRow(row),
-          const Divider(height: 28, color: Color(0x334F6684)),
-          heading(Icons.leaderboard_rounded, 'رتبه‌بندی ملی',
-              subtitle: 'برترین شرکت‌کنندگان لیگ'),
-          if (board.isEmpty) const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
-          for (final row in board) boardRow(row),
-        ]),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(
-              Icons.location_on_outlined,
-              provincialName == null
-                  ? 'رتبه‌بندی استانی'
-                  : 'برترین‌های استان $provincialName',
-              subtitle: 'رتبه‌بندی بر اساس نتایج معتبر استان'),
-          if (provincialBoard.isEmpty)
-            Text(
-                provincialMessage ?? 'اطلاعات رتبه‌بندی استانی در دسترس نیست.'),
-          for (final row in provincialBoard) boardRow(row, provincial: true),
-        ]),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(
-            Icons.location_city_rounded,
-            cityName == null ? 'رتبه‌بندی شهری' : 'برترین‌های شهر $cityName',
-            subtitle: 'فقط کاربران دارای استان و شهر تأییدشده',
-          ),
-          if (cityBoard.isEmpty) Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
-          for (final row in cityBoard) boardRow(row),
-        ]),
-      )),
+        ),
+      ),
       Card(
           child: Padding(
         padding: const EdgeInsets.all(17),
@@ -2559,7 +2640,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[1, 3, 6, 4, 5, 7];
+      const sectionCards = <int>[2, 4, 3];
       Widget accountStrip() => InkWell(
             borderRadius: BorderRadius.circular(28),
             onTap: () => setState(() {
@@ -2625,7 +2706,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             title: title,
             subtitle: subtitle,
             onTap: () => setState(() {
-              if (section == 5) {
+              if (section == 3) {
                 accountPage = 10;
                 selectedHomeSection = null;
               } else {
@@ -2643,50 +2724,44 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 15,
+          mainAxisSpacing: 12,
           crossAxisSpacing: 13,
-          childAspectRatio: .98,
+          childAspectRatio: 1.08,
           children: [
-            tile(0, Icons.emoji_events_rounded, 'وضعیت من در لیگ',
-                'رتبه: $rank\nامتیاز: $score\nآزمون رسمی: $examCount'),
             tile(
-                1,
-                Icons.school_rounded,
-                'آزمون‌های منتشرشده',
-                exams.isEmpty
-                    ? 'فعلاً آزمونی منتشر نشده است.'
-                    : '${exams.length} آزمون در دسترس'),
+              0,
+              Icons.school_rounded,
+              'آزمون‌های منتشرشده',
+              exams.isEmpty
+                  ? 'فعلاً آزمونی منتشر نشده است.'
+                  : '${exams.length} آزمون در دسترس',
+            ),
             tile(
-                2,
-                Icons.fact_check_rounded,
-                'تاریخچه نتایج من',
-                results.isEmpty
-                    ? 'هنوز نتیجه نهایی ندارید.'
-                    : '${results.length} نتیجه ثبت‌شده'),
+              1,
+              Icons.fact_check_rounded,
+              'تاریخچه نتایج من',
+              results.isEmpty
+                  ? 'هنوز نتیجه نهایی ندارید.'
+                  : '${results.length} نتیجه ثبت‌شده',
+            ),
             tile(
-                3,
-                Icons.bar_chart_rounded,
-                'جدول برترین‌ها',
-                board.isEmpty
-                    ? 'هنوز رتبه‌ای برای نمایش نیست.'
-                    : 'مشاهده رتبه‌بندی ملی'),
+              2,
+              Icons.bar_chart_rounded,
+              'جدول برترین‌ها',
+              board.isEmpty
+                  ? 'هنوز رتبه‌ای برای نمایش نیست.'
+                  : 'ملی، استانی، شهری و آخرین آزمون شبانه',
+            ),
             tile(
-                4,
-                Icons.location_on_rounded,
-                provincialName == null
-                    ? 'برترین‌های استان'
-                    : 'برترین‌های $provincialName',
-                provincialBoard.isEmpty
-                    ? (provincialMessage ?? 'رتبه استانی هنوز ثبت نشده است.')
-                    : 'مشاهده رتبه‌بندی استان'),
-            tile(
-                5,
-                Icons.insights_rounded,
-                'عملکرد من',
-                results.isEmpty
-                    ? 'آمار و پیشرفت شخصی شما'
-                    : '${results.length} نتیجه و گزارش عملکرد'),
+              3,
+              Icons.insights_rounded,
+              'عملکرد من',
+              results.isEmpty
+                  ? 'آمار و پیشرفت شخصی شما'
+                  : '${results.length} نتیجه و گزارش عملکرد',
+            ),
           ],
+        ),          ],
         ),
       ];
     }
@@ -2704,7 +2779,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
         ]),
       )),
-      cards[1],
       cards[2],
     ];
   }
@@ -4635,6 +4709,12 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     }
   }
 
+  bool get _hasPaymentReadyOrder => orders.any((raw) {
+        if (raw is! Map) return false;
+        final status = raw['status']?.toString();
+        return status == 'awaiting_payment' || status == 'rejected';
+      });
+
   Future<void> refresh() async {
     if (!mounted) return;
     setState(() {
@@ -4711,6 +4791,32 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     } finally {
       if (mounted) setState(() => sending = false);
     }
+  }
+
+  Future<void> confirmPlan(Map<String, dynamic> plan) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأیید طرح اشتراک'),
+        content: Text(
+          '${plan['title'] ?? 'اشتراک'}\n'
+          'مدت: ${plan['duration_days'] ?? '—'} روز\n'
+          'مبلغ: ${_money(plan['price_irr'])} ریال\n\n'
+          'پس از تأیید، سفارش در حساب شما ثبت و اطلاعات کارت مقصد نمایش داده می‌شود.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('بازگشت'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تأیید و ایجاد سفارش'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await createOrder(plan);
   }
 
   Future<void> uploadReceipt(Map<String, dynamic> order) async {
@@ -4850,33 +4956,34 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                             style: const TextStyle(color: Colors.white70)),
                       ])),
                   FilledButton(
-                    onPressed: sending || instructions['configured'] != true
-                        ? null
-                        : () => createOrder(plan),
+                    onPressed: sending ? null : () => confirmPlan(plan),
                     child: const Text('انتخاب'),
                   ),
                 ]),
               ),
             );
           }),
-        _sectionTitle('اطلاعات کارت مقصد'),
-        if (instructions['configured'] == true)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
+        if (_hasPaymentReadyOrder) ...[
+          _sectionTitle('اطلاعات کارت مقصد'),
+          if (instructions['configured'] == true)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text('شماره کارت',
                         style: TextStyle(color: Colors.white70)),
                     const SizedBox(height: 5),
                     SelectableText(
-                        instructions['card_number']?.toString() ?? '',
-                        textDirection: TextDirection.ltr,
-                        style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.1)),
+                      instructions['card_number']?.toString() ?? '',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
                     if ((instructions['account_holder'] ?? '')
                         .toString()
                         .isNotEmpty) ...[
@@ -4884,27 +4991,43 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                       Text('به نام: ${instructions['account_holder']}'),
                     ],
                     Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(
-                                text: instructions['card_number'].toString()));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('شماره کارت کپی شد.')));
-                          },
-                          icon: const Icon(Icons.copy_rounded),
-                          label: const Text('کپی شماره کارت'),
-                        )),
-                  ]),
-            ),
-          )
-        else
-          const Card(
-            child: Padding(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(
+                            text: instructions['card_number'].toString(),
+                          ));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('شماره کارت کپی شد.')),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                        label: const Text('کپی شماره کارت'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            const Card(
+              child: Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                    'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ امکان ثبت سفارش پرداخت تا زمان ثبت شماره کارت وجود ندارد.')),
+                  'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ لطفاً تا ثبت شماره کارت از پرداخت خودداری کنید.',
+                ),
+              ),
+            ),
+        ] else
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                orders.isEmpty
+                    ? 'اطلاعات کارت مقصد پس از انتخاب طرح و ایجاد سفارش نمایش داده می‌شود.'
+                    : 'سفارش‌های فعلی شما نیازی به پرداخت یا ارسال مجدد رسید ندارند.',
+              ),
+            ),
           ),
         _sectionTitle('سفارش‌ها و ارسال رسید'),
         TextField(
@@ -5403,15 +5526,15 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                       Navigator.of(context).push(
                                         MaterialPageRoute<void>(
                                           builder: (_) => Scaffold(
-                                            appBar: AppBar(title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک')),
-                                            body: kIsWeb
-                                                ? _ManualSubscriptionPage(api: widget.api)
-                                                : _SubscriptionStatusPage(api: widget.api),
+                                            appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+                                            body: (!kIsWeb && _bazaarBillingEnabled)
+                                                ? _BazaarSubscriptionPage(api: widget.api)
+                                                : _ManualSubscriptionPage(api: widget.api),
                                           ),
                                         ),
                                       );
                                     },
-                                    child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'بررسی اشتراک'),
+                                    child: const Text('مشاهده طرح‌ها'),
                                   ),
                                 ],
                               ),
@@ -6818,14 +6941,19 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                       onPressed: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute<void>(
-                                            builder: (_) => _SubscriptionStatusPage(
-                                              api: widget.api,
+                                            builder: (_) => Scaffold(
+                                              appBar: AppBar(
+                                                title: const Text('طرح‌های اشتراک'),
+                                              ),
+                                              body: (!kIsWeb && _bazaarBillingEnabled)
+                                                  ? _BazaarSubscriptionPage(api: widget.api)
+                                                  : _ManualSubscriptionPage(api: widget.api),
                                             ),
                                           ),
                                         );
                                       },
                                       icon: const Icon(Icons.workspace_premium_outlined),
-                                      label: const Text('بررسی وضعیت اشتراک'),
+                                      label: const Text('مشاهده طرح‌های اشتراک'),
                                     ),
                                     const SizedBox(height: 8),
                                     OutlinedButton.icon(

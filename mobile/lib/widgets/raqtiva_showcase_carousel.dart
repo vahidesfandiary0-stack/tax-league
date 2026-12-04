@@ -212,13 +212,12 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     final imageUrl = slide['image_url']?.toString() ?? '';
 
     if (kind == 'founder') {
-      Widget founderImage() {
-        if (imageUrl.isNotEmpty) {
-          return Image.network(imageUrl, width: 108, height: 154, fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain));
-        }
-        return Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain);
-      }
+      Widget founderImage() => Image.asset(
+            'assets/brand/founder_vahid_esfandiary.jpg',
+            width: 130,
+            height: 168,
+            fit: BoxFit.contain,
+          );
       Widget unbrokenLine(String value, TextStyle style) => FittedBox(
         fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
         child: Text(value, maxLines: 1, softWrap: false, style: style));
