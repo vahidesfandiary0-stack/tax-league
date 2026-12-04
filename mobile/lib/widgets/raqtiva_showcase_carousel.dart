@@ -213,13 +213,15 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     final imageUrl = slide['image_url']?.toString() ?? '';
 
     if (kind == 'founder') {
-      Widget founderImage() {
-        if (imageUrl.isNotEmpty) {
-          return Image.network(imageUrl, width: 108, height: 154, fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain));
-        }
-        return Image.asset('assets/brand/founder_vahid_esfandiary.jpg', width: 108, height: 154, fit: BoxFit.contain);
-      }
+      // Use the bundled portrait immediately so the founder copy never appears
+      // several seconds before a remote image finishes loading.
+      Widget founderImage() => Image.asset(
+        'assets/brand/founder_vahid_esfandiary.jpg',
+        width: 130,
+        height: 168,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      );
       Widget unbrokenLine(String value, TextStyle style) => FittedBox(
         fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
         child: Text(value, maxLines: 1, softWrap: false, style: style));
