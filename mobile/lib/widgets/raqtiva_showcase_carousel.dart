@@ -28,7 +28,9 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
-      // The API supplies the founder as the first slide; keep its official portrait and exact copy.
+      // Founder identity is shown only in Account > About League > Founder.
+      // Ignore stale or unexpected founder slides returned by older API versions.
+      if (slide['kind']?.toString() == 'founder') continue;
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
             DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
