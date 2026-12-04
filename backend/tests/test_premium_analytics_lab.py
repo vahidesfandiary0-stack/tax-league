@@ -145,3 +145,41 @@ def test_answer_api_persists_analytics_signals_without_changing_exam_score():
     assert answer.confidence_level == 5
     assert attempt.score is None
     assert attempt.correct_count == 0
+
+
+@pytest.mark.django_db
+def test_answer_api_records_time_for_unanswered_question():
+    user = User.objects.create_user(phone_number="09120000204")
+    exam = Exam.objects.create(title="آزمون زمان سؤال نزده", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.IN_PROGRESS,
+        started_at=now,
+        deadline_at=now + timedelta(minutes=30),
+    )
+    question = AttemptQuestion.objects.create(
+        attempt=attempt,
+        source_question_id=uuid.uuid4(),
+        position=1,
+        prompt="سؤال بدون پاسخ",
+        subject="direct_tax",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        f"/api/v1/exams/attempts/{attempt.pk}/answers/",
+        {
+            "question_id": question.pk,
+            "option_id": None,
+            "time_spent_seconds": 55,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    answer = AttemptAnswer.objects.get(attempt_question=question)
+    assert answer.selected_option is None
+    assert answer.time_spent_seconds == 55
