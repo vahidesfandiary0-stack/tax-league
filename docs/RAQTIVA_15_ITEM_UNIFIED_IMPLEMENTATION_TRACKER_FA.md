@@ -95,3 +95,33 @@
 - Build و upload وب PWA در شاخه integration عمداً skipped ماند؛ APK/AAB ساخته نشد.
 - خرید واقعی کافه‌بازار و آزمون دستی روی دستگاه هنوز تأیید نشده‌اند.
 - PR #68 همچنان Draft و `mergeable=false` است؛ انتقال انتخابی انجام نشد، زیرا مهاجرت شهر در شاخه کاری از قبل byte-for-byte یکسان است و مهاجرت تکراری استان در شاخه کاری وجود ندارد.
+
+## ممیزی تکمیلی و وضعیت زنده — 2026-12-05
+
+### شناسنامه زنده شاخه‌ها
+- شاخه کاری: `integration/raqtiva-release-unified-final-20261202`
+- HEAD فعلی هنگام ممیزی: `b2ed8fe2e1c0972c38c7eccb227a01b21453abba`
+- شاخه مبنا: `release/raqtiva-unified-20261202`
+- مقایسه مستقیم GitHub: **۲۷۶ commit جلوتر / صفر commit عقب‌تر**؛ merge-base برابر `03150b2f520960af785ef3e4bee86d6405a88255`.
+- PR #67 باز، ادغام‌نشده و mergeable است؛ این PR شاخه کاری را به شاخه مبنا متصل می‌کند و به معنی انتشار یا Deploy نیست.
+
+### نتایج CI روی HEAD فعلی
+- Backend tests: موفق — run `47423593489`; گام‌های Django check، migration consistency و pytest همگی موفق.
+- Backend production image/migration smoke: موفق — run `47423593976`; تصویر دقیق Backend ساخته شد، Migrationها فقط روی PostgreSQL دورریختنی اعمال شدند و route/schema check موفق بود.
+- Web workflow: موفق — run `47423593268`; Flutter Analyze، Flutter tests و health check دامنه موفق بودند. مراحل Build production web PWA و Upload artifact عمداً skipped شدند.
+- تکرار CI در رویداد Pull Request: Backend موفق — run `47423601780`; Flutter Analyze/tests و health check موفق — run `47423601874`; ساخت/آپلود PWA همچنان skipped.
+- این اجراها APK/AAB نساختند. اجرای workflow امضای اندروید و بررسی APK فعلی انجام نشده است.
+
+### تعیین تکلیف دقیق PR #68
+- وضعیت زنده PR #68: Draft، باز و `mergeable=false`.
+- شاخه سرور نسبت به شاخه کاری واگراست: ۳ commit جلوتر و ۲۵۸ commit عقب‌تر؛ merge-base برابر `6d8d891ee83a7e6a578f138807fe5f4c02750621` است، درحالی‌که HEAD شاخه کاری اکنون `b2ed8fe2e1c0972c38c7eccb227a01b21453abba` است.
+- Patch دقیق PR فقط سه مسیر دارد: حذف migration قدیمی `0002_user_province_verification.py`، افزودن `0003_user_city_verification.py` و افزودن گزارش ممیزی سرور.
+- migration شهر در PR #68 و شاخه کاری byte-for-byte یکسان است؛ Blob SHA هر دو `6ad5afc8f6ed60605ec016a7a3dfe0e47e32fdd2` است. در شاخه کاری migration استانِ قدیمیِ مورد حذف وجود ندارد؛ migration مبنا `0002_user_province_user_province_verified_and_more.py` است و با migration موجودِ تولید هم‌راستا شده است.
+- گزارش PR #68 حاوی دستورهای قدیمی و متناقض درباره محل معرفی بنیان‌گذار (مسیر حساب کاربری) است؛ تصمیم قطعی مالک در ۴ دسامبر ۲۰۲۶، نمایش بنیان‌گذار فقط در اسلایدر مدیریتی صفحه خانه پس از ورود است. بنابراین این سند قدیمی نباید وارد مرجع جاری شود.
+- نتیجه: **هیچ کد یا migration لازم برای انتقال از PR #68 باقی نمانده است؛ ادغام کامل آن نه لازم است و نه ایمن.** PR #68 برای سابقه ممیزی باز می‌ماند و هیچ ref یا شاخه‌ای بازنویسی نمی‌شود.
+
+### وضعیت ۱۷ مورد و مرزهای باقیمانده
+- بررسی کد شاخه نشان می‌دهد معیارهای پیاده‌سازی هر ۱۷ مورد در کد/تست‌های موجود پوشش داده شده‌اند؛ از جمله مورد ۱۷ که نتیجه نهایی را در route آزمون نگه می‌دارد و نمای نتیجه با دکمه بازگشت به خانه دارد.
+- تست Widget مورد ۱۷ در `mobile/test/raqtiva_focus_mode_test.dart` وجود دارد و مجموعه Flutter tests روی HEAD فعلی در run `47423593268` موفق بوده است.
+- موفقیت تست‌های خودکار به معنی آزمون کامل روی دستگاه واقعی نیست. آزمون دستی حالت تمرکز و پایان آزمون، خرید/بازیابی واقعی کافه‌بازار و کنترل نهایی تجربه کاربری هنوز انجام/تأیید نشده‌اند.
+- هیچ APK/AAB یا وب‌بیلد رسمی جدید ساخته نشده؛ هیچ Merge به شاخه مبنا، Deploy، Migration تولید یا تغییری در `/opt/tax-league` و پایگاه داده عملیاتی انجام نشده است.
