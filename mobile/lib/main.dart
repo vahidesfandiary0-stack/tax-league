@@ -572,10 +572,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       final endsAt = status['ends_at']?.toString();
       if (!mounted) return;
       final modeChanged = active != focusMode;
-      if (modeChanged || endsAt != focusEndsAt) {
+      if (modeChanged || endsAt != focusEndsAt || (active && accountPage != 0)) {
         setState(() {
           focusMode = active;
           focusEndsAt = endsAt;
+          if (active) accountPage = 0;
         });
       }
       if (modeChanged) await loadDashboard();
@@ -874,6 +875,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         setState(() {
           focusMode = true;
           focusEndsAt = focus['ends_at']?.toString();
+          accountPage = 0;
           stats ??= <String, dynamic>{};
           exams = _stampExams(data[0]);
           results = List<dynamic>.from(data[1] as List);
@@ -3137,6 +3139,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ),
       cards[1],
       cards[2],
+      cards[3],
     ];
   }
 
