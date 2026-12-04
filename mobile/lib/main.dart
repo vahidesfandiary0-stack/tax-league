@@ -3113,6 +3113,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   late final List<dynamic> questions;
   final Map<int, int> selected = {};
   final Map<int, int> pendingAnswers = {};
+  final Map<int, DateTime> questionOpenedAt = {};
+  final Map<int, int> questionElapsedSeconds = {};
+  final Map<int, int> confidenceByQuestion = {};
   Timer? ticker;
   late DateTime deadline;
   Duration remaining = Duration.zero;
@@ -3132,6 +3135,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       }
     }
     deadline = DateTime.parse(widget.attempt['deadline_at']).toLocal();
+    if (questions.isNotEmpty) {
+      questionOpenedAt[questions.first['id'] as int] = DateTime.now();
+    }
     _restorePendingAnswers();
     _updateClock();
     ticker = Timer.periodic(const Duration(seconds: 1), (_) => _updateClock());
@@ -3180,7 +3186,47 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     return '${remaining.inHours.toString().padLeft(2, '0')}:$minutes:$seconds';
   }
 
+  int _consumeQuestionTime(int questionId) {
+    final now = DateTime.now();
+    final opened = questionOpenedAt[questionId];
+    if (opened == null) {
+      questionOpenedAt[questionId] = now;
+      return questionElapsedSeconds[questionId] ?? 0;
+    }
+    final elapsed = now.difference(opened).inSeconds.clamp(0, 86400);
+    final total = (questionElapsedSeconds[questionId] ?? 0) + elapsed;
+    questionElapsedSeconds[questionId] = total;
+    questionOpenedAt[questionId] = now;
+    return total;
+  }
+
+  void _goToQuestion(int nextIndex) {
+    if (nextIndex < 0 || nextIndex >= questions.length) return;
+    if (questions.isNotEmpty) {
+      _consumeQuestionTime(questions[currentIndex]['id'] as int);
+    }
+    setState(() {
+      currentIndex = nextIndex;
+      questionOpenedAt[questions[nextIndex]['id'] as int] = DateTime.now();
+    });
+  }
+
+  Future<void> _saveConfidence(int questionId, int level) async {
+    final optionId = selected[questionId];
+    setState(() => confidenceByQuestion[questionId] = level);
+    if (optionId == null) return;
+    try {
+      await widget.api.requestPost(
+        'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+        {'question_id': questionId, 'option_id': optionId, 'confidence_level': level},
+      );
+    } catch (_) {
+      if (mounted) setState(() => error = 'میزان اطمینان روی گوشی انتخاب شد، اما هنوز به سرور نرسیده است. پس از اتصال، پاسخ را دوباره انتخاب کنید.');
+    }
+  }
+
   Future<void> _choose(int questionId, int optionId) async {
+    final questionSeconds = _consumeQuestionTime(questionId);
     final previousOption = selected[questionId];
     setState(() {
       selected[questionId] = optionId;
@@ -3211,7 +3257,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     try {
       await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-        {'question_id': questionId, 'option_id': optionId},
+        {
+          'question_id': questionId,
+          'option_id': optionId,
+          'time_spent_seconds': questionSeconds,
+          if (confidenceByQuestion[questionId] != null)
+            'confidence_level': confidenceByQuestion[questionId],
+        },
       );
       if (!mounted) return;
       setState(() => pendingAnswers.remove(questionId));
@@ -3707,6 +3759,38 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             ),
                           );
                         }),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF202D49).withOpacity(0.72),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFC6A96A).withOpacity(0.45)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('میزان اطمینان شما به پاسخ', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFE4C98F))),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 7,
+                              runSpacing: 6,
+                              children: [
+                                for (final item in const [(1, 'حدسی'), (2, 'کم'), (3, 'متوسط'), (4, 'زیاد'), (5, 'کاملاً مطمئن')])
+                                  ChoiceChip(
+                                    label: Text(item.$2),
+                                    selected: confidenceByQuestion[question['id'] as int] == item.$1,
+                                    onSelected: busy || finished || restoringPending ? null : (_) => _saveConfidence(question['id'] as int, item.$1),
+                                    selectedColor: const Color(0xFFC6A96A),
+                                    labelStyle: TextStyle(color: confidenceByQuestion[question['id'] as int] == item.$1 ? const Color(0xFF172238) : Colors.white),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            const Text('این اطلاعات فقط برای تحلیل شخصی است و هیچ اثری بر امتیاز یا رتبه لیگ ندارد.', style: TextStyle(fontSize: 11, color: Colors.white60, height: 1.5)),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 15),
                       Row(
                         children: [
@@ -3714,7 +3798,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             child: OutlinedButton.icon(
                               onPressed: currentIndex == 0
                                   ? null
-                                  : () => setState(() => currentIndex--),
+                                  : () => _goToQuestion(currentIndex - 1),
                               icon: const Icon(Icons.arrow_forward_rounded),
                               label: const Text('سؤال قبلی'),
                             ),
@@ -3724,7 +3808,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             child: FilledButton.icon(
                               onPressed: currentIndex >= questions.length - 1
                                   ? null
-                                  : () => setState(() => currentIndex++),
+                                  : () => _goToQuestion(currentIndex + 1),
                               icon: const Icon(Icons.arrow_back_rounded),
                               label: const Text('سؤال بعدی'),
                             ),
