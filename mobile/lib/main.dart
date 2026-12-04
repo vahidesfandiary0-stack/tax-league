@@ -3606,6 +3606,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool busy = false;
   bool restoringPending = true;
   bool finished = false;
+  bool endedAutomatically = false;
   Map<String, dynamic>? finalResult;
   String? error;
 
@@ -3826,6 +3827,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       }
       setState(() {
         finished = true;
+        endedAutomatically = auto;
         finalResult = Map<String, dynamic>.from(response);
         error = null;
       });
@@ -3873,6 +3875,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                     textAlign: TextAlign.center),
                 Text('بدون پاسخ: ${result['blank_count'] ?? 0}',
                     textAlign: TextAlign.center),
+                if (endedAutomatically)
+                  const Text('زمان آزمون به پایان رسیده بود.',
+                      textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () => Navigator.of(context).pop(),
