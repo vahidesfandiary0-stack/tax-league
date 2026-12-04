@@ -6676,6 +6676,33 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
                 );
               },
             ),
+          if (!_loading && _plans.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      color: RaqtivaColors.gold,
+                      size: 30,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'طرح فعالی برای اشتراک در سامانه ثبت نشده است. لطفاً بعداً دوباره بررسی کنید یا با پشتیبانی تماس بگیرید.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(height: 1.8),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _refresh,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('بارگذاری دوباره طرح‌ها'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ],
     );
@@ -6800,6 +6827,17 @@ class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
             ),
           ),
         ),
+        if (!active)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'خرید درون‌برنامه‌ای کافه‌بازار در نسخه گوگل‌پلی فعال نیست. برای خرید اشتراک از کافه‌بازار باید نسخه مخصوص کافه‌بازار نصب شود.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+            ),
+          ),
       ],
     );
   }
