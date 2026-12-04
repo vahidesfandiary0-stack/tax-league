@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
@@ -7,6 +8,20 @@ from apps.exams.focus import get_exam_focus_state
 
 from .models import Question, QuestionOption
 from .services import publish_question, review_question, submit_for_review
+
+
+
+
+def is_premium_content_owner(user):
+    """Only explicitly allowlisted superusers may edit or approve premium analysis."""
+    return bool(
+        user
+        and user.is_authenticated
+        and user.is_active
+        and user.is_staff
+        and user.is_superuser
+        and user.pk in getattr(settings, "QUESTION_PREMIUM_OWNER_IDS", ())
+    )
 
 
 PREMIUM_CONTENT_FIELDS = (
@@ -150,6 +165,19 @@ class QuestionAdmin(admin.ModelAdmin):
     inlines = [QuestionOptionInline]
     actions = [submit_selected, approve_selected, reject_selected, publish_selected]
 
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change=change, **kwargs)
+        if is_premium_content_owner(request.user):
+            return form
+
+        class RestrictedPremiumForm(form):
+            def __init__(self, *args, **form_kwargs):
+                super().__init__(*args, **form_kwargs)
+                for field in PREMIUM_CONTENT_FIELDS + ("premium_is_ready",):
+                    self.fields[field].disabled = True
+
+        return RestrictedPremiumForm
+
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
         if obj and obj.status == Question.Status.PUBLISHED:
@@ -162,9 +190,7 @@ class QuestionAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         content = dict(obj.premium_analysis or {})
-        if not request.user.is_superuser:
-            content["is_ready"] = False
-        elif content.get("is_ready"):
+        if is_premium_content_owner(request.user) and content.get("is_ready"):
             missing = [field for field in PREMIUM_CONTENT_FIELDS if not str(content.get(field) or "").strip()]
             if missing:
                 content["is_ready"] = False
