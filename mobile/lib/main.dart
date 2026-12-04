@@ -3606,6 +3606,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool busy = false;
   bool restoringPending = true;
   bool finished = false;
+  Map<String, dynamic>? finalResult;
   String? error;
 
   @override
@@ -3803,149 +3804,145 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _finalize({bool auto = false}) async {
     if (busy || finished || restoringPending) return;
-    await _recordCurrentQuestionTime();
-    if (!mounted) return;
-    if (pendingAnswers.isNotEmpty || pendingTimingMilliseconds.isNotEmpty) {
-      await _syncPendingAnswers();
-      if (!mounted || pendingAnswers.isNotEmpty ||
-          pendingTimingMilliseconds.isNotEmpty) return;
-    }
-    setState(() {
-      busy = true;
-      error = null;
-    });
     try {
-      final result = await widget.api.requestPost(
+      await _recordCurrentQuestionTime();
+      if (!mounted) return;
+      if (pendingAnswers.isNotEmpty || pendingTimingMilliseconds.isNotEmpty) {
+        await _syncPendingAnswers();
+        if (!mounted || pendingAnswers.isNotEmpty ||
+            pendingTimingMilliseconds.isNotEmpty) return;
+      }
+      setState(() {
+        busy = true;
+        error = null;
+      });
+      final response = await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/finalize/',
         {},
       );
       if (!mounted) return;
-      setState(() => finished = true);
+      if (response is! Map) {
+        throw Exception('پاسخ نهایی آزمون از سرور معتبر نیست؛ دوباره تلاش کنید.');
+      }
+      setState(() {
+        finished = true;
+        finalResult = Map<String, dynamic>.from(response);
+        error = null;
+      });
       ticker?.cancel();
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            title: const Text('آزمون پایان یافت'),
-            content: SizedBox(
-              width: double.maxFinite,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('امتیاز: ${result['score']}'),
-                    Text('پاسخ صحیح: ${result['correct_count']}'),
-                    Text('پاسخ غلط: ${result['wrong_count']}'),
-                    Text('بدون پاسخ: ${result['blank_count']}'),
-                    if (auto) const Text('زمان آزمون به پایان رسیده بود.'),
-                    const Divider(height: 24),
-                    if (result['question_review_locked'] == true) ...[
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.workspace_premium_outlined,
-                            color: RaqtivaColors.gold,
-                          ),
-                          title: const Text(
-                            'تحلیل اختصاصی سؤال‌ها',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: const Text(
-                            'تحلیل دام‌های شخصی، بررسی عمیق گزینه‌ها و '
-                            'پیشنهادهای اختصاصی یادگیری برای مشترکان فعال است. '
-                            'پاسخ صحیح، توضیح و مستندات در ادامه رایگان نمایش داده می‌شود.',
-                          ),
-                        ),
-                      ),
-                    ],
-                    const Text(
-                      'بررسی پاسخ‌ها',
-                        style: TextStyle(fontWeight: FontWeight.w900),
-                      ),
-                      for (final raw in (result['question_reviews'] ?? const []))
-                        if (raw is Map)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${raw['position']}. ${raw['prompt']}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                for (final option in (raw['options'] ?? const []))
-                                  if (option is Map)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 5),
-                                      child: Text(
-                                        '${option['is_correct'] == true ? '✓ ' : ''}${option['selected'] == true ? 'انتخاب شما: ' : ''}${option['text']}'
-                                        '${(option['premium_analysis'] ?? '').toString().isNotEmpty ? '\\nتحلیل اختصاصی: ${option['premium_analysis']}' : ''}',
-                                        style: TextStyle(
-                                          color: option['is_correct'] == true
-                                              ? Colors.green
-                                              : null,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                Text(
-                                  'توضیح پاسخ: ${raw['explanation'] ?? ''}',
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                                Text(
-                                  'مستند: ${raw['source_reference'] ?? ''}',
-                                  style: const TextStyle(fontSize: 11),
-                                ),
-                                if ((raw['premium_analysis'] ?? {}) is Map &&
-                                    (raw['premium_analysis'] as Map)
-                                        .isNotEmpty) ...[
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    'دام سؤال: ${raw['premium_analysis']['trap'] ?? ''}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  Text(
-                                    'نکته آموزشی: ${raw['premium_analysis']['learning'] ?? ''}',
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                  Text(
-                                    'پیشنهاد مطالعه: ${raw['premium_analysis']['study_recommendation'] ?? ''}',
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                                const Divider(height: 20),
-                              ],
-                            ),
-                          ),
-                    ],
-                ),
-              ),
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('مشاهده داشبورد'),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) {
+        setState(() {
+          error = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Widget _buildFinalResult(Map<String, dynamic> result) {
+    final rawReviews = result['question_reviews'];
+    final reviews = rawReviews is List
+        ? rawReviews.whereType<Map>().toList()
+        : const <Map>[];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.emoji_events_rounded,
+                    color: RaqtivaColors.gold, size: 46),
+                const SizedBox(height: 8),
+                const Text(
+                  'آزمون با موفقیت پایان یافت',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 18),
+                Text('امتیاز نهایی: ${result['score'] ?? '—'}',
+                    textAlign: TextAlign.center),
+                Text('پاسخ صحیح: ${result['correct_count'] ?? 0}',
+                    textAlign: TextAlign.center),
+                Text('پاسخ غلط: ${result['wrong_count'] ?? 0}',
+                    textAlign: TextAlign.center),
+                Text('بدون پاسخ: ${result['blank_count'] ?? 0}',
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.dashboard_rounded),
+                  label: const Text('مشاهده داشبورد'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (reviews.isNotEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('بررسی پاسخ‌ها',
+                      style: TextStyle(fontWeight: FontWeight.w900,
+                          fontSize: 17)),
+                  const SizedBox(height: 10),
+                  for (final raw in reviews) ...[
+                    Text(
+                      '${raw['position'] ?? ''}. ${raw['prompt'] ?? ''}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 6),
+                    if (raw['options'] is List)
+                      for (final option in (raw['options'] as List)
+                          .whereType<Map>())
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Text(
+                            '${option['is_correct'] == true ? '✓ ' : ''}'
+                            '${option['selected'] == true ? 'انتخاب شما: ' : ''}'
+                            '${option['text'] ?? ''}'
+                            '${(option['premium_analysis'] ?? '').toString().isNotEmpty ? '\\nتحلیل اختصاصی: ${option['premium_analysis']}' : ''}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: option['is_correct'] == true
+                                  ? Colors.green
+                                  : null,
+                            ),
+                          ),
+                        ),
+                    if ((raw['explanation'] ?? '').toString().isNotEmpty)
+                      Text('توضیح پاسخ: ${raw['explanation']}',
+                          style: const TextStyle(fontSize: 12)),
+                    if ((raw['source_reference'] ?? '').toString().isNotEmpty)
+                      Text('مستند: ${raw['source_reference']}',
+                          style: const TextStyle(fontSize: 11)),
+                    if (raw['premium_analysis'] is Map) ...[
+                      if ((raw['premium_analysis']['trap'] ?? '').toString().isNotEmpty)
+                        Text('دام سؤال: ${raw['premium_analysis']['trap']}',
+                            style: const TextStyle(fontSize: 12)),
+                      if ((raw['premium_analysis']['learning'] ?? '').toString().isNotEmpty)
+                        Text('نکته آموزشی: ${raw['premium_analysis']['learning']}',
+                            style: const TextStyle(fontSize: 12)),
+                      if ((raw['premium_analysis']['study_recommendation'] ?? '').toString().isNotEmpty)
+                        Text('پیشنهاد مطالعه: ${raw['premium_analysis']['study_recommendation']}',
+                            style: const TextStyle(fontSize: 12)),
+                    ],
+                    const Divider(height: 22),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   @override
@@ -4016,7 +4013,11 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
               ),
             ],
           ),
-          body: RaqtivaStadiumBackdrop(
+          body: finished && finalResult != null
+              ? RaqtivaStadiumBackdrop(
+                  child: _buildFinalResult(finalResult!),
+                )
+              : RaqtivaStadiumBackdrop(
             child: question == null
                 ? const Center(child: Text('این آزمون سؤال قابل نمایشی ندارد.'))
                 : ListView(
