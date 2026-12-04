@@ -69,6 +69,11 @@ class QuestionAdminForm(forms.ModelForm):
         content = dict(question.premium_analysis or {}) if isinstance(question.premium_analysis, dict) else {}
         for field in PREMIUM_CONTENT_FIELDS:
             content[field] = (self.cleaned_data.get(field) or "").strip()
+        # Preserve compatibility with older mobile clients while exposing the
+        # complete structured fields to newer analysis-lab screens.
+        content["trap"] = content["trap_analysis"]
+        content["learning"] = content["learning_summary"]
+        content["study_recommendation"] = content["golden_points"]
         content["is_ready"] = bool(self.cleaned_data.get("premium_is_ready"))
         question.premium_analysis = content
         if commit:
