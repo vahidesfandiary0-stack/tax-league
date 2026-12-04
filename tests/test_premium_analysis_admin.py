@@ -79,6 +79,7 @@ class PremiumOptionAnalysisFormTests(PremiumAnalysisAdminPermissionTests):
         with override_settings(QUESTION_PREMIUM_OWNER_IDS=(self.owner.pk,)):
             data = model_to_dict(self.question)
             data.update({
+                "variant_config": "{}",
                 "option_analyses_json": '[{"option_text":"گزینه الف","analysis":"این گزینه به دلیل برداشت نادرست از نص قانون غلط است."}]',
                 "premium_is_ready": "",
             })
