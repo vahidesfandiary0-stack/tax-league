@@ -452,6 +452,14 @@ class _LeagueSplashArtwork extends StatelessWidget {
   }
 }
 
+/// Keeps the competition field in the focus-mode dashboard without
+/// rebuilding or duplicating the exam card itself.
+List<Widget> raqtivaFocusModeCards({
+  required Widget focusNotice,
+  required Widget competitionCard,
+}) =>
+    <Widget>[focusNotice, competitionCard];
+
 class LeagueHomePage extends StatefulWidget {
   const LeagueHomePage({super.key});
   @override
@@ -2299,6 +2307,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         ),
       ),
       Card(
+          key: const ValueKey('raqtiva-competition-field-card'),
           child: Padding(
         padding: const EdgeInsets.all(17),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2764,22 +2773,26 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         ),
       ];
     }
-    return [
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.timer_rounded, 'حالت تمرکز آزمون فعال است'),
-          const Text(
-            'در زمان آزمون، امکانات غیرضروری موقتاً کنار گذاشته شده‌اند. '
-            'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
+    return raqtivaFocusModeCards(
+      focusNotice: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading(Icons.timer_rounded, 'حالت تمرکز آزمون فعال است'),
+              const Text(
+                'در زمان آزمون، امکانات غیرضروری موقتاً کنار گذاشته شده‌اند. '
+                'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
+              ),
+              if (focusEndsAt != null)
+                Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
+            ],
           ),
-          if (focusEndsAt != null)
-            Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
-        ]),
-      )),
-      cards[2],
-    ];
+        ),
+      ),
+      competitionCard: cards[2],
+    );
   }
 
   String _status(dynamic status) => switch (status) {
