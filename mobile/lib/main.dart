@@ -2310,9 +2310,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   }
 
   List<Widget> _content() {
-    final rank = stats?['rank']?.toString() ?? '—';
-    final score = stats?['total_score']?.toString() ?? '۰';
-    final examCount = stats?['exams_count']?.toString() ?? '۰';
 
     Widget heading(IconData icon, String title, {String? subtitle}) {
       return Padding(
