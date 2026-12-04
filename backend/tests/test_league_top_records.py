@@ -51,3 +51,59 @@ def test_top_five_contains_only_free_ended_official_night_exam_results():
     assert response.status_code == 200
     assert len(response.data["results"]) == 1
     assert response.data["results"][0]["attempt_id"] == str(valid.pk)
+
+
+@pytest.mark.django_db
+def test_top_five_is_free_and_keeps_best_result_once_per_exam():
+    user = get_user_model().objects.create_user(phone_number="09123330002")
+    now = timezone.now()
+
+    expected_scores = [95, 88, 81, 74, 67, 60]
+    for index, best_score in enumerate(expected_scores, start=1):
+        exam = Exam.objects.create(
+            title=f"آزمون شبانه شماره {index}",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=30,
+            max_attempts=3,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+            starts_at=now - timedelta(days=index, hours=2),
+            ends_at=now - timedelta(days=index),
+            status=Exam.Status.ARCHIVED,
+        )
+        started_at = exam.starts_at + timedelta(minutes=5)
+        # A weaker repeat must not displace the best result for this exam.
+        ExamAttempt.objects.create(
+            exam=exam,
+            user=user,
+            status=ExamAttempt.Status.SUBMITTED,
+            started_at=started_at,
+            deadline_at=exam.ends_at,
+            submitted_at=exam.ends_at - timedelta(minutes=10),
+            score=best_score - 10,
+            correct_count=5,
+            wrong_count=2,
+            blank_count=0,
+        )
+        ExamAttempt.objects.create(
+            exam=exam,
+            user=user,
+            status=ExamAttempt.Status.SUBMITTED,
+            started_at=started_at,
+            deadline_at=exam.ends_at,
+            submitted_at=exam.ends_at - timedelta(minutes=5),
+            score=best_score,
+            correct_count=6,
+            wrong_count=1,
+            blank_count=0,
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get("/api/v1/league/me/top-records/")
+
+    assert response.status_code == 200
+    assert len(response.data["results"]) == 5
+    assert [row["score"] for row in response.data["results"]] == expected_scores[:5]
+    assert len({row["exam_id"] for row in response.data["results"]}) == 5
