@@ -5085,7 +5085,7 @@ class _AcademyPageState extends State<_AcademyPage> {
                   ),
                 );
               },
-              child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'وضعیت اشتراک'),
+              child: const Text('مشاهده طرح‌ها'),
             ),
           ],
         ),
