@@ -46,6 +46,8 @@ class PremiumAnalyticsLabView(APIView):
         ]
 
         subject_stats = {}
+        question_time_values = []
+        confidence_stats = {str(level): {"correct": 0, "wrong": 0, "total": 0} for level in range(1, 6)}
         question_rows = AttemptQuestion.objects.filter(
             attempt__in=attempts
         ).select_related("answer__selected_option")
@@ -57,12 +59,18 @@ class PremiumAnalyticsLabView(APIView):
             bucket["total"] += 1
             answer = getattr(question, "answer", None)
             selected = answer.selected_option if answer else None
+            if answer and answer.time_spent_seconds > 0:
+                question_time_values.append(answer.time_spent_seconds)
             if selected is None:
                 bucket["blank"] += 1
             elif selected.is_correct:
                 bucket["correct"] += 1
             else:
                 bucket["wrong"] += 1
+            if answer and answer.confidence_level in range(1, 6):
+                confidence = confidence_stats[str(answer.confidence_level)]
+                confidence["total"] += 1
+                confidence["correct" if selected and selected.is_correct else "wrong"] += 1
 
         heatmap = []
         for bucket in subject_stats.values():
@@ -97,13 +105,15 @@ class PremiumAnalyticsLabView(APIView):
                 "wrong": wrong,
                 "blank": blank,
                 "average_attempt_duration_seconds": round(sum(durations) / len(durations)) if durations else None,
+                "average_question_time_seconds": round(sum(question_time_values) / len(question_time_values), 1) if question_time_values else None,
             },
             "trend": trend,
             "subject_heatmap": heatmap,
+            "confidence_calibration": confidence_stats,
             "limitations": [
                 "تحلیل بر اساس آزمون‌های نهایی‌شده همین کاربر است.",
                 "زمان کل آزمون از فاصله شروع تا ثبت نهایی محاسبه شده و معادل زمان فعال پاسخ‌گویی نیست.",
-                "زمان اختصاص‌یافته به هر سؤال و میزان اطمینان پاسخ ثبت نشده؛ بنابراین تحلیل سرعت سؤال‌به‌سؤال و اعتماد به پاسخ فعلاً قابل ارائه نیست.",
+                "زمان سؤال و میزان اطمینان فقط از زمان استقرار نسخه جدید و در صورت ارسال این داده‌ها توسط برنامه قابل تحلیل است؛ سوابق قدیمی فاقد این اطلاعات هستند.",
                 "با کمتر از سه آزمون، داده برای تشخیص روند یا پیش‌بینی آمادگی کافی نیست.",
             ],
             "league_score_impact": False,
