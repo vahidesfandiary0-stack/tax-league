@@ -3193,7 +3193,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       questionOpenedAt[questionId] = now;
       return questionElapsedSeconds[questionId] ?? 0;
     }
-    final elapsed = now.difference(opened).inSeconds.clamp(0, 86400);
+    final elapsed = now.difference(opened).inSeconds.clamp(0, 86400).toInt();
     final total = (questionElapsedSeconds[questionId] ?? 0) + elapsed;
     questionElapsedSeconds[questionId] = total;
     questionOpenedAt[questionId] = now;
@@ -3392,28 +3392,28 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       await _syncPendingAnswers();
       if (!mounted || pendingAnswers.isNotEmpty) return;
     }
-    if (questions.isNotEmpty) {
-      final currentQuestionId = questions[currentIndex]['id'] as int;
-      final optionId = selected[currentQuestionId];
-      final seconds = _consumeQuestionTime(currentQuestionId);
-      if (optionId != null && seconds > 0) {
-        await widget.api.requestPost(
-          'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-          {
-            'question_id': currentQuestionId,
-            'option_id': optionId,
-            'time_spent_seconds': seconds,
-            if (confidenceByQuestion[currentQuestionId] != null)
-              'confidence_level': confidenceByQuestion[currentQuestionId],
-          },
-        );
-      }
-    }
     setState(() {
       busy = true;
       error = null;
     });
     try {
+      if (questions.isNotEmpty) {
+        final currentQuestionId = questions[currentIndex]['id'] as int;
+        final optionId = selected[currentQuestionId];
+        final seconds = _consumeQuestionTime(currentQuestionId);
+        if (optionId != null && seconds > 0) {
+          await widget.api.requestPost(
+            'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+            {
+              'question_id': currentQuestionId,
+              'option_id': optionId,
+              'time_spent_seconds': seconds,
+              if (confidenceByQuestion[currentQuestionId] != null)
+                'confidence_level': confidenceByQuestion[currentQuestionId],
+            },
+          );
+        }
+      }
       final result = await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/finalize/',
         {},
