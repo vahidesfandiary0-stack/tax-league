@@ -2828,50 +2828,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               heading(
-                Icons.nightlight_round,
-                'رتبه‌بندی آخرین آزمون شبانه',
-                subtitle: latestNightExam == null
-                    ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
-                    : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه')
-                          .toString(),
+                Icons.emoji_events_rounded,
+                'جدول برترین‌ها',
+                subtitle: 'رتبه‌بندی کشوری، استانی، شهری و آزمون شبانه',
               ),
-              if (latestNightBoard.isEmpty)
-                const Text(
-                  'هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.',
-                ),
-              for (final row in latestNightBoard) boardRow(row),
-              const Divider(height: 28, color: Color(0x334F6684)),
               heading(
                 Icons.leaderboard_rounded,
-                'رتبه‌بندی ملی',
+                'رتبه‌بندی کشوری',
                 subtitle: 'برترین شرکت‌کنندگان لیگ',
               ),
               if (board.isEmpty)
                 const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
               for (final row in board) boardRow(row),
-              if (cityRankingVerified) ...[
-                const Divider(height: 28, color: Color(0x334F6684)),
-                heading(
-                  Icons.location_city_rounded,
-                  cityName == null
-                      ? 'رتبه‌بندی شهری'
-                      : 'برترین‌های شهر $cityName',
-                  subtitle: 'در محدوده استان تأییدشده',
-                ),
-                if (cityBoard.isEmpty)
-                  Text(cityMessage ?? 'هنوز امتیاز معتبری برای این شهر ثبت نشده است.'),
-                for (final row in cityBoard) boardRow(row),
-              ],
-            ],
-          ),
-        ),
-      ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+              const Divider(height: 28, color: Color(0x334F6684)),
               heading(
                 Icons.location_on_outlined,
                 provincialName == null
@@ -2886,6 +2855,36 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 ),
               for (final row in provincialBoard)
                 boardRow(row, provincial: true),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_city_rounded,
+                cityName == null
+                    ? 'رتبه‌بندی شهری'
+                    : 'برترین‌های شهر $cityName',
+                subtitle: 'رتبه‌بندی بر اساس نتایج معتبر شهر',
+              ),
+              if (cityBoard.isEmpty)
+                Text(
+                  cityMessage ??
+                      (cityRankingVerified
+                          ? 'هنوز امتیاز معتبری برای این شهر ثبت نشده است.'
+                          : 'برای حضور در رتبه‌بندی شهر، تأیید استان و شهر لازم است.'),
+                ),
+              for (final row in cityBoard) boardRow(row),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.nightlight_round,
+                'رتبه‌بندی آخرین آزمون شبانه',
+                subtitle: latestNightExam == null
+                    ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
+                    : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه')
+                          .toString(),
+              ),
+              if (latestNightBoard.isEmpty)
+                const Text(
+                  'هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.',
+                ),
+              for (final row in latestNightBoard) boardRow(row),
             ],
           ),
         ),
