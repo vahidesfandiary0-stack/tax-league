@@ -182,6 +182,8 @@ class AttemptAnswer(models.Model):
     attempt_question = models.OneToOneField(AttemptQuestion, on_delete=models.CASCADE, related_name="answer")
     selected_option = models.ForeignKey(AttemptOption, on_delete=models.PROTECT, null=True, blank=True)
     answered_at = models.DateTimeField(auto_now=True)
+    time_spent_seconds = models.PositiveIntegerField(default=0)
+    confidence_level = models.PositiveSmallIntegerField(null=True, blank=True)
 
     def clean(self):
         if self.selected_option_id and self.selected_option.attempt_question_id != self.attempt_question_id:
