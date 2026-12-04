@@ -1,4 +1,5 @@
 from datetime import timedelta
+import random
 import uuid
 
 import pytest
@@ -11,9 +12,10 @@ from apps.exams.models import (
     AttemptOption,
     AttemptQuestion,
     Exam,
+    ExamQuestion,
     ExamAttempt,
 )
-from apps.exams.serializers import AttemptSerializer, ResultSerializer
+from apps.exams.serializers import AttemptSerializer, ResultSerializer, premium_analysis_is_publishable
 from apps.questions.admin import is_premium_content_owner, premium_option_analysis_issue
 from apps.questions.models import Question, QuestionOption
 from apps.payments.models import PaymentOrder
@@ -402,6 +404,72 @@ def test_variant_premium_analysis_fails_closed_when_placeholder_is_missing():
     rendered = _render_premium_analysis(source, {"amount": 240})
     assert rendered["is_ready"] is False
     assert rendered["trap_analysis"] == "مبلغ {missing} را بررسی کن."
+
+
+@pytest.mark.django_db
+def test_attempt_variant_snapshot_keeps_premium_analysis_aligned_with_rendered_options():
+    from apps.exams.services import _build_attempt_question
+
+    author = User.objects.create_user(phone_number="09120000110")
+    amount = 240
+    option_templates = [
+        "پرداخت {amount} ریال",
+        "پرداخت {amount} تومان",
+        "نصف مبلغ {amount}",
+        "دو برابر مبلغ {amount}",
+    ]
+    premium = {
+        "is_ready": True,
+        "trap_analysis": "به تفاوت ریال و تومان در مبلغ {amount} توجه کنید.",
+        "solving_technique": "ابتدا مبلغ {amount} را هم‌واحد کنید.",
+        "option_analysis": "هر چهار گزینه را از نظر واحد بررسی کنید.",
+        "golden_points": "مبلغ مبنا {amount} است.",
+        "fast_solution": "واحد را پیش از محاسبه تبدیل کنید.",
+        "similar_exercise": "همین مسئله را با مبلغ {amount} حل کنید.",
+        "learning_summary": "مبنای محاسبه {amount} است.",
+        "option_analyses": [
+            {"option_text": template, "analysis": f"تحلیل گزینه بر پایه {amount}: {template}"}
+            for template in option_templates
+        ],
+    }
+    question = Question.objects.create(
+        author=author,
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="مبلغ {amount} را بررسی کنید.",
+        variant_config={"variables": {"amount": {"min": amount, "max": amount, "step": 1}}},
+        explanation="پاسخ با مبلغ {amount} محاسبه می‌شود.",
+        source_reference="ماده قانونی نمونه",
+        premium_analysis=premium,
+    )
+    for position, option_text in enumerate(option_templates, start=1):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=option_text,
+            is_correct=(position == 1),
+        )
+    exam = Exam.objects.create(title="آزمون متغیر", kind=Exam.Kind.DAILY)
+    now = timezone.now()
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=author,
+        started_at=now,
+        deadline_at=now + timedelta(minutes=20),
+    )
+    item = ExamQuestion.objects.create(exam=exam, question=question, position=1)
+
+    snapshot = _build_attempt_question(attempt, item, random.Random(7), 1)
+    actual_options = {option.text for option in snapshot.options.all()}
+    analyzed_options = {
+        row["option_text"] for row in snapshot.premium_analysis["option_analyses"]
+    }
+    assert actual_options == {
+        template.format(amount=amount) for template in option_templates
+    }
+    assert analyzed_options == actual_options
+    assert premium_analysis_is_publishable(snapshot) is True
+    assert snapshot.prompt == f"مبلغ {amount} را بررسی کنید."
+    assert snapshot.explanation == f"پاسخ با مبلغ {amount} محاسبه می‌شود."
 
 
 @pytest.mark.django_db
