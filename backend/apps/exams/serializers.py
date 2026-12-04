@@ -107,6 +107,34 @@ class ResultSerializer(serializers.ModelSerializer):
                 "explanation": question.explanation, "source_reference": question.source_reference,
                 "options": options,
             }
+            # Personalized signals are derived only from this user's saved answer.
+            # They are never exposed in the free result payload.
+            if is_subscriber:
+                confidence = answer.confidence_level if answer else None
+                is_correct = selected.is_correct if selected else None
+                confidence_signal = None
+                if confidence in (4, 5) and is_correct is False:
+                    confidence_signal = "high_confidence_incorrect"
+                elif confidence in (1, 2) and is_correct is True:
+                    confidence_signal = "low_confidence_correct"
+                elif confidence is not None and is_correct is not None:
+                    confidence_signal = "calibrated_or_neutral"
+                item["personal_analysis"] = {
+                    "response_status": (
+                        "unanswered" if selected is None
+                        else "correct" if is_correct
+                        else "incorrect"
+                    ),
+                    "selected_option_id": selected.pk if selected else None,
+                    "time_spent_seconds": answer.time_spent_seconds if answer else None,
+                    "confidence_level": confidence,
+                    "confidence_signal": confidence_signal,
+                    "time_measurement_note": (
+                        "زمان ثبت‌شده تقریبی است و ممکن است وقفه یا زمان پس‌زمینه را نیز شامل شود."
+                        if answer and answer.time_spent_seconds > 0 else
+                        "برای این سؤال داده زمانی ثبت نشده است."
+                    ),
+                }
             if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
