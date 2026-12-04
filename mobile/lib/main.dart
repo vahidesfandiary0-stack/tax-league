@@ -3585,6 +3585,15 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
         {'question_id': questionId, 'option_id': optionId, 'confidence_level': level},
       );
+      if (!mounted) return;
+      setState(() {
+        pendingAnswers.remove(questionId);
+        pendingConfidence.remove(questionId);
+      });
+      await widget.api.writePendingAnswers(
+          widget.attempt['id'].toString(), pendingAnswers);
+      await widget.api.writePendingConfidence(
+          widget.attempt['id'].toString(), pendingConfidence);
     } catch (_) {
       if (mounted) {
         setState(() {
