@@ -3200,11 +3200,35 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     return total;
   }
 
-  void _goToQuestion(int nextIndex) {
+  Future<void> _goToQuestion(int nextIndex) async {
     if (nextIndex < 0 || nextIndex >= questions.length) return;
     if (questions.isNotEmpty) {
-      _consumeQuestionTime(questions[currentIndex]['id'] as int);
+      final questionId = questions[currentIndex]['id'] as int;
+      final seconds = _consumeQuestionTime(questionId);
+      final optionId = selected[questionId];
+      if (optionId != null && seconds > 0) {
+        try {
+          await widget.api.requestPost(
+            'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+            {
+              'question_id': questionId,
+              'option_id': optionId,
+              'time_spent_seconds': seconds,
+              if (confidenceByQuestion[questionId] != null)
+                'confidence_level': confidenceByQuestion[questionId],
+            },
+          );
+        } catch (_) {
+          if (!mounted) return;
+          setState(() {
+            pendingAnswers[questionId] = optionId;
+            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ هنگام ارسال پاسخ‌های ذخیره‌شده دوباره تلاش می‌شود.';
+          });
+          await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+        }
+      }
     }
+    if (!mounted) return;
     setState(() {
       currentIndex = nextIndex;
       questionOpenedAt[questions[nextIndex]['id'] as int] = DateTime.now();
