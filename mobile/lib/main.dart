@@ -471,6 +471,22 @@ List<Widget> raqtivaFocusModeCards({
         selectedHomeSection: currentHomeSection,
       );
 
+/// Maps each home tile to the card rendered when that section is opened.
+/// Keep this mapping explicit so a UI reorder cannot silently open the wrong card.
+int raqtivaHomeSectionCardIndex(int section) => switch (section) {
+      0 => 2, // Published exams / competition field.
+      1 => 4, // Personal result history.
+      2 => 3, // Unified leaderboards.
+      _ => throw RangeError.index(section, const [0, 1, 2], 'section'),
+    };
+
+/// Routes the four agreed home tiles without creating a duplicate dashboard.
+({int accountPage, int? selectedHomeSection}) raqtivaHomeTileNavigation(
+  int section,
+) => section == 3
+    ? (accountPage: 10, selectedHomeSection: null)
+    : (accountPage: 0, selectedHomeSection: section);
+
 /// The exact competition card used by both normal and focus-mode dashboards.
 /// Keeping it public allows a widget test to exercise the real exam-entry tile.
 Widget raqtivaCompetitionFieldCard({
@@ -2696,7 +2712,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[2, 4, 3];
       Widget accountStrip() => InkWell(
             borderRadius: BorderRadius.circular(28),
             onTap: () => setState(() {
@@ -2762,16 +2777,13 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             title: title,
             subtitle: subtitle,
             onTap: () => setState(() {
-              if (section == 3) {
-                accountPage = 10;
-                selectedHomeSection = null;
-              } else {
-                selectedHomeSection = section;
-              }
+              final navigation = raqtivaHomeTileNavigation(section);
+              accountPage = navigation.accountPage;
+              selectedHomeSection = navigation.selectedHomeSection;
             }),
           );
       if (selectedHomeSection != null)
-        return [accountStrip(), cards[sectionCards[selectedHomeSection!]]];
+        return [accountStrip(), cards[raqtivaHomeSectionCardIndex(selectedHomeSection!)]];
       return [
         RaqtivaShowcaseCarousel(slides: showcaseSlides, exams: exams),
         if (showcaseSlides.isNotEmpty) const SizedBox(height: 14),
