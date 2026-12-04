@@ -58,7 +58,7 @@ class QuestionAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get("premium_is_ready"):
+        if cleaned.get("premium_is_ready") and not self.fields["premium_is_ready"].disabled:
             missing = [field for field in PREMIUM_CONTENT_FIELDS if not str(cleaned.get(field) or "").strip()]
             if missing:
                 raise forms.ValidationError("برای آماده‌سازی محتوای اختصاصی، هر هفت بخش باید تکمیل شوند.")
