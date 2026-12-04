@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
@@ -6,6 +7,59 @@ from apps.exams.focus import get_exam_focus_state
 
 from .models import Question, QuestionOption
 from .services import publish_question, review_question, submit_for_review
+
+
+PREMIUM_CONTENT_FIELDS = (
+    "trap_analysis",
+    "solving_technique",
+    "option_analysis",
+    "golden_points",
+    "fast_solution",
+    "similar_exercise",
+    "learning_summary",
+)
+
+
+class QuestionAdminForm(forms.ModelForm):
+    trap_analysis = forms.CharField(label="تحلیل تله‌های سؤال", required=False, widget=forms.Textarea)
+    solving_technique = forms.CharField(label="تکنیک حل", required=False, widget=forms.Textarea)
+    option_analysis = forms.CharField(label="تحلیل اختصاصی گزینه‌ها", required=False, widget=forms.Textarea)
+    golden_points = forms.CharField(label="نکات طلایی", required=False, widget=forms.Textarea)
+    fast_solution = forms.CharField(label="روش حل سریع", required=False, widget=forms.Textarea)
+    similar_exercise = forms.CharField(label="تمرین مشابه", required=False, widget=forms.Textarea)
+    learning_summary = forms.CharField(label="جمع‌بندی آموزشی", required=False, widget=forms.Textarea)
+    premium_is_ready = forms.BooleanField(label="محتوای اختصاصی پس از بازبینی آماده نمایش است", required=False)
+
+    class Meta:
+        model = Question
+        exclude = ("premium_analysis",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        content = self.instance.premium_analysis if self.instance and isinstance(self.instance.premium_analysis, dict) else {}
+        for field in PREMIUM_CONTENT_FIELDS:
+            self.fields[field].initial = content.get(field, "")
+        self.fields["premium_is_ready"].initial = bool(content.get("is_ready"))
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("premium_is_ready"):
+            missing = [field for field in PREMIUM_CONTENT_FIELDS if not str(cleaned.get(field) or "").strip()]
+            if missing:
+                raise forms.ValidationError("برای آماده‌سازی محتوای اختصاصی، هر هفت بخش باید تکمیل شوند.")
+        return cleaned
+
+    def save(self, commit=True):
+        question = super().save(commit=False)
+        content = dict(question.premium_analysis or {}) if isinstance(question.premium_analysis, dict) else {}
+        for field in PREMIUM_CONTENT_FIELDS:
+            content[field] = (self.cleaned_data.get(field) or "").strip()
+        content["is_ready"] = bool(self.cleaned_data.get("premium_is_ready"))
+        question.premium_analysis = content
+        if commit:
+            question.save()
+            self.save_m2m()
+        return question
 
 
 def warn_admin_during_exam(request):
@@ -88,12 +142,29 @@ def publish_selected(modeladmin, request, queryset):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
+    form = QuestionAdminForm
     list_display = ("id", "subject", "difficulty", "provenance", "status", "author", "reviewer", "version", "created_at")
     list_filter = ("subject", "difficulty", "provenance", "status")
     search_fields = ("prompt", "source_reference", "author__phone_number")
     readonly_fields = ("reviewer", "review_decision", "review_reason", "reviewed_at", "published_at", "created_at", "updated_at")
     inlines = [QuestionOptionInline]
     actions = [submit_selected, approve_selected, reject_selected, publish_selected]
+
+    def save_model(self, request, obj, form, change):
+        content = dict(obj.premium_analysis or {})
+        if not request.user.is_superuser:
+            content["is_ready"] = False
+        elif content.get("is_ready"):
+            missing = [field for field in PREMIUM_CONTENT_FIELDS if not str(content.get(field) or "").strip()]
+            if missing:
+                content["is_ready"] = False
+                self.message_user(
+                    request,
+                    "تأیید محتوای اختصاصی انجام نشد؛ هر هفت بخش باید تکمیل شوند.",
+                    level=messages.ERROR,
+                )
+        obj.premium_analysis = content
+        super().save_model(request, obj, form, change)
 
     def changelist_view(self, request, extra_context=None):
         warn_admin_during_exam(request)

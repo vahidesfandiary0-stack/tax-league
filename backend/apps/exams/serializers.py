@@ -64,8 +64,10 @@ class ResultSerializer(serializers.ModelSerializer):
             return []
         now = timezone.now()
         is_subscriber = UserSubscription.objects.filter(
-            user=obj.user, status=UserSubscription.Status.ACTIVE,
-            starts_at__lte=now, ends_at__gt=now,
+            user=obj.user,
+            status=UserSubscription.Status.ACTIVE,
+            starts_at__lte=now,
+            ends_at__gt=now,
         ).exists()
         reviews = []
         for question in obj.questions.prefetch_related("options", "answer__selected_option"):
@@ -78,7 +80,7 @@ class ResultSerializer(serializers.ModelSerializer):
                     "is_correct": option.is_correct,
                     "selected": bool(selected and selected.pk == option.pk),
                 }
-                if is_subscriber:
+                if is_subscriber and (question.premium_analysis or {}).get("is_ready", True):
                     premium = question.premium_analysis or {}
                     for note in premium.get("option_analyses", []):
                         if note.get("option_text") == option.text:
@@ -90,7 +92,7 @@ class ResultSerializer(serializers.ModelSerializer):
                 "explanation": question.explanation, "source_reference": question.source_reference,
                 "options": options,
             }
-            if is_subscriber:
+            if is_subscriber and (question.premium_analysis or {}).get("is_ready", True):
                 item["premium_analysis"] = question.premium_analysis
             reviews.append(item)
         return reviews
