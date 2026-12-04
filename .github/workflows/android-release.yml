@@ -1,6 +1,9 @@
 name: Direct signed Android APK
 
 on:
+  push:
+    branches:
+      - "release/raqtiva-unified-20261205"
   workflow_dispatch:
     inputs:
       api_base_url:
