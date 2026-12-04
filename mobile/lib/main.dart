@@ -2761,7 +2761,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                   : '${results.length} نتیجه و گزارش عملکرد',
             ),
           ],
-        ),          ],
         ),
       ];
     }
