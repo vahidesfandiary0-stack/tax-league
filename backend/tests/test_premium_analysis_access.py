@@ -146,6 +146,7 @@ def test_finished_result_includes_premium_analysis_only_for_active_subscriber():
         explanation="توضیح عمومی",
         source_reference="منبع",
         premium_analysis={
+            "is_ready": True,
             "trap": "دام محاسباتی",
             "option_analyses": [{"option_text": "گزینه الف", "analysis": "چرا گزینه غلط است"}],
         },

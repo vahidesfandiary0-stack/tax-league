@@ -80,7 +80,7 @@ class ResultSerializer(serializers.ModelSerializer):
                     "is_correct": option.is_correct,
                     "selected": bool(selected and selected.pk == option.pk),
                 }
-                if is_subscriber and (question.premium_analysis or {}).get("is_ready", True):
+                if is_subscriber and (question.premium_analysis or {}).get("is_ready", False):
                     premium = question.premium_analysis or {}
                     for note in premium.get("option_analyses", []):
                         if note.get("option_text") == option.text:
