@@ -41,16 +41,24 @@ def test_premium_analysis_is_not_exposed_in_active_attempt_payload():
         premium_analysis={"trap": "تحلیل محرمانه"},
         subject="tax",
     )
-    AttemptOption.objects.create(
+    option = AttemptOption.objects.create(
         attempt_question=question,
         source_option_id=1,
         position=1,
         text="گزینه اول",
         is_correct=True,
     )
+    AttemptAnswer.objects.create(
+        attempt_question=question,
+        selected_option=option,
+        time_spent_seconds=28,
+        confidence_level=3,
+    )
 
     payload = AttemptSerializer(attempt).data
     item = payload["questions"][0]
+    assert item["time_spent_seconds"] == 28
+    assert item["confidence_level"] == 3
     assert "premium_analysis" not in item
     assert "source_reference" not in item
     assert "is_correct" not in item["options"][0]
