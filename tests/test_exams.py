@@ -11,7 +11,7 @@ from apps.questions.models import Question, QuestionOption
 
 class ExamEngineTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(phone_number="09121111111")
+        self.user = get_user_model().objects.create_user(phone_number="09121111111", display_name="کاربر آزمایشی")
         author = get_user_model().objects.create_user(phone_number="09122222222")
         reviewer = get_user_model().objects.create_user(phone_number="09123333333")
         question = Question.objects.create(
