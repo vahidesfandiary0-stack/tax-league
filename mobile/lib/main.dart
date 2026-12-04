@@ -2985,9 +2985,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 15,
-          crossAxisSpacing: 13,
-          childAspectRatio: .98,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.2,
           children: [
             tile(
               1,
@@ -4329,7 +4329,7 @@ class _RaqtivaHomeTile extends StatelessWidget {
                 children: [
                   Icon(
                     icon,
-                    size: 54,
+                    size: 46,
                     color: const Color(0xFFFFD76A),
                     shadows: const [
                       Shadow(color: Color(0xFFFFC34A), blurRadius: 18),
@@ -4361,7 +4361,7 @@ class _RaqtivaHomeTile extends StatelessWidget {
                       height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
