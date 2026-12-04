@@ -20,7 +20,7 @@ def test_showcase_keeps_founder_and_hides_countdown_without_exam():
     user = User.objects.create_user(phone_number="09120000001")
     founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
-        title="بنیانگذار: وحید اسفندیاری نژاد",
+        title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
         body="حسابرس ارشد مالیاتی استان خوزستان",
         sort_order=0,
     )
@@ -41,7 +41,7 @@ def test_showcase_keeps_founder_and_hides_countdown_without_exam():
 
     assert response.status_code == 200
     assert [item["id"] for item in response.data] == [founder.pk, logo.pk]
-    assert response.data[0]["title"] == "بنیانگذار: وحید اسفندیاری نژاد"
+    assert response.data[0]["title"] == "بنیانگذار لیگ : وحید اسفندیاری نژاد"
     assert response.data[0]["body"] == "حسابرس ارشد مالیاتی استان خوزستان"
 
 
@@ -54,7 +54,7 @@ def test_showcase_returns_countdown_for_first_published_free_night_exam():
     now = timezone.now()
     founder = ShowcaseSlide.objects.create(
         kind=ShowcaseSlide.Kind.FOUNDER,
-        title="بنیانگذار: وحید اسفندیاری نژاد",
+        title="بنیانگذار لیگ : وحید اسفندیاری نژاد",
         body="حسابرس ارشد مالیاتی استان خوزستان",
         sort_order=0,
     )
@@ -79,7 +79,7 @@ def test_showcase_returns_countdown_for_first_published_free_night_exam():
 
     assert response.status_code == 200
     assert [item["id"] for item in response.data] == [founder.pk, logo.pk, countdown.pk]
-    assert response.data[0]["title"] == "بنیانگذار: وحید اسفندیاری نژاد"
+    assert response.data[0]["title"] == "بنیانگذار لیگ : وحید اسفندیاری نژاد"
     assert response.data[2]["target_at"] == exam.starts_at
     assert response.data[2]["countdown_phase"] == "starting"
 
