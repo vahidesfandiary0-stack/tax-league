@@ -370,6 +370,40 @@ def test_question_speed_does_not_create_target_without_five_prior_answers():
     assert "prior_average_seconds" not in speed
 
 
+def test_variant_premium_analysis_renders_all_option_texts_and_explanations():
+    from apps.exams.services import _render_premium_analysis
+
+    source = {
+        "is_ready": True,
+        "trap_analysis": "اگر مبلغ {amount} باشد، دام را بررسی کن.",
+        "option_analyses": [
+            {"option_text": "مبلغ {amount}", "analysis": "محاسبه با {amount}"},
+            {"option_text": "نصف {amount}", "analysis": "نصف مبلغ {amount}"},
+        ],
+    }
+    rendered = _render_premium_analysis(source, {"amount": 240})
+    assert rendered["is_ready"] is True
+    assert rendered["trap_analysis"] == "اگر مبلغ 240 باشد، دام را بررسی کن."
+    assert rendered["option_analyses"] == [
+        {"option_text": "مبلغ 240", "analysis": "محاسبه با 240"},
+        {"option_text": "نصف 240", "analysis": "نصف مبلغ 240"},
+    ]
+    assert source["option_analyses"][0]["option_text"] == "مبلغ {amount}"
+
+
+def test_variant_premium_analysis_fails_closed_when_placeholder_is_missing():
+    from apps.exams.services import _render_premium_analysis
+
+    source = {
+        "is_ready": True,
+        "trap_analysis": "مبلغ {missing} را بررسی کن.",
+        "option_analyses": [],
+    }
+    rendered = _render_premium_analysis(source, {"amount": 240})
+    assert rendered["is_ready"] is False
+    assert rendered["trap_analysis"] == "مبلغ {missing} را بررسی کن."
+
+
 @pytest.mark.django_db
 def test_premium_ready_requires_exact_analysis_for_each_real_option():
     author = User.objects.create_user(phone_number="09120000108")
