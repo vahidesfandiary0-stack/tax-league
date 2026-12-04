@@ -14,9 +14,14 @@ def configure_default_showcase(apps, schema_editor):
         "body": "رقابت کن، رتبه بگیر، نخبه شو!",
         "sort_order": 1, "duration_seconds": 8, "is_active": True,
     })
+    manager.update_or_create(kind="message", defaults={
+        "title": "پیام مدیریت لیگ",
+        "body": "اطلاعیه‌ها و پیام‌های مهم لیگ از این بخش اعلام می‌شود.",
+        "sort_order": 2, "duration_seconds": 8, "is_active": True,
+    })
     manager.update_or_create(kind="exam_countdown", defaults={
         "title": "شمارش معکوس آزمون بعدی",
-        "sort_order": 2, "duration_seconds": 8, "is_active": True,
+        "sort_order": 3, "duration_seconds": 8, "is_active": True,
     })
 
 
