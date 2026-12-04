@@ -81,6 +81,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('uses the exact approved founder title when admin title is empty',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': '', 'body': ''},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hides countdown entirely when server provides no active exam',
       (tester) async {
     await tester.pumpWidget(
