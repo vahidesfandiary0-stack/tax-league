@@ -14,7 +14,7 @@ from apps.exams.services import finalize_attempt, publish_exam, save_answer, sta
 
 class NightExamRulesTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("+989120000001")
+        self.user = User.objects.create_user("+989120000001", display_name="کاربر آزمایشی")
 
     def test_non_night_exam_cannot_count_for_league(self):
         exam = Exam(
@@ -25,10 +25,21 @@ class NightExamRulesTests(TestCase):
         with self.assertRaises(ValidationError):
             exam.clean()
 
-    def test_night_exam_must_have_a_valid_schedule(self):
-        exam = Exam(title="آزمون شبانه بدون زمان", kind=Exam.Kind.NIGHT, counts_for_league=True)
-        with self.assertRaises(ValidationError):
-            exam.clean()
+    def test_night_exam_without_schedule_gets_a_shared_default_window(self):
+        exam = Exam(
+            title="آزمون شبانه بدون زمان",
+            kind=Exam.Kind.NIGHT,
+            counts_for_league=True,
+            duration_minutes=30,
+        )
+        before_validation = timezone.now()
+        exam.clean()
+        after_validation = timezone.now()
+        self.assertIsNotNone(exam.starts_at)
+        self.assertIsNotNone(exam.ends_at)
+        self.assertGreaterEqual(exam.starts_at, before_validation)
+        self.assertLessEqual(exam.starts_at, after_validation)
+        self.assertEqual(exam.ends_at, exam.starts_at + timedelta(minutes=30))
 
     def test_night_exam_must_count_for_league(self):
         exam = Exam(
@@ -120,8 +131,6 @@ class NightExamRulesTests(TestCase):
         self.assertEqual(result.correct_count, 1)
         self.assertEqual(result.score, 10)
         self.assertTrue(LeagueScoreEntry.objects.filter(attempt=result, season=season).exists())
-
-
 
     def test_user_cannot_start_same_night_exam_twice_after_finalization(self):
         now = timezone.now()

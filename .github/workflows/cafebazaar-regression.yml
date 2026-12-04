@@ -2,9 +2,13 @@ name: CafeBazaar subscription regression
 
 on:
   push:
-    branches: ["feature/cafebazaar-subscriptions-20261201"]
+    branches:
+      - "feature/cafebazaar-subscriptions-20261201"
+      - "integration/raqtiva-release-unified-final-20261202"
   pull_request:
-    branches: ["integration/production-safe-20261130"]
+    branches:
+      - "integration/production-safe-20261130"
+      - "release/raqtiva-unified-20261202"
 
 permissions:
   contents: read
@@ -69,4 +73,4 @@ jobs:
           set -euo pipefail
           dart format lib test
           flutter analyze --no-fatal-infos lib
-          flutter test
+          flutter test --dart-define=BAZAAR_BILLING_ENABLED=true

@@ -41,10 +41,12 @@ class ShowcaseSlideListView(APIView):
     def get(self, request):
         now = timezone.now()
         slides = list(
-            ShowcaseSlide.objects.filter(is_active=True).filter(
+            ShowcaseSlide.objects.filter(is_active=True)
+            .filter(
                 Q(starts_at__isnull=True) | Q(starts_at__lte=now),
                 Q(ends_at__isnull=True) | Q(ends_at__gt=now),
-            ).order_by("sort_order", "pk")
+            )
+            .order_by("sort_order", "pk")
         )
 
         # A countdown is shown only while a published, free official night exam

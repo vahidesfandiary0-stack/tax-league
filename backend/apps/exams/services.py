@@ -20,6 +20,34 @@ def _render_variant_text(template, values):
         raise ValidationError("قالب سؤال یا گزینه با متغیرهای تعریف‌شده سازگار نیست.") from exc
 
 
+def _render_premium_value(value, variables):
+    if isinstance(value, str):
+        return _render_variant_text(value, variables)
+    if isinstance(value, list):
+        return [_render_premium_value(item, variables) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _render_premium_value(item, variables)
+            for key, item in value.items()
+        }
+    return value
+
+
+def _render_premium_analysis(template, variables):
+    if not isinstance(template, dict):
+        return {}
+    if not variables:
+        return template
+    try:
+        return _render_premium_value(template, variables)
+    except ValidationError:
+        # Never expose analysis whose placeholders could not be resolved for
+        # this exact rendered question variant.
+        safe_copy = dict(template)
+        safe_copy["is_ready"] = False
+        return safe_copy
+
+
 def _build_attempt_question(attempt, item, rng, position):
     question = item.question
     config = question.variant_config or {}
@@ -44,7 +72,7 @@ def _build_attempt_question(attempt, item, rng, position):
         prompt=_render_variant_text(question.prompt, values),
         explanation=_render_variant_text(question.explanation, values),
         source_reference=question.source_reference,
-        premium_analysis=question.premium_analysis or {},
+        premium_analysis=_render_premium_analysis(question.premium_analysis or {}, values),
         subject=question.subject, points_correct=item.points_correct,
         points_wrong=item.points_wrong,
     )
@@ -125,6 +153,8 @@ def _start_attempt(exam_id, user):
             return existing, True
     if is_night and now >= shared_deadline:
         return None, True
+    if not (user.display_name or "").strip():
+        raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
     if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
         raise ValidationError("هر کاربر فقط یک‌بار می‌تواند در هر آزمون شبانه شرکت کند.")
     if not is_night and ExamAttempt.objects.filter(exam=exam, user=user).count() >= exam.max_attempts:
@@ -148,7 +178,7 @@ def _start_attempt(exam_id, user):
 
 
 @transaction.atomic
-def save_answer(attempt_id, question_id, option_id, user):
+def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=None, confidence_level=None):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         raise ValidationError("این تلاش آزمون فعال نیست.")
@@ -156,11 +186,25 @@ def save_answer(attempt_id, question_id, option_id, user):
         raise ValidationError("زمان پاسخ‌گویی به پایان رسیده است.")
     try:
         question = AttemptQuestion.objects.get(pk=question_id, attempt=attempt)
-        option = AttemptOption.objects.get(pk=option_id, attempt_question=question)
+        option = (
+            AttemptOption.objects.get(pk=option_id, attempt_question=question)
+            if option_id is not None else None
+        )
     except (AttemptQuestion.DoesNotExist, AttemptOption.DoesNotExist):
         raise ValidationError("سؤال یا گزینه انتخاب‌شده متعلق به این آزمون نیست.")
+    # Timing-only telemetry must never clear a previously selected answer.
+    # Only update the selected option when the request explicitly supplies one.
+    defaults = {}
+    if option_id is not None:
+        defaults["selected_option"] = option
+    elif not AttemptAnswer.objects.filter(attempt_question=question).exists():
+        defaults["selected_option"] = None
+    if time_spent_seconds is not None:
+        defaults["time_spent_seconds"] = time_spent_seconds
+    if confidence_level is not None:
+        defaults["confidence_level"] = confidence_level
     answer, _ = AttemptAnswer.objects.update_or_create(
-        attempt_question=question, defaults={"selected_option": option}
+        attempt_question=question, defaults=defaults
     )
     return answer
 

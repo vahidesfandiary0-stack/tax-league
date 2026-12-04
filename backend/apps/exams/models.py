@@ -1,8 +1,10 @@
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Exam(models.Model):
@@ -47,8 +49,13 @@ class Exam(models.Model):
             raise ValidationError({
                 "price_irr": "آزمون شبانه رسمی باید کاملاً رایگان باشد."
             })
-        if self.kind == self.Kind.NIGHT and (not self.starts_at or not self.ends_at):
-            raise ValidationError("آزمون شبانه باید زمان شروع و پایان مشخص داشته باشد.")
+        if self.kind == self.Kind.NIGHT:
+            # Keep one shared exam window for everyone while allowing admins
+            # to publish immediately without manually filling both timestamps.
+            if self.starts_at is None:
+                self.starts_at = timezone.now()
+            if self.ends_at is None:
+                self.ends_at = self.starts_at + timedelta(minutes=self.duration_minutes)
         if self.requires_purchase and self.price_irr < 1:
             raise ValidationError({"price_irr": "برای آزمون پولی، مبلغ باید بیشتر از صفر باشد."})
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
@@ -175,6 +182,8 @@ class AttemptAnswer(models.Model):
     attempt_question = models.OneToOneField(AttemptQuestion, on_delete=models.CASCADE, related_name="answer")
     selected_option = models.ForeignKey(AttemptOption, on_delete=models.PROTECT, null=True, blank=True)
     answered_at = models.DateTimeField(auto_now=True)
+    time_spent_seconds = models.PositiveIntegerField(default=0)
+    confidence_level = models.PositiveSmallIntegerField(null=True, blank=True)
 
     def clean(self):
         if self.selected_option_id and self.selected_option.attempt_question_id != self.attempt_question_id:

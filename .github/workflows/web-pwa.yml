@@ -1,6 +1,10 @@
 name: Web PWA build
 
 on:
+  push:
+    branches:
+      - "release/raqtiva-unified-*"
+      - "integration/raqtiva-release-unified-*"
   pull_request:
     paths:
       - "mobile/**"
@@ -88,6 +92,7 @@ jobs:
           '
 
       - name: Build production web PWA
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-')
         working-directory: mobile
         env:
           API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://raqtiva.ir' }}
@@ -100,6 +105,7 @@ jobs:
           find build/web -maxdepth 1 -type f -printf '%f\n' | sort
 
       - name: Upload web PWA artifact
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-')
         uses: actions/upload-artifact@v4
         with:
           name: raqtiva-web-pwa

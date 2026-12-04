@@ -57,7 +57,12 @@ class AnswerView(APIView):
         serializer = AnswerInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            save_answer(attempt_id, serializer.validated_data["question_id"], serializer.validated_data["option_id"], request.user)
+            save_answer(
+                attempt_id, serializer.validated_data["question_id"],
+                serializer.validated_data.get("option_id"), request.user,
+                time_spent_seconds=serializer.validated_data.get("time_spent_seconds"),
+                confidence_level=serializer.validated_data.get("confidence_level"),
+            )
         except (DjangoValidationError, ExamAttempt.DoesNotExist) as exc:
             raise service_error(exc)
         return Response({"saved": True})

@@ -74,6 +74,13 @@ REST_FRAMEWORK = {
 
 AUTH_USER_MODEL = "accounts.User"
 
+# Comma-separated Django user IDs authorized to approve subscriber-only question analysis.
+QUESTION_PREMIUM_OWNER_IDS = tuple(
+    int(value.strip())
+    for value in os.getenv("QUESTION_PREMIUM_OWNER_IDS", "").split(",")
+    if value.strip().isdigit() and int(value.strip()) > 0
+)
+
 REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = [
     "rest_framework.throttling.AnonRateThrottle",
     "rest_framework.throttling.UserRateThrottle",
@@ -82,7 +89,7 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = [
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "anon": "100/hour",
     "user": "1000/hour",
-    "otp_request": "3/hour",
-    "otp_verify": "10/hour",
+    "otp_phone_request": "3/hour",
+    "otp_phone_verify": "10/hour",
     "bazaar_verify": "30/hour",
 }

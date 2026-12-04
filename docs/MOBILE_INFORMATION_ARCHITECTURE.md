@@ -1,9 +1,18 @@
 # RAQTIVA Mobile Information Architecture
 
-Status: approved structural plan for implementation
+Status: owner-approved permanent product rule (2026-12-04); implementation and acceptance requirements
 Scope: Android/mobile application navigation and future feature placement
 Visual authority: `docs/VISUAL_STANDARD_LOCK.md` and the owner's approved home-screen reference image
 Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
+
+## Permanent owner rule — founder introduction (approved 2026-12-04)
+
+- The founder introduction, founder identity, portrait, and founder biography must appear **only** in the authenticated Home screen's admin-managed carousel.
+- Remove the founder introduction entry and page from Account navigation; Account must not provide a duplicate route to founder information.
+- Never expose founder identity or portrait on splash, login, registration, OTP, public APIs, or any pre-login surface.
+- The founder carousel slide remains admin-managed and follows the administrator-configured slide order. The default configuration places it first; administrators may change the order.
+- This rule supersedes every older product note or implementation that placed founder information under Account > About the League.
+- Acceptance: after sign-in, founder content is available through the Home carousel only; no Account menu item, route, or account API response exposes a founder profile.
 
 ## Non-negotiable design constraints
 
@@ -12,7 +21,7 @@ Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
 - Preserve existing working flows while adding navigation.
 - A planned feature must be visibly marked as unavailable / in preparation until its real API, permissions, data, and acceptance tests exist. Never simulate scores, XP, duels, lessons, payments, support tickets, or AI answers.
 - Paid access must never affect the main league score, rank, exam validity, or XP.
-- Founder information remains private and available only after sign-in under Account > About the League > Founder.
+- Founder information is displayed only in the first admin-managed home carousel slide after sign-in. Remove the founder introduction from Account navigation entirely; never show founder identity or image before login.
 - The home screen remains a concise competition dashboard, not a directory of every product capability.
 
 ## Global navigation (fixed)
@@ -26,16 +35,18 @@ Product authority: RAQTIVA project mother document (updated 27 Aban 1405)
 
 The account strip on Home opens **حساب کاربری** as a secondary hub, not a bottom-navigation destination.
 
-## Home screen (keep the approved six-card visual grid)
+## Home screen (four primary shortcuts)
 
-- Account strip: profile, province verification status, account settings.
-- Card 1 — **وضعیت من در لیگ**: official night-exam score/rank only. A future XP indicator may appear as a visually separate secondary metric.
-- Card 2 — **آزمون‌های منتشرشده**: published official exams and night-exam entry.
-- Card 3 — **تاریخچه نتایج من**: recent finalized results; full history opens from Account.
-- Card 4 — **جدول برترین‌ها**: national ranking.
-- Card 5 — **برترین‌های استان**: verified-province ranking only.
-- Card 6 — **میدان رقابت / دوئل‌ها**: reserved slot for one-to-one duels. Until the duel flow is implemented and tested, show a clear “در حال آماده‌سازی” state and do not allow fake entry.
-- **اعتراض‌ها و پشتیبانی** are removed from the Home grid and live under Account > پیگیری و پشتیبانی. The existing appeal flow remains accessible there.
+- The authenticated Home carousel is administrator-managed; the founder slide is shown only here, after sign-in, in the administrator-configured order.
+- Account strip: profile, province verification status, and account settings. It is separate from the four-tile grid.
+- The Home grid contains exactly these four tiles:
+  1. **آزمون‌های منتشرشده** — published official exams and night-exam entry; in focus mode, the real interactive «میدان رقابت» card remains visible beneath the focus notice.
+  2. **تاریخچه نتایج من** — recent finalized results; full history also opens from Account.
+  3. **جدول برترین‌ها** — one combined card containing national, verified-province, verified-city, and latest-night-exam standings, with the user's true personal rank shown without replacing the top ten.
+  4. **عملکرد من** — personal performance and the official league metrics panel.
+- Do not restore separate Home cards for **وضعیت من در لیگ** or **برترین‌های استان**; their relevant information belongs in the performance panel and the combined «جدول برترین‌ها» card.
+- Do not add a separate Duel tile to the four-card Home grid. Duels remain unavailable until their complete invitation, connection, answer, and result flow is implemented and tested.
+- **اعتراض‌ها و پشتیبانی** remain under Account > پیگیری و پشتیبانی, not in the Home grid.
 
 ## Destination detail
 
@@ -83,8 +94,7 @@ This is a separate first-level product area, not a subsection of Academy and not
 - Province selection / verification status.
 - Exam history and finalized results.
 - Appeals and support: existing appeal submissions/status plus future help center, FAQ, and contact/support-ticket channel when implemented.
-- About the League.
-- Founder introduction (authenticated only).
+- No Founder/About-the-Founder page or navigation entry in Account. The founder introduction belongs exclusively to the authenticated home carousel.
 - Submitted-question history and designer contribution details are accessible through the Question Designers Club; account may link to that destination.
 - Settings, privacy, terms, notification preferences, and sign out.
 - No founder data or image on splash, login, registration, OTP, public API, or pre-login pages.
@@ -93,9 +103,9 @@ This is a separate first-level product area, not a subsection of Academy and not
 
 | Capability | Permanent destination | Home shortcut |
 |---|---|---|
-| Night exam | آزمون‌ها | Published exams card |
-| National / province league | رتبه‌بندی | Two existing leaderboard cards |
-| Duel 1:1 | آزمون‌ها > میدان رقابت / دوئل‌ها | Reserved sixth card |
+| Night exam | آزمون‌ها | «آزمون‌های منتشرشده» tile; the interactive competition card remains available during focus mode |
+| National / province / city league | رتبه‌بندی | One combined «جدول برترین‌ها» tile |
+| Duel 1:1 | آزمون‌ها > میدان رقابت / دوئل‌ها | No separate Home tile; unavailable until the complete flow is implemented and tested |
 | Specialist question bank | آکادمی > بانک سؤالات | No separate card |
 | Trapology Academy | آکادمی > تله‌شناسی | Academy tab |
 | AI tutor | آکادمی > مربی هوشمند | Academy tab |
@@ -106,7 +116,7 @@ This is a separate first-level product area, not a subsection of Academy and not
 | Designer national / province leaderboard | حساب کاربری > خدمات > باشگاه طراحان سؤال > رتبه‌بندی طراحان | No separate Home card |
 | Designer review, approvals, audit trail | Admin panel > مدیریت طراحان و بررسی سؤالات | Admin-only |
 | Appeals / support / FAQ | حساب کاربری > پیگیری و پشتیبانی | Not on Home |
-| Founder introduction | حساب کاربری > درباره لیگ > معرفی بنیان‌گذار | Never on public Home |
+| Founder introduction | Home > authenticated admin-managed carousel (first default slide) | Never in Account, login, registration, OTP, or public/pre-login pages |
 | Subscription / restore | اشتراک | Existing bottom tab |
 
 ## Implementation order and acceptance gates

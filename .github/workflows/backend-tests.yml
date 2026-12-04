@@ -2,9 +2,10 @@ name: Backend tests
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "release/raqtiva-unified-*", "integration/raqtiva-release-unified-*"]
   pull_request:
-    branches: ["main", "integration/production-safe-*", "release/googleplay-slider-*", "release/raqtiva-unified-*"]
+    branches: ["main", "integration/production-safe-*", "integration/raqtiva-release-unified-*", "release/googleplay-slider-*", "release/raqtiva-unified-*"]
+  workflow_dispatch:
 
 permissions:
   contents: read

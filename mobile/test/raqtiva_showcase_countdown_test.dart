@@ -44,7 +44,7 @@ void main() {
     expect(fallbackBrandSlides(), isEmpty);
   });
 
-  testWidgets('never renders founder identity in the home showcase',
+  testWidgets('renders founder identity as the first home slide',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -54,13 +54,11 @@ void main() {
               {
                 'kind': 'founder',
                 'title': 'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-                'body': 'معرفی مدیرپذیر بنیان‌گذار',
-                'sort_order': 0,
+                'body': 'حسابرس ارشد مالیاتی استان خوزستان',
               },
               {
                 'kind': 'logo',
                 'body': 'رقابت کن، رتبه بگیر، نخبه شو!',
-                'sort_order': 1,
               },
             ],
           ),
@@ -68,8 +66,37 @@ void main() {
       ),
     );
 
-    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsNothing);
-    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsOneWidget);
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
+    expect(find.text('رقابت کن، رتبه بگیر، نخبه شو!'), findsNothing);
+    final founderImageFinder = find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName ==
+              'assets/brand/founder_vahid_esfandiary.jpg',
+    );
+    expect(founderImageFinder, findsOneWidget);
+    final founderImage = tester.widget<Image>(founderImageFinder);
+    expect(founderImage.width, 130);
+    expect(founderImage.height, 168);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('uses the exact approved founder title when admin title is empty',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'founder', 'title': '', 'body': ''},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('بنیانگذار لیگ : وحید اسفندیاری نژاد'), findsOneWidget);
+    expect(find.text('حسابرس ارشد مالیاتی استان خوزستان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -205,4 +232,72 @@ void main() {
     expect(find.text('اسلاید سوم'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('automatically advances after the administrator slide duration',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {
+                'kind': 'message',
+                'title': 'اسلاید خودکار اول',
+                'duration_seconds': 3,
+              },
+              {
+                'kind': 'logo',
+                'body': 'اسلاید خودکار دوم',
+                'duration_seconds': 3,
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('اسلاید خودکار اول'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('اسلاید خودکار دوم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('resets safely when administrator removes the current slide',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'message', 'title': 'اسلاید باقی‌مانده'},
+              {'kind': 'logo', 'body': 'اسلایدی که حذف می‌شود'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await moveToSlide(tester, 1);
+    expect(find.text('اسلایدی که حذف می‌شود'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RaqtivaShowcaseCarousel(
+            slides: [
+              {'kind': 'message', 'title': 'اسلاید باقی‌مانده'},
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('اسلاید باقی‌مانده'), findsOneWidget);
+    expect(find.byType(PageView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

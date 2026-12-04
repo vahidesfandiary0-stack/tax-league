@@ -1,0 +1,64 @@
+name: Backend production image smoke test
+
+on:
+  push:
+    branches:
+      - "integration/raqtiva-release-unified-final-*"
+  pull_request:
+    branches:
+      - "integration/raqtiva-release-unified-final-*"
+    paths:
+      - "backend/**"
+      - "infrastructure/compose.production.yml"
+      - ".github/workflows/backend-image-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  image-and-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: raqtiva_smoke
+          POSTGRES_USER: raqtiva_smoke
+          POSTGRES_PASSWORD: smoke-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U raqtiva_smoke -d raqtiva_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the exact production backend image
+        run: docker build --pull --tag raqtiva-backend:smoke ./backend
+      - name: Apply migrations to disposable PostgreSQL using the image
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -e DJANGO_SETTINGS_MODULE=config.settings.production \
+            -e DJANGO_SECRET_KEY='smoke-only-secret-not-for-production-1234567890123456789012345678901234567890' \
+            -e DJANGO_DEBUG=false \
+            -e DJANGO_ALLOWED_HOSTS=raqtiva-smoke.invalid \
+            -e DJANGO_SECURE_SSL_REDIRECT=true \
+            -e DJANGO_SECURE_HSTS_SECONDS=31536000 \
+            -e DJANGO_CSRF_TRUSTED_ORIGINS=https://raqtiva-smoke.invalid \
+            -e DATABASE_URL='postgresql://raqtiva_smoke:smoke-only-password@127.0.0.1:5432/raqtiva_smoke' \
+            raqtiva-backend:smoke python manage.py migrate --noinput
+      - name: Verify routes and required schema in the production image
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -e DJANGO_SETTINGS_MODULE=config.settings.production \
+            -e DJANGO_SECRET_KEY='smoke-only-secret-not-for-production-1234567890123456789012345678901234567890' \
+            -e DJANGO_DEBUG=false \
+            -e DJANGO_ALLOWED_HOSTS=raqtiva-smoke.invalid \
+            -e DJANGO_SECURE_SSL_REDIRECT=true \
+            -e DJANGO_SECURE_HSTS_SECONDS=31536000 \
+            -e DJANGO_CSRF_TRUSTED_ORIGINS=https://raqtiva-smoke.invalid \
+            -e DATABASE_URL='postgresql://raqtiva_smoke:smoke-only-password@127.0.0.1:5432/raqtiva_smoke' \
+            raqtiva-backend:smoke python manage.py shell -c "from django.db import connection; from django.urls import resolve; from apps.notifications.models import ShowcaseSlide; from apps.academy.models import AcademyContent, AcademySource, AcademyQuizQuestion; print('showcase route:', resolve('/api/v1/notifications/showcase/').url_name); print('academy route:', resolve('/api/v1/academy/content/').url_name); tables=set(connection.introspection.table_names()); required={'notifications_showcaseslide','academy_academycontent','academy_academysource','academy_academyquizquestion','academy_academyquizattempt','academy_academyquizanswer'}; missing=required-tables; print('required tables:', sorted(required)); assert not missing, f'Missing tables: {sorted(missing)}'; print('showcase rows:', ShowcaseSlide.objects.count()); print('academy content rows:', AcademyContent.objects.count()); print('academy sources:', AcademySource.objects.count()); print('academy quiz questions:', AcademyQuizQuestion.objects.count())"

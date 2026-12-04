@@ -28,9 +28,6 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     for (final raw in widget.slides) {
       if (raw is! Map) continue;
       final slide = Map<String, dynamic>.from(raw);
-      // Founder identity and biography belong only in Account > About League > Founder.
-      // Never render founder identity in the home showcase, even if legacy admin data sends it.
-      if (slide['kind']?.toString() == 'founder') continue;
       if (slide['kind']?.toString() == 'exam_countdown') {
         final startsAt =
             DateTime.tryParse(slide['exam_starts_at']?.toString() ?? '')?.toUtc();
@@ -79,11 +76,12 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     _scheduleNext();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted ||
-          !_allSlides.any((slide) => slide['kind'] == 'exam_countdown')) {
+          !widget.slides.any((slide) =>
+              slide is Map && slide['kind'] == 'exam_countdown')) {
         return;
       }
-      // Recompute the start/end phase and hide an expired countdown immediately.
-      if (_index >= _count && _count > 0) {
+      // Rebuild even after expiry so a removed countdown cannot remain visible.
+      if (_index >= _count) {
         _index = 0;
         if (_controller.hasClients) _controller.jumpToPage(0);
         _scheduleNext();
@@ -214,84 +212,29 @@ class _RaqtivaShowcaseCarouselState extends State<RaqtivaShowcaseCarousel> {
     final imageUrl = slide['image_url']?.toString() ?? '';
 
     if (kind == 'founder') {
+      Widget founderImage() => Image.asset(
+            'assets/brand/founder_vahid_esfandiary.jpg',
+            width: 130,
+            height: 168,
+            fit: BoxFit.contain,
+          );
+      Widget unbrokenLine(String value, TextStyle style) => FittedBox(
+        fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
+        child: Text(value, maxLines: 1, softWrap: false, style: style));
       return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 29),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: imageUrl.isNotEmpty
-                  ? Image.network(
-                      imageUrl,
-                      width: 112,
-                      height: 158,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/brand/founder_vahid_esfandiary.jpg',
-                        width: 112,
-                        height: 158,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Image.asset(
-                      'assets/brand/founder_vahid_esfandiary.jpg',
-                      width: 112,
-                      height: 158,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox(
-                        width: 112,
-                        height: 158,
-                        child: Icon(Icons.person_rounded,
-                            color: Color(0xFFFFD76A), size: 58),
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      title.isEmpty ? 'بنیانگذار لیگ : وحید اسفندیاری نژاد' : title,
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(
-                        color: Color(0xFFFFE4A8),
-                        fontSize: 17,
-                        height: 1.5,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  if (body.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        body,
-                        textAlign: TextAlign.right,
-                        maxLines: 2,
-                        softWrap: true,
-                        style: const TextStyle(
-                          color: Color(0xFFD7E4FA),
-                          fontSize: 12,
-                          height: 1.7,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 26),
+        child: Row(textDirection: TextDirection.rtl, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(14), child: founderImage()),
+          const SizedBox(width: 12),
+          Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              unbrokenLine(title.isNotEmpty ? title : 'بنیانگذار لیگ : وحید اسفندیاری نژاد', const TextStyle(
+                color: Color(0xFFFFE4A8), fontSize: 17, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              unbrokenLine(body.isNotEmpty ? body : 'حسابرس ارشد مالیاتی استان خوزستان', const TextStyle(
+                color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+            ])),
+        ]),
       );
     }
 

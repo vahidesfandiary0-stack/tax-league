@@ -116,6 +116,52 @@ class ProvincialLeaderboardView(APIView):
         })
 
 
+class CityLeaderboardView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        province = (getattr(request.user, "province", "") or "").strip()
+        city = (getattr(request.user, "city", "") or "").strip()
+        province_verified = bool(getattr(request.user, "province_verified", False) and province)
+        city_verified = bool(getattr(request.user, "city_verified", False) and city)
+        if not province_verified or not city_verified:
+            return Response({
+                "season": None, "province": province, "city": city,
+                "province_verified": province_verified,
+                "city_verified": city_verified, "verified": False, "results": [],
+            })
+        season = requested_season(request)
+        if not season:
+            return Response({
+                "season": None, "province": province, "city": city,
+                "province_verified": True, "city_verified": True,
+                "verified": True, "results": [],
+            })
+        try:
+            limit = int(request.query_params.get("limit", 100))
+        except (TypeError, ValueError):
+            return Response({"detail": "پارامتر limit باید عدد صحیح باشد."}, status=400)
+        if not 1 <= limit <= 500:
+            return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
+        _, rows = leaderboard_for_season(
+            season.pk, limit=limit, province=province, city=city
+        )
+        results = [{
+            "rank": index,
+            "display_name": row["user__display_name"] or "کاربر",
+            "total_score": row["total_score"],
+            "correct_total": row["correct_total"],
+            "wrong_total": row["wrong_total"],
+            "exams_count": row["exams_count"],
+        } for index, row in enumerate(rows, start=1)]
+        return Response({
+            "season": LeagueSeasonSerializer(season).data,
+            "province": province, "city": city,
+            "province_verified": True, "city_verified": True,
+            "verified": True, "results": results,
+        })
+
+
 class MyLeagueStatsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -123,7 +169,9 @@ class MyLeagueStatsView(APIView):
         season = requested_season(request)
         if not season:
             return Response({
-                "season": None, "rank": None, "total_score": 0, "exams_count": 0
+                "season": None, "rank": None, "provincial_rank": None,
+                "city_rank": None, "total_score": 0, "exams_count": 0,
+                "display_name": request.user.display_name or "کاربر",
             })
         _, rows = league_rows_for_season(season.pk)
         rank = None
@@ -135,11 +183,30 @@ class MyLeagueStatsView(APIView):
                 total_score = row["total_score"]
                 exams_count = row["exams_count"]
                 break
+        province = (getattr(request.user, "province", "") or "").strip()
+        city = (getattr(request.user, "city", "") or "").strip()
+        provincial_rank = None
+        city_rank = None
+        if province and request.user.province_verified:
+            _, provincial_rows = league_rows_for_season(season.pk, province=province)
+            provincial_rank = next(
+                (i for i, row in enumerate(provincial_rows, 1) if row["user_id"] == request.user.pk),
+                None,
+            )
+        if province and city and request.user.province_verified and request.user.city_verified:
+            _, city_rows = league_rows_for_season(season.pk, province=province, city=city)
+            city_rank = next(
+                (i for i, row in enumerate(city_rows, 1) if row["user_id"] == request.user.pk),
+                None,
+            )
         return Response({
             "season": LeagueSeasonSerializer(season).data,
             "rank": rank,
+            "provincial_rank": provincial_rank,
+            "city_rank": city_rank,
             "total_score": total_score,
             "exams_count": exams_count,
+            "display_name": request.user.display_name or "کاربر",
         })
 
 
@@ -200,9 +267,13 @@ class LatestNightExamLeaderboardView(APIView):
         if not 1 <= limit <= 500:
             return Response({"detail": "limit باید بین ۱ تا ۵۰۰ باشد."}, status=400)
 
-        exam, results = latest_night_exam_ranking(limit=limit)
+        exam, results, personal_result = latest_night_exam_ranking(
+            limit=limit, user_id=request.user.pk
+        )
         if exam is None:
-            return Response({"exam": None, "results": []})
+            return Response({
+                "exam": None, "results": [], "personal_result": None
+            })
         return Response({
             "exam": {
                 "id": str(exam.pk),
@@ -211,4 +282,5 @@ class LatestNightExamLeaderboardView(APIView):
                 "ends_at": exam.ends_at,
             },
             "results": results,
+            "personal_result": personal_result,
         })

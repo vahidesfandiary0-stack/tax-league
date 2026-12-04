@@ -61,9 +61,25 @@ class PaymentInstructionsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        has_payment_order = PaymentOrder.objects.filter(
+            user=request.user,
+            product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+            status__in=[
+                PaymentOrder.Status.AWAITING_PAYMENT,
+                PaymentOrder.Status.REJECTED,
+            ],
+        ).exists()
+        if not has_payment_order:
+            return Response({
+                "configured": False,
+                "detail": "پس از انتخاب طرح و ایجاد سفارش، اطلاعات کارت مقصد نمایش داده می‌شود.",
+            })
         instructions = get_payment_instructions()
         if not instructions:
-            return Response({"configured": False, "detail": "اطلاعات پرداخت هنوز توسط مدیر تنظیم نشده است."})
+            return Response({
+                "configured": False,
+                "detail": "اطلاعات پرداخت هنوز توسط مدیر تنظیم نشده است.",
+            })
         return Response({"configured": True, **instructions})
 
 
@@ -193,7 +209,7 @@ class BazaarSubscriptionRestoreView(APIView):
                 )
                 restored.append({
                     "verified": True,
-                    "active": purchase.valid_until > __import__("django.utils.timezone", fromlist=["now"]).now(),
+                    "active": purchase.valid_until > timezone.now(),
                     "product_id": purchase.product_id,
                     "valid_until": purchase.valid_until,
                     "already_processed": not created,

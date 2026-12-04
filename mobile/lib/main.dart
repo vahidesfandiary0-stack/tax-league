@@ -73,6 +73,48 @@ class LeagueApi {
     }
   }
 
+  static String encodePendingQuestionTimes(Map<int, int> times) => jsonEncode(
+        times.map((questionId, seconds) =>
+            MapEntry(questionId.toString(), seconds)),
+      );
+
+  static Map<int, int> decodePendingQuestionTimes(String raw) {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    return decoded.map((key, value) => MapEntry(int.parse(key), value as int));
+  }
+
+  Future<Map<int, int>> readPendingQuestionTimes(String attemptId) async {
+    final raw = await storage.read(key: 'pending_question_times_$attemptId');
+    if (raw == null || raw.isEmpty) return {};
+    return decodePendingQuestionTimes(raw);
+  }
+
+  Future<void> writePendingQuestionTimes(
+      String attemptId, Map<int, int> times) async {
+    final key = 'pending_question_times_$attemptId';
+    if (times.isEmpty) {
+      await storage.delete(key: key);
+    } else {
+      await storage.write(key: key, value: encodePendingQuestionTimes(times));
+    }
+  }
+
+  Future<Map<int, int>> readPendingConfidence(String attemptId) async {
+    final raw = await storage.read(key: 'pending_confidence_$attemptId');
+    if (raw == null || raw.isEmpty) return {};
+    return decodePendingQuestionTimes(raw);
+  }
+
+  Future<void> writePendingConfidence(
+      String attemptId, Map<int, int> confidence) async {
+    final key = 'pending_confidence_$attemptId';
+    if (confidence.isEmpty) {
+      await storage.delete(key: key);
+    } else {
+      await storage.write(key: key, value: encodePendingQuestionTimes(confidence));
+    }
+  }
+
   dynamic decode(http.Response response) {
     final body = utf8.decode(response.bodyBytes).trim();
     dynamic data;
@@ -410,6 +452,228 @@ class _LeagueSplashArtwork extends StatelessWidget {
   }
 }
 
+/// Keeps the competition field in the focus-mode dashboard without
+/// rebuilding or duplicating the exam card itself.
+List<Widget> raqtivaFocusModeCards({
+  required Widget focusNotice,
+  required Widget competitionCard,
+}) =>
+    <Widget>[focusNotice, competitionCard];
+
+({int accountPage, int? selectedHomeSection}) raqtivaFocusModeNavigation({
+  required bool active,
+  required int currentAccountPage,
+  required int? currentHomeSection,
+}) => active
+    ? (accountPage: 0, selectedHomeSection: null)
+    : (
+        accountPage: currentAccountPage,
+        selectedHomeSection: currentHomeSection,
+      );
+
+/// Maps each home tile to the card rendered when that section is opened.
+/// Keep this mapping explicit so a UI reorder cannot silently open the wrong card.
+int raqtivaHomeSectionCardIndex(int section) => switch (section) {
+      0 => 2, // Published exams / competition field.
+      1 => 4, // Personal result history.
+      2 => 3, // Unified leaderboards.
+      _ => throw RangeError.index(section, const [0, 1, 2], 'section'),
+    };
+
+/// Routes the four agreed home tiles without creating a duplicate dashboard.
+({int accountPage, int? selectedHomeSection}) raqtivaHomeTileNavigation(
+  int section,
+) => section == 3
+    ? (accountPage: 10, selectedHomeSection: null)
+    : (accountPage: 0, selectedHomeSection: section);
+
+/// The exact competition card used by both normal and focus-mode dashboards.
+/// Keeping it public allows a widget test to exercise the real exam-entry tile.
+Widget raqtivaCompetitionFieldCard({
+  required Widget heading,
+  required List<dynamic> exams,
+  required bool busy,
+  required ValueChanged<Map<String, dynamic>> onStartExam,
+}) =>
+Card(
+          key: const ValueKey('raqtiva-competition-field-card'),
+          child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading,
+          if (exams.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('فعلاً آزمون منتشرشده‌ای وجود ندارد.'),
+            ),
+          for (final exam in exams)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.centerLeft,
+                  colors: [
+                    Color(0xFF294968),
+                    Color(0xFF172F4C),
+                    Color(0xFF09172A),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(21),
+                border: Border.all(color: const Color(0x88E4D0A0), width: 1.0),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22E4D0A0),
+                    blurRadius: 18,
+                    spreadRadius: .2,
+                    offset: Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: Color(0xCC00030D),
+                    blurRadius: 18,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(19),
+                  onTap: busy ? null : () => onStartExam(Map<String, dynamic>.from(exam as Map)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFFFFE9AD),
+                                Color(0xFFE0BD70),
+                                Color(0xFF9D7135),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(
+                              color: const Color(0xFFFFE8B0),
+                              width: 1.1,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x55E6C27B),
+                                blurRadius: 15,
+                                offset: Offset(0, 4),
+                              ),
+                              BoxShadow(
+                                color: Color(0x99000000),
+                                blurRadius: 8,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.nightlight_round,
+                            color: Color(0xFFFFE4A8),
+                            size: 27,
+                          ),
+                        ),
+                        const SizedBox(width: 13),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (exam['title'] ?? 'آزمون').toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFFFFE4A8),
+                                ),
+                              ),
+                              const SizedBox(height: 9),
+                              Wrap(
+                                spacing: 7,
+                                runSpacing: 7,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x223D9BE9),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Text(
+                                      '${exam['duration_minutes'] ?? '—'} دقیقه',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFFBBDFFF),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x22D2B477),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Text(
+                                      '${exam['question_count'] ?? '—'} سؤال',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFFFFE4A8),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 9),
+                              const Text(
+                                'برای ورود به میدان رقابت لمس کنید',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Color(0xFF9EADC1),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: Color(0xFFE7C779),
+                          size: 36,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ));
+
+
+/// Selects the actual purchase page for the current Android distribution.
+Widget raqtivaSubscriptionPurchasePage({
+  required bool useBazaar,
+  required Widget manualPage,
+  required Widget bazaarPage,
+}) =>
+    useBazaar ? bazaarPage : manualPage;
+
 class LeagueHomePage extends StatefulWidget {
   const LeagueHomePage({super.key});
   @override
@@ -419,6 +683,7 @@ class LeagueHomePage extends StatefulWidget {
 class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
+  final cityController = TextEditingController();
   static const List<String> provinces = [
     'آذربایجان شرقی',
     'آذربایجان غربی',
@@ -462,15 +727,22 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Map<String, dynamic>? stats;
   List<dynamic> board = [],
       provincialBoard = [],
+      cityBoard = [],
       appeals = [],
       exams = [],
       results = [];
   List<dynamic> topRecords = [];
   List<dynamic> latestNightBoard = [];
   Map<String, dynamic>? latestNightExam;
+  Map<String, dynamic>? latestNightPersonalResult;
+  bool showFullLeaderboards = false;
+  bool cityRankingVerified = false;
   List<dynamic> showcaseSlides = [];
   String? provincialName;
   String? provincialMessage;
+  Map<String, dynamic> locationProfile = {};
+  String? cityName;
+  String? cityMessage;
 
   Timer? focusPoller;
   Timer? showcasePoller;
@@ -495,6 +767,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     otpResendTimer?.cancel();
     phone.dispose();
     code.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -507,9 +780,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       if (!mounted) return;
       final modeChanged = active != focusMode;
       if (modeChanged || endsAt != focusEndsAt) {
+        final navigation = raqtivaFocusModeNavigation(
+          active: active,
+          currentAccountPage: accountPage,
+          currentHomeSection: selectedHomeSection,
+        );
         setState(() {
           focusMode = active;
           focusEndsAt = endsAt;
+          accountPage = navigation.accountPage;
+          selectedHomeSection = navigation.selectedHomeSection;
         });
       }
       if (modeChanged) await loadDashboard();
@@ -614,6 +894,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         'code': code.text.trim(),
       };
       if (selectedProvince != null) payload['province'] = selectedProvince;
+      if (cityController.text.trim().isNotEmpty) payload['city'] = cityController.text.trim();
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
       otpResendTimer?.cancel();
@@ -664,6 +945,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       stats = null;
       board = [];
       provincialBoard = [];
+      cityBoard = [];
+      locationProfile = {};
+      cityName = null;
+      cityMessage = null;
+      selectedProvince = null;
+      cityController.clear();
       provincialName = null;
       provincialMessage = null;
       appeals = [];
@@ -672,6 +959,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       topRecords = [];
       latestNightBoard = [];
       latestNightExam = null;
+      latestNightPersonalResult = null;
+      showFullLeaderboards = false;
+      cityRankingVerified = false;
       showcaseSlides = [];
       focusMode = false;
       focusEndsAt = null;
@@ -680,6 +970,31 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       selectedHomeSection = null;
       code.clear();
     });
+  }
+
+  Future<void> _saveProfileLocation() async {
+    if (busy) return;
+    if (selectedProvince == null || selectedProvince!.trim().isEmpty) {
+      setState(() => error = 'انتخاب استان الزامی است.');
+      return;
+    }
+    setState(() { busy = true; error = null; });
+    try {
+      final profile = await api.requestPatch('auth/profile/location/', {
+        'province': selectedProvince,
+        'city': cityController.text.trim(),
+      });
+      if (!mounted) return;
+      setState(() => locationProfile = Map<String, dynamic>.from(profile as Map));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('محل سکونت ثبت شد؛ رتبه‌بندی پس از تأیید مدیر فعال می‌شود.')),
+      );
+      await loadDashboard();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   Future<Map<String, dynamic>> _loadTopRecordsSafely() async {
@@ -697,15 +1012,26 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Future<Map<String, dynamic>> _loadLatestNightBoardSafely() async {
     try {
+      final limit = showFullLeaderboards ? 500 : 10;
       final response =
-          await api.request('league/night/latest-leaderboard/?limit=20');
+          await api.request('league/night/latest-leaderboard/?limit=$limit');
       if (response is Map) {
         return Map<String, dynamic>.from(response);
       }
     } catch (_) {
       // This public league table must not block the rest of the dashboard.
     }
-    return <String, dynamic>{'exam': null, 'results': <dynamic>[]};
+    return <String, dynamic>{
+      'exam': null,
+      'results': <dynamic>[],
+      'personal_result': null,
+    };
+  }
+
+  Future<void> _toggleFullLeaderboards() async {
+    if (!mounted) return;
+    setState(() => showFullLeaderboards = !showFullLeaderboards);
+    await loadDashboard();
   }
 
   Future<void> loadDashboard() async {
@@ -722,9 +1048,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/results/'),
         ]);
         if (!mounted) return;
+        final navigation = raqtivaFocusModeNavigation(
+          active: true,
+          currentAccountPage: accountPage,
+          currentHomeSection: selectedHomeSection,
+        );
         setState(() {
           focusMode = true;
           focusEndsAt = focus['ends_at']?.toString();
+          accountPage = navigation.accountPage;
+          selectedHomeSection = navigation.selectedHomeSection;
           stats ??= <String, dynamic>{};
           exams = _stampExams(data[0]);
           results = List<dynamic>.from(data[1] as List);
@@ -732,7 +1065,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       } else {
         final data = await Future.wait([
           api.request('league/me/'),
-          api.request('league/leaderboard/?limit=20'),
+          api.request('league/leaderboard/?limit=${showFullLeaderboards ? 500 : 10}'),
           api.request('league/appeals/'),
           api.request('exams/'),
           api.request('exams/results/'),
@@ -744,7 +1077,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         String? provinceNotice;
         try {
           final provincial =
-              await api.request('league/provincial-leaderboard/?limit=20');
+              await api.request('league/provincial-leaderboard/?limit=${showFullLeaderboards ? 500 : 10}');
           provincialRows = List<dynamic>.from(provincial['results'] ?? []);
           province = provincial['province']?.toString();
           if (provincialRows.isEmpty) {
@@ -754,8 +1087,40 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         } catch (e) {
           provinceNotice = e.toString().replaceFirst('Exception: ', '');
         }
+        Map<String, dynamic> profile = {};
+        try {
+          final response = await api.request('auth/profile/location/');
+          if (response is Map) profile = Map<String, dynamic>.from(response);
+        } catch (_) {}
+        List<dynamic> cityRows = [];
+        String? city;
+        String? cityNotice;
+        bool cityVerified = false;
+        try {
+          final response = await api.request(
+            'league/city-leaderboard/?limit=${showFullLeaderboards ? 500 : 10}',
+          );
+          cityRows = List<dynamic>.from(response['results'] ?? []);
+          city = response['city']?.toString();
+          cityVerified = response['verified'] == true;
+          if (!cityVerified) {
+            cityNotice = 'برای حضور در رتبه‌بندی شهر، تأیید استان و شهر لازم است.';
+          } else if (cityRows.isEmpty) {
+            cityNotice = 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
+          }
+        } catch (e) {
+          cityNotice = e.toString().replaceFirst('Exception: ', '');
+        }
         if (!mounted) return;
+        final profileProvince = profile['province']?.toString();
         setState(() {
+          locationProfile = profile;
+          selectedProvince = provinces.contains(profileProvince) ? profileProvince : null;
+          cityController.text = profile['city']?.toString() ?? cityController.text;
+          cityBoard = cityRows;
+          cityName = city;
+          cityMessage = cityNotice;
+          cityRankingVerified = cityVerified;
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
@@ -772,6 +1137,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               : null;
           latestNightBoard =
               List<dynamic>.from((data[6] as Map)['results'] ?? []);
+          latestNightPersonalResult =
+              (data[6] as Map)['personal_result'] is Map
+                  ? Map<String, dynamic>.from(
+                      (data[6] as Map)['personal_result'] as Map,
+                    )
+                  : null;
         });
       }
     } catch (e) {
@@ -799,11 +1170,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                             if (accountPage > 0) {
                               accountPage = accountPage == 4 || accountPage == 5
                                   ? 0
-                                  : accountPage == 3
-                                      ? 2
-                                      : accountPage == 2
-                                          ? 1
-                                          : accountPage == 9 ||
+                                  : accountPage == 9 ||
                                                   accountPage == 6 ||
                                                   accountPage == 7 ||
                                                   accountPage == 8
@@ -820,20 +1187,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                       ? (selectedHomeSection == null
                           ? 'لیگ نخبگان مالیاتی'
                           : const [
-                              'وضعیت من در لیگ',
                               'آزمون‌های منتشرشده',
                               'تاریخچه نتایج من',
                               'جدول برترین‌ها',
-                              'برترین‌های استان',
-                              'میدان رقابت و دوئل‌ها'
+                              'عملکرد من',
                             ][selectedHomeSection!])
                       : accountPage == 1
                           ? 'حساب کاربری'
-                          : accountPage == 2
-                              ? 'درباره لیگ'
-                              : accountPage == 3
-                                  ? 'معرفی بنیان‌گذار'
-                                  : accountPage == 4
+                          : accountPage == 4
                                       ? 'اشتراک ویژه'
                                       : accountPage == 5
                                           ? 'آکادمی'
@@ -970,9 +1331,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ? 3
           : accountPage == 9
               ? 0
-              : selectedHomeSection == 1
+              : selectedHomeSection == 0
                   ? 1
-                  : selectedHomeSection == 3
+                  : selectedHomeSection == 2
                       ? 2
                       : 0;
 
@@ -983,10 +1344,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         accountPage = 0;
       } else if (index == 1) {
         accountPage = 0;
-        selectedHomeSection = 1;
+        selectedHomeSection = 0;
       } else if (index == 2) {
         accountPage = 0;
-        selectedHomeSection = 3;
+        selectedHomeSection = 2;
       } else if (index == 3) {
         accountPage = 5;
       } else {
@@ -1331,6 +1692,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                                       () => selectedProvince = value,
                                     ),
                           ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: cityController,
+                            enabled: !busy,
+                            decoration: const InputDecoration(
+                              labelText: 'شهر محل سکونت',
+                              hintText: 'نام شهر را وارد کنید',
+                              prefixIcon: Icon(Icons.location_city_outlined),
+                            ),
+                          ),
                         ],
                       ),
               ),
@@ -1552,71 +1923,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               onTap: () => setState(() => accountPage = 9),
             ),
           ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.info_outline_rounded),
-              title: const Text('درباره لیگ'),
-              subtitle: const Text('معرفی مجموعه و بنیان‌گذار'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => setState(() => accountPage = 2),
-            ),
-          ),
         ],
-      );
-    }
-    if (accountPage == 2) {
-      return Column(
-        children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
-              title: const Text('معرفی بنیان‌گذار'),
-              subtitle: const Text('آشنایی با بنیان‌گذار لیگ نخبگان مالیاتی'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => setState(() => accountPage = 3),
-            ),
-          ),
-        ],
-      );
-    }
-    if (accountPage == 3) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  'assets/brand/founder_vahid_esfandiary.jpg',
-                  width: 150,
-                  height: 170,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'بنیانگذار لیگ : وحید اسفندیاری نژاد',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'لیگ نخبگان مالیاتی',
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
       );
     }
     if (accountPage == 4) {
-      return kIsWeb
-          ? _ManualSubscriptionPage(api: api)
-          : (_bazaarBillingEnabled
-              ? _BazaarSubscriptionPage(api: api)
-              : _SubscriptionStatusPage(api: api));
+      // Bazaar remains opt-in. When it is disabled, show the existing manual
+      // subscription purchase flow on Android as well as web, rather than a
+      // status-only page that hides the active plans returned by the API.
+      return (!kIsWeb && _bazaarBillingEnabled)
+          ? _BazaarSubscriptionPage(api: api)
+          : _ManualSubscriptionPage(api: api);
     }
     if (accountPage == 5) {
       return _AcademyPage(api: api);
@@ -1694,6 +2010,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          PremiumAnalyticsLabPanel(
+            api: api,
+            onOpenSubscription: () => setState(() => accountPage = 4),
           ),
           Card(
             child: Padding(
@@ -1876,14 +2197,27 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(Icons.location_on_outlined,
-                    color: RaqtivaColors.gold),
-                title: const Text('استان محل سکونت'),
-                subtitle: Text(
-                  provincialName ??
-                      'وضعیت استان هنوز از سرویس لیگ دریافت نشده است.',
-                ),
+              DropdownButtonFormField<String>(
+                value: selectedProvince,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'استان محل سکونت'),
+                items: provinces.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: busy ? null : (value) => setState(() => selectedProvince = value),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: cityController,
+                enabled: !busy,
+                decoration: const InputDecoration(labelText: 'شهر محل سکونت', prefixIcon: Icon(Icons.location_city_outlined)),
+              ),
+              const SizedBox(height: 10),
+              Text('وضعیت تأیید استان: ${locationProfile['province_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              Text('وضعیت تأیید شهر: ${locationProfile['city_verified'] == true ? 'تأیید شده' : 'در انتظار تأیید مدیر'}'),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: busy ? null : _saveProfileLocation,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('ثبت یا اصلاح محل سکونت'),
               ),
               const Divider(),
               const ListTile(
@@ -1901,10 +2235,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   }
 
   List<Widget> _content() {
-    final rank = stats?['rank']?.toString() ?? '—';
-    final score = stats?['total_score']?.toString() ?? '۰';
-    final examCount = stats?['exams_count']?.toString() ?? '۰';
-
     Widget heading(IconData icon, String title, {String? subtitle}) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
@@ -1940,58 +2270,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
 
-    Widget statBox(String label, String value, IconData icon) {
-      return Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 7),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF203653), Color(0xFF111E32)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x44D2B477)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x22000000),
-                blurRadius: 12,
-                offset: Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: const Color(0xFFE4C98F), size: 23),
-              const SizedBox(height: 9),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFFFE4A8),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFFB8C5D6),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    Widget boardRow(dynamic row, {bool provincial = false}) {
+    Widget boardRow(
+      dynamic row, {
+      bool provincial = false,
+      bool personal = false,
+    }) {
       final position = (row['rank'] ?? '—').toString();
       final name = (row['display_name'] ?? 'کاربر').toString();
       final points = (row['total_score'] ?? row['score'] ?? 0).toString();
@@ -2016,13 +2299,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
-            color:
-                isPodium ? medalColor.withAlpha(140) : const Color(0x223D5575),
+            color: personal
+                ? const Color(0xFFFFD76A)
+                : isPodium
+                    ? medalColor.withAlpha(140)
+                    : const Color(0x223D5575),
           ),
-          boxShadow: isFirst
+          boxShadow: isFirst || personal
               ? const [
                   BoxShadow(
-                    color: Color(0x1FE7C779),
+                    color: Color(0x33E7C779),
                     blurRadius: 13,
                     offset: Offset(0, 4),
                   ),
@@ -2037,11 +2323,17 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isPodium
-                    ? medalColor.withAlpha(46)
-                    : const Color(0xFF263A55),
+                color: personal
+                    ? const Color(0x55E7C779)
+                    : isPodium
+                        ? medalColor.withAlpha(46)
+                        : const Color(0xFF263A55),
                 border: Border.all(
-                  color: isPodium ? medalColor : const Color(0x334F6684),
+                  color: personal
+                      ? const Color(0xFFFFD76A)
+                      : isPodium
+                          ? medalColor
+                          : const Color(0x334F6684),
                 ),
               ),
               child: Text(
@@ -2063,12 +2355,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: isFirst
+                      fontWeight: FontWeight.w900,
+                      color: personal || isFirst
                           ? const Color(0xFFFFE4A8)
                           : const Color(0xFFF5F1E8),
                     ),
                   ),
+                  if (personal)
+                    const Text(
+                      'رتبه شخصی شما',
+                      style: TextStyle(
+                        color: Color(0xFFFFD76A),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   if (provincial)
                     Text(
                       'آزمون معتبر: ${(row['exams_count'] ?? 0)}',
@@ -2087,7 +2388,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 Text(
                   points,
                   style: TextStyle(
-                    color: isFirst
+                    color: personal || isFirst
                         ? const Color(0xFFFFE4A8)
                         : const Color(0xFFE4C98F),
                     fontSize: 15,
@@ -2108,6 +2409,40 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       );
     }
 
+    Widget personalRankSection(
+      dynamic rank, {
+      dynamic row,
+      bool provincial = false,
+    }) {
+      final rankNumber = int.tryParse(rank?.toString() ?? '');
+      if (rankNumber == null) return const SizedBox.shrink();
+      final visibleLimit = showFullLeaderboards ? 500 : 10;
+      if (rankNumber <= visibleLimit) return const SizedBox.shrink();
+      final personalRow = row is Map
+          ? Map<String, dynamic>.from(row)
+          : <String, dynamic>{
+              'rank': rankNumber,
+              'display_name': stats?['display_name'] ?? 'شما',
+              'total_score': stats?['total_score'] ?? 0,
+            };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 24, color: Color(0x334F6684)),
+          const Text(
+            'جایگاه شخصی شما خارج از فهرست برترین‌ها',
+            style: TextStyle(
+              color: Color(0xFFFFD76A),
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 8),
+          boardRow(personalRow, provincial: provincial, personal: true),
+        ],
+      );
+    }
+
     final cards = [
       Card(
           child: ListTile(
@@ -2121,21 +2456,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         subtitle: const Text('اطلاعات و تنظیمات حساب'),
         trailing: const Icon(Icons.chevron_left),
         onTap: () => setState(() => accountPage = 1),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.emoji_events_outlined, 'جایگاه من در لیگ',
-              subtitle: 'عملکرد شما در آزمون‌های رسمی'),
-          Row(children: [
-            statBox('رتبه', rank, Icons.military_tech),
-            const SizedBox(width: 9),
-            statBox('امتیاز کل', score, Icons.stars_rounded),
-            const SizedBox(width: 9),
-            statBox('آزمون رسمی', examCount, Icons.assignment_turned_in),
-          ]),
-        ]),
       )),
       Card(
         clipBehavior: Clip.antiAlias,
@@ -2209,212 +2529,129 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
         ),
       ),
+      raqtivaCompetitionFieldCard(
+        heading: heading(
+          Icons.nightlight_round,
+          'میدان رقابت',
+          subtitle: 'آزمون‌های منتشرشده و رسمی',
+        ),
+        exams: exams,
+        busy: busy,
+        onStartExam: _startExam,
+      ),
       Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.nightlight_round, 'میدان رقابت',
-              subtitle: 'آزمون‌های منتشرشده و رسمی'),
-          if (exams.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('فعلاً آزمون منتشرشده‌ای وجود ندارد.'),
-            ),
-          for (final exam in exams)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  colors: [
-                    Color(0xFF294968),
-                    Color(0xFF172F4C),
-                    Color(0xFF09172A),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(21),
-                border: Border.all(color: const Color(0x88E4D0A0), width: 1.0),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x22E4D0A0),
-                    blurRadius: 18,
-                    spreadRadius: .2,
-                    offset: Offset(0, 2),
-                  ),
-                  BoxShadow(
-                    color: Color(0xCC00030D),
-                    blurRadius: 18,
-                    offset: Offset(0, 10),
-                  ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading(
+                Icons.nightlight_round,
+                'رتبه‌بندی آخرین آزمون شبانه',
+                subtitle: latestNightExam == null
+                    ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
+                    : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه').toString(),
               ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(19),
-                  onTap: busy ? null : () => _startExam(exam),
-                  child: Padding(
-                    padding: const EdgeInsets.all(15),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFFFFE9AD),
-                                Color(0xFFE0BD70),
-                                Color(0xFF9D7135),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(
-                              color: const Color(0xFFFFE8B0),
-                              width: 1.1,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x55E6C27B),
-                                blurRadius: 15,
-                                offset: Offset(0, 4),
-                              ),
-                              BoxShadow(
-                                color: Color(0x99000000),
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.nightlight_round,
-                            color: Color(0xFFFFE4A8),
-                            size: 27,
-                          ),
-                        ),
-                        const SizedBox(width: 13),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                (exam['title'] ?? 'آزمون').toString(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFFFFE4A8),
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 7,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x223D9BE9),
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    child: Text(
-                                      '${exam['duration_minutes'] ?? '—'} دقیقه',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFBBDFFF),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x22D2B477),
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    child: Text(
-                                      '${exam['question_count'] ?? '—'} سؤال',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFFFE4A8),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 9),
-                              const Text(
-                                'برای ورود به میدان رقابت لمس کنید',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Color(0xFF9EADC1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.play_circle_fill_rounded,
-                          color: Color(0xFFE7C779),
-                          size: 36,
-                        ),
-                      ],
-                    ),
+              if (latestNightBoard.isEmpty)
+                const Text('هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.'),
+              for (final row in latestNightBoard)
+                boardRow(
+                  row,
+                  personal: row['rank']?.toString() ==
+                      latestNightPersonalResult?['rank']?.toString(),
+                ),
+              if (latestNightPersonalResult == null)
+                const Text('برای این آزمون هنوز رتبه شخصی ثبت‌شده‌ای ندارید.'),
+              personalRankSection(
+                latestNightPersonalResult?['rank'],
+                row: latestNightPersonalResult,
+              ),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.leaderboard_rounded,
+                'رتبه‌بندی ملی',
+                subtitle: '۱۰ نفر برتر و جایگاه واقعی شما',
+              ),
+              if (board.isEmpty)
+                const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
+              for (final row in board)
+                boardRow(
+                  row,
+                  personal: row['rank']?.toString() == stats?['rank']?.toString(),
+                ),
+              personalRankSection(stats?['rank']),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_on_outlined,
+                provincialName == null
+                    ? 'رتبه‌بندی استانی'
+                    : 'برترین‌های استان $provincialName',
+                subtitle: 'بر اساس نتایج معتبر استان تأییدشده',
+              ),
+              if (provincialBoard.isEmpty)
+                Text(
+                  provincialMessage ??
+                      'اطلاعات رتبه‌بندی استانی در دسترس نیست.',
+                ),
+              for (final row in provincialBoard)
+                boardRow(
+                  row,
+                  provincial: true,
+                  personal: row['rank']?.toString() ==
+                      stats?['provincial_rank']?.toString(),
+                ),
+              personalRankSection(
+                stats?['provincial_rank'],
+                provincial: true,
+              ),
+              const Divider(height: 28, color: Color(0x334F6684)),
+              heading(
+                Icons.location_city_rounded,
+                cityName == null
+                    ? 'رتبه‌بندی شهری'
+                    : 'برترین‌های شهر $cityName',
+                subtitle: 'فقط کاربران دارای استان و شهر تأییدشده',
+              ),
+              if (!cityRankingVerified)
+                Text(
+                  cityMessage ??
+                      'برای نمایش رتبه شهری، تأیید استان و شهر لازم است.',
+                )
+              else if (cityBoard.isEmpty)
+                Text(
+                  cityMessage ??
+                      'هنوز امتیاز معتبری برای این شهر ثبت نشده است.',
+                ),
+              if (cityRankingVerified)
+                for (final row in cityBoard)
+                  boardRow(
+                    row,
+                    personal: row['rank']?.toString() ==
+                        stats?['city_rank']?.toString(),
+                  ),
+              if (cityRankingVerified)
+                personalRankSection(stats?['city_rank']),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.center,
+                child: OutlinedButton.icon(
+                  onPressed: busy ? null : _toggleFullLeaderboards,
+                  icon: Icon(
+                    showFullLeaderboards
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                  ),
+                  label: Text(
+                    showFullLeaderboards
+                        ? 'نمایش ۱۰ نفر برتر'
+                        : 'مشاهده جدول کامل (تا ۵۰۰ نفر)',
                   ),
                 ),
               ),
-            ),
-        ]),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(
-            Icons.nightlight_round,
-            'رتبه‌بندی آخرین آزمون شبانه',
-            subtitle: latestNightExam == null
-                ? 'هنوز آزمون شبانه پایان‌یافته‌ای وجود ندارد.'
-                : (latestNightExam!['title'] ?? 'آخرین آزمون شبانه').toString(),
+            ],
           ),
-          if (latestNightBoard.isEmpty)
-            const Text('هنوز نتیجه معتبری برای آخرین آزمون شبانه ثبت نشده است.'),
-          for (final row in latestNightBoard) boardRow(row),
-          const Divider(height: 28, color: Color(0x334F6684)),
-          heading(Icons.leaderboard_rounded, 'رتبه‌بندی ملی',
-              subtitle: 'برترین شرکت‌کنندگان لیگ'),
-          if (board.isEmpty) const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
-          for (final row in board) boardRow(row),
-        ]),
-      )),
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(
-              Icons.location_on_outlined,
-              provincialName == null
-                  ? 'رتبه‌بندی استانی'
-                  : 'برترین‌های استان $provincialName',
-              subtitle: 'رتبه‌بندی بر اساس نتایج معتبر استان'),
-          if (provincialBoard.isEmpty)
-            Text(
-                provincialMessage ?? 'اطلاعات رتبه‌بندی استانی در دسترس نیست.'),
-          for (final row in provincialBoard) boardRow(row, provincial: true),
-        ]),
-      )),
+        ),
+      ),
       Card(
           child: Padding(
         padding: const EdgeInsets.all(17),
@@ -2475,7 +2712,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      const sectionCards = <int>[1, 3, 6, 4, 5, 7];
       Widget accountStrip() => InkWell(
             borderRadius: BorderRadius.circular(28),
             onTap: () => setState(() {
@@ -2541,16 +2777,13 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             title: title,
             subtitle: subtitle,
             onTap: () => setState(() {
-              if (section == 5) {
-                accountPage = 10;
-                selectedHomeSection = null;
-              } else {
-                selectedHomeSection = section;
-              }
+              final navigation = raqtivaHomeTileNavigation(section);
+              accountPage = navigation.accountPage;
+              selectedHomeSection = navigation.selectedHomeSection;
             }),
           );
       if (selectedHomeSection != null)
-        return [accountStrip(), cards[sectionCards[selectedHomeSection!]]];
+        return [accountStrip(), cards[raqtivaHomeSectionCardIndex(selectedHomeSection!)]];
       return [
         RaqtivaShowcaseCarousel(slides: showcaseSlides, exams: exams),
         if (showcaseSlides.isNotEmpty) const SizedBox(height: 14),
@@ -2559,70 +2792,66 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 15,
+          mainAxisSpacing: 12,
           crossAxisSpacing: 13,
-          childAspectRatio: .98,
+          childAspectRatio: 1.08,
           children: [
-            tile(0, Icons.emoji_events_rounded, 'وضعیت من در لیگ',
-                'رتبه: $rank\nامتیاز: $score\nآزمون رسمی: $examCount'),
             tile(
-                1,
-                Icons.school_rounded,
-                'آزمون‌های منتشرشده',
-                exams.isEmpty
-                    ? 'فعلاً آزمونی منتشر نشده است.'
-                    : '${exams.length} آزمون در دسترس'),
+              0,
+              Icons.school_rounded,
+              'آزمون‌های منتشرشده',
+              exams.isEmpty
+                  ? 'فعلاً آزمونی منتشر نشده است.'
+                  : '${exams.length} آزمون در دسترس',
+            ),
             tile(
-                2,
-                Icons.fact_check_rounded,
-                'تاریخچه نتایج من',
-                results.isEmpty
-                    ? 'هنوز نتیجه نهایی ندارید.'
-                    : '${results.length} نتیجه ثبت‌شده'),
+              1,
+              Icons.fact_check_rounded,
+              'تاریخچه نتایج من',
+              results.isEmpty
+                  ? 'هنوز نتیجه نهایی ندارید.'
+                  : '${results.length} نتیجه ثبت‌شده',
+            ),
             tile(
-                3,
-                Icons.bar_chart_rounded,
-                'جدول برترین‌ها',
-                board.isEmpty
-                    ? 'هنوز رتبه‌ای برای نمایش نیست.'
-                    : 'مشاهده رتبه‌بندی ملی'),
+              2,
+              Icons.bar_chart_rounded,
+              'جدول برترین‌ها',
+              board.isEmpty
+                  ? 'هنوز رتبه‌ای برای نمایش نیست.'
+                  : 'ملی، استانی، شهری و آخرین آزمون شبانه',
+            ),
             tile(
-                4,
-                Icons.location_on_rounded,
-                provincialName == null
-                    ? 'برترین‌های استان'
-                    : 'برترین‌های $provincialName',
-                provincialBoard.isEmpty
-                    ? (provincialMessage ?? 'رتبه استانی هنوز ثبت نشده است.')
-                    : 'مشاهده رتبه‌بندی استان'),
-            tile(
-                5,
-                Icons.insights_rounded,
-                'عملکرد من',
-                results.isEmpty
-                    ? 'آمار و پیشرفت شخصی شما'
-                    : '${results.length} نتیجه و گزارش عملکرد'),
+              3,
+              Icons.insights_rounded,
+              'عملکرد من',
+              results.isEmpty
+                  ? 'آمار و پیشرفت شخصی شما'
+                  : '${results.length} نتیجه و گزارش عملکرد',
+            ),
           ],
         ),
       ];
     }
-    return [
-      Card(
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.timer_rounded, 'حالت تمرکز آزمون فعال است'),
-          const Text(
-            'در زمان آزمون، امکانات غیرضروری موقتاً کنار گذاشته شده‌اند. '
-            'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
+    return raqtivaFocusModeCards(
+      focusNotice: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading(Icons.timer_rounded, 'حالت تمرکز آزمون فعال است'),
+              const Text(
+                'در زمان آزمون، امکانات غیرضروری موقتاً کنار گذاشته شده‌اند. '
+                'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
+              ),
+              if (focusEndsAt != null)
+                Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
+            ],
           ),
-          if (focusEndsAt != null)
-            Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
-        ]),
-      )),
-      cards[1],
-      cards[2],
-    ];
+        ),
+      ),
+      competitionCard: cards[2],
+    );
   }
 
   String _status(dynamic status) => switch (status) {
@@ -2995,6 +3224,382 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
   }
 }
 
+
+class PremiumAnalyticsLabPanel extends StatefulWidget {
+  const PremiumAnalyticsLabPanel({
+    super.key,
+    required this.api,
+    required this.onOpenSubscription,
+  });
+
+  final LeagueApi api;
+  final VoidCallback onOpenSubscription;
+
+  @override
+  State<PremiumAnalyticsLabPanel> createState() =>
+      _PremiumAnalyticsLabPanelState();
+}
+
+class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
+  Map<String, dynamic>? report;
+  bool loading = true;
+  bool subscriberRequired = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      loading = true;
+      error = null;
+      subscriberRequired = false;
+    });
+    try {
+      final response = await widget.api.request('exams/analytics/lab/');
+      if (response is! Map) {
+        throw Exception('ساختار گزارش تحلیل معتبر نیست.');
+      }
+      if (!mounted) return;
+      setState(() => report = Map<String, dynamic>.from(response));
+    } catch (e) {
+      if (!mounted) return;
+      if (e is ApiException && e.statusCode == 403) {
+        setState(() {
+          subscriberRequired = true;
+          report = null;
+        });
+      } else {
+        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Widget _metric(String label, String value, IconData icon) {
+    return Container(
+      width: 145,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17263D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x55C6A96A)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: const Color(0xFFE4C98F), size: 19),
+          const SizedBox(height: 7),
+          Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 3),
+          Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+
+  String _duration(dynamic value) {
+    final seconds = int.tryParse(value?.toString() ?? '');
+    if (seconds == null) return '—';
+    if (seconds < 60) return '$seconds ثانیه';
+    return '${seconds ~/ 60} دقیقه و ${seconds % 60} ثانیه';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = report?['metrics'] is Map
+        ? Map<String, dynamic>.from(report!['metrics'] as Map)
+        : <String, dynamic>{};
+    final heatmap = report?['subject_heatmap'] is List
+        ? List<dynamic>.from(report!['subject_heatmap'] as List)
+        : <dynamic>[];
+    final trend = report?['trend'] is List
+        ? List<dynamic>.from(report!['trend'] as List)
+        : <dynamic>[];
+    final confidence = report?['confidence_calibration'] is Map
+        ? Map<String, dynamic>.from(report!['confidence_calibration'] as Map)
+        : <String, dynamic>{};
+    final limitations = report?['limitations'] is List
+        ? List<dynamic>.from(report!['limitations'] as List)
+        : <dynamic>[];
+    final confidenceInsights = report?['confidence_insights'] is Map
+        ? Map<String, dynamic>.from(report!['confidence_insights'] as Map)
+        : <String, dynamic>{};
+    final topicDiagnosis = report?['topic_diagnosis'] is Map
+        ? Map<String, dynamic>.from(report!['topic_diagnosis'] as Map)
+        : <String, dynamic>{};
+    final strengths = topicDiagnosis['strengths'] is List
+        ? List<dynamic>.from(topicDiagnosis['strengths'] as List)
+        : <dynamic>[];
+    final weaknesses = topicDiagnosis['weaknesses'] is List
+        ? List<dynamic>.from(topicDiagnosis['weaknesses'] as List)
+        : <dynamic>[];
+    final roadmap = report?['personal_roadmap'] is Map &&
+            report!['personal_roadmap']['items'] is List
+        ? List<dynamic>.from(report!['personal_roadmap']['items'] as List)
+        : <dynamic>[];
+    final readiness = report?['readiness_forecast'] is Map
+        ? Map<String, dynamic>.from(report!['readiness_forecast'] as Map)
+        : <String, dynamic>{};
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.analytics_rounded, color: RaqtivaColors.gold),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text('آزمایشگاه تحلیل اختصاصی',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+                IconButton(
+                  onPressed: loading ? null : _load,
+                  tooltip: 'به‌روزرسانی گزارش',
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
+            const Text(
+              'تحلیل شخصی فقط برای دارنده اشتراک فعال نمایش داده می‌شود و در امتیاز یا رتبه رسمی لیگ اثری ندارد.',
+              style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
+            ),
+            const SizedBox(height: 12),
+            if (loading)
+              const Center(child: Padding(
+                padding: EdgeInsets.all(14),
+                child: CircularProgressIndicator(),
+              ))
+            else if (subscriberRequired) ...[
+              const Icon(Icons.lock_outline_rounded, color: RaqtivaColors.gold, size: 32),
+              const SizedBox(height: 8),
+              const Text(
+                'گزارش تفصیلی عملکرد، نقاط ضعف، روند پیشرفت و تحلیل سرعت برای کاربران دارای اشتراک فعال است.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.8),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: widget.onOpenSubscription,
+                icon: const Icon(Icons.workspace_premium_outlined),
+                label: const Text('مشاهده وضعیت اشتراک'),
+              ),
+            ] else if (error != null) ...[
+              Text(error!, style: const TextStyle(color: Colors.orangeAccent, height: 1.7)),
+              OutlinedButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh),
+                label: const Text('تلاش دوباره'),
+              ),
+            ] else if (report != null) ...[
+              Text(
+                'تعداد آزمون‌های تحلیل‌شده: ${report!['sample_size'] ?? 0} · ${report!['data_sufficiency'] == 'usable' ? 'داده کافی' : report!['data_sufficiency'] == 'limited' ? 'داده محدود' : 'داده ناکافی'}',
+                style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 9,
+                runSpacing: 9,
+                children: [
+                  _metric('دقت پاسخ‌گویی', metrics['accuracy_percent'] == null ? '—' : '${metrics['accuracy_percent']}٪', Icons.track_changes_rounded),
+                  _metric('پاسخ صحیح', '${metrics['correct'] ?? 0}', Icons.check_circle_outline_rounded),
+                  _metric('پاسخ غلط', '${metrics['wrong'] ?? 0}', Icons.highlight_off_rounded),
+                  _metric('بدون پاسخ', '${metrics['blank'] ?? 0}', Icons.remove_circle_outline_rounded),
+                  _metric('میانگین زمان سؤال', _duration(metrics['average_question_time_seconds']), Icons.timer_outlined),
+                  _metric('میانگین زمان آزمون', _duration(metrics['average_attempt_duration_seconds']), Icons.hourglass_bottom_rounded),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text('نقشه تسلط موضوعی', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (heatmap.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 9),
+                  child: Text('برای تحلیل موضوعی هنوز پاسخ ثبت‌شده کافی وجود ندارد.'),
+                ),
+              for (final raw in heatmap)
+                if (raw is Map)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text(raw['subject']?.toString() ?? 'نامشخص')),
+                            Text(raw['accuracy_percent'] == null ? 'بدون داده' : '${raw['accuracy_percent']}٪'),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        LinearProgressIndicator(
+                          value: raw['accuracy_percent'] == null
+                              ? 0
+                              : (num.tryParse(raw['accuracy_percent'].toString()) ?? 0).clamp(0, 100) / 100,
+                          minHeight: 7,
+                          backgroundColor: Colors.white12,
+                          valueColor: const AlwaysStoppedAnimation<Color>(RaqtivaColors.gold),
+                        ),
+                        Text(
+                          'صحیح: ${raw['correct'] ?? 0} · غلط: ${raw['wrong'] ?? 0} · نزده: ${raw['blank'] ?? 0}',
+                          style: const TextStyle(fontSize: 10, color: Colors.white60),
+                        ),
+                        Text(
+                          'میانگین زمان پاسخ: ${raw['average_time_seconds'] ?? '—'} ثانیه · سؤال دارای داده زمانی: ${raw['timed_question_count'] ?? 0}',
+                          style: const TextStyle(fontSize: 10, color: Colors.white54),
+                        ),
+                        if (raw['personal_timing_comparison'] is Map)
+                          Text(
+                            'مقایسه با میانگین شخصی: ${raw['personal_timing_comparison']['status'] == 'above_personal_average' ? 'بالاتر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'below_personal_average' ? 'پایین‌تر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'near_personal_average' ? 'نزدیک به میانگین زمان شما' : 'برای مقایسه، داده زمانی کافی نیست'}'
+                            '${raw['personal_timing_comparison']['difference_percent'] == null ? '' : ' · ${raw['personal_timing_comparison']['difference_percent']}٪ اختلاف'}',
+                            style: const TextStyle(fontSize: 10, color: Colors.white54),
+                          ),
+                      ],
+                    ),
+                  ),
+              const Divider(height: 25),
+              const Text('تشخیص نقاط قوت و ضعف', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (strengths.isEmpty && weaknesses.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('برای تشخیص قابل اتکا، حداقل سه پاسخ ثبت‌شده در هر مبحث لازم است.'),
+                ),
+              for (final raw in strengths)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.verified_rounded, color: RaqtivaColors.gold),
+                    title: Text('نقطه قوت: ${raw['subject'] ?? 'مبحث'}'),
+                    subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
+                  ),
+              for (final raw in weaknesses)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.flag_rounded, color: Colors.orangeAccent),
+                    title: Text('نیازمند تقویت: ${raw['subject'] ?? 'مبحث'}'),
+                    subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
+                  ),
+              if (roadmap.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Text('نقشه راه تمرین', style: TextStyle(fontWeight: FontWeight.w900)),
+                for (final raw in roadmap)
+                  if (raw is Map)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        '• ${raw['subject']}: ${raw['recommendation']}',
+                        style: const TextStyle(fontSize: 11, height: 1.7),
+                      ),
+                    ),
+              ],
+              const Divider(height: 25),
+              const Text('روند آخرین آزمون‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (trend.isEmpty) const Text('هنوز روندی برای نمایش وجود ندارد.'),
+              for (final raw in trend.reversed)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(raw['exam_title']?.toString() ?? 'آزمون'),
+                    subtitle: Text('دقت: ${raw['accuracy_percent'] ?? '—'}٪ · زمان: ${_duration(raw['duration_seconds'])}'),
+                    trailing: Text('${raw['score'] ?? 0} امتیاز',
+                        style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.bold)),
+                  ),
+              const Divider(height: 25),
+              const Text('کالیبراسیون میزان اطمینان', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('مقایسه اطمینان اعلام‌شده با درست یا غلط بودن پاسخ‌ها.',
+                  style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.6)),
+              for (var level = 1; level <= 5; level++)
+                Builder(builder: (context) {
+                  final row = confidence['$level'] is Map
+                      ? Map<String, dynamic>.from(confidence['$level'] as Map)
+                      : <String, dynamic>{};
+                  return ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('سطح $level'),
+                    subtitle: Text('صحیح: ${row['correct'] ?? 0} · غلط: ${row['wrong'] ?? 0} · دقت: ${row['accuracy_percent'] ?? '—'}٪'),
+                    trailing: Text('${row['total'] ?? 0} پاسخ'),
+                  );
+                }),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'پاسخ غلط با اطمینان زیاد: ${confidenceInsights['high_confidence_wrong'] ?? 0} · پاسخ صحیح با اطمینان کم: ${confidenceInsights['low_confidence_correct'] ?? 0}',
+                  style: const TextStyle(fontSize: 11, color: RaqtivaColors.goldLight, height: 1.7),
+                ),
+              ),
+              const Divider(height: 25),
+              const Text('برآورد آمادگی', style: TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                readiness['status'] == 'not_available'
+                    ? (readiness['reason'] ?? 'پیش‌بینی تا زمان اعتبارسنجی مدل ارائه نمی‌شود.').toString()
+                    : 'وضعیت پیش‌بینی در دسترس نیست.',
+                style: const TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
+              ),
+              const Divider(height: 25),
+              const Text('محدودیت‌های تحلیل', style: TextStyle(fontWeight: FontWeight.w900)),
+              for (final item in limitations)
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text('• ${item.toString()}', style: const TextStyle(fontSize: 11, height: 1.7, color: Colors.white70)),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget raqtivaExamCompletionView({
+  required Map<String, dynamic> result,
+  required VoidCallback onReturnHome,
+}) {
+  return ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.emoji_events_rounded,
+                  color: Color(0xFFE4C98F), size: 52),
+              const SizedBox(height: 12),
+              const Text(
+                'آزمون با موفقیت پایان یافت',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 18),
+              Text('امتیاز: ${result['score'] ?? 0}'),
+              Text('پاسخ صحیح: ${result['correct_count'] ?? 0}'),
+              Text('پاسخ غلط: ${result['wrong_count'] ?? 0}'),
+              Text('بدون پاسخ: ${result['blank_count'] ?? 0}'),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                onPressed: onReturnHome,
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('بازگشت به صفحه خانه'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class ExamTakingPage extends StatefulWidget {
   const ExamTakingPage(
       {super.key,
@@ -3013,6 +3618,11 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   late final List<dynamic> questions;
   final Map<int, int> selected = {};
   final Map<int, int> pendingAnswers = {};
+  final Map<int, int> pendingQuestionTimes = {};
+  final Map<int, int> pendingConfidence = {};
+  final Map<int, DateTime> questionOpenedAt = {};
+  final Map<int, int> questionElapsedSeconds = {};
+  final Map<int, int> confidenceByQuestion = {};
   Timer? ticker;
   late DateTime deadline;
   Duration remaining = Duration.zero;
@@ -3020,6 +3630,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool busy = false;
   bool restoringPending = true;
   bool finished = false;
+  Map<String, dynamic>? finalResult;
   String? error;
 
   @override
@@ -3027,11 +3638,23 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     super.initState();
     questions = List<dynamic>.from(widget.attempt['questions'] ?? []);
     for (final q in questions) {
+      final questionId = q['id'] as int;
       if (q['selected_option_id'] != null) {
-        selected[q['id'] as int] = q['selected_option_id'] as int;
+        selected[questionId] = q['selected_option_id'] as int;
+      }
+      final savedSeconds = q['time_spent_seconds'];
+      if (savedSeconds is num && savedSeconds > 0) {
+        questionElapsedSeconds[questionId] = savedSeconds.toInt();
+      }
+      final savedConfidence = q['confidence_level'];
+      if (savedConfidence is num && savedConfidence >= 1 && savedConfidence <= 5) {
+        confidenceByQuestion[questionId] = savedConfidence.toInt();
       }
     }
     deadline = DateTime.parse(widget.attempt['deadline_at']).toLocal();
+    if (questions.isNotEmpty) {
+      questionOpenedAt[questions.first['id'] as int] = DateTime.now();
+    }
     _restorePendingAnswers();
     _updateClock();
     ticker = Timer.periodic(const Duration(seconds: 1), (_) => _updateClock());
@@ -3045,14 +3668,25 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _restorePendingAnswers() async {
     try {
+      final attemptId = widget.attempt['id'].toString();
       final saved = await widget.api
-          .readPendingAnswers(widget.attempt['id'].toString())
+          .readPendingAnswers(attemptId)
+          .timeout(const Duration(seconds: 10));
+      final savedTimes = await widget.api
+          .readPendingQuestionTimes(attemptId)
+          .timeout(const Duration(seconds: 10));
+      final savedConfidence = await widget.api
+          .readPendingConfidence(attemptId)
           .timeout(const Duration(seconds: 10));
       if (!mounted) return;
-      if (saved.isNotEmpty) {
+      if (saved.isNotEmpty || savedTimes.isNotEmpty || savedConfidence.isNotEmpty) {
         setState(() {
           pendingAnswers.addAll(saved);
           selected.addAll(saved);
+          pendingQuestionTimes.addAll(savedTimes);
+          questionElapsedSeconds.addAll(savedTimes);
+          pendingConfidence.addAll(savedConfidence);
+          confidenceByQuestion.addAll(savedConfidence);
         });
       }
     } catch (_) {
@@ -3080,7 +3714,108 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     return '${remaining.inHours.toString().padLeft(2, '0')}:$minutes:$seconds';
   }
 
+  int _consumeQuestionTime(int questionId) {
+    final now = DateTime.now();
+    final opened = questionOpenedAt[questionId];
+    if (opened == null) {
+      questionOpenedAt[questionId] = now;
+      return questionElapsedSeconds[questionId] ?? 0;
+    }
+    final elapsed = now.difference(opened).inSeconds.clamp(0, 86400).toInt();
+    final total = (questionElapsedSeconds[questionId] ?? 0) + elapsed;
+    questionElapsedSeconds[questionId] = total;
+    questionOpenedAt[questionId] = now;
+    return total;
+  }
+
+  Future<void> _goToQuestion(int nextIndex) async {
+    if (nextIndex < 0 || nextIndex >= questions.length) return;
+    if (questions.isNotEmpty) {
+      final questionId = questions[currentIndex]['id'] as int;
+      final seconds = _consumeQuestionTime(questionId);
+      final optionId = selected[questionId];
+      if (seconds > 0) {
+        try {
+          await widget.api.requestPost(
+            'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+            {
+              'question_id': questionId,
+              'option_id': optionId,
+              'time_spent_seconds': seconds,
+              if (confidenceByQuestion[questionId] != null)
+                'confidence_level': confidenceByQuestion[questionId],
+            },
+          );
+          pendingAnswers.remove(questionId);
+          pendingQuestionTimes.remove(questionId);
+          pendingConfidence.remove(questionId);
+          await widget.api.writePendingAnswers(
+              widget.attempt['id'].toString(), pendingAnswers);
+          await widget.api.writePendingQuestionTimes(
+              widget.attempt['id'].toString(), pendingQuestionTimes);
+          await widget.api.writePendingConfidence(
+              widget.attempt['id'].toString(), pendingConfidence);
+        } catch (_) {
+          if (!mounted) return;
+          setState(() {
+            if (optionId != null) pendingAnswers[questionId] = optionId;
+            pendingQuestionTimes[questionId] = seconds;
+            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ هنگام همگام‌سازی دوباره ارسال می‌شود.';
+          });
+          if (optionId != null) {
+            await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          }
+          if (confidenceByQuestion[questionId] != null) {
+            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+          }
+          await widget.api.writePendingQuestionTimes(
+              widget.attempt['id'].toString(), pendingQuestionTimes);
+          await widget.api.writePendingConfidence(
+              widget.attempt['id'].toString(), pendingConfidence);
+        }
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      currentIndex = nextIndex;
+      questionOpenedAt[questions[nextIndex]['id'] as int] = DateTime.now();
+    });
+  }
+
+  Future<void> _saveConfidence(int questionId, int level) async {
+    final optionId = selected[questionId];
+    setState(() => confidenceByQuestion[questionId] = level);
+    if (optionId == null) return;
+    try {
+      await widget.api.requestPost(
+        'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+        {'question_id': questionId, 'option_id': optionId, 'confidence_level': level},
+      );
+      if (!mounted) return;
+      setState(() {
+        pendingAnswers.remove(questionId);
+        pendingConfidence.remove(questionId);
+      });
+      await widget.api.writePendingAnswers(
+          widget.attempt['id'].toString(), pendingAnswers);
+      await widget.api.writePendingConfidence(
+          widget.attempt['id'].toString(), pendingConfidence);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          pendingAnswers[questionId] = optionId;
+          pendingConfidence[questionId] = level;
+          error = 'میزان اطمینان روی گوشی ذخیره شد، اما هنوز به سرور نرسیده است؛ همگام‌سازی را دوباره انجام دهید.';
+        });
+        await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+        await widget.api.writePendingConfidence(
+            widget.attempt['id'].toString(), pendingConfidence);
+      }
+    }
+  }
+
   Future<void> _choose(int questionId, int optionId) async {
+    final questionSeconds = _consumeQuestionTime(questionId);
     final previousOption = selected[questionId];
     setState(() {
       selected[questionId] = optionId;
@@ -3111,40 +3846,94 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     try {
       await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-        {'question_id': questionId, 'option_id': optionId},
+        {
+          'question_id': questionId,
+          'option_id': optionId,
+          'time_spent_seconds': questionSeconds,
+          if (confidenceByQuestion[questionId] != null)
+            'confidence_level': confidenceByQuestion[questionId],
+        },
       );
       if (!mounted) return;
-      setState(() => pendingAnswers.remove(questionId));
+      setState(() {
+        pendingAnswers.remove(questionId);
+        pendingQuestionTimes.remove(questionId);
+        pendingConfidence.remove(questionId);
+      });
       await widget.api
           .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
           .timeout(const Duration(seconds: 10));
+      await widget.api
+          .writePendingQuestionTimes(widget.attempt['id'].toString(), pendingQuestionTimes)
+          .timeout(const Duration(seconds: 10));
+      await widget.api
+          .writePendingConfidence(widget.attempt['id'].toString(), pendingConfidence)
+          .timeout(const Duration(seconds: 10));
     } catch (e) {
-      if (mounted)
-        setState(() => error =
-            'پاسخ در حافظه امن گوشی ذخیره شد اما هنوز به سرور نرسیده است. اینترنت را بررسی و «ارسال پاسخ‌های ذخیره‌شده» را بزنید. (${e.toString().replaceFirst('Exception: ', '')})');
+      if (mounted) {
+        setState(() {
+          pendingQuestionTimes[questionId] = questionSeconds;
+          if (confidenceByQuestion[questionId] != null) {
+            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+          }
+          error =
+              'پاسخ در حافظه امن گوشی ذخیره شد اما هنوز به سرور نرسیده است. اینترنت را بررسی و «ارسال داده‌های ذخیره‌شده» را بزنید. (${e.toString().replaceFirst('Exception: ', '')})';
+        });
+        await widget.api.writePendingQuestionTimes(
+            widget.attempt['id'].toString(), pendingQuestionTimes);
+        await widget.api.writePendingConfidence(
+            widget.attempt['id'].toString(), pendingConfidence);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   Future<void> _syncPendingAnswers() async {
-    if (busy || pendingAnswers.isEmpty) return;
+    if (busy || (pendingAnswers.isEmpty && pendingQuestionTimes.isEmpty && pendingConfidence.isEmpty)) return;
     setState(() {
       busy = true;
       error = null;
     });
     try {
-      final snapshot = Map<int, int>.from(pendingAnswers);
-      for (final entry in snapshot.entries) {
+      final answerSnapshot = Map<int, int>.from(pendingAnswers);
+      final timeSnapshot = Map<int, int>.from(pendingQuestionTimes);
+      final confidenceSnapshot = Map<int, int>.from(pendingConfidence);
+      final questionIds = <int>{
+        ...answerSnapshot.keys,
+        ...timeSnapshot.keys,
+        ...confidenceSnapshot.keys,
+      };
+      for (final questionId in questionIds) {
+        final optionId = answerSnapshot[questionId] ?? selected[questionId];
+        final seconds = questionElapsedSeconds[questionId] ?? timeSnapshot[questionId] ?? 0;
         await widget.api.requestPost(
           'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-          {'question_id': entry.key, 'option_id': entry.value},
+          {
+            'question_id': questionId,
+            'option_id': optionId,
+            if (seconds > 0) 'time_spent_seconds': seconds,
+            if (confidenceSnapshot[questionId] != null)
+              'confidence_level': confidenceSnapshot[questionId],
+          },
         );
         if (!mounted) return;
-        setState(() => pendingAnswers.remove(entry.key));
+        setState(() {
+          pendingAnswers.remove(questionId);
+          pendingQuestionTimes.remove(questionId);
+          pendingConfidence.remove(questionId);
+        });
         await widget.api
             .writePendingAnswers(
                 widget.attempt['id'].toString(), pendingAnswers)
+            .timeout(const Duration(seconds: 10));
+        await widget.api
+            .writePendingQuestionTimes(
+                widget.attempt['id'].toString(), pendingQuestionTimes)
+            .timeout(const Duration(seconds: 10));
+        await widget.api
+            .writePendingConfidence(
+                widget.attempt['id'].toString(), pendingConfidence)
             .timeout(const Duration(seconds: 10));
       }
       if (mounted) {
@@ -3162,23 +3951,195 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     }
   }
 
+  List<Widget> _personalQuestionAnalysisWidgets(
+    Map<String, dynamic> raw,
+  ) {
+    final value = raw['personal_analysis'];
+    if (value is! Map) return const [];
+    final analysis = Map<String, dynamic>.from(value);
+    final status = switch (analysis['response_status']) {
+      'correct' => 'پاسخ شما صحیح بوده است.',
+      'incorrect' => 'پاسخ شما نادرست بوده است.',
+      _ => 'برای این سؤال پاسخی ثبت نشده است.',
+    };
+    final confidence = analysis['confidence_level'];
+    final seconds = analysis['time_spent_seconds'];
+    final signal = analysis['confidence_signal'];
+    final historicalTiming = analysis['historical_topic_timing'];
+    final details = <Widget>[
+      const Text(
+        'تحلیل شخصی پاسخ شما',
+        style: TextStyle(fontWeight: FontWeight.w900),
+      ),
+      Text(status),
+      if (seconds is num)
+        Text('زمان ثبت‌شده: ${seconds.toInt()} ثانیه'),
+      if (historicalTiming is Map)
+        Text(
+          historicalTiming['status'] == 'above_personal_average'
+              ? 'زمان این پاسخ از میانگین قبلی شما در همین مبحث بیشتر بوده است.'
+              : historicalTiming['status'] == 'below_personal_average'
+                  ? 'زمان این پاسخ از میانگین قبلی شما در همین مبحث کمتر بوده است.'
+                  : historicalTiming['status'] == 'near_personal_average'
+                      ? 'زمان این پاسخ نزدیک به میانگین قبلی شما در همین مبحث است.'
+                      : 'برای مقایسه زمان این سؤال، حداقل پنج پاسخ زمان‌دار قبلی در همین مبحث لازم است.',
+        ),
+      if (historicalTiming is Map && historicalTiming['prior_average_seconds'] is num)
+        Text(
+          'میانگین زمان قبلی شما در این مبحث: ${historicalTiming['prior_average_seconds']} ثانیه · تعداد پاسخ‌های مبنا: ${historicalTiming['prior_timed_answers']}',
+          style: const TextStyle(fontSize: 11),
+        ),
+      if (confidence is num)
+        Text('میزان اطمینان ثبت‌شده: ${confidence.toInt()} از ۵'),
+      if (signal == 'high_confidence_incorrect')
+        const Text(
+          'نشانه قابل بررسی: پاسخ نادرست با اطمینان بالا؛ این مبحث را دوباره مرور کنید.',
+        ),
+      if (signal == 'low_confidence_correct')
+        const Text(
+          'نشانه قابل بررسی: پاسخ صحیح با اطمینان پایین؛ روی تثبیت اعتماد به دانسته‌ها کار کنید.',
+        ),
+      if ((analysis['time_measurement_note'] ?? '').toString().isNotEmpty)
+        Text(
+          analysis['time_measurement_note'].toString(),
+          style: const TextStyle(fontSize: 11),
+        ),
+    ];
+    return [
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF14243B),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFC6A45C)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: details,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _premiumAnalysisWidgets(Map<String, dynamic> raw) {
+    final value = raw['premium_analysis'];
+    if (value is! Map || value.isEmpty) return const [];
+    final premium = Map<String, dynamic>.from(value);
+    const labels = <String, String>{
+      'trap_analysis': 'کالبدشکافی دام سؤال',
+      'solving_technique': 'تکنیک تخصصی حل',
+      'option_analysis': 'تحلیل اختصاصی گزینه‌ها',
+      'golden_points': 'نکات طلایی',
+      'fast_solution': 'روش حل سریع',
+      'similar_exercise': 'تمرین مشابه',
+      'learning_summary': 'جمع‌بندی آموزشی',
+      'trap': 'دام سؤال',
+      'learning': 'نکته آموزشی',
+      'study_recommendation': 'پیشنهاد مطالعه',
+    };
+    final details = <Widget>[];
+    for (final entry in labels.entries) {
+      if (entry.key == 'trap' &&
+          (premium['trap_analysis']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      if (entry.key == 'learning' &&
+          (premium['learning_summary']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      if (entry.key == 'study_recommendation' &&
+          (premium['golden_points']?.toString().trim().isNotEmpty ?? false)) {
+        continue;
+      }
+      final text = premium[entry.key]?.toString().trim() ?? '';
+      if (text.isEmpty) continue;
+      details.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Text(
+            '${entry.value}: $text',
+            style: const TextStyle(fontSize: 12, height: 1.8),
+          ),
+        ),
+      );
+    }
+    if (details.isEmpty) return const [];
+    return [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'آزمایشگاه تحلیل اختصاصی',
+                style: TextStyle(
+                  color: RaqtivaColors.gold,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              ...details,
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
   Future<void> _finalize({bool auto = false}) async {
     if (busy || finished || restoringPending) return;
-    if (pendingAnswers.isNotEmpty) {
+    if (pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) {
       await _syncPendingAnswers();
-      if (!mounted || pendingAnswers.isNotEmpty) return;
+      if (!mounted || pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) return;
     }
     setState(() {
       busy = true;
       error = null;
     });
     try {
+      if (questions.isNotEmpty) {
+        final currentQuestionId = questions[currentIndex]['id'] as int;
+        final optionId = selected[currentQuestionId];
+        final seconds = _consumeQuestionTime(currentQuestionId);
+        if (seconds > 0) {
+          try {
+            await widget.api.requestPost(
+              'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+              {
+                'question_id': currentQuestionId,
+                'option_id': optionId,
+                'time_spent_seconds': seconds,
+                if (confidenceByQuestion[currentQuestionId] != null)
+                  'confidence_level': confidenceByQuestion[currentQuestionId],
+              },
+            );
+          } catch (_) {
+            pendingQuestionTimes[currentQuestionId] = seconds;
+            if (optionId != null) pendingAnswers[currentQuestionId] = optionId;
+            if (confidenceByQuestion[currentQuestionId] != null) {
+              pendingConfidence[currentQuestionId] = confidenceByQuestion[currentQuestionId]!;
+            }
+            await widget.api.writePendingAnswers(
+                widget.attempt['id'].toString(), pendingAnswers);
+            await widget.api.writePendingQuestionTimes(
+                widget.attempt['id'].toString(), pendingQuestionTimes);
+            await widget.api.writePendingConfidence(
+                widget.attempt['id'].toString(), pendingConfidence);
+            rethrow;
+          }
+        }
+      }
       final result = await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/finalize/',
         {},
       );
       if (!mounted) return;
-      setState(() => finished = true);
+      setState(() {
+        finished = true;
+        finalResult = Map<String, dynamic>.from(result);
+      });
       ticker?.cancel();
       await showDialog<void>(
         context: context,
@@ -3225,13 +4186,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   ),
                               Text('توضیح پاسخ: ${raw['explanation'] ?? ''}', style: const TextStyle(fontSize: 12)),
                               Text('مستند: ${raw['source_reference'] ?? ''}', style: const TextStyle(fontSize: 11)),
-                              if ((raw['premium_analysis'] ?? {}) is Map &&
-                                  (raw['premium_analysis'] as Map).isNotEmpty) ...[
-                                const SizedBox(height: 5),
-                                Text('دام سؤال: ${raw['premium_analysis']['trap'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                                Text('نکته آموزشی: ${raw['premium_analysis']['learning'] ?? ''}', style: const TextStyle(fontSize: 12)),
-                                Text('پیشنهاد مطالعه: ${raw['premium_analysis']['study_recommendation'] ?? ''}', style: const TextStyle(fontSize: 12)),
-                              ],
+                              ..._personalQuestionAnalysisWidgets(
+                                Map<String, dynamic>.from(raw),
+                              ),
+                              ..._premiumAnalysisWidgets(
+                                Map<String, dynamic>.from(raw),
+                              ),
                               const Divider(height: 20),
                             ],
                           ),
@@ -3243,12 +4203,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             actions: [
               FilledButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('مشاهده داشبورد'))
+                  child: const Text('مشاهده صفحه نتیجه'))
             ],
           ),
         ),
       );
-      if (mounted) Navigator.pop(context);
+      // Keep the completed attempt route alive and render its result summary.
+      // The user explicitly returns to the dashboard from the result view.
     } catch (e) {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
@@ -3321,9 +4282,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             ],
           ),
           body: RaqtivaStadiumBackdrop(
-            child: question == null
-                ? const Center(child: Text('این آزمون سؤال قابل نمایشی ندارد.'))
-                : ListView(
+            child: finalResult != null
+                ? raqtivaExamCompletionView(
+                    result: finalResult!,
+                    onReturnHome: () => Navigator.pop(context),
+                  )
+                : question == null
+                    ? const Center(child: Text('این آزمون سؤال قابل نمایشی ندارد.'))
+                    : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     children: [
                       Container(
@@ -3386,7 +4352,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           style: TextStyle(color: Colors.white60),
                         ),
                       ],
-                      if (pendingAnswers.isNotEmpty) ...[
+                      if (pendingAnswers.isNotEmpty ||
+                          pendingQuestionTimes.isNotEmpty ||
+                          pendingConfidence.isNotEmpty) ...[
                         const SizedBox(height: 13),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -3405,7 +4373,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      '${pendingAnswers.length} پاسخ هنوز به سرور ارسال نشده است.',
+                                      'پاسخ‌ها یا داده‌های زمان سؤال هنوز به سرور ارسال نشده‌اند.',
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w600),
                                     ),
@@ -3416,7 +4384,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               OutlinedButton.icon(
                                 onPressed: busy ? null : _syncPendingAnswers,
                                 icon: const Icon(Icons.sync),
-                                label: const Text('ارسال پاسخ‌های ذخیره‌شده'),
+                                label: const Text('ارسال داده‌های ذخیره‌شده'),
                               ),
                             ],
                           ),
@@ -3546,6 +4514,38 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             ),
                           );
                         }),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF202D49).withOpacity(0.72),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFC6A96A).withOpacity(0.45)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('میزان اطمینان شما به پاسخ', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFE4C98F))),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 7,
+                              runSpacing: 6,
+                              children: [
+                                for (final item in const [(1, 'حدسی'), (2, 'کم'), (3, 'متوسط'), (4, 'زیاد'), (5, 'کاملاً مطمئن')])
+                                  ChoiceChip(
+                                    label: Text(item.$2),
+                                    selected: confidenceByQuestion[question['id'] as int] == item.$1,
+                                    onSelected: busy || finished || restoringPending ? null : (_) => _saveConfidence(question['id'] as int, item.$1),
+                                    selectedColor: const Color(0xFFC6A96A),
+                                    labelStyle: TextStyle(color: confidenceByQuestion[question['id'] as int] == item.$1 ? const Color(0xFF172238) : Colors.white),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            const Text('این اطلاعات فقط برای تحلیل شخصی است و هیچ اثری بر امتیاز یا رتبه لیگ ندارد.', style: TextStyle(fontSize: 11, color: Colors.white60, height: 1.5)),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 15),
                       Row(
                         children: [
@@ -3553,7 +4553,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             child: OutlinedButton.icon(
                               onPressed: currentIndex == 0
                                   ? null
-                                  : () => setState(() => currentIndex--),
+                                  : () => _goToQuestion(currentIndex - 1),
                               icon: const Icon(Icons.arrow_forward_rounded),
                               label: const Text('سؤال قبلی'),
                             ),
@@ -3563,7 +4563,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             child: FilledButton.icon(
                               onPressed: currentIndex >= questions.length - 1
                                   ? null
-                                  : () => setState(() => currentIndex++),
+                                  : () => _goToQuestion(currentIndex + 1),
                               icon: const Icon(Icons.arrow_back_rounded),
                               label: const Text('سؤال بعدی'),
                             ),
@@ -3574,7 +4574,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       FilledButton.icon(
                         onPressed: busy ||
                                 restoringPending ||
-                                pendingAnswers.isNotEmpty
+                                pendingAnswers.isNotEmpty ||
+                                pendingQuestionTimes.isNotEmpty ||
+                                pendingConfidence.isNotEmpty
                             ? null
                             : () => _finalize(),
                         icon: const Icon(Icons.task_alt_rounded),
@@ -3828,6 +4830,12 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     }
   }
 
+  bool get _hasPaymentReadyOrder => orders.any((raw) {
+        if (raw is! Map) return false;
+        final status = raw['status']?.toString();
+        return status == 'awaiting_payment' || status == 'rejected';
+      });
+
   Future<void> refresh() async {
     if (!mounted) return;
     setState(() {
@@ -3904,6 +4912,32 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     } finally {
       if (mounted) setState(() => sending = false);
     }
+  }
+
+  Future<void> confirmPlan(Map<String, dynamic> plan) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأیید طرح اشتراک'),
+        content: Text(
+          '${plan['title'] ?? 'اشتراک'}\n'
+          'مدت: ${plan['duration_days'] ?? '—'} روز\n'
+          'مبلغ: ${_money(plan['price_irr'])} ریال\n\n'
+          'پس از تأیید، سفارش در حساب شما ثبت و اطلاعات کارت مقصد نمایش داده می‌شود.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('بازگشت'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تأیید و ایجاد سفارش'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await createOrder(plan);
   }
 
   Future<void> uploadReceipt(Map<String, dynamic> order) async {
@@ -4043,33 +5077,34 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                             style: const TextStyle(color: Colors.white70)),
                       ])),
                   FilledButton(
-                    onPressed: sending || instructions['configured'] != true
-                        ? null
-                        : () => createOrder(plan),
+                    onPressed: sending ? null : () => confirmPlan(plan),
                     child: const Text('انتخاب'),
                   ),
                 ]),
               ),
             );
           }),
-        _sectionTitle('اطلاعات کارت مقصد'),
-        if (instructions['configured'] == true)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
+        if (_hasPaymentReadyOrder) ...[
+          _sectionTitle('اطلاعات کارت مقصد'),
+          if (instructions['configured'] == true)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text('شماره کارت',
                         style: TextStyle(color: Colors.white70)),
                     const SizedBox(height: 5),
                     SelectableText(
-                        instructions['card_number']?.toString() ?? '',
-                        textDirection: TextDirection.ltr,
-                        style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.1)),
+                      instructions['card_number']?.toString() ?? '',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
                     if ((instructions['account_holder'] ?? '')
                         .toString()
                         .isNotEmpty) ...[
@@ -4077,27 +5112,43 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                       Text('به نام: ${instructions['account_holder']}'),
                     ],
                     Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(
-                                text: instructions['card_number'].toString()));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('شماره کارت کپی شد.')));
-                          },
-                          icon: const Icon(Icons.copy_rounded),
-                          label: const Text('کپی شماره کارت'),
-                        )),
-                  ]),
-            ),
-          )
-        else
-          const Card(
-            child: Padding(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(
+                            text: instructions['card_number'].toString(),
+                          ));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('شماره کارت کپی شد.')),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                        label: const Text('کپی شماره کارت'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            const Card(
+              child: Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                    'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ امکان ثبت سفارش پرداخت تا زمان ثبت شماره کارت وجود ندارد.')),
+                  'اطلاعات کارت هنوز توسط مدیر تنظیم نشده است؛ لطفاً تا ثبت شماره کارت از پرداخت خودداری کنید.',
+                ),
+              ),
+            ),
+        ] else
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                orders.isEmpty
+                    ? 'اطلاعات کارت مقصد پس از انتخاب طرح و ایجاد سفارش نمایش داده می‌شود.'
+                    : 'سفارش‌های فعلی شما نیازی به پرداخت یا ارسال مجدد رسید ندارند.',
+              ),
+            ),
           ),
         _sectionTitle('سفارش‌ها و ارسال رسید'),
         TextField(
@@ -4269,16 +5320,16 @@ class _AcademyPageState extends State<_AcademyPage> {
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       appBar: AppBar(
-                        title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+                        title: const Text('طرح‌های اشتراک'),
                       ),
-                      body: kIsWeb
-                          ? _ManualSubscriptionPage(api: widget.api)
-                          : _SubscriptionStatusPage(api: widget.api),
+                      body: (!kIsWeb && _bazaarBillingEnabled)
+                          ? _BazaarSubscriptionPage(api: widget.api)
+                          : _ManualSubscriptionPage(api: widget.api),
                     ),
                   ),
                 );
               },
-              child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'وضعیت اشتراک'),
+              child: const Text('مشاهده طرح‌ها'),
             ),
           ],
         ),
@@ -4596,15 +5647,15 @@ class _AcademyHistoryPageState extends State<_AcademyHistoryPage> {
                                       Navigator.of(context).push(
                                         MaterialPageRoute<void>(
                                           builder: (_) => Scaffold(
-                                            appBar: AppBar(title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک')),
-                                            body: kIsWeb
-                                                ? _ManualSubscriptionPage(api: widget.api)
-                                                : _SubscriptionStatusPage(api: widget.api),
+                                            appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+                                            body: (!kIsWeb && _bazaarBillingEnabled)
+                                                ? _BazaarSubscriptionPage(api: widget.api)
+                                                : _ManualSubscriptionPage(api: widget.api),
                                           ),
                                         ),
                                       );
                                     },
-                                    child: Text(kIsWeb ? 'مشاهده طرح‌ها' : 'بررسی اشتراک'),
+                                    child: const Text('مشاهده طرح‌ها'),
                                   ),
                                 ],
                               ),
@@ -4756,15 +5807,16 @@ class _AcademyAttemptReviewPageState extends State<_AcademyAttemptReviewPage> {
   }
 
   Future<void> _openSubscription() async {
+    final useBazaar = !kIsWeb && _bazaarBillingEnabled;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+          appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+          body: raqtivaSubscriptionPurchasePage(
+            useBazaar: useBazaar,
+            manualPage: _ManualSubscriptionPage(api: widget.api),
+            bazaarPage: _BazaarSubscriptionPage(api: widget.api),
           ),
-          body: kIsWeb
-              ? _ManualSubscriptionPage(api: widget.api)
-              : _SubscriptionStatusPage(api: widget.api),
         ),
       ),
     );
@@ -5392,14 +6444,27 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       if (purchase['purchased'] != true) {
         throw Exception('وضعیت خرید در کافه‌بازار تأیید نشد.');
       }
-      await widget.api.requestPost('payments/' + 'bazaar/verify/', {
-        'product_id': purchase['product_id'],
-        'purchase_token': purchase['purchase_token'],
-      });
+      final verification = await widget.api.requestPost(
+        'payments/' + 'bazaar/verify/',
+        {
+          'product_id': purchase['product_id'],
+          'purchase_token': purchase['purchase_token'],
+        },
+      );
+      if (verification is! Map || verification['verified'] != true) {
+        throw Exception('خرید از سوی سرور کافه‌بازار تأیید نشد.');
+      }
       await _refresh();
       if (mounted) {
+        final activated = verification['activated'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('خرید تأیید و اشتراک فعال شد.')),
+          SnackBar(
+            content: Text(
+              activated
+                  ? 'خرید تأیید شد و اشتراک فعال است.'
+                  : 'خرید تأیید شد، اما دوره اعتبار آن پایان یافته و اشتراک فعالی ایجاد نشد.',
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -5447,18 +6512,24 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
       );
       await _refresh();
       if (mounted) {
-        final restored = result is Map && result['restored'] is List
-            ? (result['restored'] as List).length
-            : 0;
+        final restoredItems = result is Map && result['restored'] is List
+            ? (result['restored'] as List)
+            : const <dynamic>[];
+        final activeRestored = restoredItems
+            .where((item) => item is Map && item['active'] == true)
+            .length;
+        final inactiveRestored = restoredItems
+            .where((item) => item is Map && item['active'] != true)
+            .length;
         final rejected = result is Map && result['rejected'] is List
             ? (result['rejected'] as List).length
             : 0;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              rejected == 0
-                  ? '$restored خرید با موفقیت بررسی شد.'
-                  : '$restored خرید بازیابی شد؛ $rejected مورد نیازمند بررسی است.',
+              'اشتراک فعال بازیابی‌شده: $activeRestored؛ '
+              'خرید تأییدشده اما غیرفعال/منقضی: $inactiveRestored؛ '
+              'موارد ردشده: $rejected. وضعیت نهایی از سرور به‌روزرسانی شد.',
             ),
           ),
         );
@@ -5992,14 +7063,19 @@ class _AcademyQuizPageState extends State<_AcademyQuizPage> {
                                       onPressed: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute<void>(
-                                            builder: (_) => _SubscriptionStatusPage(
-                                              api: widget.api,
+                                            builder: (_) => Scaffold(
+                                              appBar: AppBar(
+                                                title: const Text('طرح‌های اشتراک'),
+                                              ),
+                                              body: (!kIsWeb && _bazaarBillingEnabled)
+                                                  ? _BazaarSubscriptionPage(api: widget.api)
+                                                  : _ManualSubscriptionPage(api: widget.api),
                                             ),
                                           ),
                                         );
                                       },
                                       icon: const Icon(Icons.workspace_premium_outlined),
-                                      label: const Text('بررسی وضعیت اشتراک'),
+                                      label: const Text('مشاهده طرح‌های اشتراک'),
                                     ),
                                     const SizedBox(height: 8),
                                     OutlinedButton.icon(
