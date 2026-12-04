@@ -4,18 +4,21 @@ import 'package:tax_league/main.dart' as app;
 
 void main() {
   testWidgets(
-    'focus mode keeps the competition field visible and interactive',
+    'focus mode keeps the real competition card and starts the selected exam',
     (tester) async {
-      var enteredCompetition = false;
-      final competitionCard = Card(
-        key: const ValueKey('raqtiva-competition-field-card'),
-        child: InkWell(
-          onTap: () => enteredCompetition = true,
-          child: const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('میدان رقابت'),
-          ),
-        ),
+      Map<String, dynamic>? startedExam;
+      final competitionCard = app.raqtivaCompetitionFieldCard(
+        heading: const Text('میدان رقابت'),
+        exams: const [
+          {
+            'id': 'night-exam-17',
+            'title': 'آزمون شبانه رسمی',
+            'duration_minutes': 45,
+            'question_count': 15,
+          },
+        ],
+        busy: false,
+        onStartExam: (exam) => startedExam = exam,
       );
 
       await tester.pumpWidget(
@@ -34,15 +37,80 @@ void main() {
       );
 
       expect(find.text('حالت تمرکز آزمون فعال است'), findsOneWidget);
-      expect(find.byKey(const ValueKey('raqtiva-competition-field-card')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('raqtiva-competition-field-card')),
+        findsOneWidget,
+      );
       expect(find.text('میدان رقابت'), findsOneWidget);
+      expect(find.text('آزمون شبانه رسمی'), findsOneWidget);
 
-      await tester.tap(find.text('میدان رقابت'));
+      await tester.tap(find.text('آزمون شبانه رسمی'));
       await tester.pump();
 
-      expect(enteredCompetition, isTrue);
+      expect(startedExam?['id'], 'night-exam-17');
+      expect(startedExam?['title'], 'آزمون شبانه رسمی');
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('competition exam entry is disabled while dashboard is busy',
+      (tester) async {
+    var started = false;
+    final competitionCard = app.raqtivaCompetitionFieldCard(
+      heading: const Text('میدان رقابت'),
+      exams: const [
+        {
+          'id': 'night-exam-busy',
+          'title': 'آزمون در حال بارگذاری',
+          'duration_minutes': 30,
+          'question_count': 10,
+        },
+      ],
+      busy: true,
+      onStartExam: (_) => started = true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: app.raqtivaFocusModeCards(
+              focusNotice: const Card(
+                child: Text('حالت تمرکز آزمون فعال است'),
+              ),
+              competitionCard: competitionCard,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('آزمون در حال بارگذاری'));
+    await tester.pump();
+
+    expect(started, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('locked review chooses the purchase page for each distribution', () {
+    const manualPurchasePage = SizedBox(key: ValueKey('manual-purchase'));
+    const bazaarPurchasePage = SizedBox(key: ValueKey('bazaar-purchase'));
+
+    expect(
+      app.raqtivaSubscriptionPurchasePage(
+        useBazaar: false,
+        manualPage: manualPurchasePage,
+        bazaarPage: bazaarPurchasePage,
+      ),
+      same(manualPurchasePage),
+    );
+    expect(
+      app.raqtivaSubscriptionPurchasePage(
+        useBazaar: true,
+        manualPage: manualPurchasePage,
+        bazaarPage: bazaarPurchasePage,
+      ),
+      same(bazaarPurchasePage),
+    );
+  });
 }
