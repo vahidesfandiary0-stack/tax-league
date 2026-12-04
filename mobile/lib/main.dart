@@ -3842,6 +3842,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     final confidence = analysis['confidence_level'];
     final seconds = analysis['time_spent_seconds'];
     final signal = analysis['confidence_signal'];
+    final historicalTiming = analysis['historical_topic_timing'];
     final details = <Widget>[
       const Text(
         'تحلیل شخصی پاسخ شما',
@@ -3850,6 +3851,21 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       Text(status),
       if (seconds is num)
         Text('زمان ثبت‌شده: ${seconds.toInt()} ثانیه'),
+      if (historicalTiming is Map)
+        Text(
+          historicalTiming['status'] == 'above_personal_average'
+              ? 'زمان این پاسخ از میانگین قبلی شما در همین مبحث بیشتر بوده است.'
+              : historicalTiming['status'] == 'below_personal_average'
+                  ? 'زمان این پاسخ از میانگین قبلی شما در همین مبحث کمتر بوده است.'
+                  : historicalTiming['status'] == 'near_personal_average'
+                      ? 'زمان این پاسخ نزدیک به میانگین قبلی شما در همین مبحث است.'
+                      : 'برای مقایسه زمان این سؤال، حداقل پنج پاسخ زمان‌دار قبلی در همین مبحث لازم است.',
+        ),
+      if (historicalTiming is Map && historicalTiming['prior_average_seconds'] is num)
+        Text(
+          'میانگین زمان قبلی شما در این مبحث: ${historicalTiming['prior_average_seconds']} ثانیه · تعداد پاسخ‌های مبنا: ${historicalTiming['prior_timed_answers']}',
+          style: const TextStyle(fontSize: 11),
+        ),
       if (confidence is num)
         Text('میزان اطمینان ثبت‌شده: ${confidence.toInt()} از ۵'),
       if (signal == 'high_confidence_incorrect')
