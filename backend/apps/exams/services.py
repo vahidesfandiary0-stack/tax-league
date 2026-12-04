@@ -20,6 +20,34 @@ def _render_variant_text(template, values):
         raise ValidationError("قالب سؤال یا گزینه با متغیرهای تعریف‌شده سازگار نیست.") from exc
 
 
+def _render_premium_value(value, variables):
+    if isinstance(value, str):
+        return _render_variant_text(value, variables)
+    if isinstance(value, list):
+        return [_render_premium_value(item, variables) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _render_premium_value(item, variables)
+            for key, item in value.items()
+        }
+    return value
+
+
+def _render_premium_analysis(template, variables):
+    if not isinstance(template, dict):
+        return {}
+    if not variables:
+        return template
+    try:
+        return _render_premium_value(template, variables)
+    except ValidationError:
+        # Never expose analysis whose placeholders could not be resolved for
+        # this exact rendered question variant.
+        safe_copy = dict(template)
+        safe_copy["is_ready"] = False
+        return safe_copy
+
+
 def _build_attempt_question(attempt, item, rng, position):
     question = item.question
     config = question.variant_config or {}
@@ -44,7 +72,7 @@ def _build_attempt_question(attempt, item, rng, position):
         prompt=_render_variant_text(question.prompt, values),
         explanation=_render_variant_text(question.explanation, values),
         source_reference=question.source_reference,
-        premium_analysis=question.premium_analysis or {},
+        premium_analysis=_render_premium_analysis(question.premium_analysis or {}, values),
         subject=question.subject, points_correct=item.points_correct,
         points_wrong=item.points_wrong,
     )
