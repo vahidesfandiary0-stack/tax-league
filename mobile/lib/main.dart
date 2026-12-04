@@ -3247,6 +3247,22 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
     final confidenceInsights = report?['confidence_insights'] is Map
         ? Map<String, dynamic>.from(report!['confidence_insights'] as Map)
         : <String, dynamic>{};
+    final topicDiagnosis = report?['topic_diagnosis'] is Map
+        ? Map<String, dynamic>.from(report!['topic_diagnosis'] as Map)
+        : <String, dynamic>{};
+    final strengths = topicDiagnosis['strengths'] is List
+        ? List<dynamic>.from(topicDiagnosis['strengths'] as List)
+        : <dynamic>[];
+    final weaknesses = topicDiagnosis['weaknesses'] is List
+        ? List<dynamic>.from(topicDiagnosis['weaknesses'] as List)
+        : <dynamic>[];
+    final roadmap = report?['personal_roadmap'] is Map &&
+            report!['personal_roadmap']['items'] is List
+        ? List<dynamic>.from(report!['personal_roadmap']['items'] as List)
+        : <dynamic>[];
+    final readiness = report?['readiness_forecast'] is Map
+        ? Map<String, dynamic>.from(report!['readiness_forecast'] as Map)
+        : <String, dynamic>{};
 
     return Card(
       child: Padding(
@@ -3353,6 +3369,44 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     ),
                   ),
               const Divider(height: 25),
+              const Text('تشخیص نقاط قوت و ضعف', style: TextStyle(fontWeight: FontWeight.w900)),
+              if (strengths.isEmpty && weaknesses.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('برای تشخیص قابل اتکا، حداقل سه پاسخ ثبت‌شده در هر مبحث لازم است.'),
+                ),
+              for (final raw in strengths)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.verified_rounded, color: RaqtivaColors.gold),
+                    title: Text('نقطه قوت: ${raw['subject'] ?? 'مبحث'}'),
+                    subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
+                  ),
+              for (final raw in weaknesses)
+                if (raw is Map)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.flag_rounded, color: Colors.orangeAccent),
+                    title: Text('نیازمند تقویت: ${raw['subject'] ?? 'مبحث'}'),
+                    subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
+                  ),
+              if (roadmap.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Text('نقشه راه تمرین', style: TextStyle(fontWeight: FontWeight.w900)),
+                for (final raw in roadmap)
+                  if (raw is Map)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        '• ${raw['subject']}: ${raw['recommendation']}',
+                        style: const TextStyle(fontSize: 11, height: 1.7),
+                      ),
+                    ),
+              ],
+              const Divider(height: 25),
               const Text('روند آخرین آزمون‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
               if (trend.isEmpty) const Text('هنوز روندی برای نمایش وجود ندارد.'),
               for (final raw in trend.reversed)
@@ -3388,6 +3442,14 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                   'پاسخ غلط با اطمینان زیاد: ${confidenceInsights['high_confidence_wrong'] ?? 0} · پاسخ صحیح با اطمینان کم: ${confidenceInsights['low_confidence_correct'] ?? 0}',
                   style: const TextStyle(fontSize: 11, color: RaqtivaColors.goldLight, height: 1.7),
                 ),
+              ),
+              const Divider(height: 25),
+              const Text('برآورد آمادگی', style: TextStyle(fontWeight: FontWeight.w900)),
+              Text(
+                readiness['status'] == 'not_available'
+                    ? (readiness['reason'] ?? 'پیش‌بینی تا زمان اعتبارسنجی مدل ارائه نمی‌شود.').toString()
+                    : 'وضعیت پیش‌بینی در دسترس نیست.',
+                style: const TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
               ),
               const Divider(height: 25),
               const Text('محدودیت‌های تحلیل', style: TextStyle(fontWeight: FontWeight.w900)),
