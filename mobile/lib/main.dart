@@ -485,6 +485,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   Map<String, dynamic> locationProfile = {};
   String? cityName;
   String? cityMessage;
+  bool cityRankingVerified = false;
 
   Timer? focusPoller;
   Timer? showcasePoller;
@@ -795,6 +796,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       locationProfile = {};
       cityName = null;
       cityMessage = null;
+      cityRankingVerified = false;
       selectedProvince = null;
       selectedCity = null;
       cities = [];
@@ -941,6 +943,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           cityBoard = cityRows;
           cityName = city;
           cityMessage = cityNotice;
+          cityRankingVerified = cityRows.isNotEmpty || cityNotice == 'هنوز امتیاز معتبری برای رتبه‌بندی این شهر ثبت نشده است.';
           focusMode = false;
           focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
@@ -2842,6 +2845,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               if (board.isEmpty)
                 const Text('هنوز رتبه‌ای برای نمایش وجود ندارد.'),
               for (final row in board) boardRow(row),
+              if (cityRankingVerified) ...[
+                const Divider(height: 28, color: Color(0x334F6684)),
+                heading(
+                  Icons.location_city_rounded,
+                  cityName == null
+                      ? 'رتبه‌بندی شهری'
+                      : 'برترین‌های شهر $cityName',
+                  subtitle: 'در محدوده استان تأییدشده',
+                ),
+                if (cityBoard.isEmpty)
+                  Text(cityMessage ?? 'هنوز امتیاز معتبری برای این شهر ثبت نشده است.'),
+                for (final row in cityBoard) boardRow(row),
+              ],
             ],
           ),
         ),
@@ -2866,26 +2882,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 ),
               for (final row in provincialBoard)
                 boardRow(row, provincial: true),
-            ],
-          ),
-        ),
-      ),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading(
-                Icons.location_city_rounded,
-                cityName == null
-                    ? 'رتبه‌بندی شهری'
-                    : 'برترین‌های شهر $cityName',
-                subtitle: 'فقط کاربران دارای استان و شهر تأییدشده',
-              ),
-              if (cityBoard.isEmpty)
-                Text(cityMessage ?? 'اطلاعات رتبه‌بندی شهری در دسترس نیست.'),
-              for (final row in cityBoard) boardRow(row),
             ],
           ),
         ),
