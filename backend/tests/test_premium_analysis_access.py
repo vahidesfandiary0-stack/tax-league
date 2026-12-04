@@ -14,7 +14,8 @@ from apps.exams.models import (
     ExamAttempt,
 )
 from apps.exams.serializers import AttemptSerializer, ResultSerializer
-from apps.questions.admin import is_premium_content_owner
+from apps.questions.admin import is_premium_content_owner, premium_option_analysis_issue
+from apps.questions.models import Question, QuestionOption
 from apps.payments.models import PaymentOrder
 from apps.subscriptions.models import SubscriptionPlan, UserSubscription
 
@@ -347,3 +348,73 @@ def test_question_speed_does_not_create_target_without_five_prior_answers():
     assert speed["status"] == "insufficient_data"
     assert speed["prior_timed_answers"] == 0
     assert "prior_average_seconds" not in speed
+
+
+@pytest.mark.django_db
+def test_premium_ready_requires_exact_analysis_for_each_real_option():
+    author = User.objects.create_user(phone_number="09120000108")
+    question = Question.objects.create(
+        author=author,
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="صورت سؤال چهارگزینه‌ای",
+    )
+    option_texts = ["گزینه الف", "گزینه ب", "گزینه پ", "گزینه ت"]
+    for position, option_text in enumerate(option_texts, start=1):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=option_text,
+            is_correct=(position == 1),
+        )
+
+    valid_content = {
+        "option_analyses": [
+            {"option_text": option_text, "analysis": f"تحلیل {option_text}"}
+            for option_text in option_texts
+        ]
+    }
+    assert premium_option_analysis_issue(question, valid_content) is None
+
+    missing_option = {
+        "option_analyses": valid_content["option_analyses"][:-1]
+    }
+    assert "هر چهار گزینه" in premium_option_analysis_issue(question, missing_option)
+
+    wrong_option = {
+        "option_analyses": [
+            *valid_content["option_analyses"][:-1],
+            {"option_text": "گزینه ساختگی", "analysis": "تحلیل ساختگی"},
+        ]
+    }
+    assert "مطابقت داشته باشد" in premium_option_analysis_issue(question, wrong_option)
+
+    duplicate_option = {
+        "option_analyses": [
+            *valid_content["option_analyses"][:3],
+            {"option_text": "گزینه الف", "analysis": "تحلیل تکراری"},
+        ]
+    }
+    assert "بیش از یک تحلیل" in premium_option_analysis_issue(question, duplicate_option)
+
+
+@pytest.mark.django_db
+def test_premium_option_matching_accepts_unicode_normalization():
+    author = User.objects.create_user(phone_number="09120000109")
+    question = Question.objects.create(
+        author=author,
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="صورت سؤال نرمال‌سازی",
+    )
+    option_texts = ["گزینه الف", "گزینه ب", "گزینه پ", "گزینه ت"]
+    for position, option_text in enumerate(option_texts, start=1):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=option_text,
+            is_correct=(position == 1),
+        )
+    notes = [
+        {"option_text": f"  {text}  ", "analysis": "تحلیل معتبر"}
+        for text in option_texts
+    ]
+    assert premium_option_analysis_issue(question, {"option_analyses": notes}) is None
