@@ -110,6 +110,7 @@ def test_finished_result_hides_premium_analysis_without_active_subscription():
     assert review["source_reference"] == "ماده قانونی"
     assert "premium_analysis" not in review
     assert "premium_analysis" not in review["options"][0]
+    assert "personal_analysis" not in review
 
 
 @pytest.mark.django_db
@@ -173,11 +174,18 @@ def test_finished_result_requires_explicit_premium_approval_for_active_subscribe
     AttemptAnswer.objects.create(
         attempt_question=question,
         selected_option=option,
+        time_spent_seconds=46,
+        confidence_level=5,
     )
 
     payload = ResultSerializer(attempt).data
     review = payload["question_reviews"][0]
     if expected_visible:
+        assert review["personal_analysis"]["response_status"] == "incorrect"
+        assert review["personal_analysis"]["selected_option_id"] == option.pk
+        assert review["personal_analysis"]["time_spent_seconds"] == 46
+        assert review["personal_analysis"]["confidence_level"] == 5
+        assert review["personal_analysis"]["confidence_signal"] == "high_confidence_incorrect"
         assert review["premium_analysis"]["trap"] == "دام محاسباتی"
         assert review["options"][0]["premium_analysis"] == "چرا گزینه غلط است"
     else:
