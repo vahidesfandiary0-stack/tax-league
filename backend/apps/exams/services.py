@@ -158,7 +158,10 @@ def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=Non
         raise ValidationError("زمان پاسخ‌گویی به پایان رسیده است.")
     try:
         question = AttemptQuestion.objects.get(pk=question_id, attempt=attempt)
-        option = AttemptOption.objects.get(pk=option_id, attempt_question=question)
+        option = (
+            AttemptOption.objects.get(pk=option_id, attempt_question=question)
+            if option_id is not None else None
+        )
     except (AttemptQuestion.DoesNotExist, AttemptOption.DoesNotExist):
         raise ValidationError("سؤال یا گزینه انتخاب‌شده متعلق به این آزمون نیست.")
     defaults = {"selected_option": option}
