@@ -89,6 +89,10 @@ class PremiumAnalyticsLabView(APIView):
             confidence_stats[str(level)]["correct"] for level in (1, 2)
         )
 
+        overall_average_question_time = (
+            sum(question_time_values) / len(question_time_values)
+            if question_time_values else None
+        )
         heatmap = []
         for bucket in subject_stats.values():
             attempted = bucket["correct"] + bucket["wrong"]
@@ -99,6 +103,39 @@ class PremiumAnalyticsLabView(APIView):
                 round(bucket["time_total_seconds"] / bucket["timed_question_count"], 1)
                 if bucket["timed_question_count"] else None
             )
+            # Compare a topic only with this user's own observed timing history.
+            # The comparison is descriptive, not a claim that faster is better.
+            if (
+                overall_average_question_time is not None
+                and len(question_time_values) >= 5
+                and bucket["timed_question_count"] >= 3
+            ):
+                relative_change = (
+                    bucket["average_time_seconds"] / overall_average_question_time - 1
+                ) * 100
+                bucket["personal_timing_comparison"] = {
+                    "status": (
+                        "above_personal_average" if relative_change > 15
+                        else "below_personal_average" if relative_change < -15
+                        else "near_personal_average"
+                    ),
+                    "difference_percent": round(relative_change, 1),
+                    "topic_timed_answers": bucket["timed_question_count"],
+                    "overall_timed_answers": len(question_time_values),
+                    "baseline_seconds": round(overall_average_question_time, 1),
+                    "interpretation": (
+                        "مقایسه صرفاً با میانگین زمان ثبت‌شده خودتان است؛ "
+                        "زمان کمتر به‌تنهایی به معنای عملکرد بهتر نیست و باید کنار دقت بررسی شود."
+                    ),
+                }
+            else:
+                bucket["personal_timing_comparison"] = {
+                    "status": "insufficient_data",
+                    "topic_timed_answers": bucket["timed_question_count"],
+                    "overall_timed_answers": len(question_time_values),
+                    "minimum_topic_timed_answers": 3,
+                    "minimum_overall_timed_answers": 5,
+                }
             # Keep raw accumulators out of the public report.
             bucket.pop("time_total_seconds")
             heatmap.append(bucket)
