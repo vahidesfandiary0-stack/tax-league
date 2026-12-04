@@ -26,10 +26,15 @@ class AttemptOptionSerializer(serializers.Serializer):
 class AttemptQuestionSerializer(serializers.ModelSerializer):
     options = serializers.SerializerMethodField()
     selected_option_id = serializers.SerializerMethodField()
+    time_spent_seconds = serializers.SerializerMethodField()
+    confidence_level = serializers.SerializerMethodField()
 
     class Meta:
         model = AttemptQuestion
-        fields = ["id", "position", "prompt", "subject", "options", "selected_option_id"]
+        fields = [
+            "id", "position", "prompt", "subject", "options",
+            "selected_option_id", "time_spent_seconds", "confidence_level",
+        ]
 
     def get_options(self, obj):
         return AttemptOptionSerializer(obj.options.all(), many=True).data
@@ -37,6 +42,14 @@ class AttemptQuestionSerializer(serializers.ModelSerializer):
     def get_selected_option_id(self, obj):
         answer = getattr(obj, "answer", None)
         return answer.selected_option_id if answer else None
+
+    def get_time_spent_seconds(self, obj):
+        answer = getattr(obj, "answer", None)
+        return answer.time_spent_seconds if answer else 0
+
+    def get_confidence_level(self, obj):
+        answer = getattr(obj, "answer", None)
+        return answer.confidence_level if answer else None
 
 
 class AttemptSerializer(serializers.ModelSerializer):
