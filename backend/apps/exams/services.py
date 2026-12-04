@@ -164,7 +164,13 @@ def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=Non
         )
     except (AttemptQuestion.DoesNotExist, AttemptOption.DoesNotExist):
         raise ValidationError("سؤال یا گزینه انتخاب‌شده متعلق به این آزمون نیست.")
-    defaults = {"selected_option": option}
+    # Timing-only telemetry must never clear a previously selected answer.
+    # Only update the selected option when the request explicitly supplies one.
+    defaults = {}
+    if option_id is not None:
+        defaults["selected_option"] = option
+    elif not AttemptAnswer.objects.filter(attempt_question=question).exists():
+        defaults["selected_option"] = None
     if time_spent_seconds is not None:
         defaults["time_spent_seconds"] = time_spent_seconds
     if confidence_level is not None:
