@@ -3463,7 +3463,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       final questionId = questions[currentIndex]['id'] as int;
       final seconds = _consumeQuestionTime(questionId);
       final optionId = selected[questionId];
-      if (optionId != null && seconds > 0) {
+      if (seconds > 0) {
         try {
           await widget.api.requestPost(
             'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
@@ -3478,10 +3478,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         } catch (_) {
           if (!mounted) return;
           setState(() {
-            pendingAnswers[questionId] = optionId;
-            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ هنگام ارسال پاسخ‌های ذخیره‌شده دوباره تلاش می‌شود.';
+            if (optionId != null) pendingAnswers[questionId] = optionId;
+            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ در صورت داشتن پاسخ، هنگام همگام‌سازی دوباره تلاش می‌شود.';
           });
-          await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          if (optionId != null) {
+            await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          }
         }
       }
     }
@@ -3688,7 +3690,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         final currentQuestionId = questions[currentIndex]['id'] as int;
         final optionId = selected[currentQuestionId];
         final seconds = _consumeQuestionTime(currentQuestionId);
-        if (optionId != null && seconds > 0) {
+        if (seconds > 0) {
           await widget.api.requestPost(
             'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
             {
