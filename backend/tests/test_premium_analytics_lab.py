@@ -81,6 +81,28 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
         time_spent_seconds=42, confidence_level=4,
     )
 
+    # A topic with at least three observed wrong answers is surfaced as a
+    # descriptive weakness, without inventing the cause of those errors.
+    for position in range(2, 5):
+        weak_question = AttemptQuestion.objects.create(
+            attempt=attempt,
+            source_question_id=uuid.uuid4(),
+            position=position,
+            prompt=f"سؤال مالیات بر ارزش افزوده {position}",
+            subject="vat",
+        )
+        wrong_option = AttemptOption.objects.create(
+            attempt_question=weak_question,
+            source_option_id=position,
+            position=1,
+            text="گزینه نادرست",
+            is_correct=False,
+        )
+        AttemptAnswer.objects.create(
+            attempt_question=weak_question,
+            selected_option=wrong_option,
+        )
+
     # Another user's stronger attempt must never leak into this report.
     other_user = User.objects.create_user(phone_number="09120000999")
     other_attempt = ExamAttempt.objects.create(
@@ -113,7 +135,12 @@ def test_analytics_lab_returns_only_requesting_users_real_attempt_data():
     assert response.data["metrics"]["correct"] == 2
     assert response.data["metrics"]["wrong"] == 1
     assert response.data["metrics"]["blank"] == 1
-    assert response.data["subject_heatmap"][0]["subject"] == "direct_tax"
+    assert {row["subject"] for row in response.data["subject_heatmap"]} == {"direct_tax", "vat"}
+    assert response.data["topic_diagnosis"]["minimum_answers_per_subject"] == 3
+    assert response.data["topic_diagnosis"]["weaknesses"][0]["subject"] == "vat"
+    assert response.data["personal_roadmap"]["items"][0]["basis"] == "low_observed_accuracy"
+    assert response.data["readiness_forecast"]["estimate"] is None
+    assert response.data["readiness_forecast"]["status"] == "not_available"
     assert response.data["league_score_impact"] is False
     assert response.data["metrics"]["average_question_time_seconds"] == 42
     assert response.data["confidence_calibration"]["4"]["correct"] == 1
