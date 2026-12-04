@@ -131,8 +131,8 @@
 ## ممیزی تکمیلی و وضعیت زنده — ۵ دسامبر ۲۰۲۶
 
 - شاخه کاری: `integration/raqtiva-release-unified-final-20261202`
-- HEAD پس از اصلاح متن بنیان‌گذار: `c82827b3e0f2de801dd1df4debf4412909d1f92d`
-- مقایسه GitHub با `release/raqtiva-unified-20261202`: **۲۸۰ commit جلوتر، صفر عقب‌تر**؛ merge-base برابر `03150b2f520960af785ef3e4bee86d6405a88255`.
+- HEAD کدِ اصلاح عنوان بنیان‌گذار: `c82827b3e0f2de801dd1df4debf4412909d1f92d`؛ HEAD فعلی شاخه پس از ثبت همین گزارش: `8c78894e1725b1b46f8e94106616a060b64b758d` (commit آخر فقط مستندات را تغییر داده است).
+- مقایسه GitHub با `release/raqtiva-unified-20261202`: **۲۸۱ commit جلوتر، صفر عقب‌تر**؛ merge-base برابر `03150b2f520960af785ef3e4bee86d6405a88255`.
 - اصلاح تازه: مهاجرت `0018_exact_owner_approved_founder_title.py` عنوان تمام اسلایدهای بنیان‌گذار را به عبارت دقیق «بنیانگذار لیگ : وحید اسفندیاری نژاد» همسان می‌کند؛ آزمون‌های API نیز همین عبارت را مطالبه می‌کنند.
 - Backend tests روی HEAD فعلی موفق: run `47425500787` و `47425493619`؛ شامل Django check، migration consistency و pytest.
 - Backend production image/migration smoke روی PostgreSQL دورریختنی موفق: run `47425493599`؛ این اجرا به دیتابیس عملیاتی متصل نبوده است.
