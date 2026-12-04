@@ -159,3 +159,18 @@
 - این اعتبارسنجی هیچ APK/AAB یا artifact وب تولید نکرده است.
 - خرید واقعی کافه‌بازار و آزمایش روی دستگاه فیزیکی همچنان تأیید نشده است.
 - PR #67 همچنان باز و ادغام‌نشده است؛ هیچ Merge به شاخه مبنا، Deploy یا عملیات پایگاه داده تولید انجام نشد.
+
+
+## بررسی جریان واقعی انتخاب مسیر خرید کافه‌بازار — 2026-12-05
+
+- مبنای بررسی: `integration/raqtiva-release-unified-final-20261202`، HEAD هنگام بررسی `d9259df3a7164ba6c1bad9eef2517257668d31c6`.
+- در `mobile/lib/main.dart` صفحه اشتراک نسخه Bazaar، اتصال Poolakey، خرید SKU، ارسال `product_id/purchase_token` به `payments/bazaar/verify/`، بازیابی موجودی از Poolakey و ارسال به `payments/bazaar/restore/` را دارد.
+- در `backend/apps/payments/bazaar.py` اعتبار خرید با Developer API کافه‌بازار در سمت سرور بررسی می‌شود؛ قیمت ارسالی کلاینت مبنای اعطای اشتراک نیست. توکن خرید به‌صورت SHA-256 ذخیره می‌شود و مسیر تکراری verify/restore برای همان حساب idempotent است. تمدید همان توکن، تاریخ پایان اشتراک را با پاسخ تازه Bazaar همگام می‌کند.
+- تست‌های Backend موجود، ایجاد سفارش و اشتراک، idempotency، تمدید، بازسازی اشتراک حذف‌شده، انقضا، جلوگیری از اتصال توکن به حساب دیگر، SKU نامعتبر و batch بازیابی را پوشش می‌دهند.
+- شکاف تستی شناسایی‌شده: Workflow قبلاً Flutter tests را بدون `BAZAAR_BILLING_ENABLED=true` اجرا می‌کرد؛ بنابراین شاخه‌های UI مخصوص خرید Bazaar در آن اجرای تست، با فلگ فعال اجرا نمی‌شدند.
+- اصلاح: `.github/workflows/cafebazaar-regression.yml` اکنون Flutter tests را با `--dart-define=BAZAAR_BILLING_ENABLED=true` اجرا می‌کند. commit: `d9259df3a7164ba6c1bad9eef2517257668d31c6`.
+- نتیجه CI روی همین commit: CafeBazaar regression موفق (run `47428147456`)، Backend tests موفق (run `47428147448`)، Backend image/migration smoke موفق (run `47428135780`)، Web workflow موفق (run `47428147365`).
+- در Web workflow، مراحل production PWA build و artifact upload عمداً skipped ماندند؛ این موفقیت به معنی ساخت نسخه وب نیست.
+- اجرای موفق Flutter tests با فلگ Bazaar، به‌تنهایی اتصال واقعی به برنامه Bazaar یا خرید زنده را ثابت نمی‌کند. تنظیمات Developer API، credentials فروشنده، دستگاه دارای Bazaar و تراکنش واقعی هنوز باید جداگانه تأیید شوند.
+- هیچ APK/AAB ساخته نشد؛ workflow انتشار Android یا CafeBazaar release اجرا نشد.
+- هیچ Merge به شاخه مبنا، Deploy، Migration یا تغییر در سرور/دیتابیس عملیاتی انجام نشد.
