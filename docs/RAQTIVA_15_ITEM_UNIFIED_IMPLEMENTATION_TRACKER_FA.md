@@ -100,9 +100,10 @@
 
 ### شناسنامه زنده شاخه‌ها
 - شاخه کاری: `integration/raqtiva-release-unified-final-20261202`
-- HEAD فعلی هنگام ممیزی: `b2ed8fe2e1c0972c38c7eccb227a01b21453abba`
+- HEAD کدِ بررسی‌شده و مبنای CI: `b2ed8fe2e1c0972c38c7eccb227a01b21453abba`.
+- پس از ثبت این گزارش، یک commit مستندسازی با SHA `bd3829f95cd432c02073eb89703a336094f11c61` به همین شاخه افزوده شد؛ بنابراین HEAD فعلی شاخه `bd3829f95cd432c02073eb89703a336094f11c61` است و هیچ فایل اجرایی/کدی در آن commit تغییر نکرده است.
 - شاخه مبنا: `release/raqtiva-unified-20261202`
-- مقایسه مستقیم GitHub: **۲۷۶ commit جلوتر / صفر commit عقب‌تر**؛ merge-base برابر `03150b2f520960af785ef3e4bee86d6405a88255`.
+- مقایسه مستقیم GitHub پیش از commit مستندسازی: **۲۷۶ commit جلوتر / صفر commit عقب‌تر**؛ پس از commit مستندسازی: **۲۷۷ commit جلوتر / صفر commit عقب‌تر**؛ merge-base برابر `03150b2f520960af785ef3e4bee86d6405a88255`.
 - PR #67 باز، ادغام‌نشده و mergeable است؛ این PR شاخه کاری را به شاخه مبنا متصل می‌کند و به معنی انتشار یا Deploy نیست.
 
 ### نتایج CI روی HEAD فعلی
