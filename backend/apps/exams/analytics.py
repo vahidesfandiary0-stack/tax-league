@@ -67,10 +67,22 @@ class PremiumAnalyticsLabView(APIView):
                 bucket["correct"] += 1
             else:
                 bucket["wrong"] += 1
-            if answer and answer.confidence_level in range(1, 6):
+            if answer and selected is not None and answer.confidence_level in range(1, 6):
                 confidence = confidence_stats[str(answer.confidence_level)]
                 confidence["total"] += 1
-                confidence["correct" if selected and selected.is_correct else "wrong"] += 1
+                confidence["correct" if selected.is_correct else "wrong"] += 1
+
+        for confidence in confidence_stats.values():
+            confidence["accuracy_percent"] = (
+                round(confidence["correct"] * 100 / confidence["total"], 1)
+                if confidence["total"] else None
+            )
+        high_confidence_wrong = sum(
+            confidence_stats[str(level)]["wrong"] for level in (4, 5)
+        )
+        low_confidence_correct = sum(
+            confidence_stats[str(level)]["correct"] for level in (1, 2)
+        )
 
         heatmap = []
         for bucket in subject_stats.values():
@@ -110,6 +122,10 @@ class PremiumAnalyticsLabView(APIView):
             "trend": trend,
             "subject_heatmap": heatmap,
             "confidence_calibration": confidence_stats,
+            "confidence_insights": {
+                "high_confidence_wrong": high_confidence_wrong,
+                "low_confidence_correct": low_confidence_correct,
+            },
             "limitations": [
                 "تحلیل بر اساس آزمون‌های نهایی‌شده همین کاربر است.",
                 "زمان کل آزمون از فاصله شروع تا ثبت نهایی محاسبه شده و معادل زمان فعال پاسخ‌گویی نیست.",
