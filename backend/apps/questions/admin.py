@@ -214,7 +214,7 @@ class QuestionAdmin(admin.ModelAdmin):
         class RestrictedPremiumForm(form):
             def __init__(self, *args, **form_kwargs):
                 super().__init__(*args, **form_kwargs)
-                for field in PREMIUM_CONTENT_FIELDS + ("premium_is_ready",):
+                for field in PREMIUM_CONTENT_FIELDS + ("option_analyses_json", "premium_is_ready"):
                     self.fields[field].disabled = True
 
         return RestrictedPremiumForm
