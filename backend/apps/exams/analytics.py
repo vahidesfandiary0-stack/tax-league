@@ -54,13 +54,18 @@ class PremiumAnalyticsLabView(APIView):
         for question in question_rows:
             key = question.subject or "نامشخص"
             bucket = subject_stats.setdefault(
-                key, {"subject": key, "total": 0, "correct": 0, "wrong": 0, "blank": 0}
+                key, {
+                    "subject": key, "total": 0, "correct": 0, "wrong": 0, "blank": 0,
+                    "time_total_seconds": 0, "timed_question_count": 0,
+                }
             )
             bucket["total"] += 1
             answer = getattr(question, "answer", None)
             selected = answer.selected_option if answer else None
             if answer and answer.time_spent_seconds > 0:
                 question_time_values.append(answer.time_spent_seconds)
+                bucket["time_total_seconds"] += answer.time_spent_seconds
+                bucket["timed_question_count"] += 1
             if selected is None:
                 bucket["blank"] += 1
             elif selected.is_correct:
@@ -90,6 +95,12 @@ class PremiumAnalyticsLabView(APIView):
             bucket["accuracy_percent"] = (
                 round(bucket["correct"] * 100 / attempted, 1) if attempted else None
             )
+            bucket["average_time_seconds"] = (
+                round(bucket["time_total_seconds"] / bucket["timed_question_count"], 1)
+                if bucket["timed_question_count"] else None
+            )
+            # Keep raw accumulators out of the public report.
+            bucket.pop("time_total_seconds")
             heatmap.append(bucket)
         heatmap.sort(key=lambda row: (row["accuracy_percent"] is None, row["accuracy_percent"] or 0))
 
