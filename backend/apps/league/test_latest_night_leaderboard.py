@@ -215,3 +215,44 @@ class LatestNightExamLeaderboardTests(TestCase):
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["score"], 35)
         self.assertEqual(records[0]["exam_title"], "آزمون شبانه برای پنج رکورد")
+
+
+    def test_personal_rank_is_returned_outside_top_ten_without_replacing_top_ten(self):
+        now = timezone.now()
+        exam = self.make_exam(
+            title="آزمون شبانه رتبه شخصی خارج از ده نفر",
+            ends_at=now - timedelta(minutes=5),
+        )
+        participants = []
+        for index in range(12):
+            user = self.viewer if index == 11 else User.objects.create_user(
+                f"+989120001{index:03d}",
+                display_name=f"رتبه‌آزمایی {index + 1}",
+            )
+            participants.append(user)
+            self.add_attempt(
+                exam,
+                user,
+                score=100 - index,
+                correct=10 - index,
+                wrong=index,
+                elapsed=30 + index,
+            )
+
+        response = self.get_response(limit=10)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 10)
+        self.assertEqual(
+            [row["rank"] for row in response.data["results"]],
+            list(range(1, 11)),
+        )
+        self.assertNotIn(
+            self.viewer.display_name,
+            [row["display_name"] for row in response.data["results"]],
+        )
+        self.assertEqual(response.data["personal_result"]["rank"], 12)
+        self.assertEqual(
+            response.data["personal_result"]["display_name"],
+            self.viewer.display_name or "کاربر",
+        )
