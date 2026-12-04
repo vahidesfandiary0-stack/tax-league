@@ -460,6 +460,193 @@ List<Widget> raqtivaFocusModeCards({
 }) =>
     <Widget>[focusNotice, competitionCard];
 
+/// The exact competition card used by both normal and focus-mode dashboards.
+/// Keeping it public allows a widget test to exercise the real exam-entry tile.
+Widget raqtivaCompetitionFieldCard({
+  required Widget heading,
+  required List<dynamic> exams,
+  required bool busy,
+  required ValueChanged<Map<String, dynamic>> onStartExam,
+}) =>
+Card(
+          key: const ValueKey('raqtiva-competition-field-card'),
+          child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          heading,
+          if (exams.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('فعلاً آزمون منتشرشده‌ای وجود ندارد.'),
+            ),
+          for (final exam in exams)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.centerLeft,
+                  colors: [
+                    Color(0xFF294968),
+                    Color(0xFF172F4C),
+                    Color(0xFF09172A),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(21),
+                border: Border.all(color: const Color(0x88E4D0A0), width: 1.0),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22E4D0A0),
+                    blurRadius: 18,
+                    spreadRadius: .2,
+                    offset: Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: Color(0xCC00030D),
+                    blurRadius: 18,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(19),
+                  onTap: busy ? null : () => onStartExam(Map<String, dynamic>.from(exam as Map)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFFFFE9AD),
+                                Color(0xFFE0BD70),
+                                Color(0xFF9D7135),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(
+                              color: const Color(0xFFFFE8B0),
+                              width: 1.1,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x55E6C27B),
+                                blurRadius: 15,
+                                offset: Offset(0, 4),
+                              ),
+                              BoxShadow(
+                                color: Color(0x99000000),
+                                blurRadius: 8,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.nightlight_round,
+                            color: Color(0xFFFFE4A8),
+                            size: 27,
+                          ),
+                        ),
+                        const SizedBox(width: 13),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (exam['title'] ?? 'آزمون').toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFFFFE4A8),
+                                ),
+                              ),
+                              const SizedBox(height: 9),
+                              Wrap(
+                                spacing: 7,
+                                runSpacing: 7,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x223D9BE9),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Text(
+                                      '${exam['duration_minutes'] ?? '—'} دقیقه',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFFBBDFFF),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x22D2B477),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Text(
+                                      '${exam['question_count'] ?? '—'} سؤال',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFFFFE4A8),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 9),
+                              const Text(
+                                'برای ورود به میدان رقابت لمس کنید',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Color(0xFF9EADC1),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: Color(0xFFE7C779),
+                          size: 36,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ));
+
+
+/// Selects the actual purchase page for the current Android distribution.
+Widget raqtivaSubscriptionPurchasePage({
+  required bool useBazaar,
+  required Widget manualPage,
+  required Widget bazaarPage,
+}) =>
+    useBazaar ? bazaarPage : manualPage;
+
 class LeagueHomePage extends StatefulWidget {
   const LeagueHomePage({super.key});
   @override
@@ -2306,176 +2493,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
         ),
       ),
-      Card(
-          key: const ValueKey('raqtiva-competition-field-card'),
-          child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          heading(Icons.nightlight_round, 'میدان رقابت',
-              subtitle: 'آزمون‌های منتشرشده و رسمی'),
-          if (exams.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('فعلاً آزمون منتشرشده‌ای وجود ندارد.'),
-            ),
-          for (final exam in exams)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  colors: [
-                    Color(0xFF294968),
-                    Color(0xFF172F4C),
-                    Color(0xFF09172A),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(21),
-                border: Border.all(color: const Color(0x88E4D0A0), width: 1.0),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x22E4D0A0),
-                    blurRadius: 18,
-                    spreadRadius: .2,
-                    offset: Offset(0, 2),
-                  ),
-                  BoxShadow(
-                    color: Color(0xCC00030D),
-                    blurRadius: 18,
-                    offset: Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(19),
-                  onTap: busy ? null : () => _startExam(exam),
-                  child: Padding(
-                    padding: const EdgeInsets.all(15),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFFFFE9AD),
-                                Color(0xFFE0BD70),
-                                Color(0xFF9D7135),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(
-                              color: const Color(0xFFFFE8B0),
-                              width: 1.1,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x55E6C27B),
-                                blurRadius: 15,
-                                offset: Offset(0, 4),
-                              ),
-                              BoxShadow(
-                                color: Color(0x99000000),
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.nightlight_round,
-                            color: Color(0xFFFFE4A8),
-                            size: 27,
-                          ),
-                        ),
-                        const SizedBox(width: 13),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                (exam['title'] ?? 'آزمون').toString(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFFFFE4A8),
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 7,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x223D9BE9),
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    child: Text(
-                                      '${exam['duration_minutes'] ?? '—'} دقیقه',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFBBDFFF),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x22D2B477),
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    child: Text(
-                                      '${exam['question_count'] ?? '—'} سؤال',
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFFFE4A8),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 9),
-                              const Text(
-                                'برای ورود به میدان رقابت لمس کنید',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Color(0xFF9EADC1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.play_circle_fill_rounded,
-                          color: Color(0xFFE7C779),
-                          size: 36,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ]),
-      )),
+      raqtivaCompetitionFieldCard(
+        heading: heading(
+          Icons.nightlight_round,
+          'میدان رقابت',
+          subtitle: 'آزمون‌های منتشرشده و رسمی',
+        ),
+        exams: exams,
+        busy: busy,
+        onStartExam: _startExam,
+      ),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(17),
@@ -5698,15 +5725,16 @@ class _AcademyAttemptReviewPageState extends State<_AcademyAttemptReviewPage> {
   }
 
   Future<void> _openSubscription() async {
+    final useBazaar = !kIsWeb && _bazaarBillingEnabled;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: Text(kIsWeb ? 'طرح‌های اشتراک' : 'وضعیت اشتراک'),
+          appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+          body: raqtivaSubscriptionPurchasePage(
+            useBazaar: useBazaar,
+            manualPage: _ManualSubscriptionPage(api: widget.api),
+            bazaarPage: _BazaarSubscriptionPage(api: widget.api),
           ),
-          body: kIsWeb
-              ? _ManualSubscriptionPage(api: widget.api)
-              : _SubscriptionStatusPage(api: widget.api),
         ),
       ),
     );
