@@ -357,6 +357,8 @@ def test_premium_ready_requires_exact_analysis_for_each_real_option():
         author=author,
         subject=Question.Subject.DIRECT_TAX,
         prompt="صورت سؤال چهارگزینه‌ای",
+        explanation="توضیح عمومی پاسخ",
+        source_reference="ماده قانونی مرتبط",
     )
     option_texts = ["گزینه الف", "گزینه ب", "گزینه پ", "گزینه ت"]
     for position, option_text in enumerate(option_texts, start=1):
@@ -404,6 +406,8 @@ def test_premium_option_matching_accepts_unicode_normalization():
         author=author,
         subject=Question.Subject.DIRECT_TAX,
         prompt="صورت سؤال نرمال‌سازی",
+        explanation="توضیح عمومی پاسخ",
+        source_reference="ماده قانونی مرتبط",
     )
     option_texts = ["گزینه الف", "گزینه ب", "گزینه پ", "گزینه ت"]
     for position, option_text in enumerate(option_texts, start=1):
