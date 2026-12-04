@@ -407,6 +407,58 @@ def test_variant_premium_analysis_fails_closed_when_placeholder_is_missing():
 
 
 @pytest.mark.django_db
+def test_unresolved_variant_premium_placeholders_are_never_exposed_in_result():
+    from apps.exams.services import _render_premium_analysis
+
+    user = User.objects.create_user(phone_number="09120000112")
+    plan = SubscriptionPlan.objects.create(
+        title="اشتراک کنترل رندر", period=SubscriptionPlan.Period.MONTHLY,
+        duration_days=30, price_irr=1_990_000,
+    )
+    order = PaymentOrder.objects.create(
+        user=user, product_type=PaymentOrder.ProductType.SUBSCRIPTION,
+        plan=plan, amount_irr=plan.price_irr, status=PaymentOrder.Status.APPROVED,
+    )
+    now = timezone.now()
+    UserSubscription.objects.create(
+        user=user, plan=plan, starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(days=30), status=UserSubscription.Status.ACTIVE,
+        source_order=order,
+    )
+    exam = Exam.objects.create(title="آزمون نتیجه با قالب ناقص", kind=Exam.Kind.NIGHT, counts_for_league=True)
+    attempt = ExamAttempt.objects.create(
+        exam=exam, user=user, status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=5), deadline_at=now - timedelta(minutes=1),
+        submitted_at=now, score=0,
+    )
+    premium = _render_premium_analysis({
+        "is_ready": True,
+        "trap_analysis": "مبلغ {undefined} را کنترل کنید.",
+        "solving_technique": "روش حل",
+        "option_analysis": "تحلیل گزینه",
+        "golden_points": "نکته",
+        "fast_solution": "روش سریع",
+        "similar_exercise": "تمرین",
+        "learning_summary": "جمع‌بندی",
+        "option_analyses": [],
+    }, {"amount": 350})
+    question = AttemptQuestion.objects.create(
+        attempt=attempt, source_question_id=uuid.uuid4(), position=1,
+        prompt="صورت سؤال", explanation="توضیح عمومی",
+        source_reference="ماده قانونی", premium_analysis=premium, subject="tax",
+    )
+    for position, text in enumerate(("الف", "ب", "پ", "ت"), start=1):
+        AttemptOption.objects.create(
+            attempt_question=question, source_option_id=position,
+            position=position, text=text, is_correct=(position == 1),
+        )
+
+    review = ResultSerializer(attempt).data["question_reviews"][0]
+    assert "premium_analysis" not in review
+    assert all("premium_analysis" not in option for option in review["options"])
+
+
+@pytest.mark.django_db
 def test_attempt_variant_snapshot_keeps_premium_analysis_aligned_with_rendered_options():
     from apps.exams.services import _build_attempt_question
 
