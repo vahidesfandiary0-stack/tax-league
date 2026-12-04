@@ -3540,8 +3540,11 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                 'confidence_level': confidenceByQuestion[questionId],
             },
           );
+          pendingAnswers.remove(questionId);
           pendingQuestionTimes.remove(questionId);
           pendingConfidence.remove(questionId);
+          await widget.api.writePendingAnswers(
+              widget.attempt['id'].toString(), pendingAnswers);
           await widget.api.writePendingQuestionTimes(
               widget.attempt['id'].toString(), pendingQuestionTimes);
           await widget.api.writePendingConfidence(
@@ -3814,16 +3817,31 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         final optionId = selected[currentQuestionId];
         final seconds = _consumeQuestionTime(currentQuestionId);
         if (seconds > 0) {
-          await widget.api.requestPost(
-            'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-            {
-              'question_id': currentQuestionId,
-              'option_id': optionId,
-              'time_spent_seconds': seconds,
-              if (confidenceByQuestion[currentQuestionId] != null)
-                'confidence_level': confidenceByQuestion[currentQuestionId],
-            },
-          );
+          try {
+            await widget.api.requestPost(
+              'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
+              {
+                'question_id': currentQuestionId,
+                'option_id': optionId,
+                'time_spent_seconds': seconds,
+                if (confidenceByQuestion[currentQuestionId] != null)
+                  'confidence_level': confidenceByQuestion[currentQuestionId],
+              },
+            );
+          } catch (_) {
+            pendingQuestionTimes[currentQuestionId] = seconds;
+            if (optionId != null) pendingAnswers[currentQuestionId] = optionId;
+            if (confidenceByQuestion[currentQuestionId] != null) {
+              pendingConfidence[currentQuestionId] = confidenceByQuestion[currentQuestionId]!;
+            }
+            await widget.api.writePendingAnswers(
+                widget.attempt['id'].toString(), pendingAnswers);
+            await widget.api.writePendingQuestionTimes(
+                widget.attempt['id'].toString(), pendingQuestionTimes);
+            await widget.api.writePendingConfidence(
+                widget.attempt['id'].toString(), pendingConfidence);
+            rethrow;
+          }
         }
       }
       final result = await widget.api.requestPost(
