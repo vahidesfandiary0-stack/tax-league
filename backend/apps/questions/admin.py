@@ -100,6 +100,14 @@ class QuestionAdminForm(forms.ModelForm):
         content = self.instance.premium_analysis if self.instance and isinstance(self.instance.premium_analysis, dict) else {}
         for field in PREMIUM_CONTENT_FIELDS:
             self.fields[field].initial = content.get(field, "")
+            self.fields[field].help_text = (
+                "در سؤال متغیر، از همان نام‌گذاری متغیرهای صورت سؤال و گزینه‌ها "
+                "استفاده کنید؛ نمونه: {amount}. مقدار در نسخه هر داوطلب جای‌گذاری می‌شود."
+            )
+        self.fields["option_analyses_json"].help_text = (
+            'در سؤال متغیر، متن option_text و analysis نیز از قالب‌هایی مانند {amount} پشتیبانی می‌کنند؛ '
+            'متن option_text باید پس از جای‌گذاری دقیقاً با متن گزینه متناظر شود.'
+        )
         self.fields["option_analyses_json"].initial = json.dumps(
             content.get("option_analyses", []), ensure_ascii=False, indent=2
         )
