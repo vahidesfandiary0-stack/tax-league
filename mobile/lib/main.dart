@@ -5270,43 +5270,44 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
             final days = int.tryParse(plan['duration_days']?.toString() ?? '') ?? 0;
             final price = _money(plan['price_irr']);
             return Card(
+              margin: const EdgeInsets.symmetric(vertical: 7),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                child: Row(
+                // Use the same full-width, vertically stacked layout as the
+                // working payment-instructions and receipt sections.
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE4C98F).withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.workspace_premium_rounded,
-                          color: Color(0xFFE4C98F), size: 25),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('اشتراک $periodLabel',
-                              style: const TextStyle(fontWeight: FontWeight.w900)),
-                          const SizedBox(height: 4),
-                          Text('$price ریال',
+                    Row(
+                      children: [
+                        const Icon(Icons.workspace_premium_rounded,
+                            color: Color(0xFFE4C98F), size: 26),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text('اشتراک $periodLabel',
                               style: const TextStyle(
-                                color: Color(0xFFFFE4A8),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 15,
-                              )),
-                          Text('$days روز اعتبار',
-                              style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                        ],
-                      ),
+                                  fontWeight: FontWeight.w900, fontSize: 16)),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: sending ? null : () => confirmPlan(plan),
-                      child: const Text('انتخاب'),
+                    const SizedBox(height: 9),
+                    Text('$price ریال',
+                        style: const TextStyle(
+                          color: Color(0xFFFFE4A8),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 18,
+                        )),
+                    const SizedBox(height: 4),
+                    Text('$days روز اعتبار',
+                        style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: sending ? null : () => confirmPlan(plan),
+                        child: const Text('انتخاب این طرح'),
+                      ),
                     ),
                   ],
                 ),
