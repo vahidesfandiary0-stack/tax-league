@@ -6888,7 +6888,7 @@ class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
                       padding: const EdgeInsets.only(top: 10),
                       child: Text('طرح: $planTitle'),
                     ),
-                  if (active && endsAt != null && endsAt.isNotEmpty)
+                  if (active && endsAt.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
                       child: Text('شروع اشتراک: ${RaqtivaDate.format(_subscription['starts_at'])}\\nاعتبار تا: $endsAt'),
