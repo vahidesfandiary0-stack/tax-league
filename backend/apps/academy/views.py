@@ -1,5 +1,6 @@
 import uuid
 from django.db import transaction
+from django.db.models import Q
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -129,7 +130,16 @@ class AcademyContentListView(APIView):
 
     def get(self, request):
         active = has_active_subscription(request.user)
-        queryset = AcademyContent.objects.filter(is_active=True, review_status=AcademyContent.ReviewStatus.APPROVED)
+        queryset = AcademyContent.objects.filter(
+            Q(
+                is_active=True,
+                review_status=AcademyContent.ReviewStatus.APPROVED,
+            )
+            | Q(review_status__in=[
+                AcademyContent.ReviewStatus.DRAFT,
+                AcademyContent.ReviewStatus.IN_REVIEW,
+            ])
+        )
         serializer = AcademyContentListSerializer(
             queryset, many=True, context={"has_subscription": active}
         )
