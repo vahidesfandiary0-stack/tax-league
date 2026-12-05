@@ -2960,8 +2960,8 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
       prompt.text = q['prompt'] ?? '';
       explanation.text = q['explanation'] ?? '';
       source.text = q['source_reference'] ?? '';
-      validFrom.text = q['valid_from']?.toString() ?? '';
-      validUntil.text = q['valid_until']?.toString() ?? '';
+      validFrom.text = RaqtivaDate.format(q['valid_from']);
+      validUntil.text = RaqtivaDate.format(q['valid_until']);
       correct = 0;
       final list = List<dynamic>.from(q['options'] ?? []);
       for (var i = 0; i < 4; i++) {
@@ -2984,10 +2984,8 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
         'prompt': prompt.text.trim(),
         'explanation': explanation.text.trim(),
         'source_reference': source.text.trim(),
-        'valid_from':
-            validFrom.text.trim().isEmpty ? null : validFrom.text.trim(),
-        'valid_until':
-            validUntil.text.trim().isEmpty ? null : validUntil.text.trim(),
+        'valid_from': RaqtivaDate.toGregorianIso(validFrom.text),
+        'valid_until': RaqtivaDate.toGregorianIso(validUntil.text),
         'options': List.generate(
             4,
             (i) => {
@@ -2997,6 +2995,12 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
                 }),
       };
   Future<void> save() async {
+    for (final entry in [validFrom, validUntil]) {
+      if (entry.text.trim().isNotEmpty && RaqtivaDate.toGregorianIso(entry.text) == null) {
+        setState(() => error = 'تاریخ را به‌صورت شمسی و با قالب سال/ماه/روز معتبر وارد کنید.');
+        return;
+      }
+    }
     if (!formKey.currentState!.validate()) return;
     setState(() => saving = true);
     try {
@@ -3150,11 +3154,11 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
             TextFormField(
                 controller: validFrom,
                 decoration: const InputDecoration(
-                    labelText: 'اعتبار از تاریخ (میلادی؛ قالب سال-ماه-روز)')),
+                    labelText: 'اعتبار از تاریخ (شمسی؛ سال/ماه/روز)')),
             TextFormField(
                 controller: validUntil,
                 decoration: const InputDecoration(
-                    labelText: 'اعتبار تا تاریخ (میلادی؛ قالب سال-ماه-روز)')),
+                    labelText: 'اعتبار تا تاریخ (شمسی؛ سال/ماه/روز)')),
             const Text(
                 'یادداشت تله‌شناسی و نکات اختصاصی در فرم عمومی ثبت نمی‌شود.',
                 style: TextStyle(fontSize: 11, color: RaqtivaColors.muted)),
