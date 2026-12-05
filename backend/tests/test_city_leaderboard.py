@@ -385,3 +385,50 @@ def test_locations_api_rejects_unknown_province():
 
     assert response.status_code == 400
     assert "detail" in response.data
+
+
+
+@pytest.mark.django_db
+def test_admin_can_verify_changed_city_in_same_save_and_city_board_includes_user():
+    from types import SimpleNamespace
+
+    user_model = get_user_model()
+    actor = user_model.objects.create_superuser(
+        phone_number="09120000771", password="test-password"
+    )
+    user = make_city_user("09120000772")
+    request = RequestFactory().post("/admin/accounts/user/")
+    request.user = actor
+    request.session = {}
+    request._messages = FallbackStorage(request)
+    model_admin = UserAdmin(user_model, AdminSite())
+
+    user.city = "دزفول"
+    user.city_verified = True
+    form = SimpleNamespace(changed_data=["city", "city_verified"])
+    model_admin.save_model(request, user, form, True)
+
+    user.refresh_from_db()
+    assert user.city == "دزفول"
+    assert user.city_verified is True
+    assert user.city_verified_at is not None
+    assert user.city_verified_by_id == actor.pk
+
+    season = LeagueSeason.objects.create(
+        title="فصل رتبه‌بندی شهر پس از تأیید مدیر",
+        starts_at=timezone.now() - timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1),
+        status=LeagueSeason.Status.ACTIVE,
+    )
+    add_official_score(user, season, 37)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get("/api/v1/league/city-leaderboard/?limit=10")
+
+    assert response.status_code == 200
+    assert response.data["verified"] is True
+    assert response.data["city"] == "دزفول"
+    assert len(response.data["results"]) == 1
+    assert response.data["results"][0]["display_name"] == user.display_name
+    assert response.data["results"][0]["rank"] == 1
