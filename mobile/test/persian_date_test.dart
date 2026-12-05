@@ -8,7 +8,7 @@ void main() {
   });
 
   test('keeps date-only values stable and formats timestamps in Persian', () {
-    expect(RaqtivaDate.format('2026-12-05'), '۱۴۰۴/۰۹/۱۴');
+    expect(RaqtivaDate.format('2026-12-05'), '۱۴۰۵/۰۹/۱۴');
     expect(RaqtivaDate.persianDigits('2026-12-05'), '۲۰۲۶-۱۲-۰۵');
   });
 
