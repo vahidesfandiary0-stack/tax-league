@@ -3275,7 +3275,13 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
       'other_laws': 'سایر قوانین و مقررات مالیاتی', 'unknown': 'موضوع نامشخص',
     };
     final key = (value ?? '').toString().trim();
-    return names[key] ?? (key.isEmpty ? 'موضوع نامشخص' : key);
+    return names[key] ?? 'سایر مباحث مالیاتی';
+  }
+
+  String _examTitle(dynamic value) {
+    final title = (value ?? '').toString().trim();
+    if (title.isEmpty || RegExp(r'[A-Za-z]').hasMatch(title)) return 'آزمون برگزارشده';
+    return title;
   }
 
   String _timingComparison(dynamic value) {
@@ -3536,7 +3542,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                       tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                       childrenPadding: const EdgeInsets.fromLTRB(13, 0, 13, 14),
                       title: Text('سؤال ${raw['position'] ?? ''} · ${_subjectTitle(raw['subject'])}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text('${raw['exam_title'] ?? 'آزمون'} · ${_responseStatus(raw['response_status'])}', style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                      subtitle: Text('${_examTitle(raw['exam_title'])} · ${_responseStatus(raw['response_status'])}', style: const TextStyle(fontSize: 10, color: Colors.white60)),
                       children: [
                         _learningBlock('صورت سؤال', raw['prompt']),
                         _learningBlock('پاسخی که شما انتخاب کردید', raw['selected_option_text'] ?? 'بدون پاسخ'),
@@ -3578,7 +3584,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(raw['exam_title']?.toString() ?? 'آزمون'),
+                    title: Text(_examTitle(raw['exam_title'])),
                     subtitle: Text('دقت: ${raw['accuracy_percent'] ?? '—'}٪ · زمان: ${_duration(raw['duration_seconds'])}'),
                     trailing: Text('${raw['score'] ?? 0} امتیاز',
                         style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.bold)),
