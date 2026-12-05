@@ -159,6 +159,19 @@ class LeagueApi {
     return data;
   }
 
+  Future<dynamic> publicGet(
+    String path, {
+    Map<String, String> queryParameters = const {},
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/v1/$path').replace(
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    );
+    final response = await http
+        .get(uri)
+        .timeout(const Duration(seconds: 20));
+    return decode(response);
+  }
+
   Future<dynamic> publicPost(String path, Map<String, dynamic> body) async {
     final response = await http
         .post(Uri.parse(baseUrl + '/api/v1/' + path),
@@ -727,6 +740,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     'یزد',
   ];
   String? selectedProvince;
+  String? selectedCity;
+  List<String> availableCities = [];
+  bool citiesLoading = false;
   bool busy = false, otpRequested = false;
   int otpResendSeconds = 0;
   Timer? otpResendTimer;
@@ -851,6 +867,42 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     }
   }
 
+  Future<void> _selectProvince(String? province) async {
+    setState(() {
+      selectedProvince = province;
+      selectedCity = null;
+      availableCities = [];
+      citiesLoading = province != null;
+      error = null;
+    });
+    if (province == null) return;
+
+    try {
+      final response = await api.publicGet(
+        'auth/locations/',
+        queryParameters: {'province': province},
+      );
+      final rawCities = response is Map ? response['cities'] : null;
+      final cities = rawCities is List
+          ? rawCities.map((city) => city.toString()).toList()
+          : <String>[];
+      if (!mounted || selectedProvince != province) return;
+      setState(() {
+        availableCities = cities;
+        citiesLoading = false;
+        if (cities.isEmpty) {
+          error = 'فهرست شهرهای این استان در دسترس نیست؛ دوباره استان را انتخاب کنید.';
+        }
+      });
+    } catch (e) {
+      if (!mounted || selectedProvince != province) return;
+      setState(() {
+        citiesLoading = false;
+        error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
   Future<void> requestCode() async {
     if (busy || otpResendSeconds > 0) return;
     setState(() {
@@ -893,6 +945,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Future<void> verifyCode() async {
     if (busy) return;
+    if (selectedProvince != null && selectedCity == null) {
+      setState(() => error = 'لطفاً شهر محل سکونت را از فهرست شهرهای استان انتخاب کنید.');
+      return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -902,8 +958,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         'phone_number': phone.text.trim(),
         'code': code.text.trim(),
       };
-      if (selectedProvince != null) payload['province'] = selectedProvince;
-      if (cityController.text.trim().isNotEmpty) payload['city'] = cityController.text.trim();
+      if (selectedProvince != null && selectedCity != null) {
+        payload['province'] = selectedProvince;
+        payload['city'] = selectedCity;
+      }
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
       otpResendTimer?.cancel();
@@ -959,6 +1017,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       cityName = null;
       cityMessage = null;
       selectedProvince = null;
+      selectedCity = null;
+      availableCities = [];
+      citiesLoading = false;
       cityController.clear();
       provincialName = null;
       provincialMessage = null;
@@ -1695,21 +1756,33 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                                       child: Text(province),
                                     ))
                                 .toList(),
-                            onChanged: busy
-                                ? null
-                                : (value) => setState(
-                                      () => selectedProvince = value,
-                                    ),
+                            onChanged: busy ? null : _selectProvince,
                           ),
                           const SizedBox(height: 10),
-                          TextField(
-                            controller: cityController,
-                            enabled: !busy,
-                            decoration: const InputDecoration(
+                          DropdownButtonFormField<String>(
+                            value: selectedCity,
+                            isExpanded: true,
+                            decoration: InputDecoration(
                               labelText: 'شهر محل سکونت',
-                              hintText: 'نام شهر را وارد کنید',
-                              prefixIcon: Icon(Icons.location_city_outlined),
+                              hintText: selectedProvince == null
+                                  ? 'ابتدا استان را انتخاب کنید'
+                                  : citiesLoading
+                                      ? 'در حال دریافت فهرست شهرها...'
+                                      : 'شهر محل سکونت را انتخاب کنید',
+                              prefixIcon: const Icon(Icons.location_city_outlined),
                             ),
+                            items: availableCities
+                                .map((city) => DropdownMenuItem<String>(
+                                      value: city,
+                                      child: Text(city),
+                                    ))
+                                .toList(),
+                            onChanged: busy ||
+                                    selectedProvince == null ||
+                                    citiesLoading ||
+                                    availableCities.isEmpty
+                                ? null
+                                : (value) => setState(() => selectedCity = value),
                           ),
                         ],
                       ),
