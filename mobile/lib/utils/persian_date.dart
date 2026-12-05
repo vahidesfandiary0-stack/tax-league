@@ -1,0 +1,56 @@
+/// Persian (Jalali) date presentation helpers for the RAQTIVA client.
+/// API values remain Gregorian; conversion happens only at the UI boundary.
+abstract final class RaqtivaDate {
+  static const _digits = <String>['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+
+  static String persianDigits(String value) => value.replaceAllMapped(
+        RegExp(r'[0-9]'),
+        (m) => _digits[int.parse(m[0]!)],
+      );
+
+  static (int, int, int) _gregorianToJalali(int gy, int gm, int gd) {
+    const monthDays = <int>[0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    var gy2 = gy;
+    if (gm > 2) gy2++;
+    var dayNo = 365 * gy +
+        (gy2 + 3) ~/ 4 -
+        (gy2 + 99) ~/ 100 +
+        (gy2 + 399) ~/ 400 -
+        80 +
+        gd +
+        monthDays[gm - 1];
+    var jDayNo = dayNo - 79;
+    final cycles = jDayNo ~/ 12053;
+    jDayNo %= 12053;
+    var jy = 979 + 33 * cycles + 4 * (jDayNo ~/ 1461);
+    jDayNo %= 1461;
+    if (jDayNo >= 366) {
+      jy += (jDayNo - 1) ~/ 365;
+      jDayNo = (jDayNo - 1) % 365;
+    }
+    final jm = jDayNo < 186 ? 1 + jDayNo ~/ 31 : 7 + (jDayNo - 186) ~/ 30;
+    final jd = 1 + (jDayNo < 186 ? jDayNo % 31 : (jDayNo - 186) % 30);
+    return (jy, jm, jd);
+  }
+
+  /// Formats an ISO date or timestamp as a Jalali date, with Persian digits.
+  /// Date-only values are kept timezone-neutral to avoid shifting the day.
+  static String format(Object? value, {bool withTime = false}) {
+    if (value == null) return '—';
+    final raw = value.toString().trim();
+    if (raw.isEmpty) return '—';
+    final dateOnly = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw);
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return persianDigits(raw);
+    final date = dateOnly ? parsed : parsed.toLocal();
+    final (year, month, day) =
+        _gregorianToJalali(date.year, date.month, date.day);
+    final result = '${year.toString().padLeft(4, '0')}/'
+        '${month.toString().padLeft(2, '0')}/'
+        '${day.toString().padLeft(2, '0')}';
+    if (!withTime || dateOnly) return persianDigits(result);
+    final time = '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
+    return persianDigits('$result  $time');
+  }
+}
