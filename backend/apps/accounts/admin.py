@@ -19,14 +19,15 @@ class UserAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         old = User.objects.get(pk=obj.pk) if change else None
-        if obj.province != (old.province if old else ""):
+        explicitly_changed = set(getattr(form, "changed_data", ()) or ())
+        province_changed = obj.province != (old.province if old else "")
+        city_changed = bool(old and obj.city != old.city)
+
+        if province_changed and "province_verified" not in explicitly_changed:
             obj.province_verified = False
             obj.province_verified_at = None
             obj.province_verified_by = None
-            obj.city_verified = False
-            obj.city_verified_at = None
-            obj.city_verified_by = None
-        elif old and obj.city != old.city:
+        if (province_changed or city_changed) and "city_verified" not in explicitly_changed:
             obj.city_verified = False
             obj.city_verified_at = None
             obj.city_verified_by = None
