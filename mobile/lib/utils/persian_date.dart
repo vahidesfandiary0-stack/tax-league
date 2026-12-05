@@ -37,9 +37,9 @@ abstract final class RaqtivaDate {
     while (day.isBefore(end)) {
       final j = _gregorianToJalali(day.year, day.month, day.day);
       if (j.$1 == jy && j.$2 == jm && j.$3 == jd) {
-        return '\${day.year.toString().padLeft(4, '0')}-'
-            '\${day.month.toString().padLeft(2, '0')}-'
-            '\${day.day.toString().padLeft(2, '0')}';
+        return '${day.year.toString().padLeft(4, '0')}-'
+            '${day.month.toString().padLeft(2, '0')}-'
+            '${day.day.toString().padLeft(2, '0')}';
       }
       day = day.add(const Duration(days: 1));
     }
@@ -56,11 +56,11 @@ abstract final class RaqtivaDate {
     if (parsed == null) return persianDigits(raw);
     final d = onlyDate ? parsed : parsed.toLocal();
     final j = _gregorianToJalali(d.year, d.month, d.day);
-    final date = '\${j.$1.toString().padLeft(4, '0')}/'
-        '\${j.$2.toString().padLeft(2, '0')}/'
-        '\${j.$3.toString().padLeft(2, '0')}';
+    final date = '${j.$1.toString().padLeft(4, '0')}/'
+        '${j.$2.toString().padLeft(2, '0')}/'
+        '${j.$3.toString().padLeft(2, '0')}';
     if (!withTime || onlyDate) return persianDigits(date);
-    return persianDigits('$date  \${d.hour.toString().padLeft(2, '0')}:'
-        '\${d.minute.toString().padLeft(2, '0')}');
+    return persianDigits('$date  ${d.hour.toString().padLeft(2, '0')}:'
+        '${d.minute.toString().padLeft(2, '0')}');
   }
 }
