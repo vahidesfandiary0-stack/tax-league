@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.exams.models import AttemptQuestion, ExamAttempt
+from apps.exams.serializers import normalize_option_text, premium_analysis_is_publishable
 from apps.subscriptions.models import UserSubscription
 
 
@@ -141,6 +142,53 @@ class PremiumAnalyticsLabView(APIView):
             heatmap.append(bucket)
         heatmap.sort(key=lambda row: (row["accuracy_percent"] is None, row["accuracy_percent"] or 0))
 
+        # Question-level coaching is included only in this subscriber-only endpoint.
+        # Show a bounded recent sample and only expose approved, complete premium content.
+        question_insights = []
+        detailed_rows = (
+            AttemptQuestion.objects.filter(attempt__in=attempts)
+            .select_related("attempt__exam", "answer__selected_option")
+            .prefetch_related("options")
+            .order_by("-attempt__submitted_at", "-attempt_id", "position")[:30]
+        )
+        for question in detailed_rows:
+            options = list(question.options.all())
+            answer = getattr(question, "answer", None)
+            selected = answer.selected_option if answer else None
+            correct_option = next((option for option in options if option.is_correct), None)
+            premium_ready = premium_analysis_is_publishable(question)
+            premium = question.premium_analysis if premium_ready else {}
+            notes = {}
+            for note in premium.get("option_analyses", []):
+                if isinstance(note, dict):
+                    option_text = normalize_option_text(note.get("option_text"))
+                    analysis = str(note.get("analysis") or "").strip()
+                    if option_text and analysis:
+                        notes[option_text] = analysis
+            question_insights.append({
+                "exam_title": question.attempt.exam.title,
+                "position": question.position,
+                "subject": question.subject,
+                "prompt": question.prompt,
+                "response_status": (
+                    "unanswered" if selected is None
+                    else "correct" if selected.is_correct else "incorrect"
+                ),
+                "selected_option_text": selected.text if selected else None,
+                "correct_option_text": correct_option.text if correct_option else None,
+                "time_spent_seconds": answer.time_spent_seconds if answer else None,
+                "confidence_level": answer.confidence_level if answer else None,
+                "explanation": question.explanation,
+                "source_reference": question.source_reference,
+                "options": [{
+                    "text": option.text,
+                    "is_correct": option.is_correct,
+                    "analysis": notes.get(normalize_option_text(option.text)) if premium_ready else None,
+                } for option in options],
+                "premium_analysis_available": premium_ready,
+                "premium_analysis": premium if premium_ready else None,
+            })
+
         # Descriptive topic diagnosis only: require a small minimum sample and
         # never infer a legal/calculation/carelessness error type from accuracy.
         minimum_topic_answers = 3
@@ -202,6 +250,7 @@ class PremiumAnalyticsLabView(APIView):
             },
             "trend": trend,
             "subject_heatmap": heatmap,
+            "question_insights": question_insights,
             "topic_diagnosis": {
                 "minimum_answers_per_subject": minimum_topic_answers,
                 "strengths": strengths,
