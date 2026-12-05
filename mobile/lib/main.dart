@@ -3262,9 +3262,29 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
 
   String _duration(dynamic value) {
     final seconds = int.tryParse(value?.toString() ?? '');
-    if (seconds == null) return '—';
+    if (seconds == null) return 'ثبت نشده';
     if (seconds < 60) return '$seconds ثانیه';
     return '${seconds ~/ 60} دقیقه و ${seconds % 60} ثانیه';
+  }
+
+  String _subjectTitle(dynamic value) {
+    const names = <String, String>{
+      'direct_tax': 'مالیات‌های مستقیم', 'vat': 'مالیات بر ارزش افزوده',
+      'indirect_tax': 'مالیات‌های غیرمستقیم', 'taxpayer_system': 'سامانه مؤدیان',
+      'disputes': 'دادرسی و اختلافات مالیاتی', 'audit': 'حسابرسی مالیاتی',
+      'other_laws': 'سایر قوانین و مقررات مالیاتی', 'unknown': 'موضوع نامشخص',
+    };
+    final key = (value ?? '').toString().trim();
+    return names[key] ?? (key.isEmpty ? 'موضوع نامشخص' : key);
+  }
+
+  String _timingComparison(dynamic value) {
+    switch (value?.toString()) {
+      case 'above_personal_average': return 'بیشتر از میانگین زمان خودتان';
+      case 'below_personal_average': return 'کمتر از میانگین زمان خودتان';
+      case 'near_personal_average': return 'نزدیک به میانگین زمان خودتان';
+      default: return 'برای مقایسه، داده زمانی کافی ثبت نشده است';
+    }
   }
 
   @override
@@ -3358,7 +3378,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
               ),
             ] else if (report != null) ...[
               Text(
-                'تعداد آزمون‌های تحلیل‌شده: ${report!['sample_size'] ?? 0} · ${report!['data_sufficiency'] == 'usable' ? 'داده کافی' : report!['data_sufficiency'] == 'limited' ? 'داده محدود' : 'داده ناکافی'}',
+                'تعداد آزمون‌های بررسی‌شده: ${report!['sample_size'] ?? 0} · ${report!['data_sufficiency'] == 'usable' ? 'تعداد داده برای بررسی اولیه مناسب است' : report!['data_sufficiency'] == 'limited' ? 'تعداد آزمون‌ها کم است؛ نتیجه‌ها موقت‌اند' : 'هنوز آزمون کافی برای نتیجه‌گیری وجود ندارد'}',
                 style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
@@ -3375,7 +3395,8 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('نقشه تسلط موضوعی', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('بررسی عملکرد در هر مبحث', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('در این بخش می‌بینید از هر مبحث چند پاسخ درست، غلط یا بدون پاسخ داشته‌اید. درصد دقت فقط از پاسخ‌هایی محاسبه می‌شود که برای آن‌ها گزینه‌ای انتخاب کرده‌اید؛ بنابراین تعداد پاسخ‌ها را هم کنار درصد بررسی کنید.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
               if (heatmap.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 9),
@@ -3390,7 +3411,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: Text(raw['subject']?.toString() ?? 'نامشخص')),
+                            Expanded(child: Text(_subjectTitle(raw['subject']))),
                             Text(raw['accuracy_percent'] == null ? 'بدون داده' : '${raw['accuracy_percent']}٪'),
                           ],
                         ),
@@ -3413,7 +3434,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                         ),
                         if (raw['personal_timing_comparison'] is Map)
                           Text(
-                            'مقایسه با میانگین شخصی: ${raw['personal_timing_comparison']['status'] == 'above_personal_average' ? 'بالاتر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'below_personal_average' ? 'پایین‌تر از میانگین زمان شما' : raw['personal_timing_comparison']['status'] == 'near_personal_average' ? 'نزدیک به میانگین زمان شما' : 'برای مقایسه، داده زمانی کافی نیست'}'
+                            'مقایسه زمان پاسخ با میانگین خودتان: ${_timingComparison(raw['personal_timing_comparison']['status'])}'
                             '${raw['personal_timing_comparison']['difference_percent'] == null ? '' : ' · ${raw['personal_timing_comparison']['difference_percent']}٪ اختلاف'}',
                             style: const TextStyle(fontSize: 10, color: Colors.white54),
                           ),
@@ -3421,7 +3442,8 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     ),
                   ),
               const Divider(height: 25),
-              const Text('تشخیص نقاط قوت و ضعف', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('شناخت بخش‌های مسلط و نیازمند تمرین', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('این نتیجه‌گیری بر پایه درصد پاسخ‌های درست شماست، نه حدس درباره علت اشتباه. برای هر مبحث دست‌کم سه پاسخ بررسی‌شده لازم است. پایین بودن دقت به‌تنهایی نشان نمی‌دهد اشتباه از بی‌دقتی، محاسبه یا برداشت نادرست قانون بوده است.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
               if (strengths.isEmpty && weaknesses.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -3433,7 +3455,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.verified_rounded, color: RaqtivaColors.gold),
-                    title: Text('نقطه قوت: ${raw['subject'] ?? 'مبحث'}'),
+                    title: Text('نقطه قوت: ${_subjectTitle(raw['subject'])}'),
                     subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
                   ),
               for (final raw in weaknesses)
@@ -3442,24 +3464,26 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.flag_rounded, color: Colors.orangeAccent),
-                    title: Text('نیازمند تقویت: ${raw['subject'] ?? 'مبحث'}'),
+                    title: Text('نیازمند تمرین بیشتر: ${_subjectTitle(raw['subject'])}'),
                     subtitle: Text('دقت مشاهده‌شده: ${raw['accuracy_percent']}٪ · ${raw['answered']} پاسخ'),
                   ),
               if (roadmap.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const Text('نقشه راه تمرین', style: TextStyle(fontWeight: FontWeight.w900)),
+                const Text('برنامه پیشنهادی برای جبران ضعف‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+                const Text('پیشنهادهای زیر از مباحثی انتخاب شده‌اند که دقت پاسخ‌گویی شما در آن‌ها پایین‌تر بوده است. ابتدا منبع معتبر همان مبحث را بخوانید، سپس تمرین هدفمند انجام دهید و با چند سؤال تازه میزان پیشرفت را بسنجید.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
                 for (final raw in roadmap)
                   if (raw is Map)
                     Padding(
                       padding: const EdgeInsets.only(top: 7),
                       child: Text(
-                        '• ${raw['subject']}: ${raw['recommendation']}',
+                        '• ${_subjectTitle(raw['subject'])}: ${raw['recommendation']}',
                         style: const TextStyle(fontSize: 11, height: 1.7),
                       ),
                     ),
               ],
               const Divider(height: 25),
-              const Text('روند آخرین آزمون‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('روند نتیجه‌های آزمون شما', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('این فهرست نشان می‌دهد دقت، امتیاز و زمان شما در آزمون‌های ثبت‌شده چگونه تغییر کرده است. بهتر شدن زمان فقط زمانی نشانه پیشرفت است که دقت پاسخ‌ها نیز حفظ یا بیشتر شده باشد.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
               if (trend.isEmpty) const Text('هنوز روندی برای نمایش وجود ندارد.'),
               for (final raw in trend.reversed)
                 if (raw is Map)
@@ -3472,8 +3496,8 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                         style: const TextStyle(color: RaqtivaColors.goldLight, fontWeight: FontWeight.bold)),
                   ),
               const Divider(height: 25),
-              const Text('کالیبراسیون میزان اطمینان', style: TextStyle(fontWeight: FontWeight.w900)),
-              const Text('مقایسه اطمینان اعلام‌شده با درست یا غلط بودن پاسخ‌ها.',
+              const Text('بررسی میزان اطمینان به پاسخ‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('در هر سؤال می‌توانید میزان اطمینان خود را ثبت کنید. این بخش نشان می‌دهد پاسخ‌هایی که با اطمینان بیشتری انتخاب کرده‌اید چند بار درست یا غلط بوده‌اند. اگر هنگام آزمون میزان اطمینان را ثبت نکرده باشید، برای آن سؤال داده‌ای وجود ندارد.',
                   style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.6)),
               for (var level = 1; level <= 5; level++)
                 Builder(builder: (context) {
@@ -3496,7 +3520,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                 ),
               ),
               const Divider(height: 25),
-              const Text('برآورد آمادگی', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('ارزیابی آمادگی برای آزمون بعدی', style: TextStyle(fontWeight: FontWeight.w900)),
               Text(
                 readiness['status'] == 'not_available'
                     ? (readiness['reason'] ?? 'پیش‌بینی تا زمان اعتبارسنجی مدل ارائه نمی‌شود.').toString()
@@ -3504,7 +3528,8 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                 style: const TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
               ),
               const Divider(height: 25),
-              const Text('محدودیت‌های تحلیل', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('نکته‌های مهم درباره دقت این گزارش', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('این گزارش فقط داده‌هایی را نشان می‌دهد که واقعاً از آزمون‌های شما ثبت شده‌اند. موارد زیر را هنگام برداشت از نتیجه‌ها در نظر بگیرید:', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
               for (final item in limitations)
                 Padding(
                   padding: const EdgeInsets.only(top: 5),
