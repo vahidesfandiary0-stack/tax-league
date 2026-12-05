@@ -29,18 +29,39 @@ class CourseSerializer(serializers.ModelSerializer):
 class AcademyContentListSerializer(serializers.ModelSerializer):
     is_locked = serializers.SerializerMethodField()
     source_title = serializers.SerializerMethodField()
+    publication_status = serializers.SerializerMethodField()
 
     class Meta:
         model = AcademyContent
         fields = [
             "id", "slug", "title", "summary", "category", "is_exclusive",
-            "is_locked", "source_title", "legal_effective_date",
+            "is_locked", "source_title", "legal_effective_date", "publication_status",
         ]
 
+    def get_publication_status(self, obj):
+        if obj.is_active and obj.review_status == AcademyContent.ReviewStatus.APPROVED:
+            return "available"
+        if obj.review_status == AcademyContent.ReviewStatus.IN_REVIEW:
+            return "in_review"
+        return "preparing"
+
     def get_is_locked(self, obj):
-        return bool(obj.is_exclusive and not self.context.get("has_subscription", False))
+        approved_and_active = (
+            obj.is_active
+            and obj.review_status == AcademyContent.ReviewStatus.APPROVED
+        )
+        return bool(
+            not approved_and_active
+            or (obj.is_exclusive and not self.context.get("has_subscription", False))
+        )
 
     def get_source_title(self, obj):
+        approved_and_active = (
+            obj.is_active
+            and obj.review_status == AcademyContent.ReviewStatus.APPROVED
+        )
+        if not approved_and_active:
+            return None
         if obj.is_exclusive and not self.context.get("has_subscription", False):
             return None
         return obj.source_title
