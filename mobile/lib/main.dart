@@ -5327,6 +5327,14 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
 }
 
 
+/// Academy content is rendered inside the dashboard's outer ListView.
+/// Keep this section non-scrollable to avoid a nested unbounded vertical viewport.
+Widget raqtivaAcademyContentLayout({required List<Widget> children}) =>
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+
 class _AcademyPage extends StatefulWidget {
   const _AcademyPage({required this.api});
 
@@ -5482,12 +5490,16 @@ class _AcademyPageState extends State<_AcademyPage> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 18),
-        children: [
+    return raqtivaAcademyContentLayout(
+      children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _loading ? null : _load,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('به‌روزرسانی آکادمی'),
+            ),
+          ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -5606,8 +5618,7 @@ class _AcademyPageState extends State<_AcademyPage> {
                 onTap: () => _openContent(item),
               ),
             ),
-        ],
-      ),
+      ],
     );
   }
 }
