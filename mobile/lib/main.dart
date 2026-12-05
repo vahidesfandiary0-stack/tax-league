@@ -5042,9 +5042,19 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     if (!mounted) return;
 
     List<dynamic>? responseList(dynamic value) {
+      // Accept both a plain DRF list and common API envelope shapes.
+      // Keep the parser defensive so one endpoint's wrapper cannot hide
+      // otherwise valid subscription plans from the purchase screen.
       if (value is List) return List<dynamic>.from(value);
-      if (value is Map && value['results'] is List) {
-        return List<dynamic>.from(value['results'] as List);
+      if (value is Map) {
+        for (final key in const ['results', 'data', 'plans', 'items']) {
+          final nested = value[key];
+          if (nested is List) return List<dynamic>.from(nested);
+          if (nested is Map) {
+            final unwrapped = responseList(nested);
+            if (unwrapped != null) return unwrapped;
+          }
+        }
       }
       return null;
     }
@@ -5257,63 +5267,83 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
               OutlinedButton.icon(onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh_rounded), label: const Text('تلاش دوباره')),
             ],
           ))),
-        for (final raw in plans)
-          Builder(builder: (context) {
-            final plan = Map<String, dynamic>.from(raw as Map);
-            final period = plan['period']?.toString();
-            final periodLabel = switch (period) {
-              'monthly' => 'ماهانه',
-              'quarterly' => 'سه‌ماهه',
-              'annual' => 'سالانه',
-              _ => plan['title']?.toString() ?? 'اشتراک',
-            };
-            final days = int.tryParse(plan['duration_days']?.toString() ?? '') ?? 0;
-            final price = _money(plan['price_irr']);
-            return Card(
-              margin: const EdgeInsets.symmetric(vertical: 7),
-              child: Padding(
-                // Use the same full-width, vertically stacked layout as the
-                // working payment-instructions and receipt sections.
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.workspace_premium_rounded,
-                            color: Color(0xFFE4C98F), size: 26),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text('اشتراک $periodLabel',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 16)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    Text('$price ریال',
-                        style: const TextStyle(
-                          color: Color(0xFFFFE4A8),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18,
-                        )),
-                    const SizedBox(height: 4),
-                    Text('$days روز اعتبار',
-                        style: const TextStyle(color: Colors.white70)),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: sending ? null : () => confirmPlan(plan),
-                        child: const Text('انتخاب این طرح'),
-                      ),
-                    ),
+        if (plans.isNotEmpty)
+          Card(
+            margin: const EdgeInsets.symmetric(vertical: 7),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var index = 0; index < plans.length; index++) ...[
+                    if (index > 0) const Divider(height: 22, color: Colors.white24),
+                    Builder(builder: (context) {
+                      final raw = plans[index];
+                      final plan = Map<String, dynamic>.from(raw as Map);
+                      final period = plan['period']?.toString();
+                      final periodLabel = switch (period) {
+                        'monthly' => 'ماهانه',
+                        'quarterly' => 'سه‌ماهه',
+                        'annual' => 'سالانه',
+                        _ => plan['title']?.toString() ?? 'اشتراک',
+                      };
+                      final days = int.tryParse(
+                              (plan['duration_days'] ?? plan['duration'] ?? '')
+                                  .toString()) ??
+                          0;
+                      final price = _money(
+                          plan['price_irr'] ?? plan['price'] ?? plan['amount']);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.workspace_premium_rounded,
+                                  color: Color(0xFFE4C98F), size: 26),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  'اشتراک $periodLabel',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            '$price ریال',
+                            style: const TextStyle(
+                              color: Color(0xFFFFE4A8),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$days روز اعتبار',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: sending ? null : () => confirmPlan(plan),
+                              child: const Text('انتخاب این طرح'),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
                   ],
-                ),
+                ],
               ),
-            );
-          }),
+            ),
+          ),
         if (_hasPaymentReadyOrder) ...[
           _sectionTitle('اطلاعات کارت مقصد'),
           if (instructions['configured'] == true)
