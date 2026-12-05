@@ -5136,82 +5136,40 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
             'طرح موردنظر را انتخاب کنید. مبلغ دقیق سفارش در سرور ثبت می‌شود و پس از بررسی رسید توسط مدیر، اشتراک فعال خواهد شد.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
         if (loading && plans.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
-                  SizedBox(width: 12),
-                  Expanded(child: Text('در حال دریافت طرح‌های اشتراک…')),
-                ],
+          const Card(child: Padding(padding: EdgeInsets.all(16), child: Row(children: [
+            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            SizedBox(width: 12),
+            Expanded(child: Text('در حال دریافت طرح‌های اشتراک…')),
+          ]))),
+        if (!loading && plans.isEmpty)
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.credit_card_off_rounded, size: 30, color: RaqtivaColors.muted),
+              const SizedBox(height: 8),
+              Text(
+                error == null
+                    ? 'در حال حاضر طرح فعالی برای خرید در دسترس نیست.'
+                    : 'طرح‌های اشتراک دریافت نشدند. اتصال اینترنت را بررسی و دوباره تلاش کنید.',
+                textAlign: TextAlign.center, style: const TextStyle(height: 1.8),
               ),
-            ),
-          )
-        else if (plans.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(Icons.credit_card_off_rounded, size: 30, color: RaqtivaColors.muted),
-                  const SizedBox(height: 8),
-                  Text(
-                    error == null
-                        ? 'در حال حاضر طرح فعالی برای خرید در دسترس نیست.'
-                        : 'طرح‌های اشتراک دریافت نشدند. اتصال اینترنت را بررسی و دوباره تلاش کنید.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(height: 1.8),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: loading ? null : refresh,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('تلاش دوباره'),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else ...[
-          for (final raw in plans)
-
-          const Card(
-              child: Padding(
-                  padding: EdgeInsets.all(14),
-                  child: Text(
-                      'در حال حاضر طرح فعالی برای خرید تعریف نشده است. لطفاً بعداً مراجعه کنید.'))),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh_rounded), label: const Text('تلاش دوباره')),
+            ],
+          ))),
         for (final raw in plans)
           Builder(builder: (context) {
             final plan = Map<String, dynamic>.from(raw as Map);
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(children: [
-                  const Icon(Icons.workspace_premium_rounded,
-                      color: Color(0xFFE4C98F), size: 30),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(plan['title']?.toString() ?? 'اشتراک',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w900)),
-                        Text(
-                            '${plan['duration_days']} روز · ${_money(plan['price_irr'])} ریال',
-                            style: const TextStyle(color: Colors.white70)),
-                      ])),
-                  FilledButton(
-                    onPressed: sending ? null : () => confirmPlan(plan),
-                    child: const Text('انتخاب'),
-                  ),
-                ]),
-              ),
-            );
+            return Card(child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+              const Icon(Icons.workspace_premium_rounded, color: Color(0xFFE4C98F), size: 30),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(plan['title']?.toString() ?? 'اشتراک', style: const TextStyle(fontWeight: FontWeight.w900)),
+                Text('${plan['duration_days']} روز · ${_money(plan['price_irr'])} ریال', style: const TextStyle(color: Colors.white70)),
+              ])),
+              FilledButton(onPressed: sending ? null : () => confirmPlan(plan), child: const Text('انتخاب')),
+            ]))));
           }),
-        ],
         if (_hasPaymentReadyOrder) ...[
           _sectionTitle('اطلاعات کارت مقصد'),
           if (instructions['configured'] == true)
