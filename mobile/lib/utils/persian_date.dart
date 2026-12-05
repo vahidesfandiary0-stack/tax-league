@@ -8,6 +8,11 @@ abstract final class RaqtivaDate {
         (m) => _digits[int.parse(m[0]!)],
       );
 
+  static String _latinDigits(String value) => value.replaceAllMapped(
+        RegExp(r'[۰-۹]'),
+        (m) => (_digits.indexOf(m[0]!)).toString(),
+      );
+
   static (int, int, int) _gregorianToJalali(int gy, int gm, int gd) {
     const monthDays = <int>[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     gy -= 1600;
