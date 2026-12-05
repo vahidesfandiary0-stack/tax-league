@@ -48,7 +48,7 @@ abstract final class RaqtivaDate {
   static String? toGregorianIso(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final normalized = _latinDigits(value.trim());
-    final match = RegExp(r'^(\\d{4})[/-](\\d{1,2})[/-](\\d{1,2})$')
+    final match = RegExp(r'^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$')
         .firstMatch(normalized);
     if (match == null) return null;
     final jy = int.parse(match.group(1)!);
@@ -76,7 +76,7 @@ abstract final class RaqtivaDate {
     if (value == null) return '—';
     final raw = value.toString().trim();
     if (raw.isEmpty) return '—';
-    final dateOnly = RegExp(r'^\\d{4}-\\d{2}-\\d{2}$').hasMatch(raw);
+    final dateOnly = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw);
     final parsed = DateTime.tryParse(raw);
     if (parsed == null) return persianDigits(raw);
     final date = dateOnly ? parsed : parsed.toLocal();
