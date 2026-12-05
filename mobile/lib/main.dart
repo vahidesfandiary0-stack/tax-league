@@ -5101,11 +5101,6 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (loading && plans.isEmpty && orders.isEmpty) {
-      return const Center(
-          child: Padding(
-              padding: EdgeInsets.all(30), child: CircularProgressIndicator()));
-    }
     final active = subscription['active'] == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -5140,7 +5135,48 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
         const Text(
             'طرح موردنظر را انتخاب کنید. مبلغ دقیق سفارش در سرور ثبت می‌شود و پس از بررسی رسید توسط مدیر، اشتراک فعال خواهد شد.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
-        if (plans.isEmpty)
+        if (loading && plans.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                  SizedBox(width: 12),
+                  Expanded(child: Text('در حال دریافت طرح‌های اشتراک…')),
+                ],
+              ),
+            ),
+          )
+        else if (plans.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(Icons.credit_card_off_rounded, size: 30, color: RaqtivaColors.muted),
+                  const SizedBox(height: 8),
+                  Text(
+                    error == null
+                        ? 'در حال حاضر طرح فعالی برای خرید در دسترس نیست.'
+                        : 'طرح‌های اشتراک دریافت نشدند. اتصال اینترنت را بررسی و دوباره تلاش کنید.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: loading ? null : refresh,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('تلاش دوباره'),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else ...[
+          for (final raw in plans)
+
           const Card(
               child: Padding(
                   padding: EdgeInsets.all(14),
@@ -5175,6 +5211,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
               ),
             );
           }),
+        ],
         if (_hasPaymentReadyOrder) ...[
           _sectionTitle('اطلاعات کارت مقصد'),
           if (instructions['configured'] == true)
