@@ -71,7 +71,7 @@ def submit_payment(order_id, user, receipt, tracking_code="", note=""):
 
 @transaction.atomic
 def approve_order(order_id, reviewer):
-    order = PaymentOrder.objects.select_for_update().select_related("user", "plan", "exam").get(pk=order_id)
+    order = PaymentOrder.objects.select_for_update(of=("self",)).select_related("user", "plan", "exam").get(pk=order_id)
     if order.status != PaymentOrder.Status.UNDER_REVIEW:
         raise ValidationError("فقط سفارش در انتظار بررسی قابل تأیید است.")
     now = timezone.now()
