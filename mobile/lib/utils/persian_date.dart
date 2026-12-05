@@ -9,16 +9,21 @@ abstract final class RaqtivaDate {
       );
 
   static (int, int, int) _gregorianToJalali(int gy, int gm, int gd) {
-    const monthDays = <int>[0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-    var gy2 = gy;
-    if (gm > 2) gy2++;
+    const monthDays = <int>[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    gy -= 1600;
+    gm -= 1;
+    gd -= 1;
+    final leap = gy % 4 == 0 && (gy % 100 != 0 || gy % 400 == 0);
     var dayNo = 365 * gy +
-        (gy2 + 3) ~/ 4 -
-        (gy2 + 99) ~/ 100 +
-        (gy2 + 399) ~/ 400 -
-        80 +
-        gd +
-        monthDays[gm - 1];
+        (gy + 3) ~/ 4 -
+        (gy + 99) ~/ 100 +
+        (gy + 399) ~/ 400;
+    for (var i = 0; i < gm; i++) {
+      dayNo += monthDays[i];
+    }
+    if (gm > 1 && leap) dayNo++;
+    dayNo += gd;
+
     var jDayNo = dayNo - 79;
     final cycles = jDayNo ~/ 12053;
     jDayNo %= 12053;
