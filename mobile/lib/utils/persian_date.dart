@@ -58,7 +58,7 @@ abstract final class RaqtivaDate {
       return null;
     }
     var day = DateTime(jy + 621, 1, 1);
-    final end = DateTime(jy + 622, 1, 1);
+    final end = DateTime(jy + 622, 3, 21);
     while (day.isBefore(end)) {
       final jalali = _gregorianToJalali(day.year, day.month, day.day);
       if (jalali.$1 == jy && jalali.$2 == jm && jalali.$3 == jd) {
