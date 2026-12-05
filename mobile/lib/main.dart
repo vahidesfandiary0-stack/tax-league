@@ -706,6 +706,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
   final cityController = TextEditingController();
+  final ScrollController _dashboardScrollController = ScrollController();
   static const List<String> provinces = [
     'آذربایجان شرقی',
     'آذربایجان غربی',
@@ -793,6 +794,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     phone.dispose();
     code.dispose();
     cityController.dispose();
+    _dashboardScrollController.dispose();
     super.dispose();
   }
 
@@ -1292,6 +1294,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               child: RefreshIndicator(
                 onRefresh: loadDashboard,
                 child: ListView(
+                    controller: _dashboardScrollController,
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
                     children: [
                       if (stats == null)
@@ -1407,6 +1410,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                       ? 2
                       : 0;
 
+  void _openAccountPage(int page) {
+    setState(() => accountPage = page);
+    if (page == 4) _scrollSubscriptionToTop();
+  }
+
+  void _scrollSubscriptionToTop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _dashboardScrollController.hasClients) {
+        _dashboardScrollController.jumpTo(0);
+      }
+    });
+  }
+
   void _selectNavigation(int index) {
     setState(() {
       selectedHomeSection = null;
@@ -1424,6 +1440,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         accountPage = 4;
       }
     });
+    if (index == 4) _scrollSubscriptionToTop();
   }
 
   Widget _loginCard() {
@@ -1993,7 +2010,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               title: const Text('اشتراک ویژه'),
               subtitle: const Text('اطلاع‌رسانی درباره وضعیت فعال‌سازی اشتراک'),
               trailing: const Icon(Icons.chevron_left),
-              onTap: () => setState(() => accountPage = 4),
+              onTap: () => _openAccountPage(4),
             ),
           ),
           Card(
