@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "release/cafebazaar-*"
+      - "integration/raqtiva-release-unified-final-20261202"
   workflow_dispatch:
     inputs:
       api_base_url:
