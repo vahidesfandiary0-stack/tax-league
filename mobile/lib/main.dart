@@ -3280,11 +3280,46 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
 
   String _timingComparison(dynamic value) {
     switch (value?.toString()) {
-      case 'above_personal_average': return 'بیشتر از میانگین زمان خودتان';
-      case 'below_personal_average': return 'کمتر از میانگین زمان خودتان';
-      case 'near_personal_average': return 'نزدیک به میانگین زمان خودتان';
-      default: return 'برای مقایسه، داده زمانی کافی ثبت نشده است';
+      case 'above_personal_average': return 'برای پاسخ به این مبحث، نسبت به میانگین خودتان زمان بیشتری صرف کرده‌اید';
+      case 'below_personal_average': return 'برای پاسخ به این مبحث، نسبت به میانگین خودتان زمان کمتری صرف کرده‌اید';
+      case 'near_personal_average': return 'زمان پاسخ‌گویی شما نزدیک به میانگین خودتان است';
+      default: return 'برای مقایسه، هنوز پاسخ زمان‌دار کافی ثبت نشده است';
     }
+  }
+
+  String _responseStatus(dynamic value) {
+    switch (value?.toString()) {
+      case 'correct': return 'پاسخ شما درست بوده است';
+      case 'incorrect': return 'پاسخ شما نادرست بوده است';
+      default: return 'برای این سؤال پاسخی ثبت نکرده‌اید';
+    }
+  }
+
+  String _confidenceTitle(dynamic value) {
+    switch (int.tryParse(value?.toString() ?? '')) {
+      case 1: return 'اطمینان بسیار کم';
+      case 2: return 'اطمینان کم';
+      case 3: return 'اطمینان متوسط';
+      case 4: return 'اطمینان زیاد';
+      case 5: return 'اطمینان بسیار زیاد';
+      default: return 'میزان اطمینان ثبت نشده';
+    }
+  }
+
+  Widget _learningBlock(String title, dynamic value) {
+    final content = (value ?? '').toString().trim();
+    if (content.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 9),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: RaqtivaColors.goldLight)),
+          const SizedBox(height: 3),
+          Text(content, style: const TextStyle(fontSize: 12, height: 1.8, color: Colors.white70)),
+        ],
+      ),
+    );
   }
 
   @override
@@ -3297,6 +3332,9 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
         : <dynamic>[];
     final trend = report?['trend'] is List
         ? List<dynamic>.from(report!['trend'] as List)
+        : <dynamic>[];
+    final questionInsights = report?['question_insights'] is List
+        ? List<dynamic>.from(report!['question_insights'] as List)
         : <dynamic>[];
     final confidence = report?['confidence_calibration'] is Map
         ? Map<String, dynamic>.from(report!['confidence_calibration'] as Map)
@@ -3482,6 +3520,56 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                     ),
               ],
               const Divider(height: 25),
+              const Text('بررسی آموزشی تک‌تک سؤال‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
+              const Text('در این بخش، پاسخ انتخابی شما با پاسخ درست مقایسه می‌شود. سپس توضیح پاسخ، تله پنهان در صورت سؤال، دلیل درستی یا نادرستی هر گزینه و روش بهتر حل نمایش داده می‌شود. این تحلیل فقط زمانی کامل است که محتوای اختصاصی همان سؤال بررسی و تأیید شده باشد.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
+              if (questionInsights.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 9),
+                  child: Text('هنوز سؤال نهایی‌شده‌ای برای بررسی آموزشی ثبت نشده است.'),
+                ),
+              for (final raw in questionInsights)
+                if (raw is Map)
+                  Card(
+                    margin: const EdgeInsets.only(top: 9),
+                    color: const Color(0xFF17263D),
+                    child: ExpansionTile(
+                      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                      childrenPadding: const EdgeInsets.fromLTRB(13, 0, 13, 14),
+                      title: Text('سؤال ${raw['position'] ?? ''} · ${_subjectTitle(raw['subject'])}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      subtitle: Text('${raw['exam_title'] ?? 'آزمون'} · ${_responseStatus(raw['response_status'])}', style: const TextStyle(fontSize: 10, color: Colors.white60)),
+                      children: [
+                        _learningBlock('صورت سؤال', raw['prompt']),
+                        _learningBlock('پاسخی که شما انتخاب کردید', raw['selected_option_text'] ?? 'بدون پاسخ'),
+                        _learningBlock('پاسخ درست', raw['correct_option_text'] ?? 'پاسخ درست در نسخه ثبت‌شده موجود نیست'),
+                        _learningBlock('توضیح پاسخ', raw['explanation']),
+                        _learningBlock('زمان ثبت‌شده برای پاسخ', raw['time_spent_seconds'] == null ? 'زمانی ثبت نشده است' : _duration(raw['time_spent_seconds'])),
+                        _learningBlock('میزان اطمینان شما هنگام پاسخ', _confidenceTitle(raw['confidence_level'])),
+                        if (raw['premium_analysis_available'] == true && raw['premium_analysis'] is Map) ...[
+                          _learningBlock('تله پنهان سؤال و دلیل گمراه‌کننده بودن آن', raw['premium_analysis']['trap_analysis']),
+                          _learningBlock('روش درست برخورد با این تله', raw['premium_analysis']['solving_technique']),
+                          _learningBlock('تحلیل کلی چهار گزینه', raw['premium_analysis']['option_analysis']),
+                          _learningBlock('نکته‌های کلیدی که باید به خاطر بسپارید', raw['premium_analysis']['golden_points']),
+                          _learningBlock('روش سریع‌تر و کم‌خطاتر حل', raw['premium_analysis']['fast_solution']),
+                          _learningBlock('تمرین مشابه برای سنجش یادگیری', raw['premium_analysis']['similar_exercise']),
+                          _learningBlock('جمع‌بندی آموزشی', raw['premium_analysis']['learning_summary']),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 12),
+                            child: Text('بررسی جداگانه هر گزینه', style: TextStyle(fontWeight: FontWeight.w900)),
+                          ),
+                          for (final option in (raw['options'] is List ? raw['options'] as List : const []))
+                            if (option is Map)
+                              _learningBlock(
+                                '${option['is_correct'] == true ? 'گزینه درست' : 'گزینه نادرست'}: ${option['text'] ?? ''}',
+                                option['analysis'] ?? 'برای این گزینه توضیح جداگانه‌ای ثبت نشده است',
+                              ),
+                        ] else ...[
+                          _learningBlock('وضعیت تحلیل تخصصی', 'تحلیل اختصاصی تله‌ها و روش حل این سؤال هنوز تکمیل و تأیید نشده است؛ بنابراین برای این سؤال توضیح ساختگی نمایش داده نمی‌شود.'),
+                        ],
+                        _learningBlock('منبع و مستند پاسخ', raw['source_reference']),
+                      ],
+                    ),
+                  ),
+              const Divider(height: 25),
               const Text('روند نتیجه‌های آزمون شما', style: TextStyle(fontWeight: FontWeight.w900)),
               const Text('این فهرست نشان می‌دهد دقت، امتیاز و زمان شما در آزمون‌های ثبت‌شده چگونه تغییر کرده است. بهتر شدن زمان فقط زمانی نشانه پیشرفت است که دقت پاسخ‌ها نیز حفظ یا بیشتر شده باشد.', style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.8)),
               if (trend.isEmpty) const Text('هنوز روندی برای نمایش وجود ندارد.'),
@@ -3507,8 +3595,8 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                   return ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text('سطح $level'),
-                    subtitle: Text('صحیح: ${row['correct'] ?? 0} · غلط: ${row['wrong'] ?? 0} · دقت: ${row['accuracy_percent'] ?? '—'}٪'),
+                    title: Text(_confidenceTitle(level)),
+                    subtitle: Text('پاسخ درست: ${row['correct'] ?? 0} · پاسخ نادرست: ${row['wrong'] ?? 0} · دقت: ${row['accuracy_percent'] ?? 'ثبت نشده'}٪'),
                     trailing: Text('${row['total'] ?? 0} پاسخ'),
                   );
                 }),
