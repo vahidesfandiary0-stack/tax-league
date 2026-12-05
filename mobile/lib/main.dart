@@ -5242,21 +5242,6 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
             ),
           ),
         _sectionTitle('انتخاب طرح اشتراک'),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              'شناسه تشخیصی: RAQTIVA-SUB-DIAG-01 · تعداد طرح‌های دریافتی: ${plans.length}',
-              key: const ValueKey('raqtiva-subscription-diagnostic-marker'),
-              style: const TextStyle(
-                color: Color(0xFFB8C6D9),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
         const Text(
             'یکی از سه طرح زیر را انتخاب کنید. مبلغ نهایی از فهرست رسمی سرور دریافت می‌شود؛ پس از ثبت سفارش، اطلاعات کارت مقصد و امکان ارسال رسید در همین صفحه در دسترس خواهد بود.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
