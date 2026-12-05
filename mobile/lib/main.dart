@@ -2712,65 +2712,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     ];
 
     if (!focusMode) {
-      Widget accountStrip() => InkWell(
-            borderRadius: BorderRadius.circular(28),
-            onTap: () => setState(() {
-              accountPage = 1;
-              selectedHomeSection = null;
-            }),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                    colors: [Color(0xFF173A60), Color(0xFF08172D)]),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0xB8E4D0A0), width: 1.15),
-                boxShadow: const [
-                  BoxShadow(
-                      color: Color(0x33E4D0A0),
-                      blurRadius: 18,
-                      spreadRadius: -4),
-                  BoxShadow(
-                      color: Color(0x99000000),
-                      blurRadius: 16,
-                      offset: Offset(0, 7))
-                ],
-              ),
-              child: Row(children: [
-                Container(
-                    width: 66,
-                    height: 66,
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                            colors: [Color(0xFFFFE58D), Color(0xFFD99A19)]),
-                        border: Border.all(
-                            color: const Color(0xFFFFF0B7), width: 2)),
-                    child: const Icon(Icons.person_rounded,
-                        size: 43, color: Color(0xFF071A3E))),
-                const SizedBox(width: 15),
-                const Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text('حساب کاربری',
-                          style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white)),
-                      SizedBox(height: 4),
-                      Text('تنظیمات و اطلاعات حساب',
-                          style: TextStyle(
-                              fontSize: 13, color: Color(0xFFD7E4FA))),
-                    ])),
-                const Icon(Icons.chevron_left_rounded,
-                    size: 35, color: Color(0xFFFFD15A)),
-              ]),
-            ),
-          );
       Widget tile(int section, IconData icon, String title, String subtitle) =>
           _RaqtivaHomeTile(
             icon: icon,
@@ -2783,11 +2724,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
             }),
           );
       if (selectedHomeSection != null)
-        return [accountStrip(), cards[raqtivaHomeSectionCardIndex(selectedHomeSection!)]];
+        return [cards[raqtivaHomeSectionCardIndex(selectedHomeSection!)]];
       return [
         RaqtivaShowcaseCarousel(slides: showcaseSlides, exams: exams),
         if (showcaseSlides.isNotEmpty) const SizedBox(height: 14),
-        accountStrip(),
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -2827,6 +2767,24 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               results.isEmpty
                   ? 'آمار و پیشرفت شخصی شما'
                   : '${results.length} نتیجه و گزارش عملکرد',
+            ),
+            _RaqtivaHomeTile(
+              icon: Icons.school_rounded,
+              title: 'آکادمی',
+              subtitle: 'محتوای آموزشی و آزمایشگاه تحلیل اختصاصی',
+              onTap: () => setState(() {
+                accountPage = 5;
+                selectedHomeSection = null;
+              }),
+            ),
+            _RaqtivaHomeTile(
+              icon: Icons.person_outline_rounded,
+              title: 'حساب کاربری',
+              subtitle: 'اطلاعات و تنظیمات حساب',
+              onTap: () => setState(() {
+                accountPage = 1;
+                selectedHomeSection = null;
+              }),
             ),
           ],
         ),
@@ -5394,6 +5352,21 @@ class _AcademyPageState extends State<_AcademyPage> {
                 ],
               ),
             ),
+          ),
+          PremiumAnalyticsLabPanel(
+            api: widget.api,
+            onOpenSubscription: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(title: const Text('طرح‌های اشتراک')),
+                    body: (!kIsWeb && _bazaarBillingEnabled)
+                        ? _BazaarSubscriptionPage(api: widget.api)
+                        : _ManualSubscriptionPage(api: widget.api),
+                  ),
+                ),
+              );
+            },
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
