@@ -5131,6 +5131,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                             color: Color(0xFFFFE4A8))),
                     const SizedBox(height: 7),
                     Text(subscription['plan']?.toString() ?? 'اشتراک ویژه'),
+                    Text('شروع اشتراک: ${RaqtivaDate.format(subscription['starts_at'])}'),
                     Text('اعتبار تا: ${RaqtivaDate.format(subscription['ends_at'])}'),
                   ]),
             ),
@@ -5274,6 +5275,8 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                       Text(order['product_title']?.toString() ?? 'اشتراک',
                           style: const TextStyle(fontWeight: FontWeight.w900)),
                       Text('${_money(order['amount_irr'])} ریال'),
+                      if (order['created_at'] != null)
+                        Text('تاریخ ثبت سفارش: ${RaqtivaDate.format(order['created_at'], withTime: true)}'),
                       const SizedBox(height: 5),
                       Text(_status(status),
                           style: TextStyle(
@@ -6888,7 +6891,7 @@ class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
                   if (active && endsAt != null && endsAt.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
-                      child: Text('اعتبار تا: $endsAt'),
+                      child: Text('شروع اشتراک: ${RaqtivaDate.format(_subscription['starts_at'])}\\nاعتبار تا: $endsAt'),
                     ),
                 ],
                 const SizedBox(height: 14),
