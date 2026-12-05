@@ -92,7 +92,7 @@ jobs:
           '
 
       - name: Build production web PWA
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-')
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-')
         working-directory: mobile
         env:
           API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://raqtiva.ir' }}
@@ -102,18 +102,21 @@ jobs:
           test -s build/web/index.html
           test -s build/web/manifest.json
           test -s build/web/flutter_bootstrap.js
+          find build/web -maxdepth 1 -type f -printf '%f\n' | sort
           cd build
           zip -qr raqtiva-web-pwa.zip web
           sha256sum raqtiva-web-pwa.zip > raqtiva-web-pwa.zip.sha256
           unzip -t raqtiva-web-pwa.zip
           sha256sum -c raqtiva-web-pwa.zip.sha256
-          find build/web -maxdepth 1 -type f -printf '%f\n' | sort
 
       - name: Upload web PWA artifact
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-')
         uses: actions/upload-artifact@v4
         with:
           name: raqtiva-web-pwa
-          path: |\n            mobile/build/raqtiva-web-pwa.zip\n            mobile/build/raqtiva-web-pwa.zip.sha256\n            mobile/build/web/
+          path: |
+            mobile/build/raqtiva-web-pwa.zip
+            mobile/build/raqtiva-web-pwa.zip.sha256
+            mobile/build/web/
           if-no-files-found: error
           retention-days: 30
