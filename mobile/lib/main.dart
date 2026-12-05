@@ -5242,14 +5242,14 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
             ),
           ),
         _sectionTitle('انتخاب طرح اشتراک'),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
           child: Align(
             alignment: Alignment.centerRight,
             child: Text(
-              'شناسه تشخیصی: RAQTIVA-SUB-DIAG-01',
-              key: ValueKey('raqtiva-subscription-diagnostic-marker'),
-              style: TextStyle(
+              'شناسه تشخیصی: RAQTIVA-SUB-DIAG-01 · تعداد طرح‌های دریافتی: ${plans.length}',
+              key: const ValueKey('raqtiva-subscription-diagnostic-marker'),
+              style: const TextStyle(
                 color: Color(0xFFB8C6D9),
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
