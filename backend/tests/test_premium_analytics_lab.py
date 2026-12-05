@@ -422,6 +422,6 @@ def test_analytics_lab_includes_clear_question_level_trap_and_option_analysis():
     assert insight["selected_option_text"] == "گزینه الف"
     assert insight["correct_option_text"] == "گزینه ب"
     assert insight["premium_analysis_available"] is True
-    assert "تاریخ رویداد" in insight["premium_analysis"]["trap_analysis"]
+    assert "شرط زمانی" in insight["premium_analysis"]["trap_analysis"]
     assert insight["options"][0]["analysis"].startswith("تحلیل آموزشی")
     assert insight["premium_analysis"]["fast_solution"].startswith("تاریخ رویداد")
