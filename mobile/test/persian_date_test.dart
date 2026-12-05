@@ -13,7 +13,7 @@ void main() {
   });
 
   test('converts Jalali dates entered in the editor to Gregorian API dates', () {
-    expect(RaqtivaDate.toGregorianIso('۱۴۰۵/۰۱/۰۱'), isNull);
+    expect(RaqtivaDate.toGregorianIso('۱۴۰۵/۰۱/۰۱'), '2026-03-21');
     expect(RaqtivaDate.toGregorianIso('1405/01/01'), '2026-03-21');
     expect(RaqtivaDate.toGregorianIso('1403/12/30'), '2025-03-20');
     expect(RaqtivaDate.toGregorianIso('1404/12/30'), isNull);
