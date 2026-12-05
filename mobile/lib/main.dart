@@ -5168,7 +5168,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                 Text('${plan['duration_days']} روز · ${_money(plan['price_irr'])} ریال', style: const TextStyle(color: Colors.white70)),
               ])),
               FilledButton(onPressed: sending ? null : () => confirmPlan(plan), child: const Text('انتخاب')),
-            ]))));
+            ])));
           }),
         if (_hasPaymentReadyOrder) ...[
           _sectionTitle('اطلاعات کارت مقصد'),
