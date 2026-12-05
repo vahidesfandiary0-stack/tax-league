@@ -32,7 +32,27 @@ def service_error(exc):
 class SubscriptionPlanListView(ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = SubscriptionPlanSerializer
-    queryset = SubscriptionPlan.objects.filter(is_active=True)
+
+    DEFAULT_PLANS = (
+        ("monthly", "اشتراک یک‌ماهه", 30, 1_990_000),
+        ("quarterly", "اشتراک سه‌ماهه", 90, 4_990_000),
+        ("annual", "اشتراک یک‌ساله", 365, 14_990_000),
+    )
+
+    def get_queryset(self):
+        # Seed missing defaults at catalog-read time, not during migrations.
+        # Existing administrator-configured plans are never overwritten.
+        for period, title, duration_days, price_irr in self.DEFAULT_PLANS:
+            SubscriptionPlan.objects.get_or_create(
+                period=period,
+                defaults={
+                    "title": title,
+                    "duration_days": duration_days,
+                    "price_irr": price_irr,
+                    "is_active": True,
+                },
+            )
+        return SubscriptionPlan.objects.filter(is_active=True)
 
 
 class MySubscriptionView(APIView):
