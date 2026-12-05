@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'ui/raqtiva_design.dart';
 import 'bazaar_poolakey_stub.dart';
 import 'widgets/raqtiva_showcase_carousel.dart';
+import 'utils/persian_date.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -22,6 +24,13 @@ class TaxLeagueApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'لیگ نخبگان مالیاتی',
+        locale: const Locale('fa', 'IR'),
+        supportedLocales: const [Locale('fa', 'IR')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         theme: RaqtivaTheme.dark.copyWith(
           visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
@@ -2803,7 +2812,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
               ),
               if (focusEndsAt != null)
-                Text('پایان رسمی: ${DateTime.parse(focusEndsAt!).toLocal()}'),
+                Text('پایان رسمی: ${RaqtivaDate.format(focusEndsAt, withTime: true)}'),
             ],
           ),
         ),
@@ -3141,11 +3150,11 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
             TextFormField(
                 controller: validFrom,
                 decoration: const InputDecoration(
-                    labelText: 'اعتبار از تاریخ (YYYY-MM-DD)')),
+                    labelText: 'اعتبار از تاریخ (میلادی؛ قالب سال-ماه-روز)')),
             TextFormField(
                 controller: validUntil,
                 decoration: const InputDecoration(
-                    labelText: 'اعتبار تا تاریخ (YYYY-MM-DD)')),
+                    labelText: 'اعتبار تا تاریخ (میلادی؛ قالب سال-ماه-روز)')),
             const Text(
                 'یادداشت تله‌شناسی و نکات اختصاصی در فرم عمومی ثبت نمی‌شود.',
                 style: TextStyle(fontSize: 11, color: RaqtivaColors.muted)),
@@ -3174,7 +3183,7 @@ class _DesignerClubPageState extends State<DesignerClubPage> {
               for (final v in revisions)
                 ListTile(
                     title: Text('نسخه ${v['version']}'),
-                    subtitle: Text('${v['created_at']}'))
+                    subtitle: Text(RaqtivaDate.format(v['created_at'], withTime: true)))
             ]),
           if (error != null)
             Text(error!, style: const TextStyle(color: Colors.orangeAccent)),
@@ -5118,7 +5127,7 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                             color: Color(0xFFFFE4A8))),
                     const SizedBox(height: 7),
                     Text(subscription['plan']?.toString() ?? 'اشتراک ویژه'),
-                    Text('اعتبار تا: ${subscription['ends_at'] ?? '—'}'),
+                    Text('اعتبار تا: ${RaqtivaDate.format(subscription['ends_at'])}'),
                   ]),
             ),
           ),
@@ -6323,7 +6332,7 @@ class _AcademyDetailPage extends StatelessWidget {
                         if (sourceUrl.isNotEmpty)
                           _sourceLink(context, sourceUrl),
                         if (effectiveDate.isNotEmpty)
-                          Text('تاریخ اثر/اعتبار: $effectiveDate'),
+                          Text('تاریخ اثر/اعتبار: ${RaqtivaDate.format(effectiveDate)}'),
                       ],
                     ),
                   ),
@@ -6360,11 +6369,11 @@ class _AcademyDetailPage extends StatelessWidget {
                         if ((source['url']?.toString() ?? '').isNotEmpty)
                           _sourceLink(context, source['url'].toString()),
                         if ((source['published_on']?.toString() ?? '').isNotEmpty)
-                          Text('تاریخ انتشار: ${source['published_on']}'),
+                          Text('تاریخ انتشار: ${RaqtivaDate.format(source['published_on'])}'),
                         if ((source['effective_from']?.toString() ?? '').isNotEmpty)
-                          Text('شروع اعتبار: ${source['effective_from']}'),
+                          Text('شروع اعتبار: ${RaqtivaDate.format(source['effective_from'])}'),
                         if ((source['effective_until']?.toString() ?? '').isNotEmpty)
-                          Text('پایان اعتبار: ${source['effective_until']}'),
+                          Text('پایان اعتبار: ${RaqtivaDate.format(source['effective_until'])}'),
                         if ((source['notes']?.toString() ?? '').isNotEmpty)
                           Text(source['notes'].toString(),
                               style: const TextStyle(height: 1.8)),
@@ -6641,7 +6650,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
   Widget build(BuildContext context) {
     final active = _subscription['active'] == true;
     final planName = _subscription['plan']?.toString() ?? 'اشتراک ویژه';
-    final endsAt = _subscription['ends_at']?.toString() ?? '—';
+    final endsAt = RaqtivaDate.format(_subscription['ends_at']);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 20),
@@ -6827,7 +6836,7 @@ class _SubscriptionStatusPageState extends State<_SubscriptionStatusPage> {
     final planTitle = rawPlan is Map
         ? rawPlan['title']?.toString()
         : rawPlan?.toString();
-    final endsAt = _subscription['ends_at']?.toString();
+    final endsAt = RaqtivaDate.format(_subscription['ends_at']);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
