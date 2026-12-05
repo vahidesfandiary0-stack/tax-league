@@ -6458,11 +6458,16 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
         widget.api.request('payments/subscription/me/'),
       ]);
       if (!mounted) return;
-      if (data[0] is! List || data[1] is! Map) {
+      final rawPlans = data[0] is List
+          ? data[0] as List
+          : data[0] is Map && (data[0] as Map)['results'] is List
+              ? (data[0] as Map)['results'] as List
+              : null;
+      if (rawPlans == null || data[1] is! Map) {
         throw Exception('پاسخ طرح‌ها یا وضعیت اشتراک معتبر نیست.');
       }
       setState(() {
-        _plans = List<dynamic>.from(data[0] as List);
+        _plans = rawPlans.whereType<Map>().toList();
         _subscription = Map<String, dynamic>.from(data[1] as Map);
         _loading = false;
       });
@@ -6742,6 +6747,30 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
               ),
             ),
           ),
+          if (!_loading && _error == null && _plans.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    const Icon(Icons.credit_card_off_rounded,
+                        size: 30, color: RaqtivaColors.muted),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'هنوز طرح فعالی برای خرید ثبت نشده است. فهرست طرح‌ها پس از تنظیم و فعال‌سازی در سامانه نمایش داده می‌شود.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(height: 1.8),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _loading || _busy ? null : _refresh,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('تلاش دوباره'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           for (final raw in _plans)
             Builder(builder: (context) {
               final plan = Map<String, dynamic>.from(raw as Map);
