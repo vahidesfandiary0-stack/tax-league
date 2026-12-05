@@ -6691,7 +6691,7 @@ class _BazaarSubscriptionPageState extends State<_BazaarSubscriptionPage> {
                 else
                   Text(
                     active
-                        ? 'طرح: $planName\nاعتبار تا: $endsAt'
+                        ? 'طرح: $planName\nشروع اشتراک: ${RaqtivaDate.format(_subscription['starts_at'])}\nاعتبار تا: $endsAt'
                         : 'در حال حاضر اشتراک فعالی برای این حساب ثبت نشده است.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(height: 1.8),
