@@ -5214,9 +5214,9 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
                   ]),
             ),
           ),
-        _sectionTitle('خرید اشتراک با کارت‌به‌کارت'),
+        _sectionTitle('انتخاب طرح اشتراک'),
         const Text(
-            'طرح موردنظر را انتخاب کنید. مبلغ دقیق سفارش در سرور ثبت می‌شود و پس از بررسی رسید توسط مدیر، اشتراک فعال خواهد شد.',
+            'یکی از سه طرح زیر را انتخاب کنید. مبلغ نهایی از فهرست رسمی سرور دریافت می‌شود؛ پس از ثبت سفارش، اطلاعات کارت مقصد و امکان ارسال رسید در همین صفحه در دسترس خواهد بود.',
             style: TextStyle(height: 1.8, color: Colors.white70)),
         if (loading && plans.isEmpty)
           const Card(child: Padding(padding: EdgeInsets.all(16), child: Row(children: [
@@ -5243,15 +5243,58 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
         for (final raw in plans)
           Builder(builder: (context) {
             final plan = Map<String, dynamic>.from(raw as Map);
-            return Card(child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
-              const Icon(Icons.workspace_premium_rounded, color: Color(0xFFE4C98F), size: 30),
-              const SizedBox(width: 10),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(plan['title']?.toString() ?? 'اشتراک', style: const TextStyle(fontWeight: FontWeight.w900)),
-                Text('${plan['duration_days']} روز · ${_money(plan['price_irr'])} ریال', style: const TextStyle(color: Colors.white70)),
-              ])),
-              FilledButton(onPressed: sending ? null : () => confirmPlan(plan), child: const Text('انتخاب')),
-            ])));
+            final period = plan['period']?.toString();
+            final periodLabel = switch (period) {
+              'monthly' => 'ماهانه',
+              'quarterly' => 'سه‌ماهه',
+              'annual' => 'سالانه',
+              _ => plan['title']?.toString() ?? 'اشتراک',
+            };
+            final days = int.tryParse(plan['duration_days']?.toString() ?? '') ?? 0;
+            final price = _money(plan['price_irr']);
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE4C98F).withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.workspace_premium_rounded,
+                          color: Color(0xFFE4C98F), size: 25),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('اشتراک $periodLabel',
+                              style: const TextStyle(fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 4),
+                          Text('$price ریال',
+                              style: const TextStyle(
+                                color: Color(0xFFFFE4A8),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                              )),
+                          Text('$days روز اعتبار',
+                              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: sending ? null : () => confirmPlan(plan),
+                      child: const Text('انتخاب'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }),
         if (_hasPaymentReadyOrder) ...[
           _sectionTitle('اطلاعات کارت مقصد'),

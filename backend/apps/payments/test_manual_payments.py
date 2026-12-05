@@ -114,6 +114,18 @@ class PaymentApiWorkflowTests(TestCase):
         self.assertEqual(plans.status_code, 200)
         self.assertEqual(plans.data[0]["price_irr"], 1990000)
 
+    def test_plan_catalog_includes_monthly_quarterly_and_annual_defaults(self):
+        response = self.client.get("/api/v1/payments/plans/")
+        self.assertEqual(response.status_code, 200)
+        plans = {item["period"]: item for item in response.data}
+        self.assertEqual(set(plans), {"monthly", "quarterly", "annual"})
+        self.assertEqual(plans["monthly"]["price_irr"], 1_990_000)
+        self.assertEqual(plans["quarterly"]["price_irr"], 4_990_000)
+        self.assertEqual(plans["annual"]["price_irr"], 14_990_000)
+        self.assertEqual(plans["monthly"]["duration_days"], 30)
+        self.assertEqual(plans["quarterly"]["duration_days"], 90)
+        self.assertEqual(plans["annual"]["duration_days"], 365)
+
     def test_complete_order_and_receipt_submission(self):
         created = self.client.post("/api/v1/payments/orders/create/", {
             "product_type": "subscription", "plan_id": str(self.plan.pk),
