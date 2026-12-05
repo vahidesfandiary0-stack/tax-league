@@ -92,7 +92,7 @@ jobs:
           '
 
       - name: Build production web PWA
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-')
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/raqtiva-unified-') || startsWith(github.ref, 'refs/heads/integration/raqtiva-release-unified-')
         working-directory: mobile
         env:
           API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://raqtiva.ir' }}
