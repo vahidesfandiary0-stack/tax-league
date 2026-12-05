@@ -4951,10 +4951,19 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
     ]);
     if (!mounted) return;
 
+    List<dynamic>? responseList(dynamic value) {
+      if (value is List) return List<dynamic>.from(value);
+      if (value is Map && value['results'] is List) {
+        return List<dynamic>.from(value['results'] as List);
+      }
+      return null;
+    }
+
     final errors = <String>[];
     setState(() {
-      if (data[0] is List) {
-        plans = List<dynamic>.from(data[0] as List);
+      final parsedPlans = responseList(data[0]);
+      if (parsedPlans != null) {
+        plans = parsedPlans.whereType<Map>().toList();
       } else {
         errors.add('دریافت طرح‌های اشتراک ناموفق بود: ${data[0]}');
       }
@@ -4963,8 +4972,9 @@ class _ManualSubscriptionPageState extends State<_ManualSubscriptionPage> {
       } else {
         errors.add('دریافت راهنمای پرداخت ناموفق بود: ${data[1]}');
       }
-      if (data[2] is List) {
-        orders = List<dynamic>.from(data[2] as List);
+      final parsedOrders = responseList(data[2]);
+      if (parsedOrders != null) {
+        orders = parsedOrders.whereType<Map>().toList();
       } else {
         errors.add('دریافت سفارش‌ها ناموفق بود: ${data[2]}');
       }
@@ -5388,13 +5398,32 @@ class _AcademyPageState extends State<_AcademyPage> {
   Future<void> _openContent(Map<String, dynamic> item) async {
     final slug = item['slug']?.toString() ?? '';
     if (slug.isEmpty) return;
+    if (item['publication_status'] != null &&
+        item['publication_status'] != 'available') {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('محتوا در حال آماده‌سازی'),
+          content: const Text(
+            'عنوان و سرفصل این مطلب برای آشنایی شما نمایش داده می‌شود. متن کامل و آزمون آن پس از بازبینی علمی و حقوقی منتشر خواهد شد.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('متوجه شدم'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     if (item['is_locked'] == true) {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('محتوای اختصاصی آکادمی'),
           content: const Text(
-            'برای مشاهده متن کامل و منابع این محتوا، اشتراک فعال لازم است.',
+            'برای مشاهده متن کامل و منابع این محتوای تأییدشده، اشتراک فعال لازم است.',
           ),
           actions: [
             TextButton(
@@ -5562,14 +5591,18 @@ class _AcademyPageState extends State<_AcademyPage> {
                   padding: const EdgeInsets.only(top: 5),
                   child: Text(
                     '${_categoryLabel(item['category']?.toString())} · '
-                    '${item['summary']?.toString() ?? ''}',
+                    '${item['summary']?.toString() ?? ''}'
+                    '${item['publication_status'] != null && item['publication_status'] != 'available' ? ' · در حال بازبینی' : ''}',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                trailing: item['is_locked'] == true
-                    ? const RaqtivaGoldBadge('اختصاصی')
-                    : const Icon(Icons.chevron_left),
+                trailing: item['publication_status'] != null &&
+                        item['publication_status'] != 'available'
+                    ? const RaqtivaGoldBadge('در حال آماده‌سازی')
+                    : item['is_locked'] == true
+                        ? const RaqtivaGoldBadge('اختصاصی')
+                        : const Icon(Icons.chevron_left),
                 onTap: () => _openContent(item),
               ),
             ),
