@@ -176,20 +176,49 @@ class AcademyEditorialWorkflowTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
 
-    def test_unapproved_active_content_is_not_listed_or_retrievable(self):
+    def test_unapproved_content_is_listed_as_locked_preview_but_not_retrievable(self):
         content = AcademyContent.objects.create(
             slug="unreviewed-tax-trap",
-            title="محتوای بازبینی‌نشده",
-            summary="نباید منتشر شود",
+            title="محتوای در حال آماده‌سازی",
+            summary="پیش‌نمایش سرفصل بدون انتشار متن",
             category=AcademyContent.Category.TRAPOLOGY,
-            body="متن پیش‌نویس",
+            body="متن پیش‌نویس محرمانه",
             source_title="منبع رسمی",
             source_url="https://regulation.tax.gov.ir/",
-            is_active=True,
+            is_active=False,
+            review_status=AcademyContent.ReviewStatus.DRAFT,
         )
         listing = self.client.get("/api/v1/academy/content/")
         self.assertEqual(listing.status_code, 200)
-        self.assertNotIn(content.slug, [item["slug"] for item in listing.data["results"]])
+        item = next(
+            row for row in listing.data["results"] if row["slug"] == content.slug
+        )
+        self.assertTrue(item["is_locked"])
+        self.assertEqual(item["publication_status"], "preparing")
+        self.assertIsNone(item["source_title"])
+        self.assertNotIn("body", item)
+        detail = self.client.get(f"/api/v1/academy/content/{content.slug}/")
+        self.assertEqual(detail.status_code, 404)
+
+    def test_in_review_content_is_listed_but_remains_locked(self):
+        content = AcademyContent.objects.create(
+            slug="tax-trap-in-review",
+            title="محتوای در انتظار بازبینی",
+            summary="فقط عنوان و خلاصه قابل مشاهده است",
+            category=AcademyContent.Category.TRAPOLOGY,
+            body="متن کامل نباید منتشر شود",
+            source_title="منبع رسمی",
+            source_url="https://regulation.tax.gov.ir/",
+            review_status=AcademyContent.ReviewStatus.IN_REVIEW,
+        )
+        response = self.client.get("/api/v1/academy/content/")
+        self.assertEqual(response.status_code, 200)
+        item = next(
+            row for row in response.data["results"] if row["slug"] == content.slug
+        )
+        self.assertTrue(item["is_locked"])
+        self.assertEqual(item["publication_status"], "in_review")
+        self.assertIsNone(item["source_title"])
         detail = self.client.get(f"/api/v1/academy/content/{content.slug}/")
         self.assertEqual(detail.status_code, 404)
 
