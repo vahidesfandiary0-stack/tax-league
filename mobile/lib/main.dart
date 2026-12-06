@@ -486,9 +486,10 @@ class _LeagueSplashArtwork extends StatelessWidget {
 /// rebuilding or duplicating the exam card itself.
 List<Widget> raqtivaFocusModeCards({
   required Widget focusNotice,
+  required Widget accountCard,
   required Widget competitionCard,
 }) =>
-    <Widget>[focusNotice, competitionCard];
+    <Widget>[focusNotice, accountCard, competitionCard];
 
 ({int accountPage, int? selectedHomeSection}) raqtivaFocusModeNavigation({
   required bool active,
@@ -2075,6 +2076,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Widget _accountContent() {
     if (accountPage == 1) {
+      if (focusMode) {
+        return Column(
+          children: [
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: const Text('اطلاعات حساب'),
+                subtitle: const Text('ثبت یا تکمیل نام و نام خانوادگی'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => _openAccountPage(8),
+              ),
+            ),
+          ],
+        );
+      }
       return Column(
         children: [
           Card(
@@ -3022,6 +3038,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ];
     }
     return raqtivaFocusModeCards(
+      accountCard: cards[0],
       focusNotice: Card(
         child: Padding(
           padding: const EdgeInsets.all(17),
