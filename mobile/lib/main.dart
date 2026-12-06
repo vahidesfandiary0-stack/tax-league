@@ -1004,6 +1004,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         selectedHomeSection = null;
         error = 'برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.';
       });
+      if (kIsWeb) _scrollSubscriptionToTop();
       return;
     }
     setState(() {
@@ -1033,6 +1034,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           }
           error = message;
         });
+        if (requiresDisplayName && kIsWeb) _scrollSubscriptionToTop();
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -1510,7 +1512,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   void _openAccountPage(int page) {
     setState(() => accountPage = page);
-    if (page == 4) _scrollSubscriptionToTop();
+    if (page == 4 || (kIsWeb && page == 8)) _scrollSubscriptionToTop();
   }
 
   void _scrollSubscriptionToTop() {
@@ -2081,7 +2083,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               title: const Text('اطلاعات حساب'),
               subtitle: const Text('مشاهده و مدیریت اطلاعات کاربری'),
               trailing: const Icon(Icons.chevron_left),
-              onTap: () => setState(() => accountPage = 8),
+              onTap: () => _openAccountPage(8),
             ),
           ),
           Card(
