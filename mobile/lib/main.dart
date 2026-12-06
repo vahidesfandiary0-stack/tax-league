@@ -48,7 +48,7 @@ class ApiException implements Exception {
 }
 
 String normalizeDisplayName(String value) =>
-    value.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    value.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 bool isValidDisplayName(String value) {
   final normalized = normalizeDisplayName(value);
