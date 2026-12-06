@@ -54,6 +54,13 @@ void main() {
     'focus mode keeps the real competition card and starts the selected exam',
     (tester) async {
       Map<String, dynamic>? startedExam;
+      var openedAccount = false;
+      final accountCard = Card(
+        child: ListTile(
+          title: const Text('حساب کاربری'),
+          onTap: () => openedAccount = true,
+        ),
+      );
       final competitionCard = app.raqtivaCompetitionFieldCard(
         heading: const Text('میدان رقابت'),
         exams: const [
@@ -73,6 +80,7 @@ void main() {
           home: Scaffold(
             body: ListView(
               children: app.raqtivaFocusModeCards(
+                accountCard: accountCard,
                 focusNotice: const Card(
                   child: Text('حالت تمرکز آزمون فعال است'),
                 ),
@@ -84,12 +92,16 @@ void main() {
       );
 
       expect(find.text('حالت تمرکز آزمون فعال است'), findsOneWidget);
+      expect(find.text('حساب کاربری'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('raqtiva-competition-field-card')),
         findsOneWidget,
       );
       expect(find.text('میدان رقابت'), findsOneWidget);
       expect(find.text('آزمون شبانه رسمی'), findsOneWidget);
+
+      await tester.tap(find.text('حساب کاربری'));
+      expect(openedAccount, isTrue);
 
       await tester.tap(find.text('آزمون شبانه رسمی'));
       await tester.pump();
@@ -122,6 +134,7 @@ void main() {
         home: Scaffold(
           body: ListView(
             children: app.raqtivaFocusModeCards(
+                accountCard: const Card(child: Text('حساب کاربری')),
               focusNotice: const Card(
                 child: Text('حالت تمرکز آزمون فعال است'),
               ),
