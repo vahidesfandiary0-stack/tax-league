@@ -47,6 +47,14 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+String normalizeDisplayName(String value) =>
+    value.trim().replaceAll(RegExp(r'\\s+'), ' ');
+
+bool isValidDisplayName(String value) {
+  final normalized = normalizeDisplayName(value);
+  return normalized.length >= 3 && normalized.split(' ').length >= 2;
+}
+
 class LeagueApi {
   static const storage = FlutterSecureStorage();
   static const baseUrl = String.fromEnvironment('API_BASE_URL',
@@ -706,6 +714,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   final api = LeagueApi();
   final phone = TextEditingController(), code = TextEditingController();
   final cityController = TextEditingController();
+  final displayNameController = TextEditingController();
   final ScrollController _dashboardScrollController = ScrollController();
   static const List<String> provinces = [
     'آذربایجان شرقی',
@@ -767,6 +776,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   String? provincialName;
   String? provincialMessage;
   Map<String, dynamic> locationProfile = {};
+  String displayName = '';
+  int displayNameChangesRemaining = 2;
+  bool displayNameLocked = false;
+  bool displayNameLoaded = false;
   String? cityName;
   String? cityMessage;
 
@@ -794,6 +807,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     phone.dispose();
     code.dispose();
     cityController.dispose();
+    displayNameController.dispose();
     _dashboardScrollController.dispose();
     super.dispose();
   }
@@ -984,6 +998,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   }
 
   Future<void> _startExam(Map<String, dynamic> exam) async {
+    if (displayNameLoaded && displayName.trim().isEmpty) {
+      setState(() {
+        accountPage = 8;
+        selectedHomeSection = null;
+        error = 'برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.';
+      });
+      return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -1000,8 +1022,18 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ));
       await loadDashboard();
     } catch (e) {
-      if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) {
+        final message = e.toString().replaceFirst('Exception: ', '');
+        final requiresDisplayName = message.contains('نام و نام خانوادگی') ||
+            message.contains('display_name');
+        setState(() {
+          if (requiresDisplayName) {
+            accountPage = 8;
+            selectedHomeSection = null;
+          }
+          error = message;
+        });
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -1016,6 +1048,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       provincialBoard = [];
       cityBoard = [];
       locationProfile = {};
+      displayName = '';
+      displayNameController.clear();
+      displayNameChangesRemaining = 2;
+      displayNameLocked = false;
+      displayNameLoaded = false;
       cityName = null;
       cityMessage = null;
       selectedProvince = null;
@@ -1042,6 +1079,52 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       selectedHomeSection = null;
       code.clear();
     });
+  }
+
+  Future<void> _saveProfileName() async {
+    if (busy) return;
+    final requestedName = normalizeDisplayName(displayNameController.text);
+    if (!isValidDisplayName(requestedName)) {
+      setState(() => error = 'نام و نام خانوادگی را کامل وارد کنید (حداقل دو واژه).');
+      return;
+    }
+    if (displayNameLocked && requestedName != displayName) {
+      setState(() => error = 'مهلت انتخاب و تغییر نام شما به پایان رسیده است.');
+      return;
+    }
+
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final response = await api.requestPost(
+        'auth/profile/name/',
+        {'display_name': requestedName},
+      );
+      if (response is! Map) {
+        throw Exception('پاسخ ثبت نام از سرور معتبر نیست.');
+      }
+      final profile = Map<String, dynamic>.from(response);
+      if (!mounted) return;
+      setState(() {
+        displayName = profile['display_name']?.toString() ?? requestedName;
+        displayNameController.text = displayName;
+        displayNameChangesRemaining =
+            (profile['display_name_changes_remaining'] as num?)?.toInt() ?? 0;
+        displayNameLocked = profile['display_name_locked'] == true;
+        displayNameLoaded = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('نام و نام خانوادگی با موفقیت ثبت شد.')),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   Future<void> _saveProfileLocation() async {
@@ -1164,6 +1247,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           final response = await api.request('auth/profile/location/');
           if (response is Map) profile = Map<String, dynamic>.from(response);
         } catch (_) {}
+        Map<String, dynamic> nameProfile = {};
+        var nameProfileLoaded = false;
+        try {
+          final response = await api.request('auth/profile/name/');
+          if (response is Map) {
+            nameProfile = Map<String, dynamic>.from(response);
+            nameProfileLoaded = true;
+          }
+        } catch (_) {}
         List<dynamic> cityRows = [];
         String? city;
         String? cityNotice;
@@ -1187,6 +1279,12 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         final profileProvince = profile['province']?.toString();
         setState(() {
           locationProfile = profile;
+          displayName = nameProfile['display_name']?.toString() ?? '';
+          displayNameController.text = displayName;
+          displayNameChangesRemaining =
+              (nameProfile['display_name_changes_remaining'] as num?)?.toInt() ?? 2;
+          displayNameLocked = nameProfile['display_name_locked'] == true;
+          displayNameLoaded = nameProfileLoaded;
           selectedProvince = provinces.contains(profileProvince) ? profileProvince : null;
           cityController.text = profile['city']?.toString() ?? cityController.text;
           cityBoard = cityRows;
@@ -2296,6 +2394,38 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
               ),
               const SizedBox(height: 12),
+              TextField(
+                controller: displayNameController,
+                enabled: !busy && !displayNameLocked,
+                maxLength: 80,
+                textDirection: TextDirection.rtl,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'نام و نام خانوادگی',
+                  hintText: 'مثال: علی رضایی',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                  helperText: 'ثبت نام و نام خانوادگی برای شروع آزمون الزامی است.',
+                ),
+              ),
+              Text(
+                displayNameLocked
+                    ? 'مهلت تغییر نام به پایان رسیده است؛ برای اصلاح با پشتیبانی تماس بگیرید.'
+                    : 'دفعات باقی‌مانده برای انتخاب یا تغییر نام: $displayNameChangesRemaining',
+                style: TextStyle(
+                  color: displayNameLocked
+                      ? Colors.orangeAccent
+                      : RaqtivaColors.goldLight,
+                  fontSize: 12,
+                  height: 1.8,
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: busy || displayNameLocked ? null : _saveProfileName,
+                icon: const Icon(Icons.person_outline),
+                label: const Text('ثبت نام و نام خانوادگی'),
+              ),
+              const Divider(height: 24),
               DropdownButtonFormField<String>(
                 value: selectedProvince,
                 isExpanded: true,
