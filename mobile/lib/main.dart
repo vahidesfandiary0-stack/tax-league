@@ -1205,6 +1205,15 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           api.request('exams/'),
           api.request('exams/results/'),
         ]);
+        Map<String, dynamic> nameProfile = {};
+        var nameProfileLoaded = false;
+        try {
+          final response = await api.request('auth/profile/name/');
+          if (response is Map) {
+            nameProfile = Map<String, dynamic>.from(response);
+            nameProfileLoaded = true;
+          }
+        } catch (_) {}
         if (!mounted) return;
         final navigation = raqtivaFocusModeNavigation(
           active: true,
@@ -1219,6 +1228,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           stats ??= <String, dynamic>{};
           exams = _stampExams(data[0]);
           results = List<dynamic>.from(data[1] as List);
+          if (nameProfileLoaded) {
+            displayName = nameProfile['display_name']?.toString() ?? '';
+            displayNameController.text = displayName;
+            displayNameChangesRemaining =
+                (nameProfile['display_name_changes_remaining'] as num?)?.toInt() ?? 2;
+            displayNameLocked = nameProfile['display_name_locked'] == true;
+            displayNameLoaded = true;
+          }
         });
       } else {
         final data = await Future.wait([
