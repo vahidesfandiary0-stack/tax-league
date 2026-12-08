@@ -4164,9 +4164,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
       return;
     }
 
-    // The server finalizes expired night attempts after the 60-second
-    // synchronization grace, even if this app is no longer running.
-    _finalize(auto: true);
+    // The server-side worker owns expiry finalization. Close this screen
+    // silently after the one-minute sync grace; never show an expired attempt.
+    if (isNightExam && mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _finalize(auto: true);
+    }
   }
 
   Future<void> _retryLocalJournalPersistence() async {
