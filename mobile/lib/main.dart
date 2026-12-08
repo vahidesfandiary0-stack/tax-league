@@ -4043,6 +4043,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   // busy state so a slow server never blocks the participant from continuing.
   bool syncingPending = false;
   bool restoringPending = true;
+  bool pendingRestoreFailed = false;
+  bool restoreRetryInProgress = false;
+  DateTime? nextRestoreAttemptAt;
   bool finished = false;
   bool deadlineReached = false;
   bool deadlineFrozen = false;
@@ -4130,6 +4133,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _restorePendingAnswers() async {
+    if (restoreRetryInProgress) return;
+    restoreRetryInProgress = true;
+    if (mounted) setState(() => restoringPending = true);
     try {
       final attemptId = widget.attempt['id'].toString();
       final bundle = await widget.api
@@ -4157,11 +4163,18 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         // Persist migrated legacy data as one atomic record.
         await _persistPendingBundle();
       }
+      pendingRestoreFailed = false;
+      nextRestoreAttemptAt = null;
     } catch (_) {
-      if (mounted)
+      pendingRestoreFailed = true;
+      nextRestoreAttemptAt = DateTime.now().add(const Duration(seconds: 5));
+      if (mounted) {
         setState(
-            () => error = 'بازیابی پاسخ‌های ذخیره‌شده از حافظه امن انجام نشد.');
+          () => error = 'بازیابی پاسخ‌های ذخیره‌شده در پس‌زمینه دوباره تلاش خواهد شد.',
+        );
+      }
     } finally {
+      restoreRetryInProgress = false;
       if (mounted) setState(() => restoringPending = false);
     }
   }
@@ -4179,6 +4192,17 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       syncGraceRemaining = graceDiff.isNegative ? Duration.zero : graceDiff;
       calculatingResult = isNightExam && ended;
     });
+
+    // Never finalize an attempt while an earlier local answer journal could
+    // not be read. Retry secure-storage recovery automatically first.
+    if (pendingRestoreFailed) {
+      if (!restoreRetryInProgress &&
+          (nextRestoreAttemptAt == null ||
+              !now.isBefore(nextRestoreAttemptAt!))) {
+        _restorePendingAnswers();
+      }
+      return;
+    }
 
     if (!ended) {
       if (!restoringPending &&
@@ -4288,7 +4312,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         try {
           await _persistPendingBundle();
           if (!mounted) return;
-          await _syncPendingAnswers(silent: true);
+          unawaited(_syncPendingAnswers(silent: true));
         } catch (_) {
           if (mounted) {
             setState(() {
