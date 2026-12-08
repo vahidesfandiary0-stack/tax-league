@@ -182,15 +182,19 @@ class LeagueApi {
 
     final key = 'pending_answer_bundle_$attemptId';
     if (bundle.isEmpty) {
+      // Delete legacy records first so a crash cannot resurrect stale answers.
+      await storage.delete(key: 'pending_answers_$attemptId');
+      await storage.delete(key: 'pending_question_times_$attemptId');
+      await storage.delete(key: 'pending_confidence_$attemptId');
       await storage.delete(key: key);
     } else {
       // A single secure-storage write keeps answer, timing and confidence together.
       await storage.write(key: key, value: jsonEncode(bundle));
+      // Remove legacy keys only after the combined record is safely written.
+      await storage.delete(key: 'pending_answers_$attemptId');
+      await storage.delete(key: 'pending_question_times_$attemptId');
+      await storage.delete(key: 'pending_confidence_$attemptId');
     }
-    // Remove legacy keys only after the combined record is safely written.
-    await storage.delete(key: 'pending_answers_$attemptId');
-    await storage.delete(key: 'pending_question_times_$attemptId');
-    await storage.delete(key: 'pending_confidence_$attemptId');
   }
 
   dynamic decode(http.Response response) {
@@ -4193,7 +4197,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (confidence != null) pendingConfidence[questionId] = confidence;
     }
     try {
-      await _persistPendingBundle();
+      await _persistPendingBundle().timeout(const Duration(seconds: 10));
       if (!mounted) return;
       setState(() {
         deadlineFrozen = true;
@@ -4953,7 +4957,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               ),
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
-                                onPressed: busy ? null : _syncPendingAnswers,
+                                onPressed: busy ? null : () => _syncPendingAnswers(),
                                 icon: const Icon(Icons.sync),
                                 label: const Text('ارسال داده‌های ذخیره‌شده'),
                               ),
