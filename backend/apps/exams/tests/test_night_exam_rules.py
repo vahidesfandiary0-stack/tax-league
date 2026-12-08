@@ -181,6 +181,98 @@ class NightExamRulesTests(TestCase):
         with self.assertRaises(ValidationError):
             start_attempt(exam.pk, self.user)
 
+    def test_saved_partial_answers_are_restored_and_scored_on_exit(self):
+        questions = []
+        for index in range(2):
+            question = Question.objects.create(
+                subject=Question.Subject.DIRECT_TAX,
+                prompt=f"سؤال جزئی {index + 1}",
+                status=Question.Status.PENDING,
+                author=self.user,
+            )
+            for position in range(1, 5):
+                QuestionOption.objects.create(
+                    question=question,
+                    position=position,
+                    text=f"گزینه {position}",
+                    is_correct=(position == 2),
+                )
+            questions.append(question)
+
+        exam = Exam.objects.create(
+            title="آزمون شبانه ثبت پاسخ جزئی",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=30,
+            counts_for_league=True,
+            requires_purchase=False,
+        )
+        for position, question in enumerate(questions, start=1):
+            ExamQuestion.objects.create(exam=exam, question=question, position=position)
+        publish_exam(exam.pk)
+
+        attempt = start_attempt(exam.pk, self.user)
+        first = attempt.questions.get(position=1)
+        correct_option = first.options.get(is_correct=True)
+        save_answer(attempt.pk, first.pk, correct_option.pk, self.user)
+
+        # Re-entering the exam restores the same in-progress attempt and its
+        # server-persisted answer; it must never create a second attempt.
+        resumed = start_attempt(exam.pk, self.user)
+        self.assertEqual(resumed.pk, attempt.pk)
+        restored_first = resumed.questions.get(position=1)
+        self.assertEqual(
+            restored_first.answer.selected_option_id,
+            correct_option.pk,
+        )
+
+        result = finalize_attempt(resumed.pk, self.user)
+        self.assertEqual(result.status, ExamAttempt.Status.SUBMITTED)
+        self.assertEqual(result.correct_count, 1)
+        self.assertEqual(result.wrong_count, 0)
+        self.assertEqual(result.blank_count, 1)
+        self.assertEqual(result.score, first.points_correct)
+
+    def test_deadline_finalization_scores_only_answers_already_saved(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال ذخیره‌شده پیش از پایان مهلت",
+            status=Question.Status.PENDING,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 3),
+            )
+        exam = Exam.objects.create(
+            title="آزمون شبانه پایان مهلت با پاسخ جزئی",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=1,
+            counts_for_league=True,
+            requires_purchase=False,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
+        attempt = start_attempt(exam.pk, self.user)
+        attempt_question = attempt.questions.first()
+        correct_option = attempt_question.options.get(is_correct=True)
+        save_answer(attempt.pk, attempt_question.pk, correct_option.pk, self.user)
+
+        from unittest.mock import patch
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=1),
+        ):
+            result = finalize_attempt(attempt.pk, self.user, auto=True)
+
+        self.assertEqual(result.status, ExamAttempt.Status.EXPIRED)
+        self.assertEqual(result.correct_count, 1)
+        self.assertEqual(result.wrong_count, 0)
+        self.assertEqual(result.blank_count, 0)
+        self.assertEqual(result.score, attempt_question.points_correct)
+
     def test_night_exam_can_attach_and_publish_a_draft_question(self):
         question = Question.objects.create(
             subject=Question.Subject.DIRECT_TAX,
