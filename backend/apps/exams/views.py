@@ -37,7 +37,16 @@ class ExamFocusStatusView(APIView):
 class ExamListView(ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = ExamListSerializer
-    queryset = Exam.objects.filter(status=Exam.Status.PUBLISHED).prefetch_related("exam_questions")
+
+    def get_queryset(self):
+        # A participant sees each official night exam only until their single
+        # allowed attempt has begun. Expired/finalizing attempts stay hidden.
+        return Exam.objects.filter(
+            status=Exam.Status.PUBLISHED
+        ).exclude(
+            kind=Exam.Kind.NIGHT,
+            attempts__user=self.request.user,
+        ).prefetch_related("exam_questions").distinct()
 
 
 class StartAttemptView(APIView):
