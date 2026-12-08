@@ -19,7 +19,7 @@ class Command(BaseCommand):
             ).filter(
                 Q(deadline_at__lte=now) & ~Q(exam__kind=Exam.Kind.NIGHT)
                 | Q(
-                    exam__kind=ExamAttempt._meta.get_field("exam").related_model.Kind.NIGHT,
+                    exam__kind=Exam.Kind.NIGHT,
                     deadline_at__lte=now - timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS),
                 )
             ).order_by("deadline_at").values_list("id", flat=True)[:500]
