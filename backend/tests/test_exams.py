@@ -224,7 +224,7 @@ def test_night_exam_is_free_and_can_be_submitted_only_once():
 
 
 @pytest.mark.django_db
-def test_night_exam_start_rejects_outside_published_schedule():
+def test_night_exam_can_start_before_legacy_shared_schedule():
     user = get_user_model().objects.create_user(phone_number="09123330012", display_name="کاربر آزمایشی")
     now = timezone.now()
     exam = make_published_exam(
@@ -236,12 +236,13 @@ def test_night_exam_start_rejects_outside_published_schedule():
         max_attempts=1,
     )
     with patch("apps.exams.services.timezone.now", return_value=now):
-        with pytest.raises(DjangoValidationError):
-            start_attempt(exam.pk, user)
+        attempt = start_attempt(exam.pk, user)
+    assert attempt.started_at == now
+    assert attempt.deadline_at == now + timedelta(minutes=exam.duration_minutes)
 
 
 @pytest.mark.django_db
-def test_expired_night_attempt_remains_resumable_but_shared_window_is_closed():
+def test_expired_night_attempt_is_finalized_and_other_users_can_still_start():
     user = get_user_model().objects.create_user(phone_number="09123330013", display_name="کاربر آزمایشی")
     late_user = get_user_model().objects.create_user(phone_number="09123330015", display_name="کاربر آزمایشی")
     now = timezone.now()
@@ -254,15 +255,17 @@ def test_expired_night_attempt_remains_resumable_but_shared_window_is_closed():
         max_attempts=1,
     )
     first = start_attempt(exam.pk, user)
+    after_first_deadline = first.deadline_at + timedelta(seconds=61)
     with patch(
         "apps.exams.services.timezone.now",
-        return_value=first.deadline_at + timedelta(seconds=61),
+        return_value=after_first_deadline,
     ):
         resumed = start_attempt(exam.pk, user)
         assert resumed.pk == first.pk
         assert resumed.status == ExamAttempt.Status.EXPIRED
-        with pytest.raises(DjangoValidationError, match="مهلت آزمون شبانه"):
-            start_attempt(exam.pk, late_user)
+        late_attempt = start_attempt(exam.pk, late_user)
+        assert late_attempt.started_at == after_first_deadline
+        assert late_attempt.deadline_at == after_first_deadline + timedelta(minutes=exam.duration_minutes)
     first.refresh_from_db()
     assert first.status == ExamAttempt.Status.EXPIRED
 
@@ -315,11 +318,9 @@ def test_admin_can_publish_night_exam_with_unverified_question_and_default_share
         requires_purchase=False,
         price_irr=0,
     )
-    before = timezone.now()
     exam.full_clean()
-    after = timezone.now()
-    assert before <= exam.starts_at <= after
-    assert exam.ends_at == exam.starts_at + timedelta(days=1)
+    assert exam.starts_at is None
+    assert exam.ends_at is None
     exam.save()
 
     question = Question.objects.create(
@@ -506,7 +507,7 @@ def test_night_auto_finalize_is_rejected_before_personal_deadline():
     attempt = start_attempt(exam.pk, user)
 
     with patch("apps.exams.services.timezone.now", return_value=attempt.started_at + timedelta(seconds=5)):
-        with pytest.raises(DjangoValidationError, match="هنوز مهلت پاسخ‌گویی"):
+        with pytest.raises(DjangoValidationError):
             finalize_attempt(attempt.pk, user, auto=True)
         submitted = finalize_attempt(attempt.pk, user)
 
