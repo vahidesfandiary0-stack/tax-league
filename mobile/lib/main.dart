@@ -547,26 +547,6 @@ class _LeagueSplashArtwork extends StatelessWidget {
   }
 }
 
-/// Keeps the competition field in the focus-mode dashboard without
-/// rebuilding or duplicating the exam card itself.
-List<Widget> raqtivaFocusModeCards({
-  required Widget focusNotice,
-  required Widget accountCard,
-  required Widget competitionCard,
-}) =>
-    <Widget>[focusNotice, accountCard, competitionCard];
-
-({int accountPage, int? selectedHomeSection}) raqtivaFocusModeNavigation({
-  required bool active,
-  required int currentAccountPage,
-  required int? currentHomeSection,
-}) => active
-    ? (accountPage: 0, selectedHomeSection: null)
-    : (
-        accountPage: currentAccountPage,
-        selectedHomeSection: currentHomeSection,
-      );
-
 /// Maps each home tile to the card rendered when that section is opened.
 /// Keep this mapping explicit so a UI reorder cannot silently open the wrong card.
 int raqtivaHomeSectionCardIndex(int section) => switch (section) {
@@ -849,25 +829,19 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   String? cityName;
   String? cityMessage;
 
-  Timer? focusPoller;
   Timer? showcasePoller;
-  bool focusMode = false;
-  String? focusEndsAt;
 
   @override
   void initState() {
     super.initState();
     _loadIfSignedIn();
-    focusPoller =
-        Timer.periodic(const Duration(seconds: 10), (_) => _refreshFocusMode());
     showcasePoller = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted && stats != null && !focusMode) _loadShowcaseSlides();
+      if (mounted && stats != null) _loadShowcaseSlides();
     });
   }
 
   @override
   void dispose() {
-    focusPoller?.cancel();
     showcasePoller?.cancel();
     otpResendTimer?.cancel();
     phone.dispose();
@@ -876,33 +850,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     displayNameController.dispose();
     _dashboardScrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _refreshFocusMode() async {
-    if (await api.token == null) return;
-    try {
-      final status = await api.request('exams/focus-status/');
-      final active = status['active'] == true;
-      final endsAt = status['ends_at']?.toString();
-      if (!mounted) return;
-      final modeChanged = active != focusMode;
-      if (modeChanged || endsAt != focusEndsAt) {
-        final navigation = raqtivaFocusModeNavigation(
-          active: active,
-          currentAccountPage: accountPage,
-          currentHomeSection: selectedHomeSection,
-        );
-        setState(() {
-          focusMode = active;
-          focusEndsAt = endsAt;
-          accountPage = navigation.accountPage;
-          selectedHomeSection = navigation.selectedHomeSection;
-        });
-      }
-      if (modeChanged) await loadDashboard();
-    } catch (_) {
-      // Keep the current dashboard state if a brief status poll fails.
-    }
   }
 
   Future<void> _loadIfSignedIn() async {
@@ -942,7 +889,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
     // correct when administrators publish or reschedule the official exam.
     try {
       final examData = await api.request('exams/');
-      if (!mounted || stats == null || focusMode || examData is! List) return;
+      if (!mounted || stats == null || examData is! List) return;
       setState(() => exams = _stampExams(examData));
     } catch (_) {
       // Keep the last valid schedule if the exam endpoint is temporarily unavailable.
@@ -1140,8 +1087,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       showFullLeaderboards = false;
       cityRankingVerified = false;
       showcaseSlides = [];
-      focusMode = false;
-      focusEndsAt = null;
       otpRequested = false;
       accountPage = 0;
       selectedHomeSection = null;
@@ -1263,46 +1208,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       error = null;
     });
     try {
-      final focus = await api.request('exams/focus-status/');
-      final active = focus['active'] == true;
-      if (active) {
-        final data = await Future.wait([
-          api.request('exams/'),
-          api.request('exams/results/'),
-        ]);
-        Map<String, dynamic> nameProfile = {};
-        var nameProfileLoaded = false;
-        try {
-          final response = await api.request('auth/profile/name/');
-          if (response is Map) {
-            nameProfile = Map<String, dynamic>.from(response);
-            nameProfileLoaded = true;
-          }
-        } catch (_) {}
-        if (!mounted) return;
-        final navigation = raqtivaFocusModeNavigation(
-          active: true,
-          currentAccountPage: accountPage,
-          currentHomeSection: selectedHomeSection,
-        );
-        setState(() {
-          focusMode = true;
-          focusEndsAt = focus['ends_at']?.toString();
-          accountPage = navigation.accountPage;
-          selectedHomeSection = navigation.selectedHomeSection;
-          stats ??= <String, dynamic>{};
-          exams = _stampExams(data[0]);
-          results = List<dynamic>.from(data[1] as List);
-          if (nameProfileLoaded) {
-            displayName = nameProfile['display_name']?.toString() ?? '';
-            displayNameController.text = displayName;
-            displayNameChangesRemaining =
-                (nameProfile['display_name_changes_remaining'] as num?)?.toInt() ?? 2;
-            displayNameLocked = nameProfile['display_name_locked'] == true;
-            displayNameLoaded = true;
-          }
-        });
-      } else {
+
         final data = await Future.wait([
           api.request('league/me/'),
           api.request('league/leaderboard/?limit=${showFullLeaderboards ? 500 : 10}'),
@@ -1376,8 +1282,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           cityName = city;
           cityMessage = cityNotice;
           cityRankingVerified = cityVerified;
-          focusMode = false;
-          focusEndsAt = null;
           stats = Map<String, dynamic>.from(data[0] as Map);
           board = List<dynamic>.from((data[1] as Map)['results'] ?? []);
           provincialBoard = provincialRows;
@@ -1399,14 +1303,14 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                     )
                   : null;
         });
-      }
+      
     } catch (e) {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => busy = false);
     }
-    if (mounted && !focusMode && stats != null) await _loadShowcaseSlides();
+    if (mounted && stats != null) await _loadShowcaseSlides();
   }
 
   @override
@@ -1572,7 +1476,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               ),
             ),
           ),
-          bottomNavigationBar: stats == null || focusMode
+          bottomNavigationBar: stats == null
               ? null
               : RaqtivaBottomNavigationBar(
                   selectedIndex: _selectedNavigationIndex,
@@ -2158,21 +2062,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Widget _accountContent() {
     if (accountPage == 1) {
-      if (focusMode) {
-        return Column(
-          children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.person_outline),
-                title: const Text('اطلاعات حساب'),
-                subtitle: const Text('ثبت یا تکمیل نام و نام خانوادگی'),
-                trailing: const Icon(Icons.chevron_left),
-                onTap: () => _openAccountPage(8),
-              ),
-            ),
-          ],
-        );
-      }
       return Column(
         children: [
           Card(
@@ -3040,8 +2929,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ),
     ];
 
-    if (!focusMode) {
-      Widget tile(int section, IconData icon, String title, String subtitle) =>
+    Widget tile(    Widget tile(int section, IconData icon, String title, String subtitle) =>
           _RaqtivaHomeTile(
             icon: icon,
             title: title,
@@ -3119,27 +3007,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         ),
       ];
     }
-    return raqtivaFocusModeCards(
-      accountCard: cards[0],
-      focusNotice: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading(Icons.timer_rounded, 'حالت تمرکز آزمون فعال است'),
-              const Text(
-                'در زمان آزمون، امکانات غیرضروری موقتاً کنار گذاشته شده‌اند. '
-                'شرکت در آزمون و ثبت پاسخ‌ها فعال است.',
-              ),
-              if (focusEndsAt != null)
-                Text('پایان رسمی: ${RaqtivaDate.format(focusEndsAt, withTime: true)}'),
-            ],
-          ),
-        ),
-      ),
-      competitionCard: cards[2],
-    );
   }
 
   String _status(dynamic status) => switch (status) {
