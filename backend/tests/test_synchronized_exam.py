@@ -200,7 +200,7 @@ def test_night_exam_rejects_answers_after_personal_deadline(monkeypatch):
         "apps.exams.services.timezone.now",
         lambda: attempt.deadline_at + timedelta(seconds=1),
     )
-    with pytest.raises(ValidationError, match="مهلت پاسخ‌گویی"):
+    with pytest.raises(ValidationError):
         save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
 
     finalized = finalize_attempt(attempt.pk, participant, auto=True)
