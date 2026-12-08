@@ -126,7 +126,12 @@ class NightExamRulesTests(TestCase):
         attempt_question = attempt.questions.first()
         correct_option = attempt_question.options.get(is_correct=True)
         save_answer(attempt.pk, attempt_question.pk, correct_option.pk, self.user)
-        result = finalize_attempt(attempt.pk, self.user)
+        from unittest.mock import patch
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=61),
+        ):
+            result = finalize_attempt(attempt.pk, self.user)
         self.assertEqual(result.status, ExamAttempt.Status.SUBMITTED)
         self.assertEqual(result.correct_count, 1)
         self.assertEqual(result.score, 10)
@@ -162,7 +167,12 @@ class NightExamRulesTests(TestCase):
         publish_exam(exam.pk)
 
         first_attempt = start_attempt(exam.pk, self.user)
-        finalize_attempt(first_attempt.pk, self.user)
+        from unittest.mock import patch
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=first_attempt.deadline_at + timedelta(seconds=61),
+        ):
+            finalize_attempt(first_attempt.pk, self.user)
 
         with self.assertRaises(ValidationError):
             start_attempt(exam.pk, self.user)
