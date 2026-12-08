@@ -51,7 +51,11 @@ class Exam(models.Model):
         # starts_at/ends_at remain relevant only to other scheduled exam types.
         if self.requires_purchase and self.price_irr < 1:
             raise ValidationError({"price_irr": "برای آزمون پولی، مبلغ باید بیشتر از صفر باشد."})
-        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+        if (
+            self.kind != self.Kind.NIGHT
+            and self.starts_at and self.ends_at
+            and self.ends_at <= self.starts_at
+        ):
             raise ValidationError({"ends_at": "پایان آزمون باید بعد از شروع آن باشد."})
 
     def save(self, *args, **kwargs):
