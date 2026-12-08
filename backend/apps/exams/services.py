@@ -11,9 +11,6 @@ from .models import (
 )
 
 
-NIGHT_SYNC_GRACE_SECONDS = 60
-
-
 def _render_variant_text(template, values):
     if not values:
         return template
@@ -116,8 +113,8 @@ def _start_attempt(exam_id, user):
             raise ValidationError("زمان‌بندی آزمون شبانه معتبر نیست.")
         if now < exam.starts_at:
             raise ValidationError("زمان شروع آزمون فرا نرسیده است.")
-        # Official night exams use one absolute closing time for every
-        # participant. duration_minutes must not shorten the shared window.
+        # ends_at closes admission for NEW attempts only. Existing attempts
+        # keep their own deadline_at and may finish after this timestamp.
         shared_deadline = exam.ends_at
     else:
         if exam.starts_at and now < exam.starts_at:
@@ -149,25 +146,28 @@ def _start_attempt(exam_id, user):
         exam=exam, user=user, status=ExamAttempt.Status.IN_PROGRESS
     ).first()
     if existing:
-        # A night attempt remains resumable after the official deadline while
-        # its locally journaled answers are being recovered and synchronized.
-        # It is finalized only after the client confirms that its pending queue
-        # has been acknowledged by the server.
         if is_night:
-            return existing, False
+            if existing.deadline_at > now:
+                return existing, False
+            # Finalize an expired attempt; never reopen it or issue a second try.
+            return finalize_attempt(existing.pk, user), False
         if existing.deadline_at > now:
             return existing, False
         finalize_attempt(existing.pk, user)
     if is_night and now >= shared_deadline:
         return None, True
-    if not (user.display_name or "").strip():
-        raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
     if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
         raise ValidationError("هر کاربر فقط یک‌بار می‌تواند در هر آزمون شبانه شرکت کند.")
+    if not (user.display_name or "").strip():
+        raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
     if not is_night and ExamAttempt.objects.filter(exam=exam, user=user).count() >= exam.max_attempts:
         raise ValidationError("تعداد دفعات مجاز شرکت در آزمون تمام شده است.")
     started_at = now if is_night else (exam.starts_at if exam.starts_at else now)
-    deadline_at = shared_deadline or (now + timedelta(minutes=exam.duration_minutes))
+    deadline_at = (
+        now + timedelta(minutes=exam.duration_minutes)
+        if is_night
+        else shared_deadline or (now + timedelta(minutes=exam.duration_minutes))
+    )
     if not is_night and not exam.starts_at and exam.ends_at:
         deadline_at = min(deadline_at, exam.ends_at)
     attempt = ExamAttempt.objects.create(
@@ -185,13 +185,10 @@ def _start_attempt(exam_id, user):
 
 
 def _ensure_answer_window_open(attempt, now):
-    # For night exams, the app freezes answer editing at the shared deadline.
-    # The server keeps the attempt open beyond the 60-second normal grace so
-    # already-journaled offline answers can be uploaded after connectivity returns.
-    # This is a recovery trade-off: the API cannot independently prove when an
-    # offline client first recorded an answer.
-    if attempt.exam.kind != Exam.Kind.NIGHT and now >= attempt.deadline_at:
-        raise ValidationError("مهلت پاسخ‌گویی و همگام‌سازی به پایان رسیده است.")
+    # The server deadline is authoritative for every exam type. Local/offline
+    # answer journals cannot extend a participant's official response window.
+    if now >= attempt.deadline_at:
+        raise ValidationError("مهلت پاسخ‌گویی به پایان رسیده است.")
 
 
 def _save_answer_locked(attempt, question_id, option_id, time_spent_seconds=None, confidence_level=None):
@@ -259,16 +256,15 @@ def save_answers_batch(attempt_id, answers, user):
 
 
 @transaction.atomic
-def finalize_attempt(attempt_id, user):
+def finalize_attempt(attempt_id, user, auto=False):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         return attempt
     now = timezone.now()
-    if attempt.exam.kind == Exam.Kind.NIGHT:
-        sync_deadline = attempt.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
-        if now < sync_deadline:
-            raise ValidationError("مهلت ۶۰ ثانیه‌ای همگام‌سازی پاسخ‌ها هنوز تمام نشده است.")
-    elif now < attempt.deadline_at and attempt.exam.starts_at:
+    is_night = attempt.exam.kind == Exam.Kind.NIGHT
+    if is_night and auto and now < attempt.deadline_at:
+        raise ValidationError("هنوز مهلت پاسخ‌گویی باقی است.")
+    if not is_night and now < attempt.deadline_at and attempt.exam.starts_at:
         raise ValidationError("تحویل آزمون سراسری پیش از زمان پایان مجاز نیست.")
     # Unscheduled practice exams may be submitted early.
     score = correct = wrong = blank = 0
@@ -287,10 +283,11 @@ def finalize_attempt(attempt_id, user):
     attempt.correct_count = correct
     attempt.wrong_count = wrong
     attempt.blank_count = blank
-    # A recovered night exam remains a valid league submission after synchronization.
+    # Early participant submission is SUBMITTED; a server-side timeout is
+    # EXPIRED. Both are finalized results and can be scored by the league.
     attempt.status = (
         ExamAttempt.Status.SUBMITTED
-        if attempt.exam.kind == Exam.Kind.NIGHT or now < attempt.deadline_at
+        if now < attempt.deadline_at
         else ExamAttempt.Status.EXPIRED
     )
     attempt.submitted_at = now
