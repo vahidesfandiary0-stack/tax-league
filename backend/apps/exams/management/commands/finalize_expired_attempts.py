@@ -22,7 +22,7 @@ class Command(BaseCommand):
                     & Q(deadline_at__lte=now - timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS))
                 )
                 | (
-                    ~Q(exam__kind=ExamAttempt._meta.get_field("exam").remote_field.model.Kind.NIGHT)
+                    ~Q(exam__kind=Exam.Kind.NIGHT)
                     & Q(deadline_at__lte=now)
                 )
             ).order_by("deadline_at").values_list("id", flat=True)[:500]
