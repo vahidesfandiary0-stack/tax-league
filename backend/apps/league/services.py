@@ -30,10 +30,7 @@ def record_attempt_score(attempt_id):
         # a participant's durable offline answer journal is recovered later.
         or (
             attempt.status == ExamAttempt.Status.EXPIRED
-            and (
-                attempt.deadline_at > attempt.exam.ends_at
-                or attempt.submitted_at < attempt.deadline_at
-            )
+            and attempt.submitted_at < attempt.deadline_at
         )
     ):
         return None
@@ -52,7 +49,10 @@ def record_attempt_score(attempt_id):
         # It simply does not contribute to an official season leaderboard.
         return None
 
-    elapsed = max(0, int((attempt.submitted_at - attempt.started_at).total_seconds()))
+    elapsed = max(
+        0,
+        int((min(attempt.submitted_at, attempt.deadline_at) - attempt.started_at).total_seconds()),
+    )
     return LeagueScoreEntry.objects.create(
         season=season,
         attempt=attempt,
@@ -278,12 +278,10 @@ def top_records_for_user(user, limit=5):
         (
             Q(status=ExamAttempt.Status.SUBMITTED)
             & Q(submitted_at__lte=F("deadline_at"))
-            & Q(submitted_at__lte=F("exam__ends_at"))
         )
         | (
             Q(status=ExamAttempt.Status.EXPIRED)
             & Q(submitted_at__gte=F("deadline_at"))
-            & Q(deadline_at__lte=F("exam__ends_at"))
         )
     ).select_related("exam").order_by("submitted_at", "id")
 
@@ -298,7 +296,8 @@ def top_records_for_user(user, limit=5):
         except LeagueScoreEntry.DoesNotExist:
             pass
         elapsed = max(
-            0, int((attempt.submitted_at - attempt.started_at).total_seconds())
+            0,
+            int((min(attempt.submitted_at, attempt.deadline_at) - attempt.started_at).total_seconds()),
         )
         row = {
             "attempt_id": str(attempt.pk),
