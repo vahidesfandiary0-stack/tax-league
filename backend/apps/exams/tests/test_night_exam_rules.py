@@ -36,6 +36,19 @@ class NightExamRulesTests(TestCase):
         self.assertIsNone(exam.starts_at)
         self.assertIsNone(exam.ends_at)
 
+    def test_night_exam_ignores_legacy_shared_window_dates(self):
+        now = timezone.now()
+        exam = Exam(
+            title="آزمون شبانه مستقل از زمان مشترک",
+            kind=Exam.Kind.NIGHT,
+            counts_for_league=True,
+            starts_at=now + timedelta(days=2),
+            ends_at=now - timedelta(days=1),
+            duration_minutes=30,
+        )
+        # Legacy dates do not control night-exam admission or validation.
+        exam.clean()
+
     def test_night_exam_must_count_for_league(self):
         exam = Exam(
             title="آزمون شبانه غیررسمی",
