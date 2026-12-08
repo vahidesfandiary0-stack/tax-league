@@ -11,6 +11,9 @@ from .models import (
 )
 
 
+NIGHT_SYNC_GRACE_SECONDS = 60
+
+
 def _render_variant_text(template, values):
     if not values:
         return template
@@ -182,8 +185,12 @@ def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=Non
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         raise ValidationError("این تلاش آزمون فعال نیست.")
-    if timezone.now() >= attempt.deadline_at:
-        raise ValidationError("زمان پاسخ‌گویی به پایان رسیده است.")
+    now = timezone.now()
+    answer_deadline = attempt.deadline_at
+    if attempt.exam.kind == Exam.Kind.NIGHT:
+        answer_deadline += timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
+    if now >= answer_deadline:
+        raise ValidationError("مهلت پاسخ‌گویی و همگام‌سازی به پایان رسیده است.")
     try:
         question = AttemptQuestion.objects.get(pk=question_id, attempt=attempt)
         option = (
