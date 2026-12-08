@@ -106,7 +106,7 @@ class ResultView(RetrieveAPIView):
     lookup_url_kwarg = "attempt_id"
 
     def get_queryset(self):
-        return ExamAttempt.objects.filter(user=self.request.user, status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED])
+        return ExamAttempt.objects.filter(user=self.request.user, status=ExamAttempt.Status.SUBMITTED)
 
 
 class MyResultsView(ListAPIView):
@@ -116,5 +116,5 @@ class MyResultsView(ListAPIView):
     def get_queryset(self):
         return ExamAttempt.objects.filter(
             user=self.request.user,
-            status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
+            status=ExamAttempt.Status.SUBMITTED,
         ).select_related("exam").order_by("-submitted_at")
