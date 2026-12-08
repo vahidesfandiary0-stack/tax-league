@@ -28,89 +28,45 @@ void main() {
     expect(() => app.raqtivaHomeSectionCardIndex(3), throwsRangeError);
   });
 
-  test('activating focus mode returns navigation to the home dashboard', () {
-    final navigation = app.raqtivaFocusModeNavigation(
-      active: true,
-      currentAccountPage: 7,
-      currentHomeSection: 2,
+  testWidgets('competition card starts the selected exam without focus mode',
+      (tester) async {
+    Map<String, dynamic>? startedExam;
+    final competitionCard = app.raqtivaCompetitionFieldCard(
+      heading: const Text('میدان رقابت'),
+      exams: const [
+        {
+          'id': 'night-exam-17',
+          'title': 'آزمون شبانه رسمی',
+          'duration_minutes': 45,
+          'question_count': 15,
+        },
+      ],
+      busy: false,
+      onStartExam: (exam) => startedExam = exam,
     );
 
-    expect(navigation.accountPage, 0);
-    expect(navigation.selectedHomeSection, isNull);
-  });
-
-  test('leaving focus mode preserves the current navigation selection', () {
-    final navigation = app.raqtivaFocusModeNavigation(
-      active: false,
-      currentAccountPage: 4,
-      currentHomeSection: 1,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(children: [competitionCard]),
+        ),
+      ),
     );
 
-    expect(navigation.accountPage, 4);
-    expect(navigation.selectedHomeSection, 1);
+    expect(
+      find.byKey(const ValueKey('raqtiva-competition-field-card')),
+      findsOneWidget,
+    );
+    expect(find.text('میدان رقابت'), findsOneWidget);
+    expect(find.text('آزمون شبانه رسمی'), findsOneWidget);
+
+    await tester.tap(find.text('آزمون شبانه رسمی'));
+    await tester.pump();
+
+    expect(startedExam?['id'], 'night-exam-17');
+    expect(startedExam?['title'], 'آزمون شبانه رسمی');
+    expect(tester.takeException(), isNull);
   });
-
-  testWidgets(
-    'focus mode keeps the real competition card and starts the selected exam',
-    (tester) async {
-      Map<String, dynamic>? startedExam;
-      var openedAccount = false;
-      final accountCard = Card(
-        child: ListTile(
-          title: const Text('حساب کاربری'),
-          onTap: () => openedAccount = true,
-        ),
-      );
-      final competitionCard = app.raqtivaCompetitionFieldCard(
-        heading: const Text('میدان رقابت'),
-        exams: const [
-          {
-            'id': 'night-exam-17',
-            'title': 'آزمون شبانه رسمی',
-            'duration_minutes': 45,
-            'question_count': 15,
-          },
-        ],
-        busy: false,
-        onStartExam: (exam) => startedExam = exam,
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ListView(
-              children: app.raqtivaFocusModeCards(
-                accountCard: accountCard,
-                focusNotice: const Card(
-                  child: Text('حالت تمرکز آزمون فعال است'),
-                ),
-                competitionCard: competitionCard,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('حالت تمرکز آزمون فعال است'), findsOneWidget);
-      expect(find.text('حساب کاربری'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('raqtiva-competition-field-card')),
-        findsOneWidget,
-      );
-      expect(find.text('میدان رقابت'), findsOneWidget);
-      expect(find.text('آزمون شبانه رسمی'), findsOneWidget);
-
-      await tester.tap(find.text('حساب کاربری'));
-      expect(openedAccount, isTrue);
-
-      await tester.tap(find.text('آزمون شبانه رسمی'));
-      await tester.pump();
-
-      expect(startedExam?['id'], 'night-exam-17');
-      expect(startedExam?['title'], 'آزمون شبانه رسمی');
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   testWidgets('competition exam entry is disabled while dashboard is busy',
       (tester) async {
@@ -132,15 +88,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ListView(
-            children: app.raqtivaFocusModeCards(
-                accountCard: const Card(child: Text('حساب کاربری')),
-              focusNotice: const Card(
-                child: Text('حالت تمرکز آزمون فعال است'),
-              ),
-              competitionCard: competitionCard,
-            ),
-          ),
+          body: ListView(children: [competitionCard]),
         ),
       ),
     );
