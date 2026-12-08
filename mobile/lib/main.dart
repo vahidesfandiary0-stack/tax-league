@@ -563,7 +563,7 @@ int raqtivaHomeSectionCardIndex(int section) => switch (section) {
     ? (accountPage: 10, selectedHomeSection: null)
     : (accountPage: 0, selectedHomeSection: section);
 
-/// The exact competition card used by both normal and focus-mode dashboards.
+/// The shared competition card used on the dashboard.
 /// Keeping it public allows a widget test to exercise the real exam-entry tile.
 Widget raqtivaCompetitionFieldCard({
   required Widget heading,
@@ -2929,7 +2929,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       ),
     ];
 
-    Widget tile(    Widget tile(int section, IconData icon, String title, String subtitle) =>
+    Widget tile(int section, IconData icon, String title, String subtitle) =>
           _RaqtivaHomeTile(
             icon: icon,
             title: title,
@@ -3006,7 +3006,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ],
         ),
       ];
-    }
   }
 
   String _status(dynamic status) => switch (status) {
