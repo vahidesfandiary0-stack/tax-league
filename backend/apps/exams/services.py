@@ -180,17 +180,15 @@ def _start_attempt(exam_id, user):
     return attempt, False
 
 
-@transaction.atomic
-def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=None, confidence_level=None):
-    attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
-    if attempt.status != ExamAttempt.Status.IN_PROGRESS:
-        raise ValidationError("این تلاش آزمون فعال نیست.")
-    now = timezone.now()
+def _ensure_answer_window_open(attempt, now):
     answer_deadline = attempt.deadline_at
     if attempt.exam.kind == Exam.Kind.NIGHT:
         answer_deadline += timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
     if now >= answer_deadline:
         raise ValidationError("مهلت پاسخ‌گویی و همگام‌سازی به پایان رسیده است.")
+
+
+def _save_answer_locked(attempt, question_id, option_id, time_spent_seconds=None, confidence_level=None):
     try:
         question = AttemptQuestion.objects.get(pk=question_id, attempt=attempt)
         option = (
@@ -199,8 +197,8 @@ def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=Non
         )
     except (AttemptQuestion.DoesNotExist, AttemptOption.DoesNotExist):
         raise ValidationError("سؤال یا گزینه انتخاب‌شده متعلق به این آزمون نیست.")
+
     # Timing-only telemetry must never clear a previously selected answer.
-    # Only update the selected option when the request explicitly supplies one.
     defaults = {}
     if option_id is not None:
         defaults["selected_option"] = option
@@ -214,6 +212,44 @@ def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=Non
         attempt_question=question, defaults=defaults
     )
     return answer
+
+
+@transaction.atomic
+def save_answer(attempt_id, question_id, option_id, user, time_spent_seconds=None, confidence_level=None):
+    attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
+    if attempt.status != ExamAttempt.Status.IN_PROGRESS:
+        raise ValidationError("این تلاش آزمون فعال نیست.")
+    _ensure_answer_window_open(attempt, timezone.now())
+    return _save_answer_locked(
+        attempt, question_id, option_id, time_spent_seconds, confidence_level
+    )
+
+
+@transaction.atomic
+def save_answers_batch(attempt_id, answers, user):
+    attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
+    if attempt.status != ExamAttempt.Status.IN_PROGRESS:
+        raise ValidationError("این تلاش آزمون فعال نیست.")
+    _ensure_answer_window_open(attempt, timezone.now())
+    if not answers:
+        raise ValidationError("بسته همگام‌سازی پاسخ خالی است.")
+    if len(answers) > 100:
+        raise ValidationError("تعداد پاسخ‌های ارسالی بیش از حد مجاز است.")
+    seen_question_ids = set()
+    for item in answers:
+        question_id = item["question_id"]
+        if question_id in seen_question_ids:
+            raise ValidationError("در بسته همگام‌سازی، سؤال تکراری وجود دارد.")
+        seen_question_ids.add(question_id)
+    for item in answers:
+        _save_answer_locked(
+            attempt,
+            item["question_id"],
+            item.get("option_id"),
+            item.get("time_spent_seconds"),
+            item.get("confidence_level"),
+        )
+    return len(answers)
 
 
 @transaction.atomic
