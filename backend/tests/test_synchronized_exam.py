@@ -4,8 +4,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from apps.exams.models import Exam, ExamAttempt, ExamQuestion
-from apps.exams.services import finalize_attempt, publish_exam, start_attempt
+from apps.exams.models import AttemptOption, Exam, ExamAttempt, ExamQuestion
+from apps.exams.services import finalize_attempt, publish_exam, save_answer, start_attempt
 from apps.questions.models import Question, QuestionOption
 
 
@@ -131,3 +131,69 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
     with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):
         start_attempt(exam.pk, too_late)
 
+
+
+
+@pytest.mark.django_db
+def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
+    user_model = get_user_model()
+    owner = user_model.objects.create_user(
+        phone_number="09120000101", display_name="مالک آزمون"
+    )
+    participant = user_model.objects.create_user(
+        phone_number="09120000102", display_name="شرکت‌کننده آزمون"
+    )
+    question = Question.objects.create(
+        subject=Question.Subject.DIRECT_TAX,
+        prompt="پاسخ در مهلت همگام‌سازی",
+        author=owner,
+    )
+    for position in range(1, 5):
+        QuestionOption.objects.create(
+            question=question,
+            position=position,
+            text=f"گزینه {position}",
+            is_correct=(position == 1),
+        )
+    question.status = Question.Status.PUBLISHED
+    question.save(update_fields=["status"])
+
+    scheduled_start = timezone.now() - timedelta(minutes=2)
+    scheduled_end = scheduled_start + timedelta(minutes=20)
+    exam = Exam.objects.create(
+        title="آزمون شبانه مهلت همگام‌سازی",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=20,
+        starts_at=scheduled_start,
+        ends_at=scheduled_end,
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+    )
+    ExamQuestion.objects.create(exam=exam, question=question, position=1)
+    publish_exam(exam.pk)
+    attempt = start_attempt(exam.pk, participant)
+    attempt_question = attempt.questions.get()
+    option = AttemptOption.objects.get(
+        attempt_question=attempt_question, is_correct=True
+    )
+
+    monkeypatch.setattr(
+        "apps.exams.services.timezone.now",
+        lambda: attempt.deadline_at + timedelta(seconds=59),
+    )
+    saved = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
+    assert saved.selected_option_id == option.pk
+    with pytest.raises(ValidationError, match="۶۰ ثانیه‌ای"):
+        finalize_attempt(attempt.pk, participant)
+
+    monkeypatch.setattr(
+        "apps.exams.services.timezone.now",
+        lambda: attempt.deadline_at + timedelta(seconds=60),
+    )
+    with pytest.raises(ValidationError, match="همگام‌سازی"):
+        save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
+
+    finalized = finalize_attempt(attempt.pk, participant)
+    assert finalized.status == ExamAttempt.Status.EXPIRED
+    assert finalized.correct_count == 1
