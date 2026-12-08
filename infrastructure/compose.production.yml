@@ -41,6 +41,31 @@ services:
       timeout: 5s
       start_period: 40s
       retries: 3
+  exam-finalizer:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DJANGO_DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py finalize_expired_attempts || echo "Exam finalizer iteration failed; retrying."
+          sleep 15
+        done
+    healthcheck:
+      disable: true
+    networks: [private]
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
