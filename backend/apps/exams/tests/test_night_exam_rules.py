@@ -25,21 +25,16 @@ class NightExamRulesTests(TestCase):
         with self.assertRaises(ValidationError):
             exam.clean()
 
-    def test_night_exam_without_schedule_gets_a_default_admission_window(self):
+    def test_night_exam_does_not_require_a_shared_admission_window(self):
         exam = Exam(
-            title="آزمون شبانه بدون زمان",
+            title="آزمون شبانه بدون بازه مشترک",
             kind=Exam.Kind.NIGHT,
             counts_for_league=True,
             duration_minutes=30,
         )
-        before_validation = timezone.now()
         exam.clean()
-        after_validation = timezone.now()
-        self.assertIsNotNone(exam.starts_at)
-        self.assertIsNotNone(exam.ends_at)
-        self.assertGreaterEqual(exam.starts_at, before_validation)
-        self.assertLessEqual(exam.starts_at, after_validation)
-        self.assertEqual(exam.ends_at, exam.starts_at + timedelta(days=1))
+        self.assertIsNone(exam.starts_at)
+        self.assertIsNone(exam.ends_at)
 
     def test_night_exam_must_count_for_league(self):
         exam = Exam(
