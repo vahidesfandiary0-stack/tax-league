@@ -3917,11 +3917,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   DateTime? nextRestoreAttemptAt;
   bool finished = false;
   bool deadlineReached = false;
-  bool deadlineFrozen = false;
-  bool deadlineFreezeInProgress = false;
   bool calculatingResult = false;
   bool finalizationStarted = false;
-  Duration syncGraceRemaining = const Duration(seconds: 60);
+  Duration serverClockOffset = Duration.zero;
   DateTime? nextSyncAttemptAt;
   int syncRetryCount = 0;
   Map<String, dynamic>? finalResult;
@@ -3929,8 +3927,6 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   // Serialize secure-storage writes so a background acknowledgement cannot
   // overwrite a newer answer journal written while the request was in flight.
   Future<void> _pendingStorageWrite = Future<void>.value();
-
-  static const _nightSyncGrace = Duration(seconds: 60);
 
   bool get isNightExam => widget.attempt['exam_kind'] == 'night';
 
@@ -3987,6 +3983,11 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       }
     }
     deadline = DateTime.parse(widget.attempt['deadline_at']).toLocal();
+    final serverNowRaw = widget.attempt['server_now'];
+    if (serverNowRaw != null) {
+      final serverNow = DateTime.parse(serverNowRaw.toString()).toLocal();
+      serverClockOffset = serverNow.difference(DateTime.now());
+    }
     if (questions.isNotEmpty) {
       questionOpenedAt[questions.first['id'] as int] = DateTime.now();
     }
@@ -4050,21 +4051,16 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   void _updateClock() {
     if (!mounted || finished) return;
-    final now = DateTime.now();
+    final now = DateTime.now().add(serverClockOffset);
     final diff = deadline.difference(now);
-    final graceDeadline = deadline.add(_nightSyncGrace);
-    final graceDiff = graceDeadline.difference(now);
     final ended = !now.isBefore(deadline);
     setState(() {
       remaining = diff.isNegative ? Duration.zero : diff;
       deadlineReached = ended;
-      syncGraceRemaining = graceDiff.isNegative ? Duration.zero : graceDiff;
       calculatingResult = isNightExam && ended;
     });
 
-    // Never finalize an attempt while an earlier local answer journal could
-    // not be read. Retry secure-storage recovery automatically first.
-    if (pendingRestoreFailed) {
+    if (pendingRestoreFailed && !(isNightExam && ended)) {
       if (!restoreRetryInProgress &&
           (nextRestoreAttemptAt == null ||
               !now.isBefore(nextRestoreAttemptAt!))) {
@@ -4073,7 +4069,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       return;
     }
 
-    if (localJournalWriteFailed &&
+    if (localJournalWriteFailed && !(isNightExam && ended) &&
         !localPersistRetryInProgress &&
         (nextLocalPersistAttemptAt == null ||
             !now.isBefore(nextLocalPersistAttemptAt!))) {
@@ -4089,26 +4085,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       }
       return;
     }
-    if (!isNightExam) {
-      _finalize(auto: true);
-      return;
-    }
 
-    if (!restoringPending && !deadlineFrozen) {
-      _freezeAtDeadline();
-    }
-    if (deadlineFrozen &&
-        hasPendingData &&
-        !busy &&
-        (nextSyncAttemptAt == null || !now.isBefore(nextSyncAttemptAt!))) {
-      // Continue background retries after the standard 60-second grace.
-      // The server keeps this night attempt pending until the local queue is
-      // acknowledged, so never finalize while any durable records remain.
-      _syncPendingAnswers(silent: true);
-    }
-    if (!now.isBefore(graceDeadline)) {
-      _finalize(auto: true);
-    }
+    // NIGHT attempts close at their own server deadline. Answers not
+    // acknowledged before this instant are excluded from the official score.
+    _finalize(auto: true);
   }
 
   Future<void> _retryLocalJournalPersistence() async {
@@ -4129,50 +4109,6 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     } finally {
       localPersistRetryInProgress = false;
     }
-  }
-
-  Future<void> _freezeAtDeadline() async {
-    if (deadlineFrozen || deadlineFreezeInProgress || restoringPending) return;
-    deadlineFreezeInProgress = true;
-    final questionId = questions.isEmpty
-        ? null
-        : questions[currentIndex]['id'] as int;
-    if (questionId != null) {
-      final seconds = _consumeQuestionTime(questionId, at: deadline);
-      if (seconds > 0) pendingQuestionTimes[questionId] = seconds;
-      final optionId = selected[questionId];
-      if (optionId != null) pendingAnswers[questionId] = optionId;
-      final confidence = confidenceByQuestion[questionId];
-      if (confidence != null) pendingConfidence[questionId] = confidence;
-    }
-    try {
-      await _persistPendingBundle().timeout(const Duration(seconds: 10));
-      if (!mounted) return;
-      setState(() {
-        deadlineFrozen = true;
-        calculatingResult = true;
-        localJournalWriteFailed = false;
-        error = null;
-      });
-      if (hasPendingData) await _syncPendingAnswers(silent: true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        localJournalWriteFailed = true;
-        nextLocalPersistAttemptAt =
-            DateTime.now().add(const Duration(seconds: 5));
-        error = 'ذخیره نهایی پاسخ‌ها روی گوشی با مشکل روبه‌رو شد؛ برنامه دوباره تلاش می‌کند.';
-      });
-    } finally {
-      deadlineFreezeInProgress = false;
-    }
-  }
-
-  String get syncGraceText {
-    final seconds = syncGraceRemaining.inSeconds;
-    final minutesText = (seconds ~/ 60).toString().padLeft(2, '0');
-    final secondsText = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutesText:$secondsText';
   }
 
   String get clockText {
@@ -4527,17 +4463,23 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _finalize({bool auto = false}) async {
-    if (busy || finished || restoringPending || pendingRestoreFailed ||
-        localJournalWriteFailed || finalizationStarted) return;
-    final syncDeadline = deadline.add(_nightSyncGrace);
+    final automaticNightExpiry = isNightExam && auto && deadlineReached;
+    if (busy || finished || finalizationStarted || restoringPending ||
+        (!automaticNightExpiry && (pendingRestoreFailed || localJournalWriteFailed))) {
+      return;
+    }
 
-    if (isNightExam) {
-      if (DateTime.now().isBefore(syncDeadline)) return;
-      if (!deadlineFrozen) {
-        await _freezeAtDeadline();
-        if (!mounted || !deadlineFrozen) return;
+    if (isNightExam && !automaticNightExpiry && questions.isNotEmpty) {
+      final currentQuestionId = questions[currentIndex]['id'] as int;
+      final seconds = _consumeQuestionTime(currentQuestionId);
+      if (seconds > 0) pendingQuestionTimes[currentQuestionId] = seconds;
+      final optionId = selected[currentQuestionId];
+      if (optionId != null) pendingAnswers[currentQuestionId] = optionId;
+      if (confidenceByQuestion[currentQuestionId] != null) {
+        pendingConfidence[currentQuestionId] = confidenceByQuestion[currentQuestionId]!;
       }
-    } else if (questions.isNotEmpty) {
+      await _persistPendingBundle();
+    } else if (!isNightExam && questions.isNotEmpty) {
       final currentQuestionId = questions[currentIndex]['id'] as int;
       final seconds = _consumeQuestionTime(currentQuestionId);
       if (seconds > 0) pendingQuestionTimes[currentQuestionId] = seconds;
@@ -4549,15 +4491,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       await _persistPendingBundle();
     }
 
-    if (hasPendingData) {
+    if (hasPendingData && !automaticNightExpiry) {
       if (nextSyncAttemptAt == null ||
           !DateTime.now().isBefore(nextSyncAttemptAt!)) {
         await _syncPendingAnswers(silent: true);
       }
-      if (!mounted) return;
-      // Never publish a partial night-exam result. Keep the durable local
-      // queue and retry automatically until the server acknowledges it.
-      if (hasPendingData) return;
+      if (!mounted || hasPendingData) return;
     }
 
     if (busy || finished || restoringPending || finalizationStarted) return;
@@ -4568,14 +4507,29 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       error = null;
     });
     try {
+      final unsyncedCount = pendingAnswers.length +
+          pendingQuestionTimes.length + pendingConfidence.length;
       final result = await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/finalize/',
-        {},
+        {'auto': auto},
       );
+      try {
+        await widget.api.writePendingAnswerBundle(
+          widget.attempt['id'].toString(),
+          answers: const {},
+          times: const {},
+          confidence: const {},
+        );
+      } catch (_) {
+        // The server result is already final; local cleanup must not reopen it.
+      }
       if (!mounted) return;
       setState(() {
         finished = true;
         finalResult = Map<String, dynamic>.from(result);
+        pendingAnswers.clear();
+        pendingQuestionTimes.clear();
+        pendingConfidence.clear();
       });
       ticker?.cancel();
       await showDialog<void>(
@@ -4596,7 +4550,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                     Text('پاسخ صحیح: ${result['correct_count']}'),
                     Text('پاسخ غلط: ${result['wrong_count']}'),
                     Text('بدون پاسخ: ${result['blank_count']}'),
-                    if (hasPendingData) Text('${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده هنوز به سرور نرسیده و در نتیجه رسمی محاسبه نشده است؛ نسخه محلی آن‌ها حفظ شده است.'),
+                    if (unsyncedCount > 0) Text('$unsyncedCount داده پیش از پایان مهلت به سرور نرسیده و در نتیجه رسمی محاسبه نشده است.'),
                     if (auto) const Text('زمان آزمون به پایان رسیده بود.'),
                     const Divider(height: 24),
                     const Text('بررسی پاسخ‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
@@ -4709,8 +4663,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        deadlineReached && isNightExam
-                            ? 'همگام‌سازی $syncGraceText'
+                        deadlineReached
+                            ? 'پایان آزمون'
                             : clockText,
                         style: TextStyle(
                           color: urgent
@@ -4818,19 +4772,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                hasPendingData
-                                    ? (syncGraceRemaining > Duration.zero
-                                        ? 'پاسخ‌های ذخیره‌شده در حال همگام‌سازی با سرور هستند. لطفاً برنامه را نبندید. مهلت همگام‌سازی عادی: ${syncGraceText}'
-                                        : 'همگام‌سازی پاسخ‌های ذخیره‌شده به‌صورت خودکار ادامه دارد. نتیجه پس از تأیید کامل سرور ثبت می‌شود. لطفاً برنامه را نبندید.')
-                                    : (syncGraceRemaining > Duration.zero
-                                        ? 'پاسخ‌های ثبت‌شده در حال بررسی و تأیید نهایی سرور هستند. لطفاً برنامه را نبندید. مهلت همگام‌سازی عادی: ${syncGraceText}'
-                                        : 'در حال دریافت تأیید نهایی سرور هستیم. نتیجه پس از تأیید ثبت می‌شود. لطفاً برنامه را نبندید.'),
+                                'مهلت پاسخ‌گویی پایان یافته است. فقط پاسخ‌هایی که پیش از پایان زمان به سرور رسیده‌اند در نتیجه رسمی محاسبه می‌شوند.',
                                 style: const TextStyle(height: 1.8),
                               ),
                               if (hasPendingData) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده در صف همگام‌سازی قرار دارد؛ ارسال مجدد خودکار فعال است.',
+                                  '${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده پیش از پایان مهلت به سرور نرسیده و در نتیجه رسمی محاسبه نخواهد شد.',
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 12,
@@ -5067,7 +5015,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       FilledButton.icon(
                         onPressed: busy ||
                                 restoringPending ||
-                                (isNightExam && (deadlineReached || syncGraceRemaining > Duration.zero)) ||
+                                deadlineReached ||
                                 pendingAnswers.isNotEmpty ||
                                 pendingQuestionTimes.isNotEmpty ||
                                 pendingConfidence.isNotEmpty
