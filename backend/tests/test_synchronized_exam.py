@@ -86,7 +86,7 @@ def test_scheduled_exam_cannot_be_finalized_before_shared_deadline(monkeypatch):
     assert attempt.status == ExamAttempt.Status.IN_PROGRESS
 
 @pytest.mark.django_db
-def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
+def test_night_exam_late_joiners_get_individual_full_deadlines(monkeypatch):
     user_model = get_user_model()
     owner = user_model.objects.create_user(phone_number="09120000021", display_name="کاربر آزمایشی")
     first = user_model.objects.create_user(phone_number="09120000022", display_name="کاربر آزمایشی")
@@ -120,18 +120,18 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: late_now)
     late_attempt = start_attempt(exam.pk, late)
 
-    expected_deadline = scheduled_end
-    assert first_attempt.deadline_at == expected_deadline
-    assert late_attempt.deadline_at == expected_deadline
+    assert first_attempt.deadline_at == first_now + timedelta(minutes=30)
+    assert late_attempt.deadline_at == late_now + timedelta(minutes=30)
     assert late_attempt.started_at == late_now
+    assert first_attempt.deadline_at != late_attempt.deadline_at
 
     after_deadline = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
 
-    # A participant with an unfinished night attempt resumes it after the
-    # official deadline so locally journaled offline answers can be recovered.
+    # A timed-out participant is finalized, never given a fresh attempt.
     resumed_attempt = start_attempt(exam.pk, first)
     assert resumed_attempt.pk == first_attempt.pk
+    assert resumed_attempt.status == ExamAttempt.Status.EXPIRED
 
     too_late = user_model.objects.create_user(phone_number="09120000024", display_name="کاربر آزمایشی")
     with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):
@@ -141,7 +141,7 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
 
 
 @pytest.mark.django_db
-def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
+def test_night_exam_rejects_answers_after_personal_deadline(monkeypatch):
     user_model = get_user_model()
     owner = user_model.objects.create_user(
         phone_number="09120000101", display_name="مالک آزمون"
@@ -186,26 +186,18 @@ def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
 
     monkeypatch.setattr(
         "apps.exams.services.timezone.now",
-        lambda: attempt.deadline_at + timedelta(seconds=59),
+        lambda: attempt.deadline_at - timedelta(seconds=1),
     )
     saved = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
     assert saved.selected_option_id == option.pk
-    with pytest.raises(ValidationError):
-        finalize_attempt(attempt.pk, participant)
 
     monkeypatch.setattr(
         "apps.exams.services.timezone.now",
-        lambda: attempt.deadline_at + timedelta(seconds=60),
+        lambda: attempt.deadline_at + timedelta(seconds=1),
     )
-    # The 60-second period is the normal synchronization grace, not a hard
-    # data-loss cutoff. The still-open attempt can accept recovery uploads.
-    recovered = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
-    assert recovered.selected_option_id == option.pk
+    with pytest.raises(ValidationError, match="مهلت پاسخ‌گویی"):
+        save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
 
-    monkeypatch.setattr(
-        "apps.exams.services.timezone.now",
-        lambda: attempt.deadline_at + timedelta(seconds=61),
-    )
-    finalized = finalize_attempt(attempt.pk, participant)
-    assert finalized.status == ExamAttempt.Status.SUBMITTED
+    finalized = finalize_attempt(attempt.pk, participant, auto=True)
+    assert finalized.status == ExamAttempt.Status.EXPIRED
     assert finalized.correct_count == 1
