@@ -132,6 +132,67 @@ class LeagueApi {
     }
   }
 
+  Future<Map<int, Map<String, int>>> readPendingAnswerBundle(
+      String attemptId) async {
+    final raw = await storage.read(key: 'pending_answer_bundle_$attemptId');
+    if (raw != null && raw.isNotEmpty) {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) throw const FormatException('Invalid answer bundle');
+      return decoded.map((key, value) {
+        if (value is! Map) throw const FormatException('Invalid answer item');
+        final item = <String, int>{};
+        value.forEach((field, number) {
+          if (number is num) item[field.toString()] = number.toInt();
+        });
+        return MapEntry(int.parse(key.toString()), item);
+      });
+    }
+
+    // One-time migration from older app versions that used three independent keys.
+    final answers = await readPendingAnswers(attemptId);
+    final times = await readPendingQuestionTimes(attemptId);
+    final confidence = await readPendingConfidence(attemptId);
+    final ids = <int>{...answers.keys, ...times.keys, ...confidence.keys};
+    final migrated = <int, Map<String, int>>{};
+    for (final id in ids) {
+      final item = <String, int>{};
+      if (answers[id] != null) item['option_id'] = answers[id]!;
+      if (times[id] != null) item['time_spent_seconds'] = times[id]!;
+      if (confidence[id] != null) item['confidence_level'] = confidence[id]!;
+      if (item.isNotEmpty) migrated[id] = item;
+    }
+    return migrated;
+  }
+
+  Future<void> writePendingAnswerBundle(
+    String attemptId, {
+    required Map<int, int> answers,
+    required Map<int, int> times,
+    required Map<int, int> confidence,
+  }) async {
+    final ids = <int>{...answers.keys, ...times.keys, ...confidence.keys};
+    final bundle = <String, Map<String, int>>{};
+    for (final id in ids) {
+      final item = <String, int>{};
+      if (answers[id] != null) item['option_id'] = answers[id]!;
+      if (times[id] != null) item['time_spent_seconds'] = times[id]!;
+      if (confidence[id] != null) item['confidence_level'] = confidence[id]!;
+      if (item.isNotEmpty) bundle[id.toString()] = item;
+    }
+
+    final key = 'pending_answer_bundle_$attemptId';
+    if (bundle.isEmpty) {
+      await storage.delete(key: key);
+    } else {
+      // A single secure-storage write keeps answer, timing and confidence together.
+      await storage.write(key: key, value: jsonEncode(bundle));
+    }
+    // Remove legacy keys only after the combined record is safely written.
+    await storage.delete(key: 'pending_answers_$attemptId');
+    await storage.delete(key: 'pending_question_times_$attemptId');
+    await storage.delete(key: 'pending_confidence_$attemptId');
+  }
+
   dynamic decode(http.Response response) {
     final body = utf8.decode(response.bodyBytes).trim();
     dynamic data;
@@ -3976,8 +4037,32 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool busy = false;
   bool restoringPending = true;
   bool finished = false;
+  bool deadlineReached = false;
+  bool deadlineFrozen = false;
+  bool calculatingResult = false;
+  bool finalizationStarted = false;
+  Duration syncGraceRemaining = const Duration(seconds: 60);
+  DateTime? nextSyncAttemptAt;
+  int syncRetryCount = 0;
   Map<String, dynamic>? finalResult;
   String? error;
+
+  static const _nightSyncGrace = Duration(seconds: 60);
+
+  bool get isNightExam => widget.attempt['exam_kind'] == 'night';
+
+  bool get hasPendingData =>
+      pendingAnswers.isNotEmpty ||
+      pendingQuestionTimes.isNotEmpty ||
+      pendingConfidence.isNotEmpty;
+
+  Future<void> _persistPendingBundle() =>
+      widget.api.writePendingAnswerBundle(
+        widget.attempt['id'].toString(),
+        answers: pendingAnswers,
+        times: pendingQuestionTimes,
+        confidence: pendingConfidence,
+      );
 
   @override
   void initState() {
@@ -4015,25 +4100,30 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   Future<void> _restorePendingAnswers() async {
     try {
       final attemptId = widget.attempt['id'].toString();
-      final saved = await widget.api
-          .readPendingAnswers(attemptId)
-          .timeout(const Duration(seconds: 10));
-      final savedTimes = await widget.api
-          .readPendingQuestionTimes(attemptId)
-          .timeout(const Duration(seconds: 10));
-      final savedConfidence = await widget.api
-          .readPendingConfidence(attemptId)
+      final bundle = await widget.api
+          .readPendingAnswerBundle(attemptId)
           .timeout(const Duration(seconds: 10));
       if (!mounted) return;
-      if (saved.isNotEmpty || savedTimes.isNotEmpty || savedConfidence.isNotEmpty) {
+      if (bundle.isNotEmpty) {
         setState(() {
-          pendingAnswers.addAll(saved);
-          selected.addAll(saved);
-          pendingQuestionTimes.addAll(savedTimes);
-          questionElapsedSeconds.addAll(savedTimes);
-          pendingConfidence.addAll(savedConfidence);
-          confidenceByQuestion.addAll(savedConfidence);
+          for (final entry in bundle.entries) {
+            final item = entry.value;
+            if (item['option_id'] != null) {
+              pendingAnswers[entry.key] = item['option_id']!;
+              selected[entry.key] = item['option_id']!;
+            }
+            if (item['time_spent_seconds'] != null) {
+              pendingQuestionTimes[entry.key] = item['time_spent_seconds']!;
+              questionElapsedSeconds[entry.key] = item['time_spent_seconds']!;
+            }
+            if (item['confidence_level'] != null) {
+              pendingConfidence[entry.key] = item['confidence_level']!;
+              confidenceByQuestion[entry.key] = item['confidence_level']!;
+            }
+          }
         });
+        // Persist migrated legacy data as one atomic record.
+        await _persistPendingBundle();
       }
     } catch (_) {
       if (mounted)
