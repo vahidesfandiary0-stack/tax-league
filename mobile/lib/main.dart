@@ -4149,7 +4149,15 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       calculatingResult = isNightExam && ended;
     });
 
-    if (!ended) return;
+    if (!ended) {
+      if (!restoringPending &&
+          hasPendingData &&
+          !busy &&
+          (nextSyncAttemptAt == null || !now.isBefore(nextSyncAttemptAt!))) {
+        _syncPendingAnswers(silent: true);
+      }
+      return;
+    }
     if (!isNightExam) {
       _finalize(auto: true);
       return;
@@ -4617,15 +4625,16 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       await _persistPendingBundle();
     }
 
-    if (hasPendingData) {
-      await _syncPendingAnswers(silent: true);
+    if (hasPendingData &&
+        (!isNightExam || DateTime.now().isBefore(syncDeadline))) {
+      if (nextSyncAttemptAt == null ||
+          !DateTime.now().isBefore(nextSyncAttemptAt!)) {
+        await _syncPendingAnswers(silent: true);
+      }
       if (!mounted) return;
       // Night-exam grace is shared and finite. At its end, unresolved local
       // records remain on-device but cannot delay the official result forever.
-      if (hasPendingData &&
-          (!isNightExam || DateTime.now().isBefore(syncDeadline))) {
-        return;
-      }
+      if (hasPendingData) return;
     }
 
     if (busy || finished || restoringPending || finalizationStarted) return;
@@ -4664,6 +4673,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                     Text('پاسخ صحیح: ${result['correct_count']}'),
                     Text('پاسخ غلط: ${result['wrong_count']}'),
                     Text('بدون پاسخ: ${result['blank_count']}'),
+                    if (hasPendingData) Text('${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده هنوز به سرور نرسیده و در نتیجه رسمی محاسبه نشده است؛ نسخه محلی آن‌ها حفظ شده است.'),
                     if (auto) const Text('زمان آزمون به پایان رسیده بود.'),
                     const Divider(height: 24),
                     const Text('بررسی پاسخ‌ها', style: TextStyle(fontWeight: FontWeight.w900)),
