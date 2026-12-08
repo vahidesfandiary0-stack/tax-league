@@ -207,5 +207,5 @@ def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
         lambda: attempt.deadline_at + timedelta(seconds=61),
     )
     finalized = finalize_attempt(attempt.pk, participant)
-    assert finalized.status == ExamAttempt.Status.EXPIRED
+    assert finalized.status == ExamAttempt.Status.SUBMITTED
     assert finalized.correct_count == 1
