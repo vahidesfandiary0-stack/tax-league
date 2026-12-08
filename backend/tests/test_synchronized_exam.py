@@ -102,7 +102,8 @@ def test_night_exam_users_can_start_anytime_with_individual_full_deadlines(monke
     question.status = Question.Status.PUBLISHED
     question.save(update_fields=["status"])
 
-    scheduled_start = timezone.now() - timedelta(seconds=10)
+    # The published night exam can be started before starts_at and after ends_at.
+    scheduled_start = timezone.now() + timedelta(days=1)
     scheduled_end = scheduled_start + timedelta(minutes=45)
     exam = Exam.objects.create(
         title="آزمون شبانه با مهلت مشترک", kind=Exam.Kind.NIGHT,
@@ -112,11 +113,11 @@ def test_night_exam_users_can_start_anytime_with_individual_full_deadlines(monke
     ExamQuestion.objects.create(exam=exam, question=question, position=1)
     publish_exam(exam.pk)
 
-    first_now = scheduled_start + timedelta(seconds=5)
+    first_now = scheduled_start - timedelta(minutes=5)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: first_now)
     first_attempt = start_attempt(exam.pk, first)
 
-    late_now = scheduled_start + timedelta(seconds=25)
+    late_now = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: late_now)
     late_attempt = start_attempt(exam.pk, late)
 
