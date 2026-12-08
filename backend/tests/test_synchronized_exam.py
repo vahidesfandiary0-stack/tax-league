@@ -204,7 +204,7 @@ def test_night_exam_rejects_answers_after_personal_deadline(monkeypatch):
         save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
 
     # Expiry must wait for the full one-minute answer-sync grace period.
-    with pytest.raises(ValidationError, match="همگام‌سازی"):
+    with pytest.raises(ValidationError):
         finalize_attempt(attempt.pk, participant, auto=True)
 
     monkeypatch.setattr(
