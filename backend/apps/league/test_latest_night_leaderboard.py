@@ -93,6 +93,49 @@ class LatestNightExamLeaderboardTests(TestCase):
         self.assertEqual([row["rank"] for row in response.data["results"]], [1, 2, 3, 4, 5])
         self.assertNotIn("phone_number", response.data["results"][0])
 
+    def test_published_night_exam_without_shared_dates_appears_in_board_and_top_five(self):
+        now = timezone.now()
+        season = LeagueSeason.objects.create(
+            title="فصل آزمون با زمان اختصاصی",
+            starts_at=now - timedelta(hours=1),
+            ends_at=now + timedelta(hours=2),
+            status=LeagueSeason.Status.ACTIVE,
+        )
+        exam = Exam.objects.create(
+            title="آزمون شبانه بدون زمان مشترک",
+            kind=Exam.Kind.NIGHT,
+            status=Exam.Status.PUBLISHED,
+            counts_for_league=True,
+            requires_purchase=False,
+            price_irr=0,
+        )
+        started_at = now - timedelta(minutes=5)
+        attempt = ExamAttempt.objects.create(
+            exam=exam,
+            user=self.viewer,
+            status=ExamAttempt.Status.SUBMITTED,
+            started_at=started_at,
+            deadline_at=started_at + timedelta(minutes=30),
+            submitted_at=now,
+            score=25,
+            correct_count=3,
+            wrong_count=1,
+            blank_count=0,
+        )
+
+        entry = record_attempt_score(attempt.pk)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry.season_id, season.pk)
+
+        response = self.get_response()
+        self.assertEqual(response.data["exam"]["title"], exam.title)
+        self.assertEqual(response.data["results"][0]["display_name"], self.viewer.display_name or "کاربر")
+
+        records = top_records_for_user(self.viewer, limit=5)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["exam_id"], str(exam.pk))
+        self.assertEqual(records[0]["score"], 25)
+
     def test_ignores_paid_exams_and_non_night_exams(self):
         now = timezone.now()
         self.make_exam(
