@@ -268,6 +268,7 @@ def top_records_for_user(user, limit=5):
         score__isnull=False,
         submitted_at__isnull=False,
         submitted_at__gte=F("started_at"),
+        submitted_at__lte=timezone.now(),
     ).filter(
         (
             Q(status=ExamAttempt.Status.SUBMITTED)
@@ -341,6 +342,7 @@ def latest_night_exam_ranking(limit=100, user_id=None):
         score__isnull=False,
         submitted_at__isnull=False,
         submitted_at__gte=F("started_at"),
+        submitted_at__lte=timezone.now(),
     ).filter(
         (
             Q(status=ExamAttempt.Status.SUBMITTED)
