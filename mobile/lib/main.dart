@@ -4057,7 +4057,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
     if (finished || finalizationStarted) return;
     await _restorePendingAnswers();
     if (!mounted || finished || finalizationStarted || pendingRestoreFailed) return;
-    if (!deadlineReached) {
+    final now = DateTime.now().add(serverClockOffset);
+    final syncGraceEnds = deadline.add(const Duration(seconds: 60));
+    if (!deadlineReached || (isNightExam && now.isBefore(syncGraceEnds))) {
       await _syncPendingAnswers(silent: true);
     }
   }
@@ -4114,22 +4116,26 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
     final now = DateTime.now().add(serverClockOffset);
     final diff = deadline.difference(now);
     final ended = !now.isBefore(deadline);
+    final syncGraceEnds = deadline.add(const Duration(seconds: 60));
+    final nightSyncGraceActive = isNightExam && ended && now.isBefore(syncGraceEnds);
     setState(() {
       remaining = diff.isNegative ? Duration.zero : diff;
       deadlineReached = ended;
       calculatingResult = isNightExam && ended;
     });
 
-    if (pendingRestoreFailed && !(isNightExam && ended)) {
+    // Restore/retry local data during the one-minute post-exam sync window.
+    if (pendingRestoreFailed &&
+        (!isNightExam || !ended || nightSyncGraceActive)) {
       if (!restoreRetryInProgress &&
           (nextRestoreAttemptAt == null ||
               !now.isBefore(nextRestoreAttemptAt!))) {
         _restorePendingAnswers();
       }
-      return;
     }
 
-    if (localJournalWriteFailed && !(isNightExam && ended) &&
+    if (localJournalWriteFailed &&
+        (!isNightExam || !ended || nightSyncGraceActive) &&
         !localPersistRetryInProgress &&
         (nextLocalPersistAttemptAt == null ||
             !now.isBefore(nextLocalPersistAttemptAt!))) {
@@ -4146,8 +4152,20 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
       return;
     }
 
-    // NIGHT attempts close at their own server deadline. Answers not
-    // acknowledged before this instant are excluded from the official score.
+    if (isNightExam && nightSyncGraceActive) {
+      if (!restoringPending &&
+          !pendingRestoreFailed &&
+          !localJournalWriteFailed &&
+          hasPendingData &&
+          !syncingPending &&
+          (nextSyncAttemptAt == null || !now.isBefore(nextSyncAttemptAt!))) {
+        _syncPendingAnswers(silent: true);
+      }
+      return;
+    }
+
+    // The server finalizes expired night attempts after the 60-second
+    // synchronization grace, even if this app is no longer running.
     _finalize(auto: true);
   }
 
@@ -4377,7 +4395,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
         final delaySeconds = (2 * (1 << syncRetryCount)).clamp(2, 32).toInt();
         nextSyncAttemptAt = DateTime.now().add(Duration(seconds: delaySeconds));
         setState(() {
-          error = 'همگام‌سازی کامل نشد؛ صف پاسخ‌ها روی گوشی حفظ شده و ارسال مجدد خودکار انجام می‌شود. ${e.toString().replaceFirst('Exception: ', '')}';
+          error = silent
+              ? null
+              : 'همگام‌سازی کامل نشد؛ پاسخ‌ها در صف امن باقی می‌مانند و ارسال مجدد انجام می‌شود.';
         });
       }
     } finally {
@@ -4704,8 +4724,15 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
           ),
         ),
       );
-      // Keep the completed attempt route alive and render its result summary.
-      // The user explicitly returns to the dashboard from the result view.
+      if (auto) {
+        // Expired night attempts are finalized silently and never shown as
+        // an expired attempt/result screen to the participant.
+        if (mounted && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+      // Keep an explicitly submitted attempt route alive and render its result summary.
     } catch (e) {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
@@ -4729,6 +4756,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
         questions.isEmpty ? 0.0 : (currentIndex + 1) / questions.length;
 
     final urgent = remaining.inMinutes < 2;
+    final syncGraceRemaining = isNightExam && deadlineReached
+        ? deadline.add(const Duration(seconds: 60))
+            .difference(DateTime.now().add(serverClockOffset))
+            .inSeconds
+            .clamp(0, 60)
+        : 0;
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -4873,7 +4906,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
                                   SizedBox(width: 9),
                                   Expanded(
                                     child: Text(
-                                      'در حال محاسبه نتیجه آزمون',
+                                      'در حال همگام‌سازی پاسخ‌ها',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         color: Color(0xFFE4C98F),
@@ -4884,13 +4917,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'مهلت پاسخ‌گویی پایان یافته است. فقط پاسخ‌هایی که پیش از پایان زمان به سرور رسیده‌اند در نتیجه رسمی محاسبه می‌شوند.',
+                                'زمان پاسخ‌گویی پایان یافته است. سامانه تا $syncGraceRemaining ثانیه برای همگام‌سازی پاسخ‌های ذخیره‌شده تلاش می‌کند؛ پس از آن نتیجه در پس‌زمینه نهایی می‌شود.',
                                 style: const TextStyle(height: 1.8),
                               ),
                               if (hasPendingData) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده پیش از پایان مهلت به سرور نرسیده و در نتیجه رسمی محاسبه نخواهد شد.',
+                                  '${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} مورد در صف همگام‌سازی است؛ ارسال مجدد خودکار در حال انجام است.',
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 12,
