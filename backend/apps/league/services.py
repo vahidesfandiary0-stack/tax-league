@@ -22,12 +22,7 @@ def record_attempt_score(attempt_id):
         or attempt.exam.kind != Exam.Kind.NIGHT
         or attempt.exam.requires_purchase
         or attempt.exam.price_irr != 0
-        or attempt.exam.starts_at is None
-        or attempt.exam.ends_at is None
-        or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
         or attempt.submitted_at < attempt.started_at
-        # Night-exam finalization may happen after the shared end time when
-        # a participant's durable offline answer journal is recovered later.
         or (
             attempt.status == ExamAttempt.Status.EXPIRED
             and attempt.submitted_at < attempt.deadline_at
@@ -39,11 +34,14 @@ def record_attempt_score(attempt_id):
     if existing:
         return existing
 
+    # Night exams now have participant-specific start/deadline timestamps.
+    # Attribute the score to the league season in which this participant began.
+    # Finalization may legitimately happen after that season closes.
     season = LeagueSeason.objects.select_for_update().filter(
         status__in=[LeagueSeason.Status.ACTIVE, LeagueSeason.Status.CLOSED],
-        starts_at__lte=attempt.exam.starts_at,
-        ends_at__gte=attempt.exam.ends_at,
-    ).first()
+        starts_at__lte=attempt.started_at,
+        ends_at__gt=attempt.started_at,
+    ).order_by("-starts_at").first()
     if season is None:
         # A completed exam must remain finalized even if no eligible season is active.
         # It simply does not contribute to an official season leaderboard.
