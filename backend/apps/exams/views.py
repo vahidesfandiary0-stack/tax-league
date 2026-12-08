@@ -61,6 +61,11 @@ class StartAttemptView(APIView):
             attempt = start_attempt(exam_id, request.user)
         except (DjangoValidationError, Exam.DoesNotExist) as exc:
             raise service_error(exc)
+        if attempt.status != ExamAttempt.Status.IN_PROGRESS:
+            return Response(
+                {"detail": "این آزمون قبلاً انجام شده و امکان شرکت مجدد وجود ندارد."},
+                status=status.HTTP_409_CONFLICT,
+            )
         return Response(AttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 
 
