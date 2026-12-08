@@ -9,7 +9,7 @@ from apps.exams.models import Exam, ExamAttempt, ExamQuestion
 from apps.league.models import LeagueScoreEntry, LeagueSeason
 from apps.league.services import activate_season, record_attempt_score
 from apps.questions.models import Question, QuestionOption
-from apps.exams.services import finalize_attempt, publish_exam, save_answer, start_attempt
+from apps.exams.services import finalize_attempt, publish_exam, save_answer, save_answers_batch, start_attempt
 
 
 class NightExamRulesTests(TestCase):
@@ -263,7 +263,7 @@ class NightExamRulesTests(TestCase):
         from unittest.mock import patch
         with patch(
             "apps.exams.services.timezone.now",
-            return_value=attempt.deadline_at + timedelta(seconds=1),
+            return_value=attempt.deadline_at + timedelta(seconds=61),
         ):
             result = finalize_attempt(attempt.pk, self.user, auto=True)
 
@@ -272,6 +272,94 @@ class NightExamRulesTests(TestCase):
         self.assertEqual(result.wrong_count, 0)
         self.assertEqual(result.blank_count, 0)
         self.assertEqual(result.score, attempt_question.points_correct)
+
+    def test_night_batch_sync_has_exactly_one_minute_grace(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال همگام‌سازی در مهلت یک‌دقیقه‌ای",
+            status=Question.Status.PENDING,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 2),
+            )
+        exam = Exam.objects.create(
+            title="آزمون شبانه با مهلت همگام‌سازی",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=1,
+            counts_for_league=True,
+            requires_purchase=False,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
+        attempt = start_attempt(exam.pk, self.user)
+        attempt_question = attempt.questions.first()
+        correct_option = attempt_question.options.get(is_correct=True)
+        payload = [{
+            "question_id": attempt_question.pk,
+            "option_id": correct_option.pk,
+        }]
+
+        from unittest.mock import patch
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=59),
+        ):
+            self.assertEqual(
+                save_answers_batch(attempt.pk, payload, self.user),
+                1,
+            )
+
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=61),
+        ):
+            with self.assertRaises(ValidationError):
+                save_answers_batch(attempt.pk, payload, self.user)
+
+    def test_auto_finalization_waits_until_sync_grace_ends(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال پایان مهلت همگام‌سازی",
+            status=Question.Status.PENDING,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
+        exam = Exam.objects.create(
+            title="آزمون شبانه انتظار پس از پایان",
+            kind=Exam.Kind.NIGHT,
+            duration_minutes=1,
+            counts_for_league=True,
+            requires_purchase=False,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
+        attempt = start_attempt(exam.pk, self.user)
+
+        from unittest.mock import patch
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=59),
+        ):
+            with self.assertRaises(ValidationError):
+                finalize_attempt(attempt.pk, self.user, auto=True)
+
+        with patch(
+            "apps.exams.services.timezone.now",
+            return_value=attempt.deadline_at + timedelta(seconds=61),
+        ):
+            result = finalize_attempt(attempt.pk, self.user, auto=True)
+        self.assertEqual(result.status, ExamAttempt.Status.EXPIRED)
 
     def test_night_exam_can_attach_and_publish_a_draft_question(self):
         question = Question.objects.create(
