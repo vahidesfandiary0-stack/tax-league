@@ -149,11 +149,15 @@ def _start_attempt(exam_id, user):
         exam=exam, user=user, status=ExamAttempt.Status.IN_PROGRESS
     ).first()
     if existing:
+        # A night attempt remains resumable after the official deadline while
+        # its locally journaled answers are being recovered and synchronized.
+        # It is finalized only after the client confirms that its pending queue
+        # has been acknowledged by the server.
+        if is_night:
+            return existing, False
         if existing.deadline_at > now:
             return existing, False
         finalize_attempt(existing.pk, user)
-        if is_night and now >= shared_deadline:
-            return existing, True
     if is_night and now >= shared_deadline:
         return None, True
     if not (user.display_name or "").strip():
@@ -181,10 +185,12 @@ def _start_attempt(exam_id, user):
 
 
 def _ensure_answer_window_open(attempt, now):
-    answer_deadline = attempt.deadline_at
-    if attempt.exam.kind == Exam.Kind.NIGHT:
-        answer_deadline += timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
-    if now >= answer_deadline:
+    # For night exams, the app freezes answer editing at the shared deadline.
+    # The server keeps the attempt open beyond the 60-second normal grace so
+    # already-journaled offline answers can be uploaded after connectivity returns.
+    # This is a recovery trade-off: the API cannot independently prove when an
+    # offline client first recorded an answer.
+    if attempt.exam.kind != Exam.Kind.NIGHT and now >= attempt.deadline_at:
         raise ValidationError("مهلت پاسخ‌گویی و همگام‌سازی به پایان رسیده است.")
 
 
