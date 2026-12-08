@@ -106,8 +106,6 @@ class NightExamRulesTests(TestCase):
             title="آزمون شبانه با سؤال بررسی‌نشده",
             kind=Exam.Kind.NIGHT,
             duration_minutes=30,
-            starts_at=now - timedelta(seconds=10),
-            ends_at=now + timedelta(minutes=25),
             counts_for_league=True,
             requires_purchase=False,
         )
@@ -115,7 +113,8 @@ class NightExamRulesTests(TestCase):
         published = publish_exam(exam.pk)
         self.assertEqual(published.status, Exam.Status.PUBLISHED)
         self.assertEqual(published.duration_minutes, 30)
-        self.assertEqual(published.ends_at, now + timedelta(minutes=25))
+        self.assertIsNone(published.starts_at)
+        self.assertIsNone(published.ends_at)
 
         attempt = start_attempt(exam.pk, self.user)
         attempt_question = attempt.questions.first()
