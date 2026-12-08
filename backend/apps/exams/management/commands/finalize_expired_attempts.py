@@ -1,7 +1,7 @@
-from django.db.models import Q
+from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from apps.exams.models import Exam, ExamAttempt
+from apps.exams.models import ExamAttempt
 from apps.exams.services import finalize_attempt
 
 
@@ -14,10 +14,6 @@ class Command(BaseCommand):
             ExamAttempt.objects.filter(
                 status=ExamAttempt.Status.IN_PROGRESS,
             ).filter(
-                # Night attempts are finalized by the participant app only
-                # after its durable local queue has been acknowledged.
-                # A time-only cron finalization could discard offline answers.
-                ~Q(exam__kind=Exam.Kind.NIGHT),
                 deadline_at__lte=now,
             ).order_by("deadline_at").values_list("id", flat=True)[:500]
         )
