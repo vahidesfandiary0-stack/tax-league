@@ -109,13 +109,10 @@ def _start_attempt(exam_id, user):
             or exam.price_irr != 0
         ):
             raise ValidationError("آزمون شبانه رسمی باید رایگان و مؤثر در لیگ باشد.")
-        if not exam.starts_at or not exam.ends_at or exam.ends_at <= exam.starts_at:
-            raise ValidationError("زمان‌بندی آزمون شبانه معتبر نیست.")
-        if now < exam.starts_at:
-            raise ValidationError("زمان شروع آزمون فرا نرسیده است.")
-        # ends_at closes admission for NEW attempts only. Existing attempts
-        # keep their own deadline_at and may finish after this timestamp.
-        shared_deadline = exam.ends_at
+        # Each participant starts at their own chosen time after publication.
+        # The per-attempt deadline is calculated from this server timestamp;
+        # exam-level starts_at/ends_at never gate night-exam admission.
+        shared_deadline = None
     else:
         if exam.starts_at and now < exam.starts_at:
             raise ValidationError("زمان شروع آزمون فرا نرسیده است.")
@@ -154,9 +151,7 @@ def _start_attempt(exam_id, user):
         if existing.deadline_at > now:
             return existing, False
         finalize_attempt(existing.pk, user)
-    if is_night and now >= shared_deadline:
-        return None, True
-    if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
+night shared deadline check    if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
         raise ValidationError("هر کاربر فقط یک‌بار می‌تواند در هر آزمون شبانه شرکت کند.")
     if not (user.display_name or "").strip():
         raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
@@ -324,9 +319,7 @@ def publish_exam(exam_id):
             raise ValidationError("آزمون شبانه رسمی باید در رتبه‌بندی لیگ محاسبه شود.")
         if exam.requires_purchase or exam.price_irr != 0:
             raise ValidationError("آزمون شبانه باید کاملاً رایگان باشد.")
-        if not exam.starts_at or not exam.ends_at or exam.ends_at <= exam.starts_at:
-            raise ValidationError("برای انتشار آزمون شبانه، زمان شروع و پایان معتبر الزامی است.")
-    items = list(exam.exam_questions.select_related("question").prefetch_related("question__options"))
+night publish schedule requirement    items = list(exam.exam_questions.select_related("question").prefetch_related("question__options"))
     if exam.kind == Exam.Kind.NIGHT:
         question_ids = [item.question_id for item in items]
         # Serialize publication of overlapping source questions to prevent
