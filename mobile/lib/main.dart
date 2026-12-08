@@ -4039,6 +4039,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool finished = false;
   bool deadlineReached = false;
   bool deadlineFrozen = false;
+  bool deadlineFreezeInProgress = false;
   bool calculatingResult = false;
   bool finalizationStarted = false;
   Duration syncGraceRemaining = const Duration(seconds: 60);
@@ -4170,7 +4171,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _freezeAtDeadline() async {
-    if (deadlineFrozen || restoringPending) return;
+    if (deadlineFrozen || deadlineFreezeInProgress || restoringPending) return;
+    deadlineFreezeInProgress = true;
     final questionId = questions.isEmpty
         ? null
         : questions[currentIndex]['id'] as int;
@@ -4190,13 +4192,22 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         calculatingResult = true;
         error = null;
       });
-      if (hasPendingData) _syncPendingAnswers(silent: true);
+      if (hasPendingData) await _syncPendingAnswers(silent: true);
     } catch (_) {
       if (!mounted) return;
       setState(() {
         error = 'ذخیره نهایی پاسخ‌ها روی گوشی با مشکل روبه‌رو شد؛ برنامه دوباره تلاش می‌کند.';
       });
+    } finally {
+      deadlineFreezeInProgress = false;
     }
+  }
+
+  String get syncGraceText {
+    final seconds = syncGraceRemaining.inSeconds;
+    final minutesText = (seconds ~/ 60).toString().padLeft(2, '0');
+    final secondsText = (seconds % 60).toString().padLeft(2, '0');
+    return '$minutesText:$secondsText';
   }
 
   String get clockText {
@@ -4704,7 +4715,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (mounted)
         setState(() => error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() {
+          busy = false;
+          if (!finished) finalizationStarted = false;
+        });
+      }
     }
   }
 
@@ -4756,7 +4772,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        clockText,
+                        deadlineReached && isNightExam
+                            ? 'همگام‌سازی $syncGraceText'
+                            : clockText,
                         style: TextStyle(
                           color: urgent
                               ? Colors.orangeAccent
@@ -4833,6 +4851,55 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           ],
                         ),
                       ),
+                      if (isNightExam && deadlineReached && !finished) ...[
+                        const SizedBox(height: 13),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF24334B),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFC6A96A)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Row(
+                                children: [
+                                  Icon(Icons.hourglass_top_rounded,
+                                      color: Color(0xFFE4C98F)),
+                                  SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      'در حال محاسبه نتیجه آزمون',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        color: Color(0xFFE4C98F),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                hasPendingData
+                                    ? 'پاسخ‌های ذخیره‌شده در حال همگام‌سازی نهایی با سرور هستند. لطفاً برنامه را نبندید. زمان باقی‌مانده: ${syncGraceText}'
+                                    : 'پاسخ‌های ثبت‌شده در حال بررسی و تأیید نهایی سرور هستند. لطفاً برنامه را نبندید. زمان باقی‌مانده: ${syncGraceText}',
+                                style: const TextStyle(height: 1.8),
+                              ),
+                              if (hasPendingData) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${pendingAnswers.length + pendingQuestionTimes.length + pendingConfidence.length} داده در صف همگام‌سازی قرار دارد؛ ارسال مجدد خودکار فعال است.',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
                       if (restoringPending) ...[
                         const SizedBox(height: 12),
                         const LinearProgressIndicator(),
@@ -4985,7 +5052,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               activeColor: const Color(0xFFE4C98F),
                               contentPadding:
                                   const EdgeInsets.symmetric(horizontal: 10),
-                              onChanged: busy || finished || restoringPending
+                              onChanged: busy || finished || restoringPending || deadlineReached
                                   ? null
                                   : (value) {
                                       if (value != null) {
@@ -5025,7 +5092,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                                   ChoiceChip(
                                     label: Text(item.$2),
                                     selected: confidenceByQuestion[question['id'] as int] == item.$1,
-                                    onSelected: busy || finished || restoringPending ? null : (_) => _saveConfidence(question['id'] as int, item.$1),
+                                    onSelected: busy || finished || restoringPending || deadlineReached ? null : (_) => _saveConfidence(question['id'] as int, item.$1),
                                     selectedColor: const Color(0xFFC6A96A),
                                     labelStyle: TextStyle(color: confidenceByQuestion[question['id'] as int] == item.$1 ? const Color(0xFF172238) : Colors.white),
                                   ),
@@ -5041,7 +5108,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                         children: [
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: currentIndex == 0
+                              onPressed: deadlineReached || currentIndex == 0
                                   ? null
                                   : () => _goToQuestion(currentIndex - 1),
                               icon: const Icon(Icons.arrow_forward_rounded),
@@ -5051,7 +5118,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: currentIndex >= questions.length - 1
+                              onPressed: deadlineReached || currentIndex >= questions.length - 1
                                   ? null
                                   : () => _goToQuestion(currentIndex + 1),
                               icon: const Icon(Icons.arrow_back_rounded),
@@ -5064,6 +5131,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                       FilledButton.icon(
                         onPressed: busy ||
                                 restoringPending ||
+                                (isNightExam && (deadlineReached || syncGraceRemaining > Duration.zero)) ||
                                 pendingAnswers.isNotEmpty ||
                                 pendingQuestionTimes.isNotEmpty ||
                                 pendingConfidence.isNotEmpty
@@ -5071,7 +5139,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                             : () => _finalize(),
                         icon: const Icon(Icons.task_alt_rounded),
                         label: Text(
-                          busy ? 'در حال ثبت...' : 'پایان و تحویل آزمون',
+                          busy ? 'در حال ثبت...' : (isNightExam && deadlineReached ? 'در حال محاسبه نتیجه آزمون' : 'پایان و تحویل آزمون'),
                         ),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
