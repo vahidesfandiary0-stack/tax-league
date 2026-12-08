@@ -4045,6 +4045,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool restoringPending = true;
   bool pendingRestoreFailed = false;
   bool restoreRetryInProgress = false;
+  bool localJournalWriteFailed = false;
   DateTime? nextRestoreAttemptAt;
   bool finished = false;
   bool deadlineReached = false;
@@ -4255,12 +4256,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       setState(() {
         deadlineFrozen = true;
         calculatingResult = true;
+        localJournalWriteFailed = false;
         error = null;
       });
       if (hasPendingData) await _syncPendingAnswers(silent: true);
     } catch (_) {
       if (!mounted) return;
       setState(() {
+        localJournalWriteFailed = true;
         error = 'ذخیره نهایی پاسخ‌ها روی گوشی با مشکل روبه‌رو شد؛ برنامه دوباره تلاش می‌کند.';
       });
     } finally {
@@ -4316,7 +4319,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         } catch (_) {
           if (mounted) {
             setState(() {
-              error = 'اطلاعات این سؤال روی گوشی در صف ارسال نگهداری می‌شود و پس از اتصال دوباره ارسال خواهد شد.';
+              localJournalWriteFailed = true;
+              error = 'ذخیره محلی این سؤال کامل نشد؛ برنامه وضعیت ذخیره‌سازی را دوباره بررسی می‌کند.';
             });
           }
         }
@@ -4383,6 +4387,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           pendingAnswers..clear()..addAll(previousAnswers);
           pendingQuestionTimes..clear()..addAll(previousTimes);
           pendingConfidence..clear()..addAll(previousConfidence);
+          localJournalWriteFailed = true;
           error = 'ذخیره امن پاسخ روی گوشی ناموفق بود؛ پاسخ جدید ثبت نشد و اطلاعات قبلی صف حفظ شد.';
           busy = false;
         });
@@ -4393,6 +4398,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     if (!mounted) return;
     setState(() {
       busy = false;
+      localJournalWriteFailed = false;
       error = null;
     });
     // The durable local journal is authoritative until the server confirms
@@ -4991,26 +4997,20 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           ),
                         ),
                       ],
-                      if (error != null && !isNightExam) ...[
-                        const SizedBox(height: 12),
+                      if (localJournalWriteFailed) ...[
+                        const SizedBox(height: 10),
                         Container(
-                          padding: const EdgeInsets.all(13),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 9),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.10),
-                            borderRadius: BorderRadius.circular(14),
+                            color: const Color(0xFF493923).withOpacity(0.34),
+                            borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                                color: Colors.redAccent.withOpacity(0.55)),
+                                color: const Color(0xFFC6A96A).withOpacity(0.65)),
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.error_outline,
-                                  color: Colors.orangeAccent),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                  child: Text(error!,
-                                      style: const TextStyle(height: 1.7))),
-                            ],
+                          child: const Text(
+                            'ذخیره امن پاسخ روی دستگاه هنوز تأیید نشده است. برنامه در حال تلاش دوباره است؛ تا تأیید ذخیره، برنامه را نبندید.',
+                            style: TextStyle(height: 1.7, fontSize: 12),
                           ),
                         ),
                       ],
