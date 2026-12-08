@@ -4046,6 +4046,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool pendingRestoreFailed = false;
   bool restoreRetryInProgress = false;
   bool localJournalWriteFailed = false;
+  bool localPersistRetryInProgress = false;
+  DateTime? nextLocalPersistAttemptAt;
   DateTime? nextRestoreAttemptAt;
   bool finished = false;
   bool deadlineReached = false;
@@ -4205,6 +4207,13 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       return;
     }
 
+    if (localJournalWriteFailed &&
+        !localPersistRetryInProgress &&
+        (nextLocalPersistAttemptAt == null ||
+            !now.isBefore(nextLocalPersistAttemptAt!))) {
+      _retryLocalJournalPersistence();
+    }
+
     if (!ended) {
       if (!restoringPending &&
           hasPendingData &&
@@ -4236,6 +4245,26 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     }
   }
 
+  Future<void> _retryLocalJournalPersistence() async {
+    if (localPersistRetryInProgress || !localJournalWriteFailed) return;
+    localPersistRetryInProgress = true;
+    try {
+      await _persistPendingBundle().timeout(const Duration(seconds: 10));
+      if (!mounted) return;
+      setState(() {
+        localJournalWriteFailed = false;
+        error = null;
+      });
+      nextLocalPersistAttemptAt = null;
+      unawaited(_syncPendingAnswers(silent: true));
+    } catch (_) {
+      nextLocalPersistAttemptAt =
+          DateTime.now().add(const Duration(seconds: 5));
+    } finally {
+      localPersistRetryInProgress = false;
+    }
+  }
+
   Future<void> _freezeAtDeadline() async {
     if (deadlineFrozen || deadlineFreezeInProgress || restoringPending) return;
     deadlineFreezeInProgress = true;
@@ -4264,6 +4293,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       if (!mounted) return;
       setState(() {
         localJournalWriteFailed = true;
+        nextLocalPersistAttemptAt =
+            DateTime.now().add(const Duration(seconds: 5));
         error = 'ذخیره نهایی پاسخ‌ها روی گوشی با مشکل روبه‌رو شد؛ برنامه دوباره تلاش می‌کند.';
       });
     } finally {
@@ -4320,6 +4351,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           if (mounted) {
             setState(() {
               localJournalWriteFailed = true;
+              nextLocalPersistAttemptAt =
+                  DateTime.now().add(const Duration(seconds: 5));
               error = 'ذخیره محلی این سؤال کامل نشد؛ برنامه وضعیت ذخیره‌سازی را دوباره بررسی می‌کند.';
             });
           }
@@ -4355,10 +4388,6 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   Future<void> _choose(int questionId, int optionId) async {
     if (deadlineReached || busy || finished || restoringPending) return;
-    final previousOption = selected[questionId];
-    final previousAnswers = Map<int, int>.from(pendingAnswers);
-    final previousTimes = Map<int, int>.from(pendingQuestionTimes);
-    final previousConfidence = Map<int, int>.from(pendingConfidence);
     final questionSeconds = _consumeQuestionTime(questionId);
 
     // Journal the answer locally before any network request. Once the durable
@@ -4379,16 +4408,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          if (previousOption == null) {
-            selected.remove(questionId);
-          } else {
-            selected[questionId] = previousOption;
-          }
-          pendingAnswers..clear()..addAll(previousAnswers);
-          pendingQuestionTimes..clear()..addAll(previousTimes);
-          pendingConfidence..clear()..addAll(previousConfidence);
+          // Keep the new selection in memory and retry the durable journal
+          // write. Never silently discard a participant's answer.
           localJournalWriteFailed = true;
-          error = 'ذخیره امن پاسخ روی گوشی ناموفق بود؛ پاسخ جدید ثبت نشد و اطلاعات قبلی صف حفظ شد.';
+          nextLocalPersistAttemptAt =
+              DateTime.now().add(const Duration(seconds: 5));
+          error = 'ذخیره امن پاسخ در حال بازیابی است؛ برنامه را نبندید.';
           busy = false;
         });
       }
@@ -4636,7 +4661,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _finalize({bool auto = false}) async {
-    if (busy || finished || restoringPending || finalizationStarted) return;
+    if (busy || finished || restoringPending || pendingRestoreFailed ||
+        localJournalWriteFailed || finalizationStarted) return;
     final syncDeadline = deadline.add(_nightSyncGrace);
 
     if (isNightExam) {
