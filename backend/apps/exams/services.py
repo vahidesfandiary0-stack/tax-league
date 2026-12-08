@@ -287,7 +287,12 @@ def finalize_attempt(attempt_id, user):
     attempt.correct_count = correct
     attempt.wrong_count = wrong
     attempt.blank_count = blank
-    attempt.status = ExamAttempt.Status.SUBMITTED if now < attempt.deadline_at else ExamAttempt.Status.EXPIRED
+    # A recovered night exam remains a valid league submission after synchronization.
+    attempt.status = (
+        ExamAttempt.Status.SUBMITTED
+        if attempt.exam.kind == Exam.Kind.NIGHT or now < attempt.deadline_at
+        else ExamAttempt.Status.EXPIRED
+    )
     attempt.submitted_at = now
     attempt.save(update_fields=["score", "correct_count", "wrong_count", "blank_count", "status", "submitted_at"])
     if attempt.exam.kind == Exam.Kind.NIGHT and attempt.exam.counts_for_league:
