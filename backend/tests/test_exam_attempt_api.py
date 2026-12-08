@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from apps.exams.models import AttemptOption, Exam, ExamQuestion
+from apps.exams.models import AttemptAnswer, AttemptOption, Exam, ExamQuestion
 from apps.questions.models import Question, QuestionOption
 
 
@@ -59,6 +59,48 @@ def test_participant_can_start_answer_resume_and_finalize_exam_through_api():
         format="json",
     )
     assert answered.status_code == 200
+
+    wrong_snapshot_option = AttemptOption.objects.filter(
+        attempt_question_id=question_data["id"], is_correct=False,
+    ).first()
+    batch = client.post(
+        reverse("attempt-answer-batch", args=[attempt_id]),
+        {
+            "answers": [{
+                "question_id": question_data["id"],
+                "option_id": correct_snapshot_option.pk,
+                "time_spent_seconds": 17,
+                "confidence_level": 4,
+            }]
+        },
+        format="json",
+    )
+    assert batch.status_code == 200
+    assert batch.data == {"saved": True, "saved_count": 1}
+    saved_answer = AttemptAnswer.objects.get(
+        attempt_question_id=question_data["id"]
+    )
+    assert saved_answer.selected_option_id == correct_snapshot_option.pk
+    assert saved_answer.time_spent_seconds == 17
+    assert saved_answer.confidence_level == 4
+
+    # The entire batch is atomic: an invalid item rolls back earlier items.
+    rejected_batch = client.post(
+        reverse("attempt-answer-batch", args=[attempt_id]),
+        {
+            "answers": [
+                {
+                    "question_id": question_data["id"],
+                    "option_id": wrong_snapshot_option.pk,
+                },
+                {"question_id": 999999, "option_id": 999999},
+            ]
+        },
+        format="json",
+    )
+    assert rejected_batch.status_code == 400
+    saved_answer.refresh_from_db()
+    assert saved_answer.selected_option_id == correct_snapshot_option.pk
 
     # An existing attempt must remain resumable even if the user's name is blank.
     user.display_name = ""
