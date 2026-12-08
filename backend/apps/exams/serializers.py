@@ -114,6 +114,10 @@ class AnswerInputSerializer(serializers.Serializer):
     confidence_level = serializers.IntegerField(min_value=1, max_value=5, required=False, allow_null=True)
 
 
+class AnswerBatchInputSerializer(serializers.Serializer):
+    answers = AnswerInputSerializer(many=True, allow_empty=False, max_length=100)
+
+
 class ResultSerializer(serializers.ModelSerializer):
     question_reviews = serializers.SerializerMethodField()
 
