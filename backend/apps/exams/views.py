@@ -9,9 +9,10 @@ from rest_framework.views import APIView
 from .focus import get_exam_focus_state
 from .models import Exam, ExamAttempt
 from .serializers import (
-    AnswerInputSerializer, AttemptSerializer, ExamListSerializer, ResultSerializer, ResultListSerializer,
+    AnswerInputSerializer, AnswerBatchInputSerializer, AttemptSerializer,
+    ExamListSerializer, ResultSerializer, ResultListSerializer,
 )
-from .services import finalize_attempt, save_answer, start_attempt
+from .services import finalize_attempt, save_answer, save_answers_batch, start_attempt
 
 
 def service_error(exc):
@@ -66,6 +67,23 @@ class AnswerView(APIView):
         except (DjangoValidationError, ExamAttempt.DoesNotExist) as exc:
             raise service_error(exc)
         return Response({"saved": True})
+
+
+
+
+class BatchAnswerView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, attempt_id):
+        serializer = AnswerBatchInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            saved_count = save_answers_batch(
+                attempt_id, serializer.validated_data["answers"], request.user
+            )
+        except (DjangoValidationError, ExamAttempt.DoesNotExist) as exc:
+            raise service_error(exc)
+        return Response({"saved": True, "saved_count": saved_count})
 
 
 class FinalizeView(APIView):
