@@ -4039,6 +4039,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   Duration remaining = Duration.zero;
   int currentIndex = 0;
   bool busy = false;
+  // Network synchronization is deliberately independent from answer-entry
+  // busy state so a slow server never blocks the participant from continuing.
+  bool syncingPending = false;
   bool restoringPending = true;
   bool finished = false;
   bool deadlineReached = false;
@@ -4305,6 +4308,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     final previousTimes = Map<int, int>.from(pendingQuestionTimes);
     final previousConfidence = Map<int, int>.from(pendingConfidence);
     final questionSeconds = _consumeQuestionTime(questionId);
+
+    // Journal the answer locally before any network request. Once the durable
+    // write succeeds, the UI is released immediately; network latency is not
+    // allowed to block answer selection or navigation.
     setState(() {
       selected[questionId] = optionId;
       pendingAnswers[questionId] = optionId;
@@ -4329,74 +4336,26 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           pendingQuestionTimes..clear()..addAll(previousTimes);
           pendingConfidence..clear()..addAll(previousConfidence);
           error = 'ذخیره امن پاسخ روی گوشی ناموفق بود؛ پاسخ جدید ثبت نشد و اطلاعات قبلی صف حفظ شد.';
+          busy = false;
         });
       }
-      if (mounted) setState(() => busy = false);
       return;
     }
 
-    var serverAcknowledged = false;
-    try {
-      await widget.api.requestPost(
-        'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-        {
-          'question_id': questionId,
-          'option_id': optionId,
-          'time_spent_seconds': questionSeconds,
-          if (confidenceByQuestion[questionId] != null)
-            'confidence_level': confidenceByQuestion[questionId],
-        },
-      );
-      serverAcknowledged = true;
-      final nextAnswers = Map<int, int>.from(pendingAnswers)..remove(questionId);
-      final nextTimes = Map<int, int>.from(pendingQuestionTimes)..remove(questionId);
-      final nextConfidence = Map<int, int>.from(pendingConfidence)..remove(questionId);
-      await widget.api.writePendingAnswerBundle(
-        widget.attempt['id'].toString(),
-        answers: nextAnswers,
-        times: nextTimes,
-        confidence: nextConfidence,
-      );
-      if (!mounted) return;
-      setState(() {
-        pendingAnswers..clear()..addAll(nextAnswers);
-        pendingQuestionTimes..clear()..addAll(nextTimes);
-        pendingConfidence..clear()..addAll(nextConfidence);
-        syncRetryCount = 0;
-        nextSyncAttemptAt = null;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      if (!serverAcknowledged) {
-        pendingQuestionTimes[questionId] = questionSeconds;
-        if (confidenceByQuestion[questionId] != null) {
-          pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
-        }
-        try {
-          await _persistPendingBundle();
-        } catch (_) {
-          error = 'ارتباط با سرور برقرار نشد و ذخیره صف محلی نیز نیازمند بررسی است. پاسخ را دوباره انتخاب نکنید؛ وضعیت ذخیره‌سازی را بررسی کنید.';
-        }
-        setState(() {
-          error ??= 'پاسخ روی گوشی نگهداری شد اما هنوز تأیید سرور دریافت نشده است؛ ارسال خودکار دوباره انجام می‌شود.';
-        });
-      } else {
-        setState(() {
-          error = 'سرور پاسخ را دریافت کرده، اما پاک‌سازی صف محلی تأیید نشد؛ ارسال مجدد این پاسخ امن است.';
-        });
-      }
-      syncRetryCount = (syncRetryCount + 1).clamp(0, 4).toInt();
-      final delaySeconds = (2 * (1 << syncRetryCount)).clamp(2, 32).toInt();
-      nextSyncAttemptAt = DateTime.now().add(Duration(seconds: delaySeconds));
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      error = null;
+    });
+    // The durable local journal is authoritative until the server confirms
+    // the batch. Retry logic runs independently from the answer UI.
+    unawaited(_syncPendingAnswers(silent: true));
   }
 
   Future<void> _syncPendingAnswers({bool silent = false}) async {
-    if (busy || !hasPendingData || restoringPending) return;
+    if (syncingPending || !hasPendingData || restoringPending) return;
     setState(() {
-      busy = true;
+      syncingPending = true;
       error = null;
     });
     try {
@@ -4431,12 +4390,26 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         throw Exception('تأیید کامل بسته پاسخ از سرور دریافت نشد.');
       }
 
-      final nextAnswers = Map<int, int>.from(pendingAnswers)
-        ..removeWhere((key, _) => questionIds.contains(key));
-      final nextTimes = Map<int, int>.from(pendingQuestionTimes)
-        ..removeWhere((key, _) => questionIds.contains(key));
-      final nextConfidence = Map<int, int>.from(pendingConfidence)
-        ..removeWhere((key, _) => questionIds.contains(key));
+      // Only clear journal entries that still match the exact snapshot sent.
+      // A newer selection made while this request was in flight must survive.
+      final nextAnswers = Map<int, int>.from(pendingAnswers);
+      for (final entry in answerSnapshot.entries) {
+        if (pendingAnswers[entry.key] == entry.value) {
+          nextAnswers.remove(entry.key);
+        }
+      }
+      final nextTimes = Map<int, int>.from(pendingQuestionTimes);
+      for (final entry in timeSnapshot.entries) {
+        if (pendingQuestionTimes[entry.key] == entry.value) {
+          nextTimes.remove(entry.key);
+        }
+      }
+      final nextConfidence = Map<int, int>.from(pendingConfidence);
+      for (final entry in confidenceSnapshot.entries) {
+        if (pendingConfidence[entry.key] == entry.value) {
+          nextConfidence.remove(entry.key);
+        }
+      }
       await widget.api.writePendingAnswerBundle(
         widget.attempt['id'].toString(),
         answers: nextAnswers,
@@ -4468,7 +4441,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         });
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => syncingPending = false);
     }
   }
 
