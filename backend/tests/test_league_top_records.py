@@ -54,6 +54,42 @@ def test_top_five_contains_only_free_ended_official_night_exam_results():
 
 
 @pytest.mark.django_db
+def test_top_records_include_early_submissions_before_legacy_exam_end():
+    user = get_user_model().objects.create_user(phone_number="09123330009")
+    now = timezone.now()
+    exam = Exam.objects.create(
+        title="آزمون شبانه با تحویل زودهنگام",
+        kind=Exam.Kind.NIGHT,
+        duration_minutes=30,
+        counts_for_league=True,
+        requires_purchase=False,
+        price_irr=0,
+        starts_at=now - timedelta(minutes=5),
+        ends_at=now + timedelta(hours=2),
+        status=Exam.Status.PUBLISHED,
+    )
+    attempt = ExamAttempt.objects.create(
+        exam=exam,
+        user=user,
+        status=ExamAttempt.Status.SUBMITTED,
+        started_at=now - timedelta(minutes=2),
+        deadline_at=now + timedelta(minutes=28),
+        submitted_at=now - timedelta(minutes=1),
+        score=10,
+        correct_count=1,
+        wrong_count=0,
+        blank_count=2,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get("/api/v1/league/me/top-records/")
+
+    assert response.status_code == 200
+    assert [row["attempt_id"] for row in response.data["results"]] == [str(attempt.pk)]
+
+
+@pytest.mark.django_db
 def test_top_five_is_free_and_keeps_best_result_once_per_exam():
     user = get_user_model().objects.create_user(phone_number="09123330002")
     now = timezone.now()
