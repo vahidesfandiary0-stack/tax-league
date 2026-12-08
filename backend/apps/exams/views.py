@@ -91,7 +91,10 @@ class FinalizeView(APIView):
 
     def post(self, request, attempt_id):
         try:
-            attempt = finalize_attempt(attempt_id, request.user)
+            attempt = finalize_attempt(
+                attempt_id, request.user,
+                auto=bool(request.data.get("auto", False)),
+            )
         except (DjangoValidationError, ExamAttempt.DoesNotExist) as exc:
             raise service_error(exc)
         return Response(ResultSerializer(attempt).data)
