@@ -4251,8 +4251,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _choose(int questionId, int optionId) async {
-    final questionSeconds = _consumeQuestionTime(questionId);
+    if (deadlineReached || busy || finished || restoringPending) return;
     final previousOption = selected[questionId];
+    final previousAnswers = Map<int, int>.from(pendingAnswers);
+    final previousTimes = Map<int, int>.from(pendingQuestionTimes);
+    final previousConfidence = Map<int, int>.from(pendingConfidence);
+    final questionSeconds = _consumeQuestionTime(questionId);
     setState(() {
       selected[questionId] = optionId;
       pendingAnswers[questionId] = optionId;
@@ -4260,9 +4264,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       error = null;
     });
     try {
-      await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
-          .timeout(const Duration(seconds: 10));
+      await _persistPendingBundle().timeout(const Duration(seconds: 10));
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -4271,14 +4273,17 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           } else {
             selected[questionId] = previousOption;
           }
-          pendingAnswers.remove(questionId);
-          error =
-              'ذخیره امن پاسخ روی گوشی ناموفق بود؛ پاسخ ارسال نشد. فضای ذخیره‌سازی دستگاه را بررسی کنید.';
+          pendingAnswers..clear()..addAll(previousAnswers);
+          pendingQuestionTimes..clear()..addAll(previousTimes);
+          pendingConfidence..clear()..addAll(previousConfidence);
+          error = 'ذخیره امن پاسخ روی گوشی ناموفق بود؛ پاسخ جدید ثبت نشد و اطلاعات قبلی صف حفظ شد.';
         });
       }
       if (mounted) setState(() => busy = false);
       return;
     }
+
+    var serverAcknowledged = false;
     try {
       await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
@@ -4290,43 +4295,54 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
             'confidence_level': confidenceByQuestion[questionId],
         },
       );
+      serverAcknowledged = true;
+      final nextAnswers = Map<int, int>.from(pendingAnswers)..remove(questionId);
+      final nextTimes = Map<int, int>.from(pendingQuestionTimes)..remove(questionId);
+      final nextConfidence = Map<int, int>.from(pendingConfidence)..remove(questionId);
+      await widget.api.writePendingAnswerBundle(
+        widget.attempt['id'].toString(),
+        answers: nextAnswers,
+        times: nextTimes,
+        confidence: nextConfidence,
+      );
       if (!mounted) return;
       setState(() {
-        pendingAnswers.remove(questionId);
-        pendingQuestionTimes.remove(questionId);
-        pendingConfidence.remove(questionId);
+        pendingAnswers..clear()..addAll(nextAnswers);
+        pendingQuestionTimes..clear()..addAll(nextTimes);
+        pendingConfidence..clear()..addAll(nextConfidence);
+        syncRetryCount = 0;
+        nextSyncAttemptAt = null;
       });
-      await widget.api
-          .writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers)
-          .timeout(const Duration(seconds: 10));
-      await widget.api
-          .writePendingQuestionTimes(widget.attempt['id'].toString(), pendingQuestionTimes)
-          .timeout(const Duration(seconds: 10));
-      await widget.api
-          .writePendingConfidence(widget.attempt['id'].toString(), pendingConfidence)
-          .timeout(const Duration(seconds: 10));
     } catch (e) {
-      if (mounted) {
+      if (!mounted) return;
+      if (!serverAcknowledged) {
+        pendingQuestionTimes[questionId] = questionSeconds;
+        if (confidenceByQuestion[questionId] != null) {
+          pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+        }
+        try {
+          await _persistPendingBundle();
+        } catch (_) {
+          error = 'ارتباط با سرور برقرار نشد و ذخیره صف محلی نیز نیازمند بررسی است. پاسخ را دوباره انتخاب نکنید؛ وضعیت ذخیره‌سازی را بررسی کنید.';
+        }
         setState(() {
-          pendingQuestionTimes[questionId] = questionSeconds;
-          if (confidenceByQuestion[questionId] != null) {
-            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
-          }
-          error =
-              'پاسخ در حافظه امن گوشی ذخیره شد اما هنوز به سرور نرسیده است. اینترنت را بررسی و «ارسال داده‌های ذخیره‌شده» را بزنید. (${e.toString().replaceFirst('Exception: ', '')})';
+          error ??= 'پاسخ روی گوشی نگهداری شد اما هنوز تأیید سرور دریافت نشده است؛ ارسال خودکار دوباره انجام می‌شود.';
         });
-        await widget.api.writePendingQuestionTimes(
-            widget.attempt['id'].toString(), pendingQuestionTimes);
-        await widget.api.writePendingConfidence(
-            widget.attempt['id'].toString(), pendingConfidence);
+      } else {
+        setState(() {
+          error = 'سرور پاسخ را دریافت کرده، اما پاک‌سازی صف محلی تأیید نشد؛ ارسال مجدد این پاسخ امن است.';
+        });
       }
+      syncRetryCount = (syncRetryCount + 1).clamp(0, 4);
+      final delaySeconds = (2 * (1 << syncRetryCount)).clamp(2, 32).toInt();
+      nextSyncAttemptAt = DateTime.now().add(Duration(seconds: delaySeconds));
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
-  Future<void> _syncPendingAnswers() async {
-    if (busy || (pendingAnswers.isEmpty && pendingQuestionTimes.isEmpty && pendingConfidence.isEmpty)) return;
+  Future<void> _syncPendingAnswers({bool silent = false}) async {
+    if (busy || !hasPendingData || restoringPending) return;
     setState(() {
       busy = true;
       error = null;
@@ -4340,48 +4356,65 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
         ...timeSnapshot.keys,
         ...confidenceSnapshot.keys,
       };
-      for (final questionId in questionIds) {
+      final payloads = questionIds.map((questionId) {
+        final payload = <String, dynamic>{'question_id': questionId};
         final optionId = answerSnapshot[questionId] ?? selected[questionId];
-        final seconds = questionElapsedSeconds[questionId] ?? timeSnapshot[questionId] ?? 0;
-        await widget.api.requestPost(
-          'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-          {
-            'question_id': questionId,
-            'option_id': optionId,
-            if (seconds > 0) 'time_spent_seconds': seconds,
-            if (confidenceSnapshot[questionId] != null)
-              'confidence_level': confidenceSnapshot[questionId],
-          },
-        );
-        if (!mounted) return;
-        setState(() {
-          pendingAnswers.remove(questionId);
-          pendingQuestionTimes.remove(questionId);
-          pendingConfidence.remove(questionId);
-        });
-        await widget.api
-            .writePendingAnswers(
-                widget.attempt['id'].toString(), pendingAnswers)
-            .timeout(const Duration(seconds: 10));
-        await widget.api
-            .writePendingQuestionTimes(
-                widget.attempt['id'].toString(), pendingQuestionTimes)
-            .timeout(const Duration(seconds: 10));
-        await widget.api
-            .writePendingConfidence(
-                widget.attempt['id'].toString(), pendingConfidence)
-            .timeout(const Duration(seconds: 10));
+        final seconds = questionElapsedSeconds[questionId] ??
+            timeSnapshot[questionId] ??
+            0;
+        if (optionId != null) payload['option_id'] = optionId;
+        if (seconds > 0) payload['time_spent_seconds'] = seconds;
+        if (confidenceSnapshot[questionId] != null) {
+          payload['confidence_level'] = confidenceSnapshot[questionId];
+        }
+        return payload;
+      }).toList();
+
+      final response = await widget.api.requestPost(
+        'exams/attempts/' + widget.attempt['id'].toString() + '/answers/batch/',
+        {'answers': payloads},
+      );
+      if (response is! Map || response['saved'] != true ||
+          response['saved_count'] != payloads.length) {
+        throw Exception('تأیید کامل بسته پاسخ از سرور دریافت نشد.');
       }
-      if (mounted) {
+
+      final nextAnswers = Map<int, int>.from(pendingAnswers)
+        ..removeWhere((key, _) => questionIds.contains(key));
+      final nextTimes = Map<int, int>.from(pendingQuestionTimes)
+        ..removeWhere((key, _) => questionIds.contains(key));
+      final nextConfidence = Map<int, int>.from(pendingConfidence)
+        ..removeWhere((key, _) => questionIds.contains(key));
+      await widget.api.writePendingAnswerBundle(
+        widget.attempt['id'].toString(),
+        answers: nextAnswers,
+        times: nextTimes,
+        confidence: nextConfidence,
+      );
+      if (!mounted) return;
+      setState(() {
+        pendingAnswers..clear()..addAll(nextAnswers);
+        pendingQuestionTimes..clear()..addAll(nextTimes);
+        pendingConfidence..clear()..addAll(nextConfidence);
+        syncRetryCount = 0;
+        nextSyncAttemptAt = null;
+      });
+      if (!silent) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('همه پاسخ‌های ذخیره‌شده به سرور ارسال شدند.')),
+            content: Text('همه پاسخ‌های ذخیره‌شده با تأیید سرور همگام شدند.'),
+          ),
         );
       }
     } catch (e) {
-      if (mounted)
-        setState(() => error =
-            'ارسال پاسخ‌ها کامل نشد؛ پاسخ‌های ارسال‌نشده روی گوشی باقی مانده‌اند. ${e.toString().replaceFirst('Exception: ', '')}');
+      if (mounted) {
+        syncRetryCount = (syncRetryCount + 1).clamp(0, 4);
+        final delaySeconds = (2 * (1 << syncRetryCount)).clamp(2, 32).toInt();
+        nextSyncAttemptAt = DateTime.now().add(Duration(seconds: delaySeconds));
+        setState(() {
+          error = 'همگام‌سازی کامل نشد؛ صف پاسخ‌ها روی گوشی حفظ شده و ارسال مجدد خودکار انجام می‌شود. ${e.toString().replaceFirst('Exception: ', '')}';
+        });
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
