@@ -25,7 +25,7 @@ class NightExamRulesTests(TestCase):
         with self.assertRaises(ValidationError):
             exam.clean()
 
-    def test_night_exam_without_schedule_gets_a_shared_default_window(self):
+    def test_night_exam_without_schedule_gets_a_default_admission_window(self):
         exam = Exam(
             title="آزمون شبانه بدون زمان",
             kind=Exam.Kind.NIGHT,
@@ -39,7 +39,7 @@ class NightExamRulesTests(TestCase):
         self.assertIsNotNone(exam.ends_at)
         self.assertGreaterEqual(exam.starts_at, before_validation)
         self.assertLessEqual(exam.starts_at, after_validation)
-        self.assertEqual(exam.ends_at, exam.starts_at + timedelta(minutes=30))
+        self.assertEqual(exam.ends_at, exam.starts_at + timedelta(days=1))
 
     def test_night_exam_must_count_for_league(self):
         exam = Exam(
@@ -132,7 +132,7 @@ class NightExamRulesTests(TestCase):
             return_value=attempt.deadline_at + timedelta(seconds=61),
         ):
             result = finalize_attempt(attempt.pk, self.user)
-        self.assertEqual(result.status, ExamAttempt.Status.SUBMITTED)
+        self.assertEqual(result.status, ExamAttempt.Status.EXPIRED)
         self.assertEqual(result.correct_count, 1)
         self.assertEqual(result.score, 10)
         self.assertTrue(LeagueScoreEntry.objects.filter(attempt=result, season=season).exists())
@@ -232,11 +232,12 @@ class NightExamRulesTests(TestCase):
         with self.assertRaises(ValidationError):
             item.save()
 
-    def test_night_exam_deadline_is_shared_exam_end_not_duration(self):
+    def test_night_exam_gives_each_participant_a_full_individual_deadline(self):
         now = timezone.now()
+        second_user = User.objects.create_user("+989120000002", display_name="شرکت‌کننده دوم")
         question = Question.objects.create(
             subject=Question.Subject.DIRECT_TAX,
-            prompt="سؤال برای آزمون با بازه مشترک",
+            prompt="سؤال برای آزمون با مهلت شخصی",
             explanation="توضیح",
             status=Question.Status.PENDING,
             author=self.user,
@@ -248,23 +249,26 @@ class NightExamRulesTests(TestCase):
                 text=f"گزینه {position}",
                 is_correct=(position == 1),
             )
-        shared_end = now + timedelta(minutes=90)
         exam = Exam.objects.create(
-            title="آزمون شبانه با مهلت مشترک",
+            title="آزمون شبانه با مهلت شخصی",
             kind=Exam.Kind.NIGHT,
             duration_minutes=30,
             starts_at=now - timedelta(minutes=10),
-            ends_at=shared_end,
+            ends_at=now + timedelta(hours=2),
             counts_for_league=True,
             requires_purchase=False,
         )
         ExamQuestion.objects.create(exam=exam, question=question, position=1)
         publish_exam(exam.pk)
 
-        attempt = start_attempt(exam.pk, self.user)
+        from unittest.mock import patch
+        first_time = now
+        second_time = now + timedelta(minutes=20)
+        with patch("apps.exams.services.timezone.now", return_value=first_time):
+            first = start_attempt(exam.pk, self.user)
+        with patch("apps.exams.services.timezone.now", return_value=second_time):
+            second = start_attempt(exam.pk, second_user)
 
-        self.assertEqual(attempt.deadline_at, shared_end)
-        self.assertGreater(
-            attempt.deadline_at,
-            exam.starts_at + timedelta(minutes=exam.duration_minutes),
-        )
+        self.assertEqual(first.deadline_at, first_time + timedelta(minutes=30))
+        self.assertEqual(second.deadline_at, second_time + timedelta(minutes=30))
+        self.assertNotEqual(first.deadline_at, second.deadline_at)
