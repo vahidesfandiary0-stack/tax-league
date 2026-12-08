@@ -319,7 +319,7 @@ def publish_exam(exam_id):
             raise ValidationError("آزمون شبانه رسمی باید در رتبه‌بندی لیگ محاسبه شود.")
         if exam.requires_purchase or exam.price_irr != 0:
             raise ValidationError("آزمون شبانه باید کاملاً رایگان باشد.")
-night publish schedule requirement    items = list(exam.exam_questions.select_related("question").prefetch_related("question__options"))
+    items = list(exam.exam_questions.select_related("question").prefetch_related("question__options"))
     if exam.kind == Exam.Kind.NIGHT:
         question_ids = [item.question_id for item in items]
         # Serialize publication of overlapping source questions to prevent
