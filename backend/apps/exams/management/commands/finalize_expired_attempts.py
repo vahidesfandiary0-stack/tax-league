@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.core.management.base import BaseCommand
+from django.db.models import Q
 from django.utils import timezone
 
-from apps.exams.models import ExamAttempt
-from apps.exams.services import finalize_attempt
+from apps.exams.models import Exam, ExamAttempt
+from apps.exams.services import NIGHT_SYNC_GRACE_SECONDS, finalize_attempt
 
 
 class Command(BaseCommand):
@@ -13,7 +16,12 @@ class Command(BaseCommand):
         attempt_ids = list(
             ExamAttempt.objects.filter(
                 status=ExamAttempt.Status.IN_PROGRESS,
-                deadline_at__lte=now,
+            ).filter(
+                Q(deadline_at__lte=now) & ~Q(exam__kind=Exam.Kind.NIGHT)
+                | Q(
+                    exam__kind=ExamAttempt._meta.get_field("exam").related_model.Kind.NIGHT,
+                    deadline_at__lte=now - timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS),
+                )
             ).order_by("deadline_at").values_list("id", flat=True)[:500]
         )
         finalized = 0
