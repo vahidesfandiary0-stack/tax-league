@@ -179,11 +179,20 @@ def _start_attempt(exam_id, user):
     return attempt, False
 
 
-def _ensure_answer_window_open(attempt, now):
-    # The server deadline is authoritative for every exam type. Local/offline
-    # answer journals cannot extend a participant's official response window.
-    if now >= attempt.deadline_at:
-        raise ValidationError("مهلت پاسخ‌گویی به پایان رسیده است.")
+NIGHT_SYNC_GRACE_SECONDS = 60
+
+
+def _ensure_answer_window_open(attempt, now, allow_night_sync_grace=False):
+    # The participant cannot answer after the deadline. The batch endpoint
+    # alone may accept a one-minute delivery grace for the local answer journal.
+    deadline = attempt.deadline_at
+    if (
+        allow_night_sync_grace
+        and attempt.exam.kind == Exam.Kind.NIGHT
+    ):
+        deadline += timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
+    if now >= deadline:
+        raise ValidationError("مهلت همگام‌سازی پاسخ‌ها به پایان رسیده است.")
 
 
 def _save_answer_locked(attempt, question_id, option_id, time_spent_seconds=None, confidence_level=None):
@@ -228,7 +237,7 @@ def save_answers_batch(attempt_id, answers, user):
     attempt = ExamAttempt.objects.select_for_update().get(pk=attempt_id, user=user)
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         raise ValidationError("این تلاش آزمون فعال نیست.")
-    _ensure_answer_window_open(attempt, timezone.now())
+    _ensure_answer_window_open(attempt, timezone.now(), allow_night_sync_grace=True)
     if not answers:
         raise ValidationError("بسته همگام‌سازی پاسخ خالی است.")
     if len(answers) > 100:
@@ -257,8 +266,8 @@ def finalize_attempt(attempt_id, user, auto=False):
         return attempt
     now = timezone.now()
     is_night = attempt.exam.kind == Exam.Kind.NIGHT
-    if is_night and auto and now < attempt.deadline_at:
-        raise ValidationError("هنوز مهلت پاسخ‌گویی باقی است.")
+    if is_night and auto and now < attempt.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS):
+        raise ValidationError("مهلت یک‌دقیقه‌ای همگام‌سازی پاسخ‌ها هنوز تمام نشده است.")
     if not is_night and now < attempt.deadline_at and attempt.exam.starts_at:
         raise ValidationError("تحویل آزمون سراسری پیش از زمان پایان مجاز نیست.")
     # Unscheduled practice exams may be submitted early.
