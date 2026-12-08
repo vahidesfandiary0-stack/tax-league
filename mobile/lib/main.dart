@@ -4294,6 +4294,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     setState(() {
       selected[questionId] = optionId;
       pendingAnswers[questionId] = optionId;
+      if (questionSeconds > 0) pendingQuestionTimes[questionId] = questionSeconds;
+      if (confidenceByQuestion[questionId] != null) {
+        pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+      }
       busy = true;
       error = null;
     });
@@ -4367,7 +4371,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           error = 'سرور پاسخ را دریافت کرده، اما پاک‌سازی صف محلی تأیید نشد؛ ارسال مجدد این پاسخ امن است.';
         });
       }
-      syncRetryCount = (syncRetryCount + 1).clamp(0, 4);
+      syncRetryCount = (syncRetryCount + 1).clamp(0, 4).toInt();
       final delaySeconds = (2 * (1 << syncRetryCount)).clamp(2, 32).toInt();
       nextSyncAttemptAt = DateTime.now().add(Duration(seconds: delaySeconds));
     } finally {
