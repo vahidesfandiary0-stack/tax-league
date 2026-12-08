@@ -222,7 +222,11 @@ def finalize_attempt(attempt_id, user):
     if attempt.status != ExamAttempt.Status.IN_PROGRESS:
         return attempt
     now = timezone.now()
-    if now < attempt.deadline_at and attempt.exam.starts_at and attempt.exam.kind != Exam.Kind.NIGHT:
+    if attempt.exam.kind == Exam.Kind.NIGHT:
+        sync_deadline = attempt.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS)
+        if now < sync_deadline:
+            raise ValidationError("مهلت ۶۰ ثانیه‌ای همگام‌سازی پاسخ‌ها هنوز تمام نشده است.")
+    elif now < attempt.deadline_at and attempt.exam.starts_at:
         raise ValidationError("تحویل آزمون سراسری پیش از زمان پایان مجاز نیست.")
     # Unscheduled practice exams may be submitted early.
     score = correct = wrong = blank = 0
