@@ -101,10 +101,17 @@ class AttemptQuestionSerializer(serializers.ModelSerializer):
 class AttemptSerializer(serializers.ModelSerializer):
     questions = AttemptQuestionSerializer(many=True, read_only=True)
     exam_kind = serializers.CharField(source="exam.kind", read_only=True)
+    server_now = serializers.SerializerMethodField()
+
+    def get_server_now(self, obj):
+        return timezone.now().isoformat()
 
     class Meta:
         model = ExamAttempt
-        fields = ["id", "exam", "exam_kind", "status", "started_at", "deadline_at", "questions"]
+        fields = [
+            "id", "exam", "exam_kind", "status", "started_at",
+            "deadline_at", "server_now", "questions",
+        ]
 
 
 class AnswerInputSerializer(serializers.Serializer):
