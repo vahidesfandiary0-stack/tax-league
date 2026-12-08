@@ -46,6 +46,10 @@ class ExamListView(ListAPIView):
         ).exclude(
             kind=Exam.Kind.NIGHT,
             attempts__user=self.request.user,
+            attempts__status__in=[
+                ExamAttempt.Status.SUBMITTED,
+                ExamAttempt.Status.EXPIRED,
+            ],
         ).prefetch_related("exam_questions").distinct()
 
 
