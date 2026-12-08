@@ -4581,48 +4581,46 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _finalize({bool auto = false}) async {
-    if (busy || finished || restoringPending) return;
-    if (pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) {
-      await _syncPendingAnswers();
-      if (!mounted || pendingAnswers.isNotEmpty || pendingQuestionTimes.isNotEmpty || pendingConfidence.isNotEmpty) return;
+    if (busy || finished || restoringPending || finalizationStarted) return;
+    final syncDeadline = deadline.add(_nightSyncGrace);
+
+    if (isNightExam) {
+      if (DateTime.now().isBefore(syncDeadline)) return;
+      if (!deadlineFrozen) {
+        await _freezeAtDeadline();
+        if (!mounted || !deadlineFrozen) return;
+      }
+    } else if (questions.isNotEmpty) {
+      final currentQuestionId = questions[currentIndex]['id'] as int;
+      final seconds = _consumeQuestionTime(currentQuestionId);
+      if (seconds > 0) pendingQuestionTimes[currentQuestionId] = seconds;
+      final optionId = selected[currentQuestionId];
+      if (optionId != null) pendingAnswers[currentQuestionId] = optionId;
+      if (confidenceByQuestion[currentQuestionId] != null) {
+        pendingConfidence[currentQuestionId] = confidenceByQuestion[currentQuestionId]!;
+      }
+      await _persistPendingBundle();
     }
+
+    if (hasPendingData) {
+      await _syncPendingAnswers(silent: true);
+      if (!mounted) return;
+      // Night-exam grace is shared and finite. At its end, unresolved local
+      // records remain on-device but cannot delay the official result forever.
+      if (hasPendingData &&
+          (!isNightExam || DateTime.now().isBefore(syncDeadline))) {
+        return;
+      }
+    }
+
+    if (busy || finished || restoringPending || finalizationStarted) return;
     setState(() {
       busy = true;
+      finalizationStarted = true;
+      calculatingResult = true;
       error = null;
     });
     try {
-      if (questions.isNotEmpty) {
-        final currentQuestionId = questions[currentIndex]['id'] as int;
-        final optionId = selected[currentQuestionId];
-        final seconds = _consumeQuestionTime(currentQuestionId);
-        if (seconds > 0) {
-          try {
-            await widget.api.requestPost(
-              'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-              {
-                'question_id': currentQuestionId,
-                'option_id': optionId,
-                'time_spent_seconds': seconds,
-                if (confidenceByQuestion[currentQuestionId] != null)
-                  'confidence_level': confidenceByQuestion[currentQuestionId],
-              },
-            );
-          } catch (_) {
-            pendingQuestionTimes[currentQuestionId] = seconds;
-            if (optionId != null) pendingAnswers[currentQuestionId] = optionId;
-            if (confidenceByQuestion[currentQuestionId] != null) {
-              pendingConfidence[currentQuestionId] = confidenceByQuestion[currentQuestionId]!;
-            }
-            await widget.api.writePendingAnswers(
-                widget.attempt['id'].toString(), pendingAnswers);
-            await widget.api.writePendingQuestionTimes(
-                widget.attempt['id'].toString(), pendingQuestionTimes);
-            await widget.api.writePendingConfidence(
-                widget.attempt['id'].toString(), pendingConfidence);
-            rethrow;
-          }
-        }
-      }
       final result = await widget.api.requestPost(
         'exams/attempts/' + widget.attempt['id'].toString() + '/finalize/',
         {},
