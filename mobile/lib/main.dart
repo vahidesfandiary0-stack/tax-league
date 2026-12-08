@@ -3891,7 +3891,7 @@ class ExamTakingPage extends StatefulWidget {
   State<ExamTakingPage> createState() => _ExamTakingPageState();
 }
 
-class _ExamTakingPageState extends State<ExamTakingPage> {
+class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObserver {
   late final List<dynamic> questions;
   final Map<int, int> selected = {};
   final Map<int, int> pendingAnswers = {};
@@ -3928,6 +3928,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   // Serialize secure-storage writes so a background acknowledgement cannot
   // overwrite a newer answer journal written while the request was in flight.
   Future<void> _pendingStorageWrite = Future<void>.value();
+  bool lifecycleCheckpointInProgress = false;
 
   bool get isNightExam => widget.attempt['exam_kind'] == 'night';
 
@@ -3968,6 +3969,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     questions = List<dynamic>.from(widget.attempt['questions'] ?? []);
     for (final q in questions) {
       final questionId = q['id'] as int;
@@ -3999,8 +4001,65 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     ticker?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      // Checkpoint locally first, then make a best-effort server sync while
+      // the OS is moving the app to the background.
+      unawaited(_checkpointForLifecycle());
+    } else if (state == AppLifecycleState.resumed) {
+      // Timers may not tick while backgrounded; recalculate immediately.
+      _updateClock();
+      unawaited(_restoreAndSyncAfterResume());
+    }
+  }
+
+  Future<void> _checkpointForLifecycle() async {
+    if (lifecycleCheckpointInProgress || finished || finalizationStarted) return;
+    lifecycleCheckpointInProgress = true;
+    try {
+      if (questions.isNotEmpty) {
+        final questionId = questions[currentIndex]['id'] as int;
+        final seconds = _consumeQuestionTime(questionId);
+        if (seconds > 0) pendingQuestionTimes[questionId] = seconds;
+        final optionId = selected[questionId];
+        if (optionId != null) pendingAnswers[questionId] = optionId;
+        if (confidenceByQuestion[questionId] != null) {
+          pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+        }
+      }
+      await _persistPendingBundle().timeout(const Duration(seconds: 10));
+      if (!deadlineReached && !finished) {
+        await _syncPendingAnswers(silent: true);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          localJournalWriteFailed = true;
+          nextLocalPersistAttemptAt =
+              DateTime.now().add(const Duration(seconds: 5));
+          error = 'پاسخ‌ها روی گوشی نگهداری شده‌اند؛ همگام‌سازی پس از بازگشت برنامه دوباره انجام می‌شود.';
+        });
+      }
+    } finally {
+      lifecycleCheckpointInProgress = false;
+    }
+  }
+
+  Future<void> _restoreAndSyncAfterResume() async {
+    if (finished || finalizationStarted) return;
+    await _restorePendingAnswers();
+    if (!mounted || finished || finalizationStarted || pendingRestoreFailed) return;
+    if (!deadlineReached) {
+      await _syncPendingAnswers(silent: true);
+    }
   }
 
   Future<void> _restorePendingAnswers() async {
