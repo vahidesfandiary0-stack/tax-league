@@ -4173,8 +4173,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     if (deadlineFrozen &&
         hasPendingData &&
         !busy &&
-        now.isBefore(graceDeadline) &&
         (nextSyncAttemptAt == null || !now.isBefore(nextSyncAttemptAt!))) {
+      // Continue background retries after the standard 60-second grace.
+      // The server keeps this night attempt pending until the local queue is
+      // acknowledged, so never finalize while any durable records remain.
       _syncPendingAnswers(silent: true);
     }
     if (!now.isBefore(graceDeadline)) {
@@ -4629,15 +4631,14 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       await _persistPendingBundle();
     }
 
-    if (hasPendingData &&
-        (!isNightExam || DateTime.now().isBefore(syncDeadline))) {
+    if (hasPendingData) {
       if (nextSyncAttemptAt == null ||
           !DateTime.now().isBefore(nextSyncAttemptAt!)) {
         await _syncPendingAnswers(silent: true);
       }
       if (!mounted) return;
-      // Night-exam grace is shared and finite. At its end, unresolved local
-      // records remain on-device but cannot delay the official result forever.
+      // Never publish a partial night-exam result. Keep the durable local
+      // queue and retry automatically until the server acknowledges it.
       if (hasPendingData) return;
     }
 
@@ -4900,8 +4901,12 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                               const SizedBox(height: 8),
                               Text(
                                 hasPendingData
-                                    ? 'پاسخ‌های ذخیره‌شده در حال همگام‌سازی نهایی با سرور هستند. لطفاً برنامه را نبندید. زمان باقی‌مانده: ${syncGraceText}'
-                                    : 'پاسخ‌های ثبت‌شده در حال بررسی و تأیید نهایی سرور هستند. لطفاً برنامه را نبندید. زمان باقی‌مانده: ${syncGraceText}',
+                                    ? (syncGraceRemaining > Duration.zero
+                                        ? 'پاسخ‌های ذخیره‌شده در حال همگام‌سازی با سرور هستند. لطفاً برنامه را نبندید. مهلت همگام‌سازی عادی: ${syncGraceText}'
+                                        : 'همگام‌سازی پاسخ‌های ذخیره‌شده به‌صورت خودکار ادامه دارد. نتیجه پس از تأیید کامل سرور ثبت می‌شود. لطفاً برنامه را نبندید.')
+                                    : (syncGraceRemaining > Duration.zero
+                                        ? 'پاسخ‌های ثبت‌شده در حال بررسی و تأیید نهایی سرور هستند. لطفاً برنامه را نبندید. مهلت همگام‌سازی عادی: ${syncGraceText}'
+                                        : 'در حال دریافت تأیید نهایی سرور هستیم. نتیجه پس از تأیید ثبت می‌شود. لطفاً برنامه را نبندید.'),
                                 style: const TextStyle(height: 1.8),
                               ),
                               if (hasPendingData) ...[
@@ -4927,9 +4932,10 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           style: TextStyle(color: Colors.white60),
                         ),
                       ],
-                      if (pendingAnswers.isNotEmpty ||
-                          pendingQuestionTimes.isNotEmpty ||
-                          pendingConfidence.isNotEmpty) ...[
+                      if (!isNightExam &&
+                          (pendingAnswers.isNotEmpty ||
+                           pendingQuestionTimes.isNotEmpty ||
+                           pendingConfidence.isNotEmpty)) ...[
                         const SizedBox(height: 13),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -4965,7 +4971,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
                           ),
                         ),
                       ],
-                      if (error != null) ...[
+                      if (error != null && !isNightExam) ...[
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.all(13),
