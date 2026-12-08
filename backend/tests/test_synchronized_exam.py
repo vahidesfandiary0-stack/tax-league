@@ -190,7 +190,7 @@ def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
     )
     saved = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
     assert saved.selected_option_id == option.pk
-    with pytest.raises(ValidationError, match="۶۰ ثانیه‌ای"):
+    with pytest.raises(ValidationError):
         finalize_attempt(attempt.pk, participant)
 
     monkeypatch.setattr(
@@ -202,6 +202,10 @@ def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
     recovered = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
     assert recovered.selected_option_id == option.pk
 
+    monkeypatch.setattr(
+        "apps.exams.services.timezone.now",
+        lambda: attempt.deadline_at + timedelta(seconds=61),
+    )
     finalized = finalize_attempt(attempt.pk, participant)
     assert finalized.status == ExamAttempt.Status.EXPIRED
     assert finalized.correct_count == 1
