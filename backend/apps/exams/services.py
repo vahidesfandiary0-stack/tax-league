@@ -146,8 +146,12 @@ def _start_attempt(exam_id, user):
         if is_night:
             if existing.deadline_at > now:
                 return existing, False
-            # Finalize an expired attempt; never reopen it or issue a second try.
-            return finalize_attempt(existing.pk, user), False
+            if existing.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS) > now:
+                # Keep the attempt available only for restoring/syncing the
+                # local answer journal during the one-minute grace.
+                return existing, False
+            # The background grace has elapsed; finalize exactly once.
+            return finalize_attempt(existing.pk, user, auto=True), False
         if existing.deadline_at > now:
             return existing, False
         finalize_attempt(existing.pk, user)
