@@ -4547,7 +4547,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
   }
 
   Future<void> _confirmExitAndFinalize() async {
-    if (!mounted || finished || busy || exitConfirmationOpen) return;
+    // The full one-minute sync grace must elapse before server finalization.
+    if (!mounted || finished || busy || exitConfirmationOpen ||
+        (isNightExam && deadlineReached)) return;
     exitConfirmationOpen = true;
     final shouldFinalize = await showDialog<bool>(
       context: context,
@@ -4781,7 +4783,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> with WidgetsBindingObse
             actions: [
               IconButton(
                 tooltip: 'خروج و ثبت پاسخ‌های فعلی',
-                onPressed: busy || finished ? null : _confirmExitAndFinalize,
+                onPressed: busy || finished || (isNightExam && deadlineReached)
+                  ? null
+                  : _confirmExitAndFinalize,
                 icon: const Icon(Icons.exit_to_app_rounded),
               ),
               Padding(
