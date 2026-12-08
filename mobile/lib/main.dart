@@ -4054,6 +4054,9 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   int syncRetryCount = 0;
   Map<String, dynamic>? finalResult;
   String? error;
+  // Serialize secure-storage writes so a background acknowledgement cannot
+  // overwrite a newer answer journal written while the request was in flight.
+  Future<void> _pendingStorageWrite = Future<void>.value();
 
   static const _nightSyncGrace = Duration(seconds: 60);
 
@@ -4064,9 +4067,30 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       pendingQuestionTimes.isNotEmpty ||
       pendingConfidence.isNotEmpty;
 
-  Future<void> _persistPendingBundle() =>
-      widget.api.writePendingAnswerBundle(
+  Future<void> _writePendingBundleSnapshot({
+    required Map<int, int> answers,
+    required Map<int, int> times,
+    required Map<int, int> confidence,
+  }) {
+    final answerSnapshot = Map<int, int>.from(answers);
+    final timeSnapshot = Map<int, int>.from(times);
+    final confidenceSnapshot = Map<int, int>.from(confidence);
+    final operation = _pendingStorageWrite.then(
+      (_) => widget.api.writePendingAnswerBundle(
         widget.attempt['id'].toString(),
+        answers: answerSnapshot,
+        times: timeSnapshot,
+        confidence: confidenceSnapshot,
+      ),
+    );
+    _pendingStorageWrite = operation.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
+    return operation;
+  }
+
+  Future<void> _persistPendingBundle() => _writePendingBundleSnapshot(
         answers: pendingAnswers,
         times: pendingQuestionTimes,
         confidence: pendingConfidence,
@@ -4410,8 +4434,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
           nextConfidence.remove(entry.key);
         }
       }
-      await widget.api.writePendingAnswerBundle(
-        widget.attempt['id'].toString(),
+      await _writePendingBundleSnapshot(
         answers: nextAnswers,
         times: nextTimes,
         confidence: nextConfidence,
