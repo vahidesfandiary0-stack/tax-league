@@ -4138,8 +4138,65 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     if (!mounted || finished) return;
     final now = DateTime.now();
     final diff = deadline.difference(now);
-    setState(() => remaining = diff.isNegative ? Duration.zero : diff);
-    if (diff <= Duration.zero) _finalize(auto: true);
+    final graceDeadline = deadline.add(_nightSyncGrace);
+    final graceDiff = graceDeadline.difference(now);
+    final ended = !now.isBefore(deadline);
+    setState(() {
+      remaining = diff.isNegative ? Duration.zero : diff;
+      deadlineReached = ended;
+      syncGraceRemaining = graceDiff.isNegative ? Duration.zero : graceDiff;
+      calculatingResult = isNightExam && ended;
+    });
+
+    if (!ended) return;
+    if (!isNightExam) {
+      _finalize(auto: true);
+      return;
+    }
+
+    if (!restoringPending && !deadlineFrozen) {
+      _freezeAtDeadline();
+    }
+    if (deadlineFrozen &&
+        hasPendingData &&
+        !busy &&
+        now.isBefore(graceDeadline) &&
+        (nextSyncAttemptAt == null || !now.isBefore(nextSyncAttemptAt!))) {
+      _syncPendingAnswers(silent: true);
+    }
+    if (!now.isBefore(graceDeadline)) {
+      _finalize(auto: true);
+    }
+  }
+
+  Future<void> _freezeAtDeadline() async {
+    if (deadlineFrozen || restoringPending) return;
+    final questionId = questions.isEmpty
+        ? null
+        : questions[currentIndex]['id'] as int;
+    if (questionId != null) {
+      final seconds = _consumeQuestionTime(questionId, at: deadline);
+      if (seconds > 0) pendingQuestionTimes[questionId] = seconds;
+      final optionId = selected[questionId];
+      if (optionId != null) pendingAnswers[questionId] = optionId;
+      final confidence = confidenceByQuestion[questionId];
+      if (confidence != null) pendingConfidence[questionId] = confidence;
+    }
+    try {
+      await _persistPendingBundle();
+      if (!mounted) return;
+      setState(() {
+        deadlineFrozen = true;
+        calculatingResult = true;
+        error = null;
+      });
+      if (hasPendingData) _syncPendingAnswers(silent: true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        error = 'ذخیره نهایی پاسخ‌ها روی گوشی با مشکل روبه‌رو شد؛ برنامه دوباره تلاش می‌کند.';
+      });
+    }
   }
 
   String get clockText {
@@ -4150,8 +4207,8 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     return '${remaining.inHours.toString().padLeft(2, '0')}:$minutes:$seconds';
   }
 
-  int _consumeQuestionTime(int questionId) {
-    final now = DateTime.now();
+  int _consumeQuestionTime(int questionId, {DateTime? at}) {
+    final now = at ?? DateTime.now();
     final opened = questionOpenedAt[questionId];
     if (opened == null) {
       questionOpenedAt[questionId] = now;
