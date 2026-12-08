@@ -86,7 +86,7 @@ def test_scheduled_exam_cannot_be_finalized_before_shared_deadline(monkeypatch):
     assert attempt.status == ExamAttempt.Status.IN_PROGRESS
 
 @pytest.mark.django_db
-def test_night_exam_late_joiners_get_individual_full_deadlines(monkeypatch):
+def test_night_exam_users_can_start_anytime_with_individual_full_deadlines(monkeypatch):
     user_model = get_user_model()
     owner = user_model.objects.create_user(phone_number="09120000021", display_name="کاربر آزمایشی")
     first = user_model.objects.create_user(phone_number="09120000022", display_name="کاربر آزمایشی")
@@ -128,14 +128,18 @@ def test_night_exam_late_joiners_get_individual_full_deadlines(monkeypatch):
     after_deadline = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
 
-    # A timed-out participant is finalized, never given a fresh attempt.
+    # The first participant is finalized at their own deadline and cannot retry.
     resumed_attempt = start_attempt(exam.pk, first)
     assert resumed_attempt.pk == first_attempt.pk
     assert resumed_attempt.status == ExamAttempt.Status.EXPIRED
 
-    too_late = user_model.objects.create_user(phone_number="09120000024", display_name="کاربر آزمایشی")
-    with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):
-        start_attempt(exam.pk, too_late)
+    # A new participant may still start after the old exam-level ends_at.
+    late_anytime = user_model.objects.create_user(
+        phone_number="09120000024", display_name="کاربر آزمایشی"
+    )
+    late_attempt = start_attempt(exam.pk, late_anytime)
+    assert late_attempt.started_at == after_deadline
+    assert late_attempt.deadline_at == after_deadline + timedelta(minutes=30)
 
 
 
