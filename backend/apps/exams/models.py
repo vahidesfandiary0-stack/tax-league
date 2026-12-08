@@ -50,12 +50,13 @@ class Exam(models.Model):
                 "price_irr": "آزمون شبانه رسمی باید کاملاً رایگان باشد."
             })
         if self.kind == self.Kind.NIGHT:
-            # Keep one shared exam window for everyone while allowing admins
-            # to publish immediately without manually filling both timestamps.
+            # starts_at/ends_at define the admission window for starting an
+            # attempt. Once started, each participant receives the full
+            # duration_minutes independently, even if ends_at passes.
             if self.starts_at is None:
                 self.starts_at = timezone.now()
             if self.ends_at is None:
-                self.ends_at = self.starts_at + timedelta(minutes=self.duration_minutes)
+                self.ends_at = self.starts_at + timedelta(days=1)
         if self.requires_purchase and self.price_irr < 1:
             raise ValidationError({"price_irr": "برای آزمون پولی، مبلغ باید بیشتر از صفر باشد."})
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
