@@ -26,13 +26,8 @@ def record_attempt_score(attempt_id):
         or attempt.exam.ends_at is None
         or not (attempt.exam.starts_at <= attempt.started_at < attempt.exam.ends_at)
         or attempt.submitted_at < attempt.started_at
-        or (
-            attempt.status == ExamAttempt.Status.SUBMITTED
-            and (
-                attempt.submitted_at > attempt.deadline_at
-                or attempt.submitted_at > attempt.exam.ends_at
-            )
-        )
+        # Night-exam finalization may happen after the shared end time when
+        # a participant's durable offline answer journal is recovered later.
         or (
             attempt.status == ExamAttempt.Status.EXPIRED
             and (
