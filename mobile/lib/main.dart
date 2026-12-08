@@ -3919,6 +3919,7 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   bool deadlineReached = false;
   bool calculatingResult = false;
   bool finalizationStarted = false;
+  bool exitConfirmationOpen = false;
   Duration serverClockOffset = Duration.zero;
   DateTime? nextSyncAttemptAt;
   int syncRetryCount = 0;
@@ -4462,6 +4463,37 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
     ];
   }
 
+  Future<void> _confirmExitAndFinalize() async {
+    if (!mounted || finished || busy || exitConfirmationOpen) return;
+    exitConfirmationOpen = true;
+    final shouldFinalize = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('خروج از آزمون'),
+          content: const Text(
+            'با خروج، آزمون شما همین‌جا پایان می‌یابد و پاسخ‌های ذخیره‌شده روی سرور برای نتیجه و رتبه‌بندی محاسبه می‌شوند. اگر اینترنت قطع است و پاسخ همگام‌نشده دارید، ادامه آزمون را انتخاب کنید تا پس از اتصال دوباره پاسخ‌ها ارسال شوند.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('ادامه آزمون'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('خروج و ثبت نتیجه'),
+            ),
+          ],
+        ),
+      ),
+    );
+    exitConfirmationOpen = false;
+    if (!mounted || shouldFinalize != true) return;
+    await _finalize();
+  }
+
   Future<void> _finalize({bool auto = false}) async {
     final automaticNightExpiry = isNightExam && auto && deadlineReached;
     if (busy || finished || finalizationStarted || restoringPending ||
@@ -4491,12 +4523,25 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       await _persistPendingBundle();
     }
 
+    // Do not race finalization against an answer batch that was sent before
+    // the deadline. Give that in-flight server acknowledgement time to finish.
+    for (var wait = 0; syncingPending && wait < 100; wait++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+
     if (hasPendingData && !automaticNightExpiry) {
-      if (nextSyncAttemptAt == null ||
-          !DateTime.now().isBefore(nextSyncAttemptAt!)) {
+      if (!syncingPending) {
+        nextSyncAttemptAt = null;
         await _syncPendingAnswers(silent: true);
       }
-      if (!mounted || hasPendingData) return;
+      if (!mounted || hasPendingData) {
+        if (mounted) {
+          setState(() {
+            error = 'برخی پاسخ‌ها هنوز به تأیید سرور نرسیده‌اند. اتصال اینترنت را برقرار کنید تا پاسخ‌ها ثبت و نتیجه نهایی شود.';
+          });
+        }
+        return;
+      }
     }
 
     if (busy || finished || restoringPending || finalizationStarted) return;
@@ -4630,11 +4675,19 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
       textDirection: TextDirection.rtl,
       child: PopScope(
         canPop: finished,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop && !finished) _confirmExitAndFinalize();
+        },
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
             title: Text(widget.examTitle),
             actions: [
+              IconButton(
+                tooltip: 'خروج و ثبت پاسخ‌های فعلی',
+                onPressed: busy || finished ? null : _confirmExitAndFinalize,
+                icon: const Icon(Icons.exit_to_app_rounded),
+              ),
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
