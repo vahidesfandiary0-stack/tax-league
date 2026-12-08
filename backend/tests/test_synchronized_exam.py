@@ -127,6 +127,12 @@ def test_night_exam_late_joiners_share_the_original_deadline(monkeypatch):
 
     after_deadline = scheduled_end + timedelta(seconds=1)
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
+
+    # A participant with an unfinished night attempt resumes it after the
+    # official deadline so locally journaled offline answers can be recovered.
+    resumed_attempt = start_attempt(exam.pk, first)
+    assert resumed_attempt.pk == first_attempt.pk
+
     too_late = user_model.objects.create_user(phone_number="09120000024", display_name="کاربر آزمایشی")
     with pytest.raises(ValidationError, match="مهلت آزمون شبانه"):
         start_attempt(exam.pk, too_late)
@@ -191,8 +197,10 @@ def test_night_exam_accepts_answer_during_shared_sync_grace(monkeypatch):
         "apps.exams.services.timezone.now",
         lambda: attempt.deadline_at + timedelta(seconds=60),
     )
-    with pytest.raises(ValidationError, match="همگام‌سازی"):
-        save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
+    # The 60-second period is the normal synchronization grace, not a hard
+    # data-loss cutoff. The still-open attempt can accept recovery uploads.
+    recovered = save_answer(attempt.pk, attempt_question.pk, option.pk, participant)
+    assert recovered.selected_option_id == option.pk
 
     finalized = finalize_attempt(attempt.pk, participant)
     assert finalized.status == ExamAttempt.Status.EXPIRED
