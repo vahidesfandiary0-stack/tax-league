@@ -263,10 +263,6 @@ def top_records_for_user(user, limit=5):
         exam__counts_for_league=True,
         exam__requires_purchase=False,
         exam__price_irr=0,
-        exam__starts_at__isnull=False,
-        exam__ends_at__lte=timezone.now(),
-        started_at__gte=F("exam__starts_at"),
-        started_at__lt=F("exam__ends_at"),
         exam__status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
         status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
         score__isnull=False,
@@ -327,16 +323,15 @@ def latest_night_exam_ranking(limit=100, user_id=None):
     """Return the latest official night ranking and, optionally, the caller's true rank."""
     from apps.exams.models import ExamAttempt
 
-    now = timezone.now()
+    # A night exam stays open after publication; choose the newest official
+    # published/archived exam rather than waiting for a shared ends_at.
     exam = Exam.objects.filter(
         kind=Exam.Kind.NIGHT,
         status__in=[Exam.Status.PUBLISHED, Exam.Status.ARCHIVED],
         counts_for_league=True,
         requires_purchase=False,
         price_irr=0,
-        starts_at__isnull=False,
-        ends_at__lte=now,
-    ).order_by("-ends_at", "-created_at", "-id").first()
+    ).order_by("-created_at", "-id").first()
     if exam is None:
         return (None, [], None) if user_id is not None else (None, [])
 
@@ -345,19 +340,15 @@ def latest_night_exam_ranking(limit=100, user_id=None):
         status__in=[ExamAttempt.Status.SUBMITTED, ExamAttempt.Status.EXPIRED],
         score__isnull=False,
         submitted_at__isnull=False,
-        started_at__gte=exam.starts_at,
-        started_at__lt=exam.ends_at,
         submitted_at__gte=F("started_at"),
     ).filter(
         (
             Q(status=ExamAttempt.Status.SUBMITTED)
             & Q(submitted_at__lte=F("deadline_at"))
-            & Q(submitted_at__lte=exam.ends_at)
         )
         | (
             Q(status=ExamAttempt.Status.EXPIRED)
             & Q(submitted_at__gte=F("deadline_at"))
-            & Q(deadline_at__lte=exam.ends_at)
         )
     ).select_related("user").order_by("user_id", "id")
 
@@ -376,7 +367,8 @@ def latest_night_exam_ranking(limit=100, user_id=None):
                 adjustment.score_delta for adjustment in entry.adjustments.all()
             )
         elapsed = max(
-            0, int((attempt.submitted_at - attempt.started_at).total_seconds())
+            0,
+            int((min(attempt.submitted_at, attempt.deadline_at) - attempt.started_at).total_seconds()),
         )
         row = {
             "user_id": attempt.user_id,
