@@ -4222,49 +4222,27 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _goToQuestion(int nextIndex) async {
-    if (nextIndex < 0 || nextIndex >= questions.length) return;
+    if (deadlineReached || busy || nextIndex < 0 || nextIndex >= questions.length) return;
     if (questions.isNotEmpty) {
       final questionId = questions[currentIndex]['id'] as int;
       final seconds = _consumeQuestionTime(questionId);
       final optionId = selected[questionId];
-      if (seconds > 0) {
+      if (seconds > 0) pendingQuestionTimes[questionId] = seconds;
+      if (optionId != null) pendingAnswers[questionId] = optionId;
+      if (confidenceByQuestion[questionId] != null) {
+        pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
+      }
+      if (seconds > 0 || optionId != null || confidenceByQuestion[questionId] != null) {
         try {
-          await widget.api.requestPost(
-            'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-            {
-              'question_id': questionId,
-              'option_id': optionId,
-              'time_spent_seconds': seconds,
-              if (confidenceByQuestion[questionId] != null)
-                'confidence_level': confidenceByQuestion[questionId],
-            },
-          );
-          pendingAnswers.remove(questionId);
-          pendingQuestionTimes.remove(questionId);
-          pendingConfidence.remove(questionId);
-          await widget.api.writePendingAnswers(
-              widget.attempt['id'].toString(), pendingAnswers);
-          await widget.api.writePendingQuestionTimes(
-              widget.attempt['id'].toString(), pendingQuestionTimes);
-          await widget.api.writePendingConfidence(
-              widget.attempt['id'].toString(), pendingConfidence);
-        } catch (_) {
+          await _persistPendingBundle();
           if (!mounted) return;
-          setState(() {
-            if (optionId != null) pendingAnswers[questionId] = optionId;
-            pendingQuestionTimes[questionId] = seconds;
-            error = 'زمان و اطلاعات تحلیل این سؤال هنوز به سرور نرسیده است؛ هنگام همگام‌سازی دوباره ارسال می‌شود.';
-          });
-          if (optionId != null) {
-            await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
+          await _syncPendingAnswers(silent: true);
+        } catch (_) {
+          if (mounted) {
+            setState(() {
+              error = 'اطلاعات این سؤال روی گوشی در صف ارسال نگهداری می‌شود و پس از اتصال دوباره ارسال خواهد شد.';
+            });
           }
-          if (confidenceByQuestion[questionId] != null) {
-            pendingConfidence[questionId] = confidenceByQuestion[questionId]!;
-          }
-          await widget.api.writePendingQuestionTimes(
-              widget.attempt['id'].toString(), pendingQuestionTimes);
-          await widget.api.writePendingConfidence(
-              widget.attempt['id'].toString(), pendingConfidence);
         }
       }
     }
@@ -4276,33 +4254,21 @@ class _ExamTakingPageState extends State<ExamTakingPage> {
   }
 
   Future<void> _saveConfidence(int questionId, int level) async {
-    final optionId = selected[questionId];
-    setState(() => confidenceByQuestion[questionId] = level);
-    if (optionId == null) return;
+    if (deadlineReached || busy || finished) return;
+    setState(() {
+      confidenceByQuestion[questionId] = level;
+      pendingConfidence[questionId] = level;
+      error = null;
+    });
     try {
-      await widget.api.requestPost(
-        'exams/attempts/' + widget.attempt['id'].toString() + '/answers/',
-        {'question_id': questionId, 'option_id': optionId, 'confidence_level': level},
-      );
+      await _persistPendingBundle();
       if (!mounted) return;
-      setState(() {
-        pendingAnswers.remove(questionId);
-        pendingConfidence.remove(questionId);
-      });
-      await widget.api.writePendingAnswers(
-          widget.attempt['id'].toString(), pendingAnswers);
-      await widget.api.writePendingConfidence(
-          widget.attempt['id'].toString(), pendingConfidence);
+      await _syncPendingAnswers(silent: true);
     } catch (_) {
       if (mounted) {
         setState(() {
-          pendingAnswers[questionId] = optionId;
-          pendingConfidence[questionId] = level;
-          error = 'میزان اطمینان روی گوشی ذخیره شد، اما هنوز به سرور نرسیده است؛ همگام‌سازی را دوباره انجام دهید.';
+          error = 'میزان اطمینان روی گوشی ذخیره شد؛ ارسال آن به سرور پس از اتصال دوباره انجام می‌شود.';
         });
-        await widget.api.writePendingAnswers(widget.attempt['id'].toString(), pendingAnswers);
-        await widget.api.writePendingConfidence(
-            widget.attempt['id'].toString(), pendingConfidence);
       }
     }
   }
