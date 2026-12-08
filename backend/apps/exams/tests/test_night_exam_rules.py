@@ -161,13 +161,10 @@ class NightExamRulesTests(TestCase):
         publish_exam(exam.pk)
 
         first_attempt = start_attempt(exam.pk, self.user)
-        from unittest.mock import patch
-        with patch(
-            "apps.exams.services.timezone.now",
-            return_value=first_attempt.deadline_at + timedelta(seconds=61),
-        ):
-            finalize_attempt(first_attempt.pk, self.user)
+        submitted = finalize_attempt(first_attempt.pk, self.user)
+        self.assertEqual(submitted.status, ExamAttempt.Status.SUBMITTED)
 
+        # A voluntary early submission also permanently consumes the only try.
         with self.assertRaises(ValidationError):
             start_attempt(exam.pk, self.user)
 
