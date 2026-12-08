@@ -209,14 +209,14 @@ def test_night_exam_is_free_and_can_be_submitted_only_once():
 
     first = start_attempt(exam.pk, user)
     assert first.started_at >= exam.starts_at
-    assert first.deadline_at <= exam.ends_at
+    assert first.deadline_at == first.started_at + timedelta(minutes=exam.duration_minutes)
 
     with patch(
         "apps.exams.services.timezone.now",
         return_value=first.deadline_at + timedelta(seconds=61),
     ):
         finalized = finalize_attempt(first.pk, user)
-    assert finalized.status == ExamAttempt.Status.SUBMITTED
+    assert finalized.status == ExamAttempt.Status.EXPIRED
 
     with pytest.raises(DjangoValidationError):
         start_attempt(exam.pk, user)
@@ -260,10 +260,11 @@ def test_expired_night_attempt_remains_resumable_but_shared_window_is_closed():
     ):
         resumed = start_attempt(exam.pk, user)
         assert resumed.pk == first.pk
+        assert resumed.status == ExamAttempt.Status.EXPIRED
         with pytest.raises(DjangoValidationError, match="مهلت آزمون شبانه"):
             start_attempt(exam.pk, late_user)
     first.refresh_from_db()
-    assert first.status == ExamAttempt.Status.IN_PROGRESS
+    assert first.status == ExamAttempt.Status.EXPIRED
 
 @pytest.mark.django_db
 def test_published_night_exam_question_cannot_be_reused_in_another_night_exam():
@@ -318,7 +319,7 @@ def test_admin_can_publish_night_exam_with_unverified_question_and_default_share
     exam.full_clean()
     after = timezone.now()
     assert before <= exam.starts_at <= after
-    assert exam.ends_at == exam.starts_at + timedelta(minutes=25)
+    assert exam.ends_at == exam.starts_at + timedelta(days=1)
     exam.save()
 
     question = Question.objects.create(
@@ -343,7 +344,7 @@ def test_admin_can_publish_night_exam_with_unverified_question_and_default_share
 
 
 @pytest.mark.django_db
-def test_late_night_exam_participants_share_the_same_absolute_deadline():
+def test_late_night_exam_participants_get_individual_full_deadlines():
     first_user = get_user_model().objects.create_user(phone_number="09123330101", display_name="کاربر آزمایشی")
     second_user = get_user_model().objects.create_user(phone_number="09123330102", display_name="کاربر آزمایشی")
     schedule_start = timezone.now() - timedelta(minutes=5)
@@ -366,11 +367,10 @@ def test_late_night_exam_participants_share_the_same_absolute_deadline():
 
     assert first_attempt.started_at == first_join_time
     assert late_attempt.started_at == late_join_time
-    assert first_attempt.deadline_at == schedule_end
-    assert late_attempt.deadline_at == schedule_end
-    assert late_attempt.deadline_at - late_attempt.started_at < (
-        first_attempt.deadline_at - first_attempt.started_at
-    )
+    assert first_attempt.deadline_at == first_join_time + timedelta(minutes=30)
+    assert late_attempt.deadline_at == late_join_time + timedelta(minutes=30)
+    assert first_attempt.deadline_at != late_attempt.deadline_at
+    assert late_attempt.deadline_at > schedule_end
 
 
 @pytest.mark.django_db
@@ -488,3 +488,26 @@ def test_night_exam_publication_requires_exactly_four_options_and_one_correct_an
 
     exam.refresh_from_db()
     assert exam.status == Exam.Status.DRAFT
+
+
+
+@pytest.mark.django_db
+def test_night_auto_finalize_is_rejected_before_personal_deadline():
+    user = get_user_model().objects.create_user(
+        phone_number="09123330991", display_name="کاربر آزمایشی"
+    )
+    now = timezone.now()
+    exam = make_published_exam(
+        user, kind=Exam.Kind.NIGHT,
+        starts_at=now - timedelta(minutes=1),
+        ends_at=now + timedelta(hours=1),
+        counts_for_league=True, max_attempts=1,
+    )
+    attempt = start_attempt(exam.pk, user)
+
+    with patch("apps.exams.services.timezone.now", return_value=attempt.started_at + timedelta(seconds=5)):
+        with pytest.raises(DjangoValidationError, match="هنوز مهلت پاسخ‌گویی"):
+            finalize_attempt(attempt.pk, user, auto=True)
+        submitted = finalize_attempt(attempt.pk, user)
+
+    assert submitted.status == ExamAttempt.Status.SUBMITTED
