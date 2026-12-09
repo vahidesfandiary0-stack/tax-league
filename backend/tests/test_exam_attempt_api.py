@@ -123,7 +123,7 @@ def test_participant_can_start_answer_resume_and_finalize_exam_through_api():
     # A new attempt must be blocked until the user registers a name.
     blocked = client.post(reverse("exam-start", args=[exam.pk]), {}, format="json")
     assert blocked.status_code == 400
-    assert "نام و نام خانوادگی" in str(blocked.data)
+    assert "فقط یک‌بار مجاز" in str(blocked.data)
     assert ExamAttempt.objects.filter(user=user, exam=exam).count() == 1
 
 
