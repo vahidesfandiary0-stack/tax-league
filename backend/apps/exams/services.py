@@ -88,9 +88,9 @@ def _build_attempt_question(attempt, item, rng, position):
 
 
 def start_attempt(exam_id, user):
-    attempt, shared_window_closed = _start_attempt(exam_id, user)
-    if shared_window_closed:
-        raise ValidationError("مهلت آزمون شبانه به پایان رسیده است.")
+    attempt, admission_error = _start_attempt(exam_id, user)
+    if admission_error:
+        raise ValidationError(admission_error)
     return attempt
 
 
@@ -120,7 +120,11 @@ def _start_attempt(exam_id, user):
                 # Keep the same attempt available for local answer-journal sync.
                 return existing, False
             finalize_attempt(existing.pk, user, auto=is_night)
-        raise ValidationError("هر کاربر فقط یک‌بار مجاز به شرکت در هر آزمون است.")
+            # Return the error to the non-atomic wrapper so the finalized
+            # EXPIRED state commits instead of being rolled back by an
+            # exception raised inside this transaction.
+            return existing, "هر کاربر فقط یک‌بار مجاز به شرکت در هر آزمون است."
+        return existing, "هر کاربر فقط یک‌بار مجاز به شرکت در هر آزمون است."
 
     # Admission and eligibility rules apply only when creating a new attempt.
     if is_night:
