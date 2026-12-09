@@ -130,9 +130,10 @@ def test_night_exam_users_can_start_anytime_with_individual_full_deadlines(monke
     monkeypatch.setattr("apps.exams.services.timezone.now", lambda: after_deadline)
 
     # The first participant is finalized at their own deadline and cannot retry.
-    resumed_attempt = start_attempt(exam.pk, first)
-    assert resumed_attempt.pk == first_attempt.pk
-    assert resumed_attempt.status == ExamAttempt.Status.EXPIRED
+    with pytest.raises(ValidationError):
+        start_attempt(exam.pk, first)
+    first_attempt.refresh_from_db()
+    assert first_attempt.status == ExamAttempt.Status.EXPIRED
 
     # A new participant may still start after the old exam-level ends_at.
     late_anytime = user_model.objects.create_user(
