@@ -30,6 +30,10 @@ class Command(BaseCommand):
         finalized = 0
         for attempt_id in attempt_ids:
             attempt = ExamAttempt.objects.select_related("user", "exam").get(pk=attempt_id)
-            finalize_attempt(attempt.pk, attempt.user)
+            finalize_attempt(
+                attempt.pk,
+                attempt.user,
+                auto=(attempt.exam.kind == Exam.Kind.NIGHT),
+            )
             finalized += 1
         self.stdout.write(self.style.SUCCESS(f"Finalized {finalized} expired attempt(s)."))
