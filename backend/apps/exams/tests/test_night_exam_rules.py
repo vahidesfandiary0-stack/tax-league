@@ -490,12 +490,28 @@ class NightExamRulesTests(TestCase):
             start_attempt(exam.pk, self.user)
 
     def test_historical_expired_attempt_also_consumes_the_only_try(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال برای آزمون با سابقه تلاش منقضی",
+            explanation="توضیح",
+            status=Question.Status.PUBLISHED,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
         exam = Exam.objects.create(
             title="آزمون با سابقه تلاش منقضی",
             kind=Exam.Kind.DAILY,
             duration_minutes=30,
             counts_for_league=False,
+            status=Exam.Status.PUBLISHED,
         )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
         now = timezone.now()
         ExamAttempt.objects.create(
             exam=exam,
