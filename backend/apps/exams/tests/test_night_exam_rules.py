@@ -464,7 +464,7 @@ class NightExamRulesTests(TestCase):
             subject=Question.Subject.DIRECT_TAX,
             prompt="سؤال برای ادامه تلاش فعال",
             explanation="توضیح",
-            status=Question.Status.PUBLISHED,
+            status=Question.Status.PENDING,
             author=self.user,
         )
         for position in range(1, 5):
@@ -474,6 +474,8 @@ class NightExamRulesTests(TestCase):
                 text=f"گزینه {position}",
                 is_correct=(position == 1),
             )
+        question.status = Question.Status.PUBLISHED
+        question.save(update_fields=["status"])
         exam = Exam.objects.create(
             title="آزمون زمان‌بندی‌شده با تلاش فعال",
             kind=Exam.Kind.DAILY,
@@ -502,7 +504,7 @@ class NightExamRulesTests(TestCase):
             subject=Question.Subject.DIRECT_TAX,
             prompt="سؤال آزمون روزانه با یک نوبت شرکت",
             explanation="توضیح",
-            status=Question.Status.PUBLISHED,
+            status=Question.Status.PENDING,
             author=self.user,
         )
         for position in range(1, 5):
@@ -512,6 +514,8 @@ class NightExamRulesTests(TestCase):
                 text=f"گزینه {position}",
                 is_correct=(position == 1),
             )
+        question.status = Question.Status.PUBLISHED
+        question.save(update_fields=["status"])
         exam = Exam.objects.create(
             title="آزمون روزانه با یک نوبت شرکت",
             kind=Exam.Kind.DAILY,
@@ -534,7 +538,7 @@ class NightExamRulesTests(TestCase):
             subject=Question.Subject.DIRECT_TAX,
             prompt="سؤال برای آزمون با سابقه تلاش منقضی",
             explanation="توضیح",
-            status=Question.Status.PUBLISHED,
+            status=Question.Status.PENDING,
             author=self.user,
         )
         for position in range(1, 5):
@@ -544,6 +548,8 @@ class NightExamRulesTests(TestCase):
                 text=f"گزینه {position}",
                 is_correct=(position == 1),
             )
+        question.status = Question.Status.PUBLISHED
+        question.save(update_fields=["status"])
         exam = Exam.objects.create(
             title="آزمون با سابقه تلاش منقضی",
             kind=Exam.Kind.DAILY,
