@@ -139,28 +139,25 @@ def _start_attempt(exam_id, user):
             raise ValidationError("برای شرکت در این آزمون باید خرید انجام دهید یا اشتراک فعال داشته باشید.")
     if not exam.exam_questions.exists():
         raise ValidationError("این آزمون هنوز سؤالی ندارد.")
+    # One lifetime attempt per user and exam, regardless of exam kind or
+    # terminal status. The user-row lock above serializes concurrent starts.
     existing = ExamAttempt.objects.select_for_update().filter(
-        exam=exam, user=user, status=ExamAttempt.Status.IN_PROGRESS
-    ).first()
+        exam=exam, user=user
+    ).order_by("-started_at").first()
     if existing:
-        if is_night:
+        if existing.status == ExamAttempt.Status.IN_PROGRESS:
             if existing.deadline_at > now:
                 return existing, False
-            if existing.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS) > now:
-                # Keep the attempt available only for restoring/syncing the
-                # local answer journal during the one-minute grace.
+            if (
+                is_night
+                and existing.deadline_at + timedelta(seconds=NIGHT_SYNC_GRACE_SECONDS) > now
+            ):
+                # Keep the same attempt available for local answer-journal sync.
                 return existing, False
-            # The background grace has elapsed; finalize exactly once.
-            return finalize_attempt(existing.pk, user, auto=True), False
-        if existing.deadline_at > now:
-            return existing, False
-        finalize_attempt(existing.pk, user)
-    if is_night and ExamAttempt.objects.filter(exam=exam, user=user).exists():
-        raise ValidationError("هر کاربر فقط یک‌بار می‌تواند در هر آزمون شبانه شرکت کند.")
+            finalize_attempt(existing.pk, user, auto=is_night)
+        raise ValidationError("هر کاربر فقط یک‌بار مجاز به شرکت در هر آزمون است.")
     if not (user.display_name or "").strip():
         raise ValidationError("برای شروع آزمون ابتدا نام و نام خانوادگی خود را ثبت کنید.")
-    if not is_night and ExamAttempt.objects.filter(exam=exam, user=user).count() >= exam.max_attempts:
-        raise ValidationError("تعداد دفعات مجاز شرکت در آزمون تمام شده است.")
     started_at = now if is_night else (exam.starts_at if exam.starts_at else now)
     deadline_at = (
         now + timedelta(minutes=exam.duration_minutes)
