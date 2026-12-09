@@ -260,9 +260,8 @@ def test_expired_night_attempt_is_finalized_and_other_users_can_still_start():
         "apps.exams.services.timezone.now",
         return_value=after_first_deadline,
     ):
-        resumed = start_attempt(exam.pk, user)
-        assert resumed.pk == first.pk
-        assert resumed.status == ExamAttempt.Status.EXPIRED
+        with pytest.raises(DjangoValidationError):
+            start_attempt(exam.pk, user)
         late_attempt = start_attempt(exam.pk, late_user)
         assert late_attempt.started_at == after_first_deadline
         assert late_attempt.deadline_at == after_first_deadline + timedelta(minutes=exam.duration_minutes)
