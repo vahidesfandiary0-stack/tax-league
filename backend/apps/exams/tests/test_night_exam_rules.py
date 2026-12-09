@@ -456,3 +456,56 @@ class NightExamRulesTests(TestCase):
         self.assertEqual(first.deadline_at, first_time + timedelta(minutes=30))
         self.assertEqual(second.deadline_at, second_time + timedelta(minutes=30))
         self.assertNotEqual(first.deadline_at, second.deadline_at)
+
+    def test_non_night_exam_also_allows_only_one_lifetime_attempt(self):
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال آزمون روزانه با یک نوبت شرکت",
+            explanation="توضیح",
+            status=Question.Status.PUBLISHED,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
+        exam = Exam.objects.create(
+            title="آزمون روزانه با یک نوبت شرکت",
+            kind=Exam.Kind.DAILY,
+            duration_minutes=30,
+            max_attempts=5,
+            counts_for_league=False,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
+
+        first = start_attempt(exam.pk, self.user)
+        submitted = finalize_attempt(first.pk, self.user)
+        self.assertEqual(submitted.status, ExamAttempt.Status.SUBMITTED)
+
+        with self.assertRaises(ValidationError):
+            start_attempt(exam.pk, self.user)
+
+    def test_historical_expired_attempt_also_consumes_the_only_try(self):
+        exam = Exam.objects.create(
+            title="آزمون با سابقه تلاش منقضی",
+            kind=Exam.Kind.DAILY,
+            duration_minutes=30,
+            counts_for_league=False,
+        )
+        now = timezone.now()
+        ExamAttempt.objects.create(
+            exam=exam,
+            user=self.user,
+            status=ExamAttempt.Status.EXPIRED,
+            started_at=now - timedelta(hours=2),
+            deadline_at=now - timedelta(hours=1),
+            submitted_at=now - timedelta(hours=1),
+        )
+
+        with self.assertRaises(ValidationError):
+            start_attempt(exam.pk, self.user)
+
