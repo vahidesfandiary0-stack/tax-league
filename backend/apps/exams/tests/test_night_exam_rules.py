@@ -483,9 +483,10 @@ class NightExamRulesTests(TestCase):
             starts_at=now - timedelta(minutes=10),
             ends_at=now - timedelta(minutes=1),
             counts_for_league=False,
-            status=Exam.Status.PUBLISHED,
+            status=Exam.Status.DRAFT,
         )
         ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
         active_attempt = ExamAttempt.objects.create(
             exam=exam,
             user=self.user,
@@ -555,9 +556,10 @@ class NightExamRulesTests(TestCase):
             kind=Exam.Kind.DAILY,
             duration_minutes=30,
             counts_for_league=False,
-            status=Exam.Status.PUBLISHED,
+            status=Exam.Status.DRAFT,
         )
         ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        publish_exam(exam.pk)
         now = timezone.now()
         ExamAttempt.objects.create(
             exam=exam,
