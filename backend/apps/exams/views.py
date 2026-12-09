@@ -39,12 +39,13 @@ class ExamListView(ListAPIView):
     serializer_class = ExamListSerializer
 
     def get_queryset(self):
-        # A participant sees each official night exam only until their single
-        # allowed attempt has begun. Expired/finalizing attempts stay hidden.
+        # Never expose empty exams to participants. A completed attempt consumes
+        # the user's only try for every exam kind; active attempts remain visible
+        # so the participant can resume the same attempt.
         return Exam.objects.filter(
-            status=Exam.Status.PUBLISHED
+            status=Exam.Status.PUBLISHED,
+            exam_questions__isnull=False,
         ).exclude(
-            kind=Exam.Kind.NIGHT,
             attempts__user=self.request.user,
             attempts__status__in=[
                 ExamAttempt.Status.SUBMITTED,
