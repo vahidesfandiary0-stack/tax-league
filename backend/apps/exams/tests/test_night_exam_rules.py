@@ -457,6 +457,46 @@ class NightExamRulesTests(TestCase):
         self.assertEqual(second.deadline_at, second_time + timedelta(minutes=30))
         self.assertNotEqual(first.deadline_at, second.deadline_at)
 
+
+    def test_existing_attempt_resumes_after_exam_admission_window_is_closed(self):
+        now = timezone.now()
+        question = Question.objects.create(
+            subject=Question.Subject.DIRECT_TAX,
+            prompt="سؤال برای ادامه تلاش فعال",
+            explanation="توضیح",
+            status=Question.Status.PUBLISHED,
+            author=self.user,
+        )
+        for position in range(1, 5):
+            QuestionOption.objects.create(
+                question=question,
+                position=position,
+                text=f"گزینه {position}",
+                is_correct=(position == 1),
+            )
+        exam = Exam.objects.create(
+            title="آزمون زمان‌بندی‌شده با تلاش فعال",
+            kind=Exam.Kind.DAILY,
+            duration_minutes=30,
+            starts_at=now - timedelta(minutes=10),
+            ends_at=now - timedelta(minutes=1),
+            counts_for_league=False,
+            status=Exam.Status.PUBLISHED,
+        )
+        ExamQuestion.objects.create(exam=exam, question=question, position=1)
+        active_attempt = ExamAttempt.objects.create(
+            exam=exam,
+            user=self.user,
+            status=ExamAttempt.Status.IN_PROGRESS,
+            started_at=now - timedelta(minutes=5),
+            deadline_at=now + timedelta(minutes=10),
+        )
+
+        resumed = start_attempt(exam.pk, self.user)
+
+        self.assertEqual(resumed.pk, active_attempt.pk)
+        self.assertEqual(resumed.status, ExamAttempt.Status.IN_PROGRESS)
+
     def test_non_night_exam_also_allows_only_one_lifetime_attempt(self):
         question = Question.objects.create(
             subject=Question.Subject.DIRECT_TAX,
