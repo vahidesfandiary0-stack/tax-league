@@ -2765,7 +2765,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           RaqtivaGamesEntryCard(
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const RaqtivaGamesPage(),
+                builder: (_) => RaqtivaGamesPage(
+                  loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
+                ),
               ),
             ),
           ),
