@@ -48,9 +48,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   bool answered = false;
   bool finished = false;
   int mistakes = 0;
+  int gameIndex = 0;
 
-  Future<void> startGame(int gameIndex) async {
-    if (gameIndex > 2 || loading) return;
+  Future<void> startGame(int selectedGameIndex) async {
+    if (selectedGameIndex > 2 || loading) return;
     setState(() {
       loading = true;
       error = null;
@@ -58,6 +59,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       index = 0;
       score = 0;
       mistakes = 0;
+      gameIndex = selectedGameIndex;
       answered = false;
       finished = false;
     });
@@ -97,17 +99,13 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       } else {
         mistakes++;
       }
-      if (questions.isNotEmpty &&
-          questions[index]['_game_index'] == 2 &&
-          mistakes >= 2) {
-        finished = true;
-      }
     });
   }
 
   void next() {
     if (index + 1 >= questions.length ||
-        (mistakes >= 2 && index >= 1)) {
+        (gameIndex == 2 && mistakes >= 2) ||
+        (gameIndex == 2 && index >= 4)) {
       setState(() => finished = true);
       return;
     }
