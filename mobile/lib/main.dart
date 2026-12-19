@@ -9,6 +9,7 @@ import 'ui/raqtiva_design.dart';
 import 'bazaar_poolakey_stub.dart';
 import 'widgets/raqtiva_showcase_carousel.dart';
 import 'utils/persian_date.dart';
+import 'games/raqtiva_games.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -2747,6 +2748,9 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
         ),
       ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
       raqtivaCompetitionFieldCard(
         heading: heading(
           Icons.nightlight_round,
@@ -2756,6 +2760,16 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         exams: exams,
         busy: busy,
         onStartExam: _startExam,
+      ),
+          const SizedBox(height: 12),
+          RaqtivaGamesEntryCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const RaqtivaGamesPage(),
+              ),
+            ),
+          ),
+        ],
       ),
       Card(
         child: Padding(
