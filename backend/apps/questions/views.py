@@ -3,6 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Question, QuestionRevision
 from .serializers import PublicQuestionSerializer
+from .game_serializers import GameQuestionSerializer
 
 
 class PublishedQuestionQuerysetMixin:
