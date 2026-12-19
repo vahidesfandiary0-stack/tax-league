@@ -68,3 +68,32 @@ class DesignerQuestionRevisionListView(generics.ListAPIView):
 
     def get_queryset(self):
         return QuestionRevision.objects.filter(question__author=self.request.user, question_id=self.kwargs["question_id"]).select_related("changed_by")
+
+
+class GameQuestionListView(PublishedQuestionQuerysetMixin, ListAPIView):
+    """Limited batch of currently valid, published questions for standalone games."""
+    pagination_class = None
+
+    def _limit(self):
+        try:
+            requested = int(self.request.query_params.get("limit", "10"))
+        except (TypeError, ValueError):
+            requested = 10
+        return max(1, min(requested, 10))
+
+    def get_queryset(self):
+        from django.db.models import Q
+        from django.utils import timezone
+        today = timezone.localdate()
+        queryset = super().get_queryset().filter(
+            Q(valid_from__isnull=True) | Q(valid_from__lte=today),
+            Q(valid_until__isnull=True) | Q(valid_until__gte=today),
+        )
+        subject = self.request.query_params.get("subject")
+        if subject:
+            queryset = queryset.filter(subject=subject)
+        return queryset.order_by("?")[:self._limit()]
+
+    def get_serializer_class(self):
+        from .game_serializers import GameQuestionSerializer
+        return GameQuestionSerializer
