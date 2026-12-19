@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class RaqtivaGamesEntryCard extends StatelessWidget {
@@ -32,6 +34,12 @@ class RaqtivaGamesPage extends StatefulWidget {
 }
 
 class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
+  @override
+  void dispose() {
+    gameTimer?.cancel();
+    super.dispose();
+  }
+
   static const games = [
     ('کارآگاه مالیاتی', 'کشف پاسخ درست و بررسی مستندات', Icons.manage_search),
     ('نبرد سرعتی', 'چالش پاسخ‌گویی سریع؛ فعلاً تک‌نفره', Icons.bolt),
@@ -49,6 +57,8 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   bool finished = false;
   int mistakes = 0;
   int gameIndex = 0;
+  int secondsLeft = 12;
+  Timer? gameTimer;
 
   Future<void> startGame(int selectedGameIndex) async {
     if (selectedGameIndex > 2 || loading) return;
@@ -80,6 +90,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         questions = loaded;
         loading = false;
       });
+      if (gameIndex == 1) _startSpeedTimer();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -89,8 +100,30 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     }
   }
 
+  void _startSpeedTimer() {
+    gameTimer?.cancel();
+    setState(() => secondsLeft = 12);
+    gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || answered || gameIndex != 1) {
+        timer.cancel();
+        return;
+      }
+      if (secondsLeft <= 1) {
+        timer.cancel();
+        setState(() {
+          secondsLeft = 0;
+          answered = true;
+          mistakes++;
+        });
+      } else {
+        setState(() => secondsLeft--);
+      }
+    });
+  }
+
   void choose(Map option) {
     if (answered) return;
+    gameTimer?.cancel();
     final correct = option['is_correct'] == true;
     setState(() {
       answered = true;
@@ -113,6 +146,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       index++;
       answered = false;
     });
+    if (gameIndex == 1) _startSpeedTimer();
   }
 
   @override
@@ -169,8 +203,14 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('سؤال ' + (index + 1).toString() + ' از ' +
-            questions.length.toString()),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('سؤال ' + (index + 1).toString() + ' از ' + questions.length.toString()),
+            if (gameIndex == 1) Text('زمان: ' + secondsLeft.toString() + ' ثانیه'),
+            if (gameIndex == 2) Text('خطا: ' + mistakes.toString() + ' از ۲'),
+          ],
+        ),
         const SizedBox(height: 12),
         Card(
           child: Padding(
