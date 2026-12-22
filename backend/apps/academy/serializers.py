@@ -50,10 +50,7 @@ class AcademyContentListSerializer(serializers.ModelSerializer):
             obj.is_active
             and obj.review_status == AcademyContent.ReviewStatus.APPROVED
         )
-        return bool(
-            not approved_and_active
-            or (obj.is_exclusive and not self.context.get("has_subscription", False))
-        )
+        return not approved_and_active
 
     def get_source_title(self, obj):
         approved_and_active = (
@@ -61,8 +58,6 @@ class AcademyContentListSerializer(serializers.ModelSerializer):
             and obj.review_status == AcademyContent.ReviewStatus.APPROVED
         )
         if not approved_and_active:
-            return None
-        if obj.is_exclusive and not self.context.get("has_subscription", False):
             return None
         return obj.source_title
 
