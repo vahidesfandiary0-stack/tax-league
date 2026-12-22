@@ -6,7 +6,7 @@ from .models import Question, QuestionOption
 class GameQuestionOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuestionOption
-        fields = ["id", "position", "text", "is_correct"]
+        fields = ["id", "position", "text"]
 
 
 class GameQuestionSerializer(serializers.ModelSerializer):
@@ -16,5 +16,9 @@ class GameQuestionSerializer(serializers.ModelSerializer):
         model = Question
         fields = [
             "id", "subject", "difficulty", "prompt", "options",
-            "explanation", "source_reference", "version",
+            "version",
         ]
+
+
+class GameAnswerSerializer(serializers.Serializer):
+    option_id = serializers.IntegerField(min_value=1)
