@@ -22,7 +22,7 @@ def test_analytics_lab_is_available_without_active_subscription():
     response = client.get("/api/v1/exams/analytics/lab/")
 
     assert response.status_code == 200
-    assert response.data["metrics"]["total_attempts"] == 0
+    assert response.data["sample_size"] == 0
 
 
 @pytest.mark.django_db
