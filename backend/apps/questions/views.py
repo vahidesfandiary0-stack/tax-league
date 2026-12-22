@@ -105,6 +105,7 @@ class GameQuestionAnswerView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, question_id):
+        from django.db.models import Q
         from django.utils import timezone
         from .models import QuestionOption
 
