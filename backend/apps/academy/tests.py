@@ -62,18 +62,19 @@ class AcademySubscriptionAccessTests(TestCase):
             source_order=order,
         )
 
-    def test_list_locks_exclusive_content_but_shows_free_content(self):
+    def test_all_approved_content_is_unlocked_without_subscription(self):
         response = self.client.get("/api/v1/academy/content/")
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.data["has_active_subscription"])
         by_slug = {item["slug"]: item for item in response.data["results"]}
-        self.assertTrue(by_slug["tax-trap-basics"]["is_locked"])
-        self.assertIsNone(by_slug["tax-trap-basics"]["source_title"])
+        self.assertFalse(by_slug["tax-trap-basics"]["is_locked"])
+        self.assertEqual(by_slug["tax-trap-basics"]["source_title"], "منبع رسمی آزمایشی")
         self.assertFalse(by_slug["public-tax-basics"]["is_locked"])
 
-    def test_exclusive_detail_is_denied_without_active_subscription(self):
+    def test_exclusive_detail_is_available_without_subscription(self):
         response = self.client.get("/api/v1/academy/content/tax-trap-basics/")
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["body"], "متن اختصاصی آموزشی")
 
     def test_free_detail_is_available_without_active_subscription(self):
         response = self.client.get("/api/v1/academy/content/public-tax-basics/")
@@ -147,9 +148,9 @@ class AcademyLegacyCourseApiTests(TestCase):
         self.assertEqual(detail.status_code, 200)
         sections = {item["id"]: item for item in detail.data["sections"]}
         self.assertFalse(sections[str(self.free_section.id)]["locked"])
-        self.assertTrue(sections[str(self.premium_section.id)]["locked"])
+        self.assertFalse(sections[str(self.premium_section.id)]["locked"])
 
-    def test_legacy_lesson_routes_keep_subscription_gate(self):
+    def test_legacy_lesson_routes_are_open_without_subscription(self):
         free_lessons = self.client.get(
             f"/api/v1/academy/sections/{self.free_section.id}/lessons/"
         )
@@ -159,7 +160,7 @@ class AcademyLegacyCourseApiTests(TestCase):
         premium_lessons = self.client.get(
             f"/api/v1/academy/sections/{self.premium_section.id}/lessons/"
         )
-        self.assertEqual(premium_lessons.status_code, 403)
+        self.assertEqual(premium_lessons.status_code, 200)
 
     def test_legacy_lesson_detail_route_remains_available(self):
         response = self.client.get(
@@ -291,10 +292,15 @@ class AcademyQuizApiTests(TestCase):
         self.assertNotIn("correct_option_key", submitted.data)
         self.assertNotIn("rationales", submitted.data)
 
-        # A free lesson may be practiced by everyone, but detailed answer
-        # review is part of the subscriber-only personal analysis.
+        # Detailed answer review is available to every user.
         review = self.client.get(submitted.data["review_url"])
-        self.assertEqual(review.status_code, 403)
+        self.assertEqual(review.status_code, 200)
+        answer = review.data["answers"][0]
+        self.assertEqual(answer["correct_option_key"], "B")
+        self.assertEqual(answer["selected_option_key"], "A")
+        self.assertEqual(answer["trap_type"], "legal_interpretation")
+        self.assertEqual(len(answer["rationales"]), 4)
+        self.assertIn("دام محاسباتی", answer["rationales"]["C"])
 
         plan = SubscriptionPlan.objects.create(
             title="اشتراک تحلیل آزمون",
@@ -351,7 +357,7 @@ class AcademyQuizApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
-    def test_premium_quiz_requires_active_subscription(self):
+    def test_premium_quiz_is_available_without_active_subscription(self):
         premium = AcademyContent.objects.create(
             slug="premium-quiz-trap-test",
             title="آزمون اختصاصی",
@@ -367,7 +373,7 @@ class AcademyQuizApiTests(TestCase):
         response = self.client.get(
             f"/api/v1/academy/content/{premium.slug}/quiz/"
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
 
     def test_malformed_question_id_is_rejected_without_server_error(self):
         response = self.client.post(
@@ -479,13 +485,13 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.data["league_score_added"], 0)
 
 
-    def test_detailed_learning_gaps_are_locked_without_active_subscription(self):
+    def test_detailed_learning_gaps_are_available_without_active_subscription(self):
         self.assertEqual(self._submit("A").status_code, 201)
         response = self.client.get("/api/v1/academy/quiz/attempts/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["history"]), 1)
-        self.assertEqual(response.data["learning_gaps"], [])
-        self.assertTrue(response.data["learning_gaps_locked"])
+        self.assertEqual(len(response.data["learning_gaps"]), 1)
+        self.assertFalse(response.data["learning_gaps_locked"])
 
     def test_history_is_private_and_limit_is_bounded(self):
         self._submit("B")
@@ -494,7 +500,7 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["history"], [])
         self.assertEqual(response.data["learning_gaps"], [])
-        self.assertTrue(response.data["learning_gaps_locked"])
+        self.assertFalse(response.data["learning_gaps_locked"])
 
     def test_skipped_question_is_not_counted_as_wrong_answer(self):
         self._activate_subscription()
@@ -503,7 +509,7 @@ class AcademyQuizHistoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["learning_gaps"], [])
 
-    def test_expired_or_missing_subscription_cannot_open_premium_attempt_review(self):
+    def test_premium_attempt_review_is_available_without_subscription(self):
         from .models import AcademyQuizAttempt
 
         premium = AcademyContent.objects.create(
@@ -524,7 +530,7 @@ class AcademyQuizHistoryTests(TestCase):
         response = self.client.get(
             f"/api/v1/academy/quiz/attempts/{attempt.id}/"
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
 
 
 class AcademyEditorialApprovalTests(TestCase):
