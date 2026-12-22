@@ -14,14 +14,15 @@ from apps.subscriptions.models import SubscriptionPlan, UserSubscription
 
 
 @pytest.mark.django_db
-def test_analytics_lab_denies_user_without_active_subscription():
+def test_analytics_lab_is_available_without_active_subscription():
     user = User.objects.create_user(phone_number="09120000201")
     client = APIClient()
     client.force_authenticate(user=user)
 
     response = client.get("/api/v1/exams/analytics/lab/")
 
-    assert response.status_code == 403
+    assert response.status_code == 200
+    assert response.data["metrics"]["total_attempts"] == 0
 
 
 @pytest.mark.django_db
