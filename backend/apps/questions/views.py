@@ -28,6 +28,7 @@ from rest_framework.exceptions import ValidationError as APIValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .game_serializers import GameAnswerSerializer
 
 from .serializers import DesignerQuestionSerializer, QuestionRevisionSerializer
 from .services import submit_for_review
@@ -97,3 +98,39 @@ class GameQuestionListView(PublishedQuestionQuerysetMixin, ListAPIView):
     def get_serializer_class(self):
         from .game_serializers import GameQuestionSerializer
         return GameQuestionSerializer
+
+
+class GameQuestionAnswerView(APIView):
+    """Grade a game answer server-side; never expose correctness in question payloads."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, question_id):
+        from django.utils import timezone
+        from .models import QuestionOption
+
+        serializer = GameAnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        today = timezone.localdate()
+        question = get_object_or_404(
+            Question.objects.filter(
+                status=Question.Status.PUBLISHED,
+            ).filter(
+                Q(valid_from__isnull=True) | Q(valid_from__lte=today),
+                Q(valid_until__isnull=True) | Q(valid_until__gte=today),
+            ),
+            pk=question_id,
+        )
+        option = get_object_or_404(
+            QuestionOption.objects.filter(question=question),
+            pk=serializer.validated_data["option_id"],
+        )
+        correct_option = question.options.filter(is_correct=True).first()
+        if correct_option is None:
+            raise APIValidationError("برای این سؤال پاسخ صحیح معتبری ثبت نشده است.")
+        return Response({
+            "is_correct": option.is_correct,
+            "correct_option_id": correct_option.pk,
+            "explanation": question.explanation,
+            "source_reference": question.source_reference,
+            "question_version": question.version,
+        }, status=status.HTTP_200_OK)
