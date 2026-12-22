@@ -817,7 +817,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   List<dynamic> latestNightBoard = [];
   Map<String, dynamic>? latestNightExam;
   Map<String, dynamic>? latestNightPersonalResult;
-  bool showFullLeaderboards = false;
+  bool showFullLeaderboards = true;
   bool cityRankingVerified = false;
   List<dynamic> showcaseSlides = [];
   String? provincialName;
@@ -2094,15 +2094,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           ),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.workspace_premium_outlined),
-              title: const Text('اشتراک ویژه'),
-              subtitle: const Text('اطلاع‌رسانی درباره وضعیت فعال‌سازی اشتراک'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => _openAccountPage(4),
-            ),
-          ),
-          Card(
-            child: ListTile(
               leading: const Icon(Icons.edit_note_rounded),
               title: const Text('خدمات و باشگاه طراحان سؤال'),
               subtitle: const Text('طراحی، ارسال و پیگیری داوری'),
@@ -2717,7 +2708,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'اشتراک ویژه را مدیریت کن',
+                          'تمام امکانات رایگان است',
                           style: TextStyle(
                             color: Color(0xFFFFE4A8),
                             fontSize: 14,
@@ -2726,7 +2717,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                         ),
                         SizedBox(height: 5),
                         Text(
-                          'مشاهده طرح‌ها، پرداخت کارت‌به‌کارت و پیگیری سفارش',
+                          'آزمون‌ها، آکادمی و تحلیل عملکرد بدون خرید اشتراک',
                           style: TextStyle(
                             color: Color(0xFFBCC9D9),
                             fontSize: 11,
@@ -3606,7 +3597,7 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
               ],
             ),
             const Text(
-              'تحلیل شخصی فقط برای دارنده اشتراک فعال نمایش داده می‌شود و در امتیاز یا رتبه رسمی لیگ اثری ندارد.',
+              'تمام ابزارهای تحلیل عملکرد برای همه کاربران رایگان است و در امتیاز یا رتبه رسمی لیگ اثری ندارد.',
               style: TextStyle(fontSize: 11, color: RaqtivaColors.muted, height: 1.7),
             ),
             const SizedBox(height: 12),
@@ -3616,18 +3607,18 @@ class _PremiumAnalyticsLabPanelState extends State<PremiumAnalyticsLabPanel> {
                 child: CircularProgressIndicator(),
               ))
             else if (subscriberRequired) ...[
-              const Icon(Icons.lock_outline_rounded, color: RaqtivaColors.gold, size: 32),
+              const Icon(Icons.info_outline_rounded, color: RaqtivaColors.gold, size: 32),
               const SizedBox(height: 8),
               const Text(
-                'گزارش تفصیلی عملکرد، نقاط ضعف، روند پیشرفت و تحلیل سرعت برای کاربران دارای اشتراک فعال است.',
+                'گزارش تحلیل در حال حاضر در دسترس نیست. لطفاً دوباره تلاش کنید.',
                 textAlign: TextAlign.center,
                 style: TextStyle(height: 1.8),
               ),
               const SizedBox(height: 10),
-              FilledButton.icon(
-                onPressed: widget.onOpenSubscription,
-                icon: const Icon(Icons.workspace_premium_outlined),
-                label: const Text('مشاهده وضعیت اشتراک'),
+              OutlinedButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('تلاش دوباره'),
               ),
             ] else if (error != null) ...[
               Text(error!, style: const TextStyle(color: Colors.orangeAccent, height: 1.7)),
