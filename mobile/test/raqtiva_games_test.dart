@@ -3,10 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 
 void main() {
+  Future<dynamic> submitAnswer(String questionId, int optionId) async =>
+      <String, dynamic>{
+        'is_correct': true,
+        'correct_option_id': optionId,
+        'explanation': 'توضیح آزمایشی',
+        'source_reference': 'ماده آزمایشی',
+      };
+
   testWidgets('games hub lists three playable and two planned challenges',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: RaqtivaGamesPage(loadQuestions: () async => <dynamic>[]),
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
     ));
 
     expect(find.text('سرگرمی و چالش'), findsOneWidget);
@@ -22,7 +33,10 @@ void main() {
   testWidgets('game hub handles an empty approved question batch safely',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: RaqtivaGamesPage(loadQuestions: () async => <dynamic>[]),
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
     ));
 
     await tester.tap(find.text('کارآگاه مالیاتی'));
