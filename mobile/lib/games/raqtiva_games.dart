@@ -28,6 +28,7 @@ class RaqtivaGamesEntryCard extends StatelessWidget {
 class RaqtivaGamesPage extends StatefulWidget {
   const RaqtivaGamesPage({super.key, required this.loadQuestions});
   final Future<dynamic> Function() loadQuestions;
+  final Future<dynamic> Function(String questionId, int optionId) submitAnswer;
 
   @override
   State<RaqtivaGamesPage> createState() => _RaqtivaGamesPageState();
@@ -54,6 +55,11 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   String? error;
   bool loading = false;
   bool answered = false;
+  bool submittingAnswer = false;
+  bool? lastAnswerCorrect;
+  int? correctOptionId;
+  String? answerExplanation;
+  String? answerSource;
   bool finished = false;
   int mistakes = 0;
   int gameIndex = 0;
@@ -121,18 +127,40 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     });
   }
 
-  void choose(Map option) {
-    if (answered) return;
+  Future<void> choose(Map option) async {
+    if (answered || submittingAnswer) return;
     gameTimer?.cancel();
-    final correct = option['is_correct'] == true;
-    setState(() {
-      answered = true;
-      if (correct) {
-        score++;
-      } else {
-        mistakes++;
+    setState(() => submittingAnswer = true);
+    try {
+      final result = await widget.submitAnswer(
+        questions[index]['id'].toString(),
+        int.parse(option['id'].toString()),
+      );
+      if (!mounted) return;
+      if (result is! Map || result['is_correct'] is! bool) {
+        throw Exception('نتیجه بررسی پاسخ از سرور معتبر نیست.');
       }
-    });
+      final correct = result['is_correct'] == true;
+      setState(() {
+        submittingAnswer = false;
+        answered = true;
+        lastAnswerCorrect = correct;
+        correctOptionId = int.tryParse(result['correct_option_id'].toString());
+        answerExplanation = result['explanation']?.toString();
+        answerSource = result['source_reference']?.toString();
+        if (correct) {
+          score++;
+        } else {
+          mistakes++;
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        submittingAnswer = false;
+        error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   void next() {
@@ -221,27 +249,33 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         ),
         for (final option in options)
           Card(
-            color: answered && option['is_correct'] == true
+            color: answered && int.tryParse(option['id'].toString()) == correctOptionId
                 ? const Color(0xFF214A3B)
                 : null,
             child: ListTile(
               title: Text(option['text']?.toString() ?? ''),
-              trailing: answered && option['is_correct'] == true
+              trailing: answered && int.tryParse(option['id'].toString()) == correctOptionId
                   ? const Icon(Icons.check_circle, color: Colors.greenAccent)
                   : null,
               onTap: answered ? null : () => choose(option),
             ),
           ),
+        if (submittingAnswer)
+          const Center(child: CircularProgressIndicator()),
         if (answered) ...[
-          if ((question['explanation'] ?? '').toString().isNotEmpty)
+          Text(lastAnswerCorrect == true ? 'پاسخ صحیح' : 'پاسخ نادرست',
+              style: TextStyle(
+                  color: lastAnswerCorrect == true ? Colors.greenAccent : Colors.orangeAccent,
+                  fontWeight: FontWeight.w900)),
+          if ((answerExplanation ?? '').isNotEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text('توضیح: ' + question['explanation'].toString()),
+                child: Text('توضیح: ' + answerExplanation!),
               ),
             ),
-          if ((question['source_reference'] ?? '').toString().isNotEmpty)
-            Text('منبع: ' + question['source_reference'].toString()),
+          if ((answerSource ?? '').isNotEmpty)
+            Text('منبع: ' + answerSource!),
           FilledButton(onPressed: next, child: const Text('ادامه')),
         ],
       ],
