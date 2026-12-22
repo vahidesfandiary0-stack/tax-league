@@ -29,9 +29,10 @@ def test_participant_can_start_answer_resume_and_finalize_exam_through_api():
     )
     question.status = Question.Status.PUBLISHED
     question.save(update_fields=["status"])
+    # Legacy paid metadata must not block a user from starting an exam.
     exam = Exam.objects.create(
         title="آزمون API", kind=Exam.Kind.DAILY, duration_minutes=20,
-        max_attempts=1,
+        max_attempts=1, requires_purchase=True, price_irr=1000,
     )
     ExamQuestion.objects.create(
         exam=exam, question=question, position=1,
