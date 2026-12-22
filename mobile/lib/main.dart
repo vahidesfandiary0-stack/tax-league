@@ -2758,6 +2758,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               MaterialPageRoute<void>(
                 builder: (_) => RaqtivaGamesPage(
                   loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
+                  submitAnswer: (questionId, optionId) => api.requestPost(
+                    'questions/games/quiz/$questionId/answer/',
+                    {'option_id': optionId},
+                  ),
                 ),
               ),
             ),
