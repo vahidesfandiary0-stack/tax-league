@@ -35,9 +35,9 @@ def has_active_subscription(user):
 
 
 def section_access_allowed(user, section):
-    if section.access_level == Section.AccessLevel.FREE:
-        return True
-    return has_active_subscription(user)
+    # Academy access is open to every authenticated user. Keep publication
+    # and editorial approval checks, but never gate content by subscription.
+    return True
 
 
 class CourseListView(ListAPIView):
@@ -129,7 +129,7 @@ class AcademyContentListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        active = has_active_subscription(request.user)
+        active = True
         queryset = AcademyContent.objects.filter(
             Q(
                 is_active=True,
@@ -154,8 +154,6 @@ class AcademyContentDetailView(APIView):
 
     def get(self, request, slug):
         content = get_object_or_404(AcademyContent, slug=slug, is_active=True, review_status=AcademyContent.ReviewStatus.APPROVED)
-        if content.is_exclusive and not has_active_subscription(request.user):
-            raise PermissionDenied("برای مشاهده این محتوای اختصاصی، اشتراک فعال لازم است.")
         return Response(AcademyContentDetailSerializer(content).data)
 
 
@@ -166,8 +164,6 @@ def get_accessible_academy_content(request, slug):
         is_active=True,
         review_status=AcademyContent.ReviewStatus.APPROVED,
     )
-    if content.is_exclusive and not has_active_subscription(request.user):
-        raise PermissionDenied("برای مشاهده این محتوای اختصاصی، اشتراک فعال لازم است.")
     return content
 
 
@@ -278,10 +274,7 @@ class AcademyQuizAttemptDetailView(APIView):
             id=attempt_id,
             user=request.user,
         )
-        # Answer-by-answer review and personal diagnostic analysis are premium,
-        # even when the underlying lesson itself is publicly accessible.
-        if not has_active_subscription(request.user):
-            raise PermissionDenied("برای مشاهده تحلیل تفصیلی این آزمون، اشتراک فعال لازم است.")
+        # Personal answer review and diagnostic analysis are open to every user.
         return Response({
             "attempt_id": str(attempt.id),
             "content_title": attempt.content.title,
@@ -335,8 +328,8 @@ class AcademyQuizAttemptListView(APIView):
             "league_score_added": 0,
         } for attempt in attempts]
 
-        has_subscription = has_active_subscription(request.user)
-        attempt_ids = {attempt.id for attempt in attempts} if has_subscription else set()
+        has_subscription = True
+        attempt_ids = {attempt.id for attempt in attempts}
         gaps = {}
         if attempt_ids:
             answer_rows = (
