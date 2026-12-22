@@ -129,7 +129,7 @@ class AcademyContentListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        active = True
+        active = has_active_subscription(request.user)
         queryset = AcademyContent.objects.filter(
             Q(
                 is_active=True,
@@ -328,7 +328,7 @@ class AcademyQuizAttemptListView(APIView):
             "league_score_added": 0,
         } for attempt in attempts]
 
-        has_subscription = True
+        has_subscription = has_active_subscription(request.user)
         attempt_ids = {attempt.id for attempt in attempts}
         gaps = {}
         if attempt_ids:
@@ -390,7 +390,7 @@ class AcademyQuizAttemptListView(APIView):
         return Response({
             "history": history,
             "learning_gaps": learning_gaps[:30],
-            "learning_gaps_locked": not has_subscription,
+            "learning_gaps_locked": False,
             "has_active_subscription": has_subscription,
             "league_score_added": 0,
             "note": "این تحلیل فقط برای یادگیری است و هیچ امتیازی به رتبه رسمی لیگ اضافه نمی‌کند.",
