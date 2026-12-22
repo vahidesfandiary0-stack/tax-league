@@ -1,32 +1,17 @@
-from django.utils import timezone
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.exams.models import AttemptQuestion, ExamAttempt
 from apps.exams.serializers import normalize_option_text, premium_analysis_is_publishable
-from apps.subscriptions.models import UserSubscription
 
 
 class PremiumAnalyticsLabView(APIView):
-    """Subscriber-only personal analytics derived from the user's finalized attempts."""
+    """Open personal analytics derived from the user's finalized attempts."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        now = timezone.now()
-        active = UserSubscription.objects.filter(
-            user=request.user,
-            status=UserSubscription.Status.ACTIVE,
-            starts_at__lte=now,
-            ends_at__gt=now,
-        ).exists()
-        if not active:
-            return Response(
-                {"detail": "مشاهده آزمایشگاه تحلیل عملکرد به اشتراک فعال نیاز دارد."},
-                status=403,
-            )
-
         attempts = list(
             ExamAttempt.objects.filter(
                 user=request.user,
