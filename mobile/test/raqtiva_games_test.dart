@@ -304,4 +304,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('corporate tax cases show legal source and teach filing deadline',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+      if (i == 2) {
+        expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
+    expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
+    expect(find.textContaining('چهار ماه شمسی پس از پایان سال مالی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
