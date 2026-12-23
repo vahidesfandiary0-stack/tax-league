@@ -204,38 +204,209 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         ),
       );
 
-  Widget _list() => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(15),
-              child: Text(
-                'امتیاز بازی‌ها مستقل است و به XP، رتبه رسمی لیگ یا نتیجه آزمون شبانه اضافه نمی‌شود.',
-                style: TextStyle(height: 1.9),
+  static const gameGradients = [
+    [Color(0xFF173B63), Color(0xFF247BA0)],
+    [Color(0xFF7A321E), Color(0xFFE58B35)],
+    [Color(0xFF45236F), Color(0xFF9B59B6)],
+    [Color(0xFF145B55), Color(0xFF36A58C)],
+    [Color(0xFF6A4B18), Color(0xFFD6A83D)],
+    [Color(0xFF174B57), Color(0xFF2C9B9B)],
+    [Color(0xFF4A285F), Color(0xFFB05A91)],
+  ];
+
+  bool _isPlayable(int game) => game < 3 || game == 5 || game == 6;
+
+  void _openGame(int game) {
+    if (game < 3) {
+      startGame(game);
+    } else if (game == 5) {
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const RaqtivaTaxSudokuPage(),
+      ));
+    } else if (game == 6) {
+      startGame(3);
+    }
+  }
+
+  Widget _gameCard(int game) {
+    final playable = _isPlayable(game);
+    final colors = gameGradients[game];
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: playable ? () => _openGame(game) : null,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: colors,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.13)),
+            boxShadow: [
+              BoxShadow(
+                color: colors.last.withValues(alpha: 0.20),
+                blurRadius: 13,
+                offset: const Offset(0, 7),
               ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: -18,
+                bottom: -24,
+                child: Icon(
+                  games[game].$3,
+                  size: 112,
+                  color: Colors.white.withValues(alpha: 0.075),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(13, 14, 13, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.17),
+                            borderRadius: BorderRadius.circular(17),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.22),
+                            ),
+                          ),
+                          child: Icon(
+                            games[game].$3,
+                            size: 29,
+                            color: const Color(0xFFFFE6A6),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.17),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            playable ? 'قابل بازی' : 'به‌زودی',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      games[game].$1,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        height: 1.45,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      games[game].$2,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.82),
+                        fontSize: 10,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        Text(
+                          playable ? 'شروع چالش' : 'در دست توسعه',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(
+                          playable
+                              ? Icons.arrow_back_rounded
+                              : Icons.lock_outline_rounded,
+                          size: 16,
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _list() => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF17263A),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0x33D2B477)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.emoji_events_rounded,
+                    color: Color(0xFFFFD98A), size: 28),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'بازی کن، مهارتت را بسنج و از چالش‌های مالیاتی لذت ببر. امتیاز این بازی‌ها مستقل از XP و رتبه رسمی لیگ است.',
+                    style: TextStyle(height: 1.8, fontSize: 12),
+                  ),
+                ),
+              ],
             ),
           ),
-          for (var i = 0; i < games.length; i++)
-            Card(
-              child: ListTile(
-                leading: Icon(games[i].$3, color: const Color(0xFFE4C98F)),
-                title: Text(games[i].$1),
-                subtitle: Text(games[i].$2),
-                trailing: i < 3 || i == 5 || i == 6
-                    ? const Icon(Icons.play_circle_outline)
-                    : const Chip(label: Text('مرحله بعد')),
-                onTap: i < 3
-                    ? () => startGame(i)
-                    : i == 5
-                        ? () => Navigator.of(context).push(MaterialPageRoute<void>(
-                              builder: (_) => const RaqtivaTaxSudokuPage(),
-                            ))
-                        : i == 6
-                            ? () => startGame(3)
-                            : null,
-              ),
+          const SizedBox(height: 18),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+              'ماجراجویی‌های تو',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
+          ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: games.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.82,
+            ),
+            itemBuilder: (context, index) => _gameCard(index),
+          ),
           if (error != null)
             Padding(
               padding: const EdgeInsets.all(12),
