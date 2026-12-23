@@ -123,3 +123,19 @@ def test_public_question_endpoint_still_hides_answer_key():
 
     assert response.status_code == 200
     assert all("is_correct" not in option for option in response.data["options"])
+
+@pytest.mark.django_db
+def test_game_question_payload_includes_legal_source_reference():
+    user = get_user_model().objects.create_user(
+        phone_number="09120000085", display_name="کاربر مستندات"
+    )
+    question, _, _ = make_published_question(user, "سؤال دارای منبع قانونی")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/questions/games/quiz/")
+
+    assert response.status_code == 200
+    assert response.data[0]["id"] == str(question.pk)
+    assert response.data[0]["source_reference"] == "منبع آزمون معتبر"
+
