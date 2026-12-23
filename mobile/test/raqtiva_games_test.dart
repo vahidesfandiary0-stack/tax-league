@@ -558,4 +558,36 @@ void main() {
   });
 
 
+
+  testWidgets('tax adjustment case calculates taxable income from accounting profit',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-tax-adjustment-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۲ | شرکت نمونه سپهر'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('city-tax-addbacks')), '۵۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-tax-exempt-deduction')), '۱۰۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-tax-taxable-income')), '۵۱۰۰');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-adjustments')));
+    await tester.tap(find.byKey(const ValueKey('city-check-tax-adjustments')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('درست است. ۵۰۰ تعدیل افزایشی'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('درآمد مشمول مالیات تمرینی: ۵٬۱۰۰'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
