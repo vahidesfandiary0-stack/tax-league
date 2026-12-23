@@ -2243,6 +2243,46 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                               color: RaqtivaColors.goldLight,
                               fontWeight: FontWeight.bold)),
                     ),
+              ],
+            ),
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('تاریخچه نتایج من',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'همه نتایج نهایی‌شده و امکان ثبت اعتراض به هر نتیجه.',
+                    style: TextStyle(color: RaqtivaColors.muted, fontSize: 11, height: 1.7),
+                  ),
+                  if (allResults.isEmpty)
+                    const Text('هنوز نتیجه نهایی‌شده‌ای ندارید.'),
+                  for (final item in allResults)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text((item['exam_title'] ?? 'آزمون').toString()),
+                      subtitle: Text(
+                        'شناسه: ${item['id']} · صحیح: ${item['correct_count']} · غلط: ${item['wrong_count']} · نزده: ${item['blank_count']}',
+                      ),
+                      isThreeLine: true,
+                      onTap: () => _showAppealForm(
+                        item['id'].toString(),
+                        (item['exam_title'] ?? 'آزمون').toString(),
+                      ),
+                      trailing: Text('${item['score'] ?? 0} امتیاز',
+                          style: const TextStyle(
+                            color: RaqtivaColors.goldLight,
+                            fontWeight: FontWeight.bold,
+                          )),
+                    ),
+                ],
+              ),
+            ),
+          ),
                 ],
               ),
             ),
@@ -2753,19 +2793,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
         onStartExam: _startExam,
       ),
           const SizedBox(height: 12),
-          RaqtivaGamesEntryCard(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => RaqtivaGamesPage(
-                  loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
-                  submitAnswer: (questionId, optionId) => api.requestPost(
-                    'questions/games/quiz/$questionId/answer/',
-                    {'option_id': optionId},
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
       Card(
@@ -2972,13 +2999,21 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                   ? 'فعلاً آزمونی منتشر نشده است.'
                   : '${exams.length} آزمون در دسترس',
             ),
-            tile(
-              1,
-              Icons.fact_check_rounded,
-              'تاریخچه نتایج من',
-              results.isEmpty
-                  ? 'هنوز نتیجه نهایی ندارید.'
-                  : '${results.length} نتیجه ثبت‌شده',
+            _RaqtivaHomeTile(
+              icon: Icons.sports_esports_rounded,
+              title: 'سرگرمی و چالش',
+              subtitle: 'بازی‌های مهارتی؛ از جمله سودوکو مالیاتی',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => RaqtivaGamesPage(
+                    loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
+                    submitAnswer: (questionId, optionId) => api.requestPost(
+                      'questions/games/quiz/$questionId/answer/',
+                      {'option_id': optionId},
+                    ),
+                  ),
+                ),
+              ),
             ),
             tile(
               2,
