@@ -63,7 +63,7 @@ def test_game_question_endpoint_never_exposes_answer_or_explanation_before_submi
     item = response.data[0]
     assert item["id"] == str(valid.pk)
     assert "explanation" not in item
-    assert "source_reference" not in item
+    assert item["source_reference"] == "منبع آزمون معتبر"
     assert len(item["options"]) == 2
     assert all("is_correct" not in option for option in item["options"])
     assert all("is_correct" not in option for option in response.data[0]["options"])
