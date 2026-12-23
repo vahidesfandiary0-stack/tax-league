@@ -181,9 +181,9 @@ void main() {
   testWidgets('article builder assembles a sourced legal provision', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
     expect(find.text('ماده را بساز'), findsOneWidget);
-    await tester.tap(find.textContaining('سازمان می‌تواند مؤدیانی'));
-    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('به منظور تسهیل تکالیف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('سازمان می‌تواند مؤدیانی'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('از صدور صورتحساب الکترونیکی'));
     await tester.pumpAndSettle();
