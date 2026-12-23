@@ -42,7 +42,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart format lib test
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze lib test --no-fatal-infos
       - run: flutter test
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name tax_league .
