@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool importAuditCaseOpen = false;
+  bool importAuditCaseSolved = false;
+  final Set<String> _reviewedImportAuditDocs = <String>{};
+  String? _importCustomsBase, _importVatCredit, _importInventory, _importSalesMatch, _importTaxTreatment;
+  String? importAuditFeedback;
   bool governmentContractCaseOpen = false;
   bool governmentContractCaseSolved = false;
   final Set<String> _reviewedGovernmentContractDocs = <String>{};
@@ -1105,6 +1110,168 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
+
+
+  void _openImportAuditCase() {
+    setState(() {
+      importAuditCaseOpen = true; importAuditCaseSolved = false;
+      governmentContractCaseOpen = false; shellCompanyCaseOpen = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedImportAuditDocs.clear();
+      _importCustomsBase = null; _importVatCredit = null;
+      _importInventory = null; _importSalesMatch = null;
+      _importTaxTreatment = null; importAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkImportAuditCase() async {
+    const customs = 'طبق ماده ۶ قانون مالیات بر ارزش افزوده، مأخذ مالیات و عوارض واردات کالا مجموع ارزش گمرکی موضوع ماده ۱۴ قانون امور گمرکی و حقوق ورودی (حقوق گمرکی و سود بازرگانی) است؛ خود مالیات و عوارض واردات جزء حقوق ورودی محسوب نمی‌شود. در پرونده: ۱۰٬۰۰۰ + ۲٬۰۰۰ = ۱۲٬۰۰۰ میلیون ریال.';
+    const credit = 'مالیات و عوارض پرداخت‌شده در گمرک را فقط با پروانه/رسید قطعی پرداخت و اسناد واردات تطبیق بده؛ اعتبار آن در فعالیت مشمول و با رعایت شرایط قانونی و نسبت به فعالیت‌های معاف/مختلط قابل پذیرش است. صرف ثبت سفارش یا اظهارنامه بدون احراز پرداخت، دلیل کافی برای اعتبار پرداخت‌شده نیست.';
+    const inventory = 'تعداد و بهای کالای واردشده را با قبض انبار، رسید انبار شرکت، حواله خروج و موجودی پایان دوره تطبیق بده. حقوق ورودی و مخارج مستقیم قابل انتساب به تحصیل کالا در بهای تمام‌شده/موجودی بررسی می‌شود؛ مالیات بر ارزش افزوده قابل اعتبار را با بهای تمام‌شده مخلوط نکن.';
+    const sales = 'فروش داخلی را با صورتحساب‌های الکترونیکی، خروج انبار، برگشت از فروش، دریافت‌های بانکی و دفاتر تطبیق بده. اختلاف مقدار یا مبلغ ابتدا مغایرت رسیدگی است؛ فروش پنهان یا کتمان درآمد فقط پس از بررسی زمان شناسایی، برگشت، انتقال بین انبارها و اسناد مثبته قابل نتیجه‌گیری است.';
+    const treatment = 'سه موضوع مستقل است: حقوق ورودی و ارزش گمرکی برای مأخذ واردات؛ مالیات و عوارض پرداختی در گمرک برای اعتبار مالیاتی با رعایت شرایط؛ و درآمد/هزینه و بهای تمام‌شده در مالیات عملکرد. نرخ مالیات و عوارض را از سند معتبر همان تاریخ و نوع کالا استخراج کن و نرخ ثابت فرضی به همه کالاها تعمیم نده.';
+    final correct = _reviewedImportAuditDocs.length == 6 &&
+      _importCustomsBase == customs && _importVatCredit == credit &&
+      _importInventory == inventory && _importSalesMatch == sales &&
+      _importTaxTreatment == treatment;
+    final report = [
+      'گزارش آموزشی رسیدگی واردات و فروش داخلی | پرونده ۱۴۰۵-۰۴۱',
+      'واردکننده: شرکت بازرگانی آریا؛ دوره فرضی: ۱۴۰۵؛ کالا: قطعات صنعتی.',
+      'ارزش گمرکی فرضی ۱۰٬۰۰۰ میلیون ریال؛ حقوق ورودی ۲٬۰۰۰ میلیون ریال؛ مأخذ واردات طبق ماده ۶ برابر ۱۲٬۰۰۰ میلیون ریال است.',
+      'رسید گمرکی فرضی مالیات و عوارض پرداخت‌شده: ۱٬۲۰۰ میلیون ریال؛ مبلغ صرفاً داده آموزشی است و نرخ قانونی از آن استنتاج نمی‌شود.',
+      'کنترل اعتبار: پروانه گمرکی، رسید پرداخت، هویت واردکننده، مصرف در فعالیت مشمول و شرایط قانونی اعتبار؛ نسبت فعالیت معاف/مختلط جداگانه بررسی شود.',
+      'کنترل موجودی: تعداد و بهای کالای ترخیص‌شده با رسید انبار، حواله خروج، موجودی پایان دوره و فروش داخلی تطبیق داده شود.',
+      'کنترل فروش: صورتحساب الکترونیکی، برگشت از فروش، دریافت بانکی، خروج انبار و دفاتر با هم تطبیق داده شوند؛ مغایرت به‌تنهایی اثبات کتمان درآمد نیست.',
+      'تفکیک آثار: حقوق ورودی و مخارج مستقیم در بهای تمام‌شده؛ مالیات و عوارض قابل اعتبار در اعتبار مالیاتی؛ فروش و هزینه واقعی در مالیات عملکرد، با رعایت ضوابط هر بخش.',
+      'مبنای آموزشی: ماده ۶ و مواد مربوط به اعتبار مالیاتی قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰؛ ماده ۱۴ قانون امور گمرکی؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+      'تذکر: مبالغ پرونده فرضی‌اند؛ نرخ و معافیت هر کالا باید بر اساس تاریخ، ردیف تعرفه و حکم قانونی معتبر احراز شود.',
+    ].join('\n');
+    setState(() {
+      importAuditCaseSolved = correct;
+      importAuditFeedback = correct
+        ? 'درست است. مأخذ گمرکی، اعتبار مالیاتی، موجودی و فروش داخلی را تفکیک کردی. گزارش ذخیره شد.'
+        : 'اسناد را کامل بررسی کن؛ مأخذ واردات با اعتبار مالیاتی و بهای تمام‌شده یکی نیست.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _importAuditCasePanel() {
+    const docs = [
+      ('ثبت سفارش و پروفرما', 'کد تعرفه، شرح کالا، فروشنده خارجی، ارز، تعداد و شرایط معامله را استخراج کن.'),
+      ('اظهارنامه و پروانه گمرکی', 'ارزش گمرکی ۱۰٬۰۰۰ و حقوق ورودی ۲٬۰۰۰ میلیون ریال؛ مأخذ قانونی را محاسبه و با پروانه تطبیق بده.'),
+      ('رسید پرداخت مالیات و عوارض گمرکی', 'رسید پرداخت فرضی ۱٬۲۰۰ میلیون ریال را با شناسه واردکننده، پروانه و تاریخ ترخیص تطبیق بده.'),
+      ('قبض انبار و اسناد ترخیص', 'تعداد کالای ترخیص‌شده، رسید انبار شرکت، هزینه حمل و بیمه و موجودی را کنترل کن.'),
+      ('صورتحساب فروش و حواله خروج', 'فروش داخلی، خروج کالا، برگشت از فروش و مانده موجودی را با هم تطبیق بده.'),
+      ('دفاتر و گردش بانکی', 'پرداخت به فروشنده خارجی، کارگزار گمرکی، دریافت از خریداران و ثبت بهای تمام‌شده را بررسی کن.'),
+    ];
+    const customsOptions = [
+      'طبق ماده ۶ قانون مالیات بر ارزش افزوده، مأخذ مالیات و عوارض واردات کالا مجموع ارزش گمرکی موضوع ماده ۱۴ قانون امور گمرکی و حقوق ورودی (حقوق گمرکی و سود بازرگانی) است؛ خود مالیات و عوارض واردات جزء حقوق ورودی محسوب نمی‌شود. در پرونده: ۱۰٬۰۰۰ + ۲٬۰۰۰ = ۱۲٬۰۰۰ میلیون ریال.',
+      'مأخذ واردات فقط مبلغ پرداختی به فروشنده خارجی است و حقوق ورودی در آن وارد نمی‌شود.',
+      'مأخذ واردات، ارزش گمرکی به‌علاوه حقوق ورودی و سپس مالیات بر ارزش افزوده واردات است.',
+    ];
+    const creditOptions = [
+      'مالیات و عوارض پرداخت‌شده در گمرک را فقط با پروانه/رسید قطعی پرداخت و اسناد واردات تطبیق بده؛ اعتبار آن در فعالیت مشمول و با رعایت شرایط قانونی و نسبت به فعالیت‌های معاف/مختلط قابل پذیرش است. صرف ثبت سفارش یا اظهارنامه بدون احراز پرداخت، دلیل کافی برای اعتبار پرداخت‌شده نیست.',
+      'صرف ثبت سفارش، بدون ترخیص و پرداخت مالیات و عوارض، اعتبار قطعی ایجاد می‌کند.',
+      'مالیات پرداخت‌شده در گمرک در هیچ شرایطی اعتبار مالیاتی واردکننده نیست.',
+    ];
+    const inventoryOptions = [
+      'تعداد و بهای کالای واردشده را با قبض انبار، رسید انبار شرکت، حواله خروج و موجودی پایان دوره تطبیق بده. حقوق ورودی و مخارج مستقیم قابل انتساب به تحصیل کالا در بهای تمام‌شده/موجودی بررسی می‌شود؛ مالیات بر ارزش افزوده قابل اعتبار را با بهای تمام‌شده مخلوط نکن.',
+      'کل مالیات بر ارزش افزوده قابل اعتبار را بدون بررسی، جزو بهای تمام‌شده موجودی ثبت کن.',
+      'پس از صدور پروانه گمرکی، کنترل تعداد و موجودی کالا ضرورتی ندارد.',
+    ];
+    const salesOptions = [
+      'فروش داخلی را با صورتحساب‌های الکترونیکی، خروج انبار، برگشت از فروش، دریافت‌های بانکی و دفاتر تطبیق بده. اختلاف مقدار یا مبلغ ابتدا مغایرت رسیدگی است؛ فروش پنهان یا کتمان درآمد فقط پس از بررسی زمان شناسایی، برگشت، انتقال بین انبارها و اسناد مثبته قابل نتیجه‌گیری است.',
+      'هر اختلاف بین واردات و فروش ثبت‌شده، بدون بررسی موجودی و برگشت، کتمان درآمد قطعی است.',
+      'فروش داخلی کالای وارداتی نیازی به صورتحساب یا ثبت در دفاتر ندارد.',
+    ];
+    const treatmentOptions = [
+      'سه موضوع مستقل است: حقوق ورودی و ارزش گمرکی برای مأخذ واردات؛ مالیات و عوارض پرداختی در گمرک برای اعتبار مالیاتی با رعایت شرایط؛ و درآمد/هزینه و بهای تمام‌شده در مالیات عملکرد. نرخ مالیات و عوارض را از سند معتبر همان تاریخ و نوع کالا استخراج کن و نرخ ثابت فرضی به همه کالاها تعمیم نده.',
+      'حقوق ورودی، مالیات ارزش افزوده و مالیات عملکرد همگی یک نوع مالیات هستند و در یک حساب ثبت می‌شوند.',
+      'نرخ و معافیت یک کالا را می‌توان بدون توجه به ردیف تعرفه و تاریخ به همه واردات تعمیم داد.',
+    ];
+    return Card(
+      key: const ValueKey('city-import-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی واردات، گمرک و اعتبار مالیاتی | پرونده ۱۴۰۵-۰۴۱',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('از ثبت سفارش تا فروش داخلی را بررسی کن؛ مأخذ گمرکی، اعتبار مالیاتی و بهای تمام‌شده را از هم جدا نگه دار.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-import-audit-document-${e.key}'),
+            value: _reviewedImportAuditDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedImportAuditDocs.add(e.value.$1); }
+              else { _reviewedImportAuditDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-import-customs-base'), value: _importCustomsBase, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) مأخذ مالیات و عوارض واردات', border: OutlineInputBorder()),
+            items: customsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _importCustomsBase = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-import-credit'), value: _importVatCredit, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) احراز اعتبار مالیاتی واردات', border: OutlineInputBorder()),
+            items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _importVatCredit = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-import-inventory'), value: _importInventory, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) کنترل موجودی و بهای تمام‌شده', border: OutlineInputBorder()),
+            items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _importInventory = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-import-sales-match'), value: _importSalesMatch, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) تطبیق فروش داخلی', border: OutlineInputBorder()),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _importSalesMatch = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-import-tax-treatment'), value: _importTaxTreatment, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) تفکیک آثار مالیاتی', border: OutlineInputBorder()),
+            items: treatmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _importTaxTreatment = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-import-audit-case'),
+            onPressed: _checkImportAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('تحلیل اسناد واردات و تنظیم گزارش')),
+          if (importAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(importAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (importAuditCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => importAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openGovernmentContractCase() {
     setState(() {
@@ -3893,6 +4060,8 @@ class _RaqtivaTaxEconomyCityPageState
             else if (councilReviewOpen)
               _councilReviewPanel()
 
+            else if (importAuditCaseOpen)
+              _importAuditCasePanel()
             else if (governmentContractCaseOpen)
               _governmentContractCasePanel()
             else if (shellCompanyCaseOpen)
@@ -3924,6 +4093,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-import-audit-case'),
+                onPressed: _openImportAuditCase,
+                icon: const Icon(Icons.local_shipping_rounded),
+                label: const Text('رسیدگی واردات، گمرک و اعتبار مالیاتی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
