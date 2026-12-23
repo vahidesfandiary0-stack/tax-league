@@ -282,6 +282,13 @@ class _RaqtivaTaxEconomyCityPageState
   String? _complexExpenseAction;
   String? _complexRelatedAction;
   String? complexAuditFeedback;
+  bool documentAuditOpen = false;
+  bool documentAuditSolved = false;
+  final Set<String> _reviewedAuditDocuments = <String>{};
+  String? _documentFinding;
+  String? _documentConclusion;
+  String? _documentReportBasis;
+  String? documentAuditFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -585,6 +592,142 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
+
+
+  void _openDocumentAuditCase() {
+    setState(() {
+      documentAuditOpen = true;
+      complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      documentAuditSolved = false;
+      _reviewedAuditDocuments.clear();
+      _documentFinding = null;
+      _documentConclusion = null;
+      _documentReportBasis = null;
+      documentAuditFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkDocumentAuditCase() async {
+    const finding = 'عدم انطباق مقدار تحویل‌شده با صورتحساب؛ نیازمند تطبیق حواله انبار و صورتجلسه کسری';
+    const conclusion = 'فعلاً فقط بخش فاقد تحویل مستند را در حد قرینه ثبت کن؛ از انتساب قطعی معامله صوری خودداری کن';
+    const basis = 'در گزارش، فعالیت، مبلغ، اسناد مؤید و نحوه محاسبه را روشن و قابل پیگیری درج کن';
+    final allDocs = _reviewedAuditDocuments.containsAll(const [
+      'قرارداد خرید و سفارش کالا', 'صورتحساب الکترونیکی فروشنده',
+      'رسید انبار و حواله ورود', 'گردش بانکی و سند پرداخت',
+      'مکاتبه فروشنده درباره کسری تحویل',
+    ]);
+    final correct = allDocs && _documentFinding == finding &&
+        _documentConclusion == conclusion && _documentReportBasis == basis;
+    final report = [
+      'گزارش کار رسیدگی پیشنهادی | پرونده ۱۴۰۵-۰۲۵ | شرکت پخش باران',
+      'موضوع: بررسی اختلاف خرید کالا و ادعای تحویل ناقص',
+      'قرارداد و سفارش: ۱٬۰۰۰ میلیون ریال؛ صورتحساب الکترونیکی: ۱٬۰۰۰ میلیون ریال.',
+      'پرداخت بانکی: ۱٬۰۰۰ میلیون ریال؛ رسید انبار: ۸۲۰ میلیون ریال.',
+      'مکاتبه فروشنده: اعلام کسری تحویل به مبلغ ۱۸۰ میلیون ریال و وعده ارسال در ماه بعد؛ رسید تکمیلی در پرونده موجود نیست.',
+      'یافته: عدم انطباق مقدار تحویل‌شده با صورتحساب؛ مبلغ ۱۸۰ میلیون ریال نیازمند پیگیری و تطبیق با تحویل بعدی، برگشت، اصلاح صورتحساب و وضعیت بدهی/طلب است.',
+      'نتیجه پیشنهادی: فعلاً فقط بخش فاقد تحویل مستند به‌عنوان قرینه درج شود؛ معامله صوری یا هزینه غیرقابل قبول بودن آن بدون تکمیل رسیدگی احراز نمی‌شود.',
+      'مستند تنظیم گزارش: ماده ۲۳۷ قانون مالیات‌های مستقیم؛ برگ تشخیص باید بر مأخذ صحیح، دلایل و اطلاعات کافی استوار و فعالیت‌ها و درآمدها صریح و روشن درج شوند.',
+      'اقدام بعدی: اخذ تأییدیه فروشنده، بررسی رسید تکمیلی دوره بعد، اصلاح یا ابطال صورتحساب، وضعیت حساب پرداختنی و ثبت انبار.',
+      'این گزارش تمرینی است و جایگزین تصمیم نهایی رسیدگی نیست.',
+    ].join('\n');
+    setState(() {
+      documentAuditSolved = correct;
+      documentAuditFeedback = correct
+        ? 'عالی! مدارک را کامل بررسی کردی و نتیجه را با احتیاط حرفه‌ای تنظیم کردی. گزارش مستند ذخیره شد.'
+        : 'هنوز پرونده کامل نیست. همه پنج سند را بررسی کن، یافته را دقیق انتخاب کن و از نتیجه‌گیری قطعی بدون دلیل کافی خودداری کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _documentAuditCasePanel() {
+    const docs = [
+      ('قرارداد خرید و سفارش کالا', 'مبلغ قرارداد ۱٬۰۰۰؛ تحویل یک محموله در دو مرحله پیش‌بینی شده است.'),
+      ('صورتحساب الکترونیکی فروشنده', 'صورتحساب ثبت‌شده در سامانه: ۱٬۰۰۰ میلیون ریال؛ وضعیت صورتحساب فعال است.'),
+      ('رسید انبار و حواله ورود', 'ورود کالای ثبت‌شده در انبار: ۸۲۰ میلیون ریال؛ رسید مرحله دوم پیوست نشده است.'),
+      ('گردش بانکی و سند پرداخت', 'پرداخت بانکی به فروشنده: ۱٬۰۰۰ میلیون ریال؛ پرداخت به‌تنهایی اثبات تحویل کامل نیست.'),
+      ('مکاتبه فروشنده درباره کسری تحویل', 'فروشنده کسری ۱۸۰ میلیون ریالی را تأیید کرده و وعده ارسال در ماه بعد داده است.'),
+    ];
+    const findings = [
+      'عدم انطباق مقدار تحویل‌شده با صورتحساب؛ نیازمند تطبیق حواله انبار و صورتجلسه کسری',
+      'معامله صوری و هزینه غیرقابل قبول به‌طور قطعی احراز شده است',
+      'کل مبلغ صورتحساب بدون بررسی بیشتر قابل قبول است',
+    ];
+    const conclusions = [
+      'فعلاً فقط بخش فاقد تحویل مستند را در حد قرینه ثبت کن؛ از انتساب قطعی معامله صوری خودداری کن',
+      'کل مبلغ ۱٬۰۰۰ را فوراً رد کن و فروشنده را متخلف قطعی بدان',
+      'به دلیل پرداخت کامل، تحویل کامل کالا را قطعی فرض کن',
+    ];
+    const bases = [
+      'در گزارش، فعالیت، مبلغ، اسناد مؤید و نحوه محاسبه را روشن و قابل پیگیری درج کن',
+      'صرفاً عبارت «هزینه غیرقابل قبول است» را بدون ذکر سند و محاسبه بنویس',
+      'فقط مبلغ نهایی را ذکر کن و مدارک مبنا را حذف کن',
+    ];
+    return Card(key: const ValueKey('city-document-audit-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('پرونده اسنادی ۱۴۰۵-۰۲۵ | شرکت پخش باران',
+          style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('نقش تو: ممیز پرونده. اسناد را یک‌به‌یک باز کن، یافته را استخراج کن و گزارش مستدل تنظیم کن.',
+          style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('پوشه اسناد پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ...docs.asMap().entries.map((entry) => Card(
+          color: const Color(0x182F8F68),
+          child: CheckboxListTile(
+            key: ValueKey('city-doc-\${entry.key}'),
+            value: _reviewedAuditDocuments.contains(entry.value.$1),
+            onChanged: (value) => setState(() {
+              if (value == true) { _reviewedAuditDocuments.add(entry.value.$1); }
+              else { _reviewedAuditDocuments.remove(entry.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(entry.value.$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            subtitle: Text(entry.value.$2, style: const TextStyle(fontSize: 11, height: 1.6)),
+          ),
+        )),
+        const Divider(),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-document-finding'), value: _documentFinding, isExpanded: true,
+          decoration: const InputDecoration(labelText: 'یافته اصلی رسیدگی', border: OutlineInputBorder()),
+          items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _documentFinding = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-document-conclusion'), value: _documentConclusion, isExpanded: true,
+          decoration: const InputDecoration(labelText: 'نتیجه‌گیری حرفه‌ای', border: OutlineInputBorder()),
+          items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _documentConclusion = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-document-report-basis'), value: _documentReportBasis, isExpanded: true,
+          decoration: const InputDecoration(labelText: 'استاندارد تنظیم گزارش', border: OutlineInputBorder()),
+          items: bases.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _documentReportBasis = v),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-document-audit'),
+          onPressed: documentAuditSolved ? null : _checkDocumentAuditCase,
+          icon: const Icon(Icons.description_rounded), label: const Text('تنظیم و ثبت گزارش رسیدگی')),
+        if (documentAuditFeedback != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(documentAuditFeedback!,
+            key: const ValueKey('city-document-audit-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('مستند قانونی: ماده ۲۳۷ قانون مالیات‌های مستقیم؛ ضرورت اتکای برگ تشخیص به مأخذ صحیح، دلایل و اطلاعات کافی و روشن بودن فعالیت‌ها و درآمدها برای مؤدی.',
+          style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => documentAuditOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
+  }
 
   void _openComplexAuditCase() {
     setState(() {
@@ -1552,6 +1695,8 @@ class _RaqtivaTaxEconomyCityPageState
               _forensicAuditCasePanel()
             else if (complexAuditCaseOpen)
               _complexAuditCasePanel()
+            else if (documentAuditOpen)
+              _documentAuditCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1559,6 +1704,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-document-audit-case'),
+                onPressed: _openDocumentAuditCase,
+                icon: const Icon(Icons.folder_open_rounded),
+                label: const Text('پرونده اسنادی و تنظیم گزارش ممیزی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
