@@ -328,6 +328,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatDocuments = <String>{};
   String? _vatSales, _vatReturns, _vatPurchases, _vatConclusion;
   String? vatAuditFeedback;
+  bool payrollAuditCaseOpen = false;
+  bool payrollAuditCaseSolved = false;
+  final Set<String> _reviewedPayrollDocuments = <String>{};
+  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion;
+  String? payrollAuditFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -923,6 +928,150 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+
+  void _openPayrollAuditCase() {
+    setState(() {
+      payrollAuditCaseOpen = true; payrollAuditCaseSolved = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedPayrollDocuments.clear();
+      _payrollBase = null; _payrollTax = null; _payrollDuty = null;
+      _payrollConclusion = null; payrollAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkPayrollAuditCase() async {
+    const base = 'حقوق نقدی ۶٬۰۰۰ + پاداش شغلی ۹۰۰ + مزایای نقدی شغل ۳۰۰ = درآمد مشمول قبل از معافیت ۷٬۲۰۰ میلیون ریال؛ اقلام مرتبط با شغل در پایه منظور می‌شوند و کسور بیمه/بازنشستگی بدون حکم قانونی از پایه کسر نمی‌شوند.';
+    const tax = 'فرض آموزشی معافیت سالانه ماده ۸۴ برابر ۳٬۶۰۰ میلیون ریال است؛ مازاد ۳٬۶۰۰ تا سقف هفت برابر معافیت با نرخ ۱۰٪ محاسبه می‌شود: ۳۶۰ میلیون ریال. نرخ ۲۰٪ فقط نسبت به مازاد بر هفت برابر سقف معافیت اعمال می‌شود.';
+    const duty = 'کارفرمای اصلی ۳۶۰ میلیون ریال را هنگام پرداخت/تخصیص کسر و تا پایان ماه بعد همراه فهرست حقوق ارسال می‌کند. پرداخت‌کننده مستقل بابت حق‌الزحمه ۱٬۰۰۰ میلیون ریالی، با رعایت معافیت‌های قانونی مربوط به حقوق به‌جز معافیت ماده ۸۴، ۱۰٪ یعنی ۱۰۰ میلیون ریال کسر و تا پایان ماه بعد فهرست و وجه را ایصال می‌کند.';
+    const conclusion = 'جمع مالیات کسرشده در سناریو ۴۶۰ میلیون ریال است: ۳۶۰ توسط کارفرمای اصلی طبق ماده ۸۵ و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. فهرست و پرداخت هر دو باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.';
+    final correct = _reviewedPayrollDocuments.length == 6 &&
+      _payrollBase == base && _payrollTax == tax &&
+      _payrollDuty == duty && _payrollConclusion == conclusion;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵ | شرکت راهبرد صنعت',
+      'پایه حقوق: ۶٬۰۰۰ حقوق نقدی + ۹۰۰ پاداش شغلی + ۳۰۰ مزایای نقدی شغل = ۷٬۲۰۰ میلیون ریال.',
+      'معافیت سالانه ماده ۸۴ در این تمرین ۳٬۶۰۰ میلیون ریال فرض شده است؛ این عدد نرخ/سقف رسمی سال ۱۴۰۵ نیست و باید با قانون بودجه سال مربوط جایگزین شود.',
+      'مالیات کارفرمای اصلی: (۷٬۲۰۰ - ۳٬۶۰۰) × ۱۰٪ = ۳۶۰ میلیون ریال؛ پایه در محدوده تا هفت برابر معافیت قرار دارد.',
+      'پرداخت مستقل ۱٬۰۰۰ میلیون ریالی: ۱۰٪ طبق تبصره ۱ ماده ۸۶ = ۱۰۰ میلیون ریال؛ معافیت ماده ۸۴ در این محاسبه اعمال نمی‌شود.',
+      'جمع کسورات مالیات حقوق: ۴۶۰ میلیون ریال.',
+      'تکلیف: کسر هنگام پرداخت یا تخصیص، ارسال فهرست و ایصال تا پایان ماه بعد؛ در پرداخت‌های مستقل نیز تبصره ۱ ماده ۸۶ رعایت شود.',
+      'مبنای حقوقی: مواد ۸۳، ۸۴، ۸۵ و ۸۶ و در صورت ادعای معافیت، ماده ۹۱ قانون مالیات‌های مستقیم. مسئولیت مطالبه در صورت عدم کسر/پرداخت در ماده ۹۰ نیز پیش‌بینی شده است.',
+      'تذکر: این محاسبه آموزشی است؛ سقف ماده ۸۴ و هر حکم خاص حقوق/مزایا باید با قانون بودجه و مقررات لازم‌الاجرا در سال عملکرد کنترل شود.',
+    ].join('\n');
+    setState(() {
+      payrollAuditCaseSolved = correct;
+      payrollAuditFeedback = correct
+        ? 'درست است. پایه حقوق، سقف معافیت سالانه، نرخ پلکانی و تکلیف پرداخت‌کننده مستقل را تفکیک کردی. گزارش ذخیره شد.'
+        : 'پایه حقوق را از کسور جدا کن؛ سقف ماده ۸۴ سالانه است؛ پرداخت‌کننده مستقل مشمول حکم جداگانه تبصره ۱ ماده ۸۶ است.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _payrollAuditCasePanel() {
+    const docs = [
+      ('قرارداد استخدام و حکم حقوقی', 'حقوق نقدی سالانه ۶٬۰۰۰ میلیون ریال و شرح مزایای شغلی را نشان می‌دهد.'),
+      ('فیش‌های حقوق و پاداش', 'پاداش شغلی ۹۰۰ میلیون ریال و مزایای نقدی مرتبط با شغل ۳۰۰ میلیون ریال پرداخت شده است.'),
+      ('اسناد کسور و بیمه', 'کارفرما برخی کسور را از جمع دریافتی کم کرده؛ باید بررسی شود آیا قانوناً از درآمد مشمول مالیات کسر می‌شوند یا خیر.'),
+      ('قانون بودجه و جدول معافیت', 'برای تمرین، سقف ماده ۸۴ برابر ۳٬۶۰۰ میلیون ریال فرض شده؛ در رسیدگی واقعی باید رقم مصوب سال عملکرد جایگزین شود.'),
+      ('قرارداد و سند پرداخت‌کننده مستقل', 'شخص حقوقی دیگری بابت خدمات شخص حقیقی ۱٬۰۰۰ میلیون ریال پرداخت کرده؛ پرداخت از کارفرمای اصلی نیست.'),
+      ('فهرست مالیات حقوق و رسید پرداخت', 'کارفرما ۳۶۰ میلیون ریال و پرداخت‌کننده مستقل ۱۰۰ میلیون ریال کسر کرده‌اند؛ مهلت ارسال فهرست و ایصال تا پایان ماه بعد کنترل شود.'),
+    ];
+    const baseOptions = [
+      'حقوق نقدی ۶٬۰۰۰ + پاداش شغلی ۹۰۰ + مزایای نقدی شغل ۳۰۰ = درآمد مشمول قبل از معافیت ۷٬۲۰۰ میلیون ریال؛ اقلام مرتبط با شغل در پایه منظور می‌شوند و کسور بیمه/بازنشستگی بدون حکم قانونی از پایه کسر نمی‌شوند.',
+      'فقط حقوق پایه ۶٬۰۰۰ مشمول است و پاداش و مزایای شغلی بدون بررسی معافیت حذف می‌شوند.',
+      'همه دریافتی‌ها پس از کسر هر نوع کسور بیمه‌ای و قراردادی، بدون توجه به قانون، از پایه حذف می‌شوند.',
+    ];
+    const taxOptions = [
+      'فرض آموزشی معافیت سالانه ماده ۸۴ برابر ۳٬۶۰۰ میلیون ریال است؛ مازاد ۳٬۶۰۰ تا سقف هفت برابر معافیت با نرخ ۱۰٪ محاسبه می‌شود: ۳۶۰ میلیون ریال. نرخ ۲۰٪ فقط نسبت به مازاد بر هفت برابر سقف معافیت اعمال می‌شود.',
+      'کل درآمد ۷٬۲۰۰ با نرخ ۲۰٪ مشمول است.',
+      'معافیت ماده ۸۴ ماهانه است و باید دوازده بار از مبلغ سالانه کسر شود.',
+    ];
+    const dutyOptions = [
+      'کارفرمای اصلی ۳۶۰ میلیون ریال را هنگام پرداخت/تخصیص کسر و تا پایان ماه بعد همراه فهرست حقوق ارسال می‌کند. پرداخت‌کننده مستقل بابت حق‌الزحمه ۱٬۰۰۰ میلیون ریالی، با رعایت معافیت‌های قانونی مربوط به حقوق به‌جز معافیت ماده ۸۴، ۱۰٪ یعنی ۱۰۰ میلیون ریال کسر و تا پایان ماه بعد فهرست و وجه را ایصال می‌کند.',
+      'پرداخت‌کننده مستقل نیز می‌تواند معافیت ماده ۸۴ را دوباره اعمال کند و هیچ مالیاتی کسر نکند.',
+      'ارسال فهرست حقوق فقط در پایان سال لازم است.',
+    ];
+    const conclusions = [
+      'جمع مالیات کسرشده در سناریو ۴۶۰ میلیون ریال است: ۳۶۰ توسط کارفرمای اصلی طبق ماده ۸۵ و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. فهرست و پرداخت هر دو باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.',
+      'مالیات کل ۳۶۰ میلیون ریال است و پرداخت مستقل از هرگونه تکلیف کسر معاف است.',
+      'پرداخت‌کننده مستقل باید ۱۰٪ را پس از اعمال مجدد معافیت ماده ۸۴ محاسبه کند.',
+    ];
+    return Card(
+      key: const ValueKey('city-payroll-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت راهبرد صنعت؛ حقوق، پاداش، مزایای شغلی، معافیت سالانه و پرداخت مستقل را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-payroll-document-${e.key}'),
+            value: _reviewedPayrollDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedPayrollDocuments.add(e.value.$1); }
+              else { _reviewedPayrollDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-base'), value: _payrollBase, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تشخیص درآمد مشمول حقوق', border: OutlineInputBorder()),
+            items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollBase = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-tax'), value: _payrollTax, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) محاسبه مالیات سالانه', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollTax = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-duty'), value: _payrollDuty, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) تکلیف پرداخت‌کنندگان حقوق', border: OutlineInputBorder()),
+            items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollDuty = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-conclusion'), value: _payrollConclusion, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) جمع‌بندی رسیدگی', border: OutlineInputBorder()),
+            items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollConclusion = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-payroll-audit-case'),
+            onPressed: _checkPayrollAuditCase,
+            icon: const Icon(Icons.payments_rounded),
+            label: const Text('محاسبه مالیات حقوق و تنظیم گزارش')),
+          if (payrollAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(payrollAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (payrollAuditCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => payrollAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openVatAuditCase() {
     setState(() {
@@ -2983,6 +3132,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (payrollAuditCaseOpen)
+              _payrollAuditCasePanel()
             else if (vatAuditCaseOpen)
               _vatAuditCasePanel()
             else if (invoiceNetworkCaseOpen)
@@ -3002,6 +3153,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-payroll-audit-case'),
+                onPressed: _openPayrollAuditCase,
+                icon: const Icon(Icons.payments_rounded),
+                label: const Text('رسیدگی به مالیات حقوق و تکالیف کارفرما'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
