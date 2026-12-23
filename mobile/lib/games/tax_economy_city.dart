@@ -85,12 +85,53 @@ class _RaqtivaTaxEconomyCityPageState
     ),
   ];
 
+
+  static const _events = <_CityCase>[
+    _CityCase(
+      title: 'موج تازه سرمایه‌گذاری',
+      story: 'چند سرمایه‌گذار برای ورود به شهر اعلام آمادگی کرده‌اند؛ شهر باید بین سرعت جذب سرمایه و آماده‌سازی زیرساخت تعادل برقرار کند.',
+      choices: [
+        _Choice('آماده‌سازی زیرساخت و شفاف‌سازی فرایندها', 12, 5, 6, 8,
+            'سرمایه‌گذاری با زیرساخت و فرایند شفاف، پایدارتر شد.'),
+        _Choice('اعطای امتیاز بدون ارزیابی', 18, -8, -5, 4,
+            'جذب سریع سرمایه با کاهش اعتماد و تمکین همراه شد.'),
+        _Choice('رد همه پیشنهادها', 0, 1, 0, -7,
+            'ریسک کوتاه‌مدت کم شد، اما فرصت رشد از دست رفت.'),
+      ],
+    ),
+    _CityCase(
+      title: 'خشکسالی و فشار بر بودجه',
+      story: 'کاهش منابع آب هزینه خدمات شهری را بالا برده است. شهروندان انتظار برنامه‌ای منصفانه و شفاف دارند.',
+      choices: [
+        _Choice('اولویت‌بندی خدمات ضروری و اطلاع‌رسانی', -8, 8, 2, 4,
+            'مدیریت شفاف منابع، اعتماد شهروندان را تقویت کرد.'),
+        _Choice('کاهش یکسان همه خدمات', 5, -9, -1, -6,
+            'صرفه‌جویی انجام شد، اما فشار بر خدمات ضروری بالا رفت.'),
+        _Choice('هزینه‌کرد بدون برنامه', -15, -3, 0, 2,
+            'اقدام فوری بود، اما منابع بهینه مصرف نشد.'),
+      ],
+    ),
+    _CityCase(
+      title: 'هفته شفافیت اقتصادی',
+      story: 'شهر می‌تواند با انتشار گزارش بودجه و آموزش مؤدیان، مشارکت عمومی را افزایش دهد.',
+      choices: [
+        _Choice('انتشار گزارش قابل فهم و آموزش عمومی', -6, 10, 8, 3,
+            'شفافیت و آموزش، مشارکت و تمکین را افزایش داد.'),
+        _Choice('گزارش محدود و غیرقابل فهم', 2, -5, -2, 0,
+            'هزینه کمتر شد، اما اعتماد عمومی رشد نکرد.'),
+        _Choice('تمرکز صرف بر وصول کوتاه‌مدت', 9, -7, -4, 2,
+            'درآمد کوتاه‌مدت بالا رفت، اما شفافیت عقب ماند.'),
+      ],
+    ),
+  ];
+
   int treasury = 100;
   int trust = 60;
   int compliance = 55;
   int prosperity = 50;
   int turn = 1;
   int resolvedCases = 0;
+  int eventsResolved = 0;
   int buildings = 0;
   int selectedCase = 0;
   bool caseOpen = false;
@@ -117,6 +158,7 @@ class _RaqtivaTaxEconomyCityPageState
         prosperity = (data['prosperity'] as num?)?.toInt() ?? prosperity;
         turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
         resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
+        eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
         builtDistricts
           ..clear()
           ..addAll((data['builtDistricts'] as List? ?? const []).whereType<String>());
@@ -141,12 +183,16 @@ class _RaqtivaTaxEconomyCityPageState
         'prosperity': prosperity,
         'turn': turn,
         'resolvedCases': resolvedCases,
+        'eventsResolved': eventsResolved,
         'builtDistricts': builtDistricts.toList(),
       }));
     } catch (_) {
       // Local storage is best-effort; play remains available offline.
     }
   }
+
+  bool get eventPending => resolvedCases >= 3 && eventsResolved < resolvedCases ~/ 3;
+  int get selectedEvent => eventsResolved % _events.length;
 
   int get cityScore => (trust + compliance + prosperity + min(treasury, 100)) ~/ 4;
 
@@ -180,6 +226,19 @@ class _RaqtivaTaxEconomyCityPageState
     _persistProgress();
   }
 
+  void _resolveEvent(_Choice choice) {
+    setState(() {
+      treasury = max(0, treasury + choice.cash).toInt();
+      trust += choice.trust;
+      compliance += choice.compliance;
+      prosperity += choice.prosperity;
+      eventsResolved++;
+      _clampStats();
+      feedback = choice.feedback;
+    });
+    _persistProgress();
+  }
+
   void _build(String name, int cost, int trustGain, int prosperityGain) {
     if (builtDistricts.contains(name)) return;
     if (treasury < cost) {
@@ -208,6 +267,7 @@ class _RaqtivaTaxEconomyCityPageState
       prosperity = 50;
       turn = 1;
       resolvedCases = 0;
+      eventsResolved = 0;
       buildings = 0;
       caseOpen = false;
       feedback = null;
@@ -285,6 +345,46 @@ class _RaqtivaTaxEconomyCityPageState
                   padding: const EdgeInsets.all(12),
                   alignment: Alignment.centerRight,
                   side: const BorderSide(color: Color(0x66D2B477)),
+                ),
+                child: Text(current.choices[i].label,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(height: 1.6)),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
+
+  Widget _eventPanel() {
+    final current = _events[selectedEvent];
+    return Card(
+      key: const ValueKey('city-event-panel'),
+      color: const Color(0xFF3B304A),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.bolt_rounded, color: gold),
+            const SizedBox(width: 8),
+            Expanded(child: Text('رویداد ویژه: ${current.title}',
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+          ]),
+          const SizedBox(height: 8),
+          Text(current.story, style: const TextStyle(height: 1.9)),
+          const SizedBox(height: 8),
+          const Text('برای عبور از این رویداد تصمیم بگیر:',
+              style: TextStyle(color: gold, fontWeight: FontWeight.w800)),
+          for (var i = 0; i < current.choices.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton(
+                key: ValueKey('city-event-choice-$i'),
+                onPressed: () => _resolveEvent(current.choices[i]),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.all(12),
+                  alignment: Alignment.centerRight,
                 ),
                 child: Text(current.choices[i].label,
                     textAlign: TextAlign.right,
@@ -389,13 +489,19 @@ class _RaqtivaTaxEconomyCityPageState
                 padding: const EdgeInsets.all(12),
                 child: Text(feedback!, style: const TextStyle(height: 1.7)),
               )),
-            if (caseOpen) _casePanel() else FilledButton.icon(
+            if (eventPending)
+              _eventPanel()
+            else if (caseOpen) _casePanel()
+            else FilledButton.icon(
               key: const ValueKey('city-open-case'),
               onPressed: _openCase,
               icon: const Icon(Icons.assignment_turned_in_rounded),
               label: const Text('دریافت پرونده جدید'),
             ),
             const SizedBox(height: 12),
+            Text('رویدادهای ویژه حل‌شده: $eventsResolved',
+                style: const TextStyle(fontSize: 11, color: Colors.white70)),
+            const SizedBox(height: 8),
             const Text('توسعه شهر', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             const Text('با درآمد خزانه، محله‌ها و خدمات شهر را ارتقا بده.',
                 style: TextStyle(fontSize: 11, color: Colors.white70, height: 1.8)),
