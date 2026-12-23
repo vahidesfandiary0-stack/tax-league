@@ -333,6 +333,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedPayrollDocuments = <String>{};
   String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion;
   String? payrollAuditFeedback;
+  bool contractorTaxCaseOpen = false;
+  bool contractorTaxCaseSolved = false;
+  final Set<String> _reviewedContractorDocuments = <String>{};
+  String? _contractorClassification, _contractorWithholding, _contractorCompliance;
+  String? contractorTaxFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -929,6 +934,137 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openContractorTaxCase() {
+    setState(() {
+      contractorTaxCaseOpen = true; contractorTaxCaseSolved = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedContractorDocuments.clear();
+      _contractorClassification = null; _contractorWithholding = null;
+      _contractorCompliance = null; contractorTaxFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkContractorTaxCase() async {
+    const classification = 'قرارداد ۱۲٬۰۰۰ میلیون ریالی با شرکت پیمانکار: ماده ۱۰۴ و تبصره‌های آن به موجب بند ۲۵ اصلاحیه ۱۳۹۴ حذف شده است؛ بنابراین صرف عنوان پیمانکاری، مجوز کسر علی‌الحساب عمومی ۵٪ طبق ماده ۱۰۴ سابق نیست. درآمد شرکت پیمانکار تابع مقررات مالیات اشخاص حقوقی از جمله ماده ۱۰۵ است.';
+    const withholding = 'حق‌الزحمه ۱٬۰۰۰ میلیون ریالی شخص حقیقی، در این سناریو با احراز ماهیت درآمد حقوق و پرداخت از سوی شخصی غیر از پرداخت‌کننده اصلی حقوق، مشمول تبصره ۱ ماده ۸۶ است: با فرض نبود معافیت قابل اعمال به‌جز معافیت ماده ۸۴ که در این حکم قابل استفاده نیست، مالیات مقطوع ۱۰٪ برابر ۱۰۰ میلیون ریال است. این حکم را نباید به هر قرارداد با شخص حقیقی بدون احراز ماهیت پرداخت تعمیم داد.';
+    const compliance = 'برای شرکت پیمانکار: قرارداد، صورت‌وضعیت تأییدشده، صورت‌حساب، تحویل کار، پرداخت‌ها و ثبت درآمد/هزینه را تطبیق بده و مالیات عملکرد را در چارچوب مواد ۱۰۵ و ۱۱۰ بررسی کن؛ کسر ۵٪ بر مبنای ماده ۱۰۴ سابق را مطالبه نکن. برای حق‌الزحمه شخص حقیقی: هنگام پرداخت کسر، فهرست مشخصات و مبلغ را تهیه و مالیات را حداکثر تا پایان ماه بعد پرداخت کن؛ در صورت عدم کسر/پرداخت، مسئولیت پرداخت و جرایم طبق تبصره ۱ ماده ۸۶ متوجه پرداخت‌کننده است.';
+    final correct = _reviewedContractorDocuments.length == 6 &&
+      _contractorClassification == classification &&
+      _contractorWithholding == withholding &&
+      _contractorCompliance == compliance;
+    final report = [
+      'گزارش آموزشی رسیدگی پرداخت‌های پیمانکاری و تکلیفی | پرونده ۱۴۰۵-۰۳۶',
+      'قرارداد شرکت پیمانکار: ۱۲٬۰۰۰ میلیون ریال؛ ماده ۱۰۴ و تبصره‌های آن به موجب بند ۲۵ اصلاحیه قانون مالیات‌های مستقیم مصوب ۱۳۹۴ حذف شده است؛ کسر عمومی ۵٪ بر اساس ماده حذف‌شده مبنای قانونی جاری ندارد.',
+      'پرداخت به شخص حقیقی: ۱٬۰۰۰ میلیون ریال؛ با فرض احراز ماهیت درآمد حقوق و شمول تبصره ۱ ماده ۸۶، مالیات مقطوع ۱۰٪ = ۱۰۰ میلیون ریال.',
+      'مهلت کسر و ایصال/ارسال فهرست در حکم تبصره ۱ ماده ۸۶ حداکثر تا پایان ماه بعد از پرداخت است.',
+      'مبنای رسیدگی شرکت پیمانکار: مواد ۱۰۵ و ۱۱۰؛ کنترل اسناد قرارداد، صورت‌وضعیت، صورت‌حساب، تحویل، پرداخت و دفاتر.',
+      'تذکر: صرف نام پیمانکاری یا حقیقی بودن طرف قرارداد به تنهایی برای تعیین تکلیف مالیاتی کافی نیست؛ ماهیت واقعی پرداخت، نوع شخص و حکم قانونی قابل اعمال باید احراز شود.',
+    ].join('\n');
+    setState(() {
+      contractorTaxCaseSolved = correct;
+      contractorTaxFeedback = correct
+        ? 'تحلیل درست است. ماده ۱۰۴ سابق را از حکم فعلی تبصره ۱ ماده ۸۶ تفکیک کردی. گزارش ذخیره شد.'
+        : 'به تاریخچه ماده ۱۰۴ دقت کن: حذف شده است. تبصره ۱ ماده ۸۶ نیز فقط با احراز شرایط و ماهیت پرداخت اعمال می‌شود.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _contractorTaxCasePanel() {
+    const docs = [
+      ('قرارداد پیمانکاری با شرکت سازه‌گستر', 'مبلغ قرارداد ۱۲٬۰۰۰ میلیون ریال؛ طرف قرارداد شخص حقوقی ایرانی است.'),
+      ('صورت‌وضعیت‌های تأییدشده', 'صورت‌وضعیت‌های مرحله‌ای و تأیید کارفرما، پیشرفت و مبلغ کار را نشان می‌دهد.'),
+      ('صورت‌حساب و اسناد تحویل', 'صورت‌حساب صادره و صورت‌جلسه تحویل کار را با قرارداد و دفاتر تطبیق بده.'),
+      ('گردش پرداخت به شرکت پیمانکار', 'پرداخت‌های مرحله‌ای ۱۲٬۰۰۰ میلیون ریالی؛ واحد مالی به اشتباه ۵٪ از ماده ۱۰۴ سابق را پیشنهاد کرده است.'),
+      ('قرارداد خدمات تخصصی با شخص حقیقی', 'پرداخت مستقل ۱٬۰۰۰ میلیون ریالی؛ در این سناریو ماهیت خدمت، درآمد حقوق موضوع تبصره ۱ ماده ۸۶ فرض شده است.'),
+      ('رسید کسر و فهرست پرداخت به شخص حقیقی', 'بررسی کن ۱۰۰ میلیون ریال مالیات مقطوع کسر و تا پایان ماه بعد فهرست و وجه ارسال شده باشد.'),
+    ];
+    const classificationOptions = [
+      'قرارداد ۱۲٬۰۰۰ میلیون ریالی با شرکت پیمانکار: ماده ۱۰۴ و تبصره‌های آن به موجب بند ۲۵ اصلاحیه ۱۳۹۴ حذف شده است؛ بنابراین صرف عنوان پیمانکاری، مجوز کسر علی‌الحساب عمومی ۵٪ طبق ماده ۱۰۴ سابق نیست. درآمد شرکت پیمانکار تابع مقررات مالیات اشخاص حقوقی از جمله ماده ۱۰۵ است.',
+      'از هر پرداخت پیمانکاری به شرکت، بدون توجه به تاریخ قرارداد، ۵٪ طبق ماده ۱۰۴ باید کسر شود.',
+      'شرکت پیمانکار از مالیات عملکرد معاف است چون کارفرما مالیات را از صورت‌وضعیت کسر می‌کند.',
+    ];
+    const withholdingOptions = [
+      'حق‌الزحمه ۱٬۰۰۰ میلیون ریالی شخص حقیقی، در این سناریو با احراز ماهیت درآمد حقوق و پرداخت از سوی شخصی غیر از پرداخت‌کننده اصلی حقوق، مشمول تبصره ۱ ماده ۸۶ است: با فرض نبود معافیت قابل اعمال به‌جز معافیت ماده ۸۴ که در این حکم قابل استفاده نیست، مالیات مقطوع ۱۰٪ برابر ۱۰۰ میلیون ریال است. این حکم را نباید به هر قرارداد با شخص حقیقی بدون احراز ماهیت پرداخت تعمیم داد.',
+      'هر پرداخت به هر شخص حقیقی، بدون بررسی ماهیت، مشمول مالیات مقطوع ۵٪ ماده ۱۰۴ است.',
+      'پرداخت مستقل به شخص حقیقی همیشه از معافیت ماده ۸۴ استفاده می‌کند و مالیات آن صفر است.',
+    ];
+    const complianceOptions = [
+      'برای شرکت پیمانکار: قرارداد، صورت‌وضعیت تأییدشده، صورت‌حساب، تحویل کار، پرداخت‌ها و ثبت درآمد/هزینه را تطبیق بده و مالیات عملکرد را در چارچوب مواد ۱۰۵ و ۱۱۰ بررسی کن؛ کسر ۵٪ بر مبنای ماده ۱۰۴ سابق را مطالبه نکن. برای حق‌الزحمه شخص حقیقی: هنگام پرداخت کسر، فهرست مشخصات و مبلغ را تهیه و مالیات را حداکثر تا پایان ماه بعد پرداخت کن؛ در صورت عدم کسر/پرداخت، مسئولیت پرداخت و جرایم طبق تبصره ۱ ماده ۸۶ متوجه پرداخت‌کننده است.',
+      'فقط صورت‌وضعیت نهایی را بررسی کن و برای همه پرداخت‌ها ۵٪ کسر کن.',
+      'مالیات شخص حقیقی را در پایان سال و بدون ارائه فهرست پرداخت کن.',
+    ];
+    return Card(
+      key: const ValueKey('city-contractor-tax-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیات تکلیفی و پیمانکاری | پرونده ۱۴۰۵-۰۳۶',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('دو پرداخت با ماهیت متفاوت؛ تشخیص بده کدام حکم کسر مالیات دارد و چرا ماده ۱۰۴ سابق قابل استناد نیست.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-contractor-document-${e.key}'),
+            value: _reviewedContractorDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedContractorDocuments.add(e.value.$1); }
+              else { _reviewedContractorDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-contractor-classification'), value: _contractorClassification, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تشخیص حکم قرارداد شرکت پیمانکار', border: OutlineInputBorder()),
+            items: classificationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _contractorClassification = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-contractor-withholding'), value: _contractorWithholding, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) مالیات پرداخت به شخص حقیقی', border: OutlineInputBorder()),
+            items: withholdingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _contractorWithholding = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-contractor-compliance'), value: _contractorCompliance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) اقدام و کنترل اسناد', border: OutlineInputBorder()),
+            items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _contractorCompliance = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-contractor-tax-case'),
+            onPressed: _checkContractorTaxCase,
+            icon: const Icon(Icons.gavel_rounded),
+            label: const Text('بررسی تکالیف و تنظیم گزارش')),
+          if (contractorTaxFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(contractorTaxFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (contractorTaxCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => contractorTaxCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openPayrollAuditCase() {
     setState(() {
@@ -3132,6 +3268,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (contractorTaxCaseOpen)
+              _contractorTaxCasePanel()
             else if (payrollAuditCaseOpen)
               _payrollAuditCasePanel()
             else if (vatAuditCaseOpen)
@@ -3153,6 +3291,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-contractor-tax-case'),
+                onPressed: _openContractorTaxCase,
+                icon: const Icon(Icons.gavel_rounded),
+                label: const Text('رسیدگی به مالیات تکلیفی و قراردادهای پیمانکاری'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
