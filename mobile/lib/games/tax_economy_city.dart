@@ -323,6 +323,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedInvoiceNetworkDocuments = <String>{};
   String? _invoiceNetworkChain, _invoiceNetworkPayment, _invoiceNetworkConclusion;
   String? invoiceNetworkFeedback;
+  bool vatAuditCaseOpen = false;
+  bool vatAuditCaseSolved = false;
+  final Set<String> _reviewedVatDocuments = <String>{};
+  String? _vatSales, _vatReturns, _vatPurchases, _vatConclusion;
+  String? vatAuditFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -917,6 +922,151 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
+
+
+  void _openVatAuditCase() {
+    setState(() {
+      vatAuditCaseOpen = true; vatAuditCaseSolved = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedVatDocuments.clear();
+      _vatSales = null; _vatReturns = null; _vatPurchases = null;
+      _vatConclusion = null; vatAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkVatAuditCase() async {
+    const sales = 'فروش مشمول ثبت‌شده ۱۰٬۰۰۰ میلیون ریال و مالیات فروش ۹۰۰ میلیون ریال است؛ پس از برگشت معتبر ۱٬۰۰۰ میلیون ریالی با مالیات ۹۰ میلیون ریال، فروش خالص ۹٬۰۰۰ و مالیات فروش خالص ۸۱۰ میلیون ریال می‌شود.';
+    const returns = 'برگشت فروش ۱٬۰۰۰ میلیون ریالی با صورتحساب ارجاعی معتبر به صورتحساب اصلی و ثبت متناظر خریدار پشتیبانی شده است؛ مالیات فروش ۹۰ میلیون ریال از مالیات فروش دوره کسر می‌شود.';
+    const purchases = 'اعتبار قابل پذیرش ۵۴۰ میلیون ریال است: خرید مرتبط با فروش مشمول ۳۶۰ و ماشین‌آلات خط تولید ۱۸۰. مالیات خرید مختص فعالیت معاف ۹۰ و صورتحساب فاقد تطبیق/اعتبارسنجی ۶۰، فعلاً اعتبار قابل کسر نیست؛ خالص مالیات پرداختنی ۸۱۰ منهای ۵۴۰ برابر ۲۷۰ میلیون ریال است.';
+    const conclusion = 'اظهارنامه پیشنهادی: مالیات فروش پس از برگشت ۸۱۰؛ اعتبار خرید قابل پذیرش ۵۴۰؛ خالص بدهی دوره ۲۷۰ میلیون ریال. اعتبار مربوط به فعالیت معاف و صورتحساب فاقد احراز، تا زمان احراز شرایط ماده ۸ پذیرفته نمی‌شود؛ اعتبار ماشین‌آلات خط تولید طبق تبصره ۴ ماده ۸ حتی با فعالیت همزمان معاف و مشمول قابل کسر/تهاتر/استرداد است. این جمع‌بندی مشروط به صحت مدارک و عدم ثبت تکراری است.';
+    final correct = _reviewedVatDocuments.length == 6 &&
+      _vatSales == sales && _vatReturns == returns &&
+      _vatPurchases == purchases && _vatConclusion == conclusion;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیات بر ارزش افزوده | پرونده ۱۴۰۵-۰۳۴ | شرکت پخش و تولید سپهر',
+      'فروش مشمول: پایه ۱۰٬۰۰۰ و مالیات ۹۰۰ میلیون ریال.',
+      'برگشت معتبر: پایه ۱٬۰۰۰ و مالیات ۹۰؛ فروش خالص ۹٬۰۰۰ و مالیات فروش خالص ۸۱۰.',
+      'اعتبار خرید مرتبط با فروش مشمول: ۳۶۰ میلیون ریال.',
+      'اعتبار ماشین‌آلات خط تولید: ۱۸۰ میلیون ریال؛ با توجه به تبصره ۴ ماده ۸، حتی در فعالیت توأم مشمول و معاف قابل کسر/تهاتر/استرداد است.',
+      'مالیات خرید مختص فعالیت معاف: ۹۰ میلیون ریال؛ طبق تبصره ۳ ماده ۸ قابل کسر از مالیات فروش فعالیت مشمول نیست.',
+      'صورتحساب خرید فاقد تطبیق و احراز: ۶۰ میلیون ریال؛ تا تکمیل استعلام و مدارک، اعتبار پذیرفته نشود.',
+      'اعتبار قابل پذیرش: ۵۴۰؛ خالص مالیات پرداختنی: ۸۱۰ - ۵۴۰ = ۲۷۰ میلیون ریال.',
+      'مبنای حقوقی: ماده ۸ و تبصره‌های ۲، ۳، ۴ و ۵ آن؛ ماده ۱۷ درباره وصول مالیات فروش و کسر مالیات پرداختی.',
+      'تذکر: نرخ‌ها و مبالغ سناریو آموزشی‌اند و نرخ قانونی هر دوره و مقررات لازم‌الاجرا باید جداگانه کنترل شود. اعتبار بیش از مالیات فروش طبق ماده ۸ به دوره بعد منتقل می‌شود یا با درخواست مؤدی مطابق مقررات مسترد می‌گردد.',
+    ].join('\n');
+    setState(() {
+      vatAuditCaseSolved = correct;
+      vatAuditFeedback = correct
+        ? 'درست است. فروش، برگشت، نوع مصرف خرید و استثنای ماشین‌آلات را جداگانه بررسی کردی. گزارش ذخیره شد.'
+        : 'دوباره بررسی کن: برگشت فروش معتبر را کسر کن، خرید مختص فعالیت معاف را از اعتبار خارج کن و استثنای ماشین‌آلات خط تولید را در نظر بگیر.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _vatAuditCasePanel() {
+    const docs = [
+      ('دفتر فروش و اظهارنامه دوره', 'فروش مشمول ۱۰٬۰۰۰ میلیون ریال و مالیات فروش ثبت‌شده ۹۰۰ میلیون ریال است.'),
+      ('صورتحساب اصلی فروش', 'صورتحساب الکترونیکی نوع اول به مبلغ ۱٬۰۰۰ میلیون ریال با مالیات ۹۰ میلیون ریال صادر شده است.'),
+      ('صورتحساب برگشت از فروش', 'صورتحساب ارجاعی معتبر به صورتحساب اصلی و ثبت متناظر خریدار وجود دارد؛ مبلغ برگشت ۱٬۰۰۰ و مالیات ۹۰ میلیون ریال است.'),
+      ('فاکتور خرید مواد و کالا', 'خرید مرتبط با فروش مشمول ۴٬۰۰۰ میلیون ریال با مالیات پرداختی ۳۶۰ میلیون ریال و اسناد قابل تطبیق.'),
+      ('فاکتور مواد مصرفی فعالیت معاف', 'خرید ۱٬۰۰۰ میلیون ریال با مالیات ۹۰ میلیون ریال؛ مصرف آن منحصراً مربوط به فعالیت معاف شرکت است.'),
+      ('فاکتور ماشین‌آلات و صورتحساب نامنطبق', 'مالیات خرید ماشین‌آلات خط تولید ۱۸۰ میلیون ریال مستند است؛ یک ادعای اعتبار دیگر به مبلغ ۶۰ میلیون ریال فاقد تطبیق و احراز در سامانه است.'),
+    ];
+    const salesOptions = [
+      'فروش مشمول ثبت‌شده ۱۰٬۰۰۰ میلیون ریال و مالیات فروش ۹۰۰ میلیون ریال است؛ پس از برگشت معتبر ۱٬۰۰۰ میلیون ریالی با مالیات ۹۰ میلیون ریال، فروش خالص ۹٬۰۰۰ و مالیات فروش خالص ۸۱۰ میلیون ریال می‌شود.',
+      'برگشت فروش را نادیده بگیر و مالیات فروش را ۹۰۰ میلیون ریال نگه دار.',
+      'کل مبلغ برگشت را بدون بررسی صورتحساب مرجع از فروش کسر کن.',
+    ];
+    const returnOptions = [
+      'برگشت فروش ۱٬۰۰۰ میلیون ریالی با صورتحساب ارجاعی معتبر به صورتحساب اصلی و ثبت متناظر خریدار پشتیبانی شده است؛ مالیات فروش ۹۰ میلیون ریال از مالیات فروش دوره کسر می‌شود.',
+      'هر صورتحساب برگشت از فروش بدون شماره مرجع پذیرفته است.',
+      'ثبت برگشت در دفاتر فروشنده به‌تنهایی برای پذیرش کافی است.',
+    ];
+    const purchaseOptions = [
+      'اعتبار قابل پذیرش ۵۴۰ میلیون ریال است: خرید مرتبط با فروش مشمول ۳۶۰ و ماشین‌آلات خط تولید ۱۸۰. مالیات خرید مختص فعالیت معاف ۹۰ و صورتحساب فاقد تطبیق/اعتبارسنجی ۶۰، فعلاً اعتبار قابل کسر نیست؛ خالص مالیات پرداختنی ۸۱۰ منهای ۵۴۰ برابر ۲۷۰ میلیون ریال است.',
+      'تمام ۶۹۰ میلیون ریال اعتبار ادعایی بدون بررسی نوع مصرف و اعتبار صورتحساب پذیرفته شود.',
+      'هیچ‌یک از مالیات‌های خرید، حتی ماشین‌آلات خط تولید، قابل کسر نیست.',
+    ];
+    const conclusions = [
+      'اظهارنامه پیشنهادی: مالیات فروش پس از برگشت ۸۱۰؛ اعتبار خرید قابل پذیرش ۵۴۰؛ خالص بدهی دوره ۲۷۰ میلیون ریال. اعتبار مربوط به فعالیت معاف و صورتحساب فاقد احراز، تا زمان احراز شرایط ماده ۸ پذیرفته نمی‌شود؛ اعتبار ماشین‌آلات خط تولید طبق تبصره ۴ ماده ۸ حتی با فعالیت همزمان معاف و مشمول قابل کسر/تهاتر/استرداد است. این جمع‌بندی مشروط به صحت مدارک و عدم ثبت تکراری است.',
+      'مالیات فروش خالص ۸۱۰ است اما کل اعتبار ادعایی ۶۹۰ بدون رسیدگی پذیرفته می‌شود.',
+      'به دلیل داشتن فعالیت معاف، تمام اعتبار خرید از جمله ماشین‌آلات خط تولید رد می‌شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-vat-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیات بر ارزش افزوده | پرونده ۱۴۰۵-۰۳۴',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت پخش و تولید سپهر؛ فروش مشمول و فعالیت معاف هم‌زمان، برگشت فروش، اعتبار خرید و ماشین‌آلات خط تولید را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-vat-document-${e.key}'),
+            value: _reviewedVatDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedVatDocuments.add(e.value.$1); }
+              else { _reviewedVatDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-sales'), value: _vatSales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) محاسبه مالیات فروش', border: OutlineInputBorder()),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatSales = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-returns'), value: _vatReturns, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) پذیرش برگشت از فروش', border: OutlineInputBorder()),
+            items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatReturns = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-purchases'), value: _vatPurchases, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) اعتبار مالیاتی خرید', border: OutlineInputBorder()),
+            items: purchaseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatPurchases = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-conclusion'), value: _vatConclusion, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) جمع‌بندی اظهارنامه دوره', border: OutlineInputBorder()),
+            items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatConclusion = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-vat-audit-case'),
+            onPressed: _checkVatAuditCase,
+            icon: const Icon(Icons.receipt_long_rounded),
+            label: const Text('محاسبه اعتبار و تنظیم گزارش')),
+          if (vatAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(vatAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (vatAuditCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => vatAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openInvoiceNetworkCase() {
     setState(() {
@@ -2833,6 +2983,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (vatAuditCaseOpen)
+              _vatAuditCasePanel()
             else if (invoiceNetworkCaseOpen)
               _invoiceNetworkCasePanel()
             else if (lossCompanyCaseOpen)
@@ -2850,6 +3002,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-vat-audit-case'),
+                onPressed: _openVatAuditCase,
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: const Text('رسیدگی به مالیات بر ارزش افزوده و اعتبار خرید'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
