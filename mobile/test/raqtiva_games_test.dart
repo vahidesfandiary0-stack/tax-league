@@ -1208,4 +1208,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Contractor tax case distinguishes repealed Article 104 and Article 86 withholding',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-contractor-tax-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیات تکلیفی و پیمانکاری | پرونده ۱۴۰۵-۰۳۶'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-contractor-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-contractor-classification',
+      'قرارداد ۱۲٬۰۰۰ میلیون ریالی با شرکت پیمانکار: ماده ۱۰۴ و تبصره‌های آن به موجب بند ۲۵ اصلاحیه ۱۳۹۴ حذف شده است؛ بنابراین صرف عنوان پیمانکاری، مجوز کسر علی‌الحساب عمومی ۵٪ طبق ماده ۱۰۴ سابق نیست. درآمد شرکت پیمانکار تابع مقررات مالیات اشخاص حقوقی از جمله ماده ۱۰۵ است.');
+    await choose('city-contractor-withholding',
+      'حق‌الزحمه ۱٬۰۰۰ میلیون ریالی شخص حقیقی، در این سناریو با احراز ماهیت درآمد حقوق و پرداخت از سوی شخصی غیر از پرداخت‌کننده اصلی حقوق، مشمول تبصره ۱ ماده ۸۶ است: با فرض نبود معافیت قابل اعمال به‌جز معافیت ماده ۸۴ که در این حکم قابل استفاده نیست، مالیات مقطوع ۱۰٪ برابر ۱۰۰ میلیون ریال است. این حکم را نباید به هر قرارداد با شخص حقیقی بدون احراز ماهیت پرداخت تعمیم داد.');
+    await choose('city-contractor-compliance',
+      'برای شرکت پیمانکار: قرارداد، صورت‌وضعیت تأییدشده، صورت‌حساب، تحویل کار، پرداخت‌ها و ثبت درآمد/هزینه را تطبیق بده و مالیات عملکرد را در چارچوب مواد ۱۰۵ و ۱۱۰ بررسی کن؛ کسر ۵٪ بر مبنای ماده ۱۰۴ سابق را مطالبه نکن. برای حق‌الزحمه شخص حقیقی: هنگام پرداخت کسر، فهرست مشخصات و مبلغ را تهیه و مالیات را حداکثر تا پایان ماه بعد پرداخت کن؛ در صورت عدم کسر/پرداخت، مسئولیت پرداخت و جرایم طبق تبصره ۱ ماده ۸۶ متوجه پرداخت‌کننده است.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-contractor-tax-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-contractor-tax-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('۱۰۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
