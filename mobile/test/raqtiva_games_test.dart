@@ -388,4 +388,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('records access and related-party fee cases explain evidence standards',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Future<void> openAtTurn(int turn) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      SharedPreferences.setMockInitialValues({
+        'raqtiva_city_progress_v1': jsonEncode({
+          'turn': turn,
+          'resolvedCases': turn - 1,
+          'eventsResolved': 99,
+        }),
+      });
+      final preferences = await SharedPreferences.getInstance();
+      await tester.pumpWidget(MaterialApp(
+        home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+    }
+
+    await openAtTurn(13);
+    expect(find.text('دسترسی به دفاتر و اسناد شرکت'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رد خودکار تمام دفاتر'), findsNothing);
+    expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
+
+    await openAtTurn(14);
+    expect(find.text('حق‌الزحمه خدمات شرکت وابسته'), findsOneWidget);
+    expect(find.textContaining('بند ۱۷ ماده ۱۴۸'), findsOneWidget);
+    expect(find.textContaining('ماده ۱۴۷'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
