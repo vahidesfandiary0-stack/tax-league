@@ -178,18 +178,20 @@ void main() {
   });
 
 
-  testWidgets('article builder assembles a sourced legal provision', (tester) async {
+  testWidgets('article builder puzzle locks correct pieces and shows legal source', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
     expect(find.text('ماده را بساز'), findsOneWidget);
-    await tester.tap(find.textContaining('به منظور تسهیل تکالیف'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('سازمان می‌تواند مؤدیانی'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('از صدور صورتحساب الکترونیکی'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('بررسی ترتیب'));
-    await tester.pumpAndSettle();
-    expect(find.text('آفرین! متن ماده را درست ساختی.'), findsOneWidget);
+    for (final pair in <List<int>>[[2, 2], [0, 0], [1, 1]]) {
+      final piece = find.byKey(ValueKey('article-piece-${pair[0]}'));
+      final slot = find.byKey(ValueKey('article-slot-${pair[1]}'));
+      await tester.ensureVisible(piece);
+      await tester.tap(piece);
+      await tester.pump();
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('پازل کامل شد! ماده را درست ساختی.'), findsOneWidget);
     expect(find.textContaining('مستند: قانون تسهیل تکالیف مؤدیان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
