@@ -136,6 +136,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
       builder: (context, candidates, rejected) {
         final hovering = candidates.isNotEmpty;
         return InkWell(
+          key: ValueKey('article-slot-$index'),
           onTap: piece == null && selectedPiece != null
               ? () => placePiece(index, selectedPiece!)
               : null,
