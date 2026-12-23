@@ -1296,4 +1296,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('VAT chain audit verifies credit eligibility and referenced return/void invoices',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-vat-chain-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی زنجیره معاملات و اعتبار VAT | پرونده ۱۴۰۵-۰۳۸'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-vat-chain-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-vat-chain-credit',
+      'اعتبار ۱٬۲۰۰ میلیون ریالی فقط برای صورتحساب الکترونیکی نوع اول صادرشده توسط فروشنده دارای شرایط لازم و با تأیید خریدار مؤدی قابل پذیرش است؛ نوع صورتحساب و وضعیت کارپوشه و تأیید خریدار باید احراز شود.');
+    await choose('city-vat-chain-return',
+      'برای کاهش بخشی از کالا، فروشنده باید صورتحساب برگشت از فروش با ارجاع به شماره منحصر‌به‌فرد مالیاتی صورتحساب مرجع صادر کند و مقدار کالا در آن از صورتحساب مرجع کمتر باشد. در برگشت تمام اقلام، صورتحساب ابطالی لازم است.');
+    await choose('city-vat-chain-void',
+      'ابطال صورتحساب در موارد مقرر از جمله تغییر اطلاعات خریدار، برگشت تمام اقلام یا احراز عدم تحقق معامله با اسناد مثبته توسط فروشنده انجام می‌شود؛ صورتحساب ابطالی قابل اصلاح نیست. رد خریدار به‌تنهایی جایگزین ابطال فروشنده نیست.');
+    await choose('city-vat-chain-net',
+      'مالیات و عوارض خروجی پس از برگشت مستند ۲۰۰ میلیون ریالی برابر ۲٬۲۰۰ میلیون ریال است. پس از کسر اعتبار خرید قابل قبول ۱٬۲۰۰ میلیون ریالی، مانده این محاسبه ۱٬۰۰۰ میلیون ریال خواهد بود؛ مشروط به احراز تمام شرایط اعتبار و نبود تعدیلات دیگر.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-vat-chain-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-vat-chain-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۱٬۰۰۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
