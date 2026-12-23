@@ -194,6 +194,55 @@ class _RaqtivaTaxEconomyCityPageState
   bool get eventPending => resolvedCases >= 3 && eventsResolved < resolvedCases ~/ 3;
   int get selectedEvent => eventsResolved % _events.length;
 
+
+  List<MapEntry<String, int>> get rivalCities => [
+    MapEntry('شهر دانایی', 70 + min(turn ~/ 3, 8)),
+    MapEntry('شهر آفتاب', 62 + min(turn ~/ 2, 10)),
+    MapEntry('شهر نوآور', 57 + min(turn ~/ 2, 12)),
+  ];
+
+  int get cityRank =>
+      1 + rivalCities.where((rival) => rival.value > cityScore).length;
+
+  Widget _cityCompetition() {
+    final standings = [
+      ...rivalCities,
+      MapEntry('شهر من', cityScore),
+    ]..sort((a, b) => b.value.compareTo(a.value));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رقابت شهرها',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+          const SizedBox(height: 4),
+          const Text('حریفان شبیه‌سازی‌شده؛ این رتبه‌بندی آنلاین و سراسری نیست.',
+              style: TextStyle(fontSize: 10, color: Colors.white70)),
+          const SizedBox(height: 8),
+          for (var i = 0; i < standings.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                SizedBox(width: 28, child: Text('${i + 1}.',
+                    style: const TextStyle(color: gold, fontWeight: FontWeight.w900))),
+                Expanded(child: Text(standings[i].key,
+                    style: TextStyle(
+                      fontWeight: standings[i].key == 'شهر من'
+                          ? FontWeight.w900 : FontWeight.normal,
+                    ))),
+                Text('${standings[i].value}',
+                    style: const TextStyle(fontWeight: FontWeight.w900)),
+              ]),
+            ),
+          const Divider(),
+          Text('جایگاه فعلی شهر تو: رتبه $cityRank از ۴',
+              key: const ValueKey('city-rank'),
+              style: const TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    );
+  }
+
   int get cityScore => (trust + compliance + prosperity + min(treasury, 100)) ~/ 4;
 
   void _clampStats() {
@@ -472,6 +521,7 @@ class _RaqtivaTaxEconomyCityPageState
               _metric('تمکین', compliance, Icons.fact_check_rounded),
               _metric('رونق', prosperity, Icons.trending_up_rounded),
             ]),
+            _cityCompetition(),
             Card(child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
