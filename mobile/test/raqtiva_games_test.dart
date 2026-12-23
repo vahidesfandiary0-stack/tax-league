@@ -1341,4 +1341,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Shell company investigation separates red flags from criminal proof',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 7000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-shell-company-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('کشف معاملات غیرواقعی و شرکت صوری | پرونده ۱۴۰۵-۰۳۹'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-shell-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-shell-reality',
+      'صرف نشانی مشترک، مدیر مشترک، سرمایه اندک یا نبود انبار مستقل برای اثبات صوری بودن معامله کافی نیست. باید تحویل کالا/خدمت، توان و فعالیت واقعی طرفین، مکاتبات، حمل، موجودی و جریان وجوه با هم سنجیده شوند.');
+    await choose('city-shell-evidence',
+      'در این پرونده، فقدان تحویل کالا، نبود اسناد حمل و انبار، گردش وجه رفت‌وبرگشتی در همان روز، بازگشت وجه به حساب مرتبط با فروشنده و تأیید کتبی مدیر اسمی مبنی بر عدم اطلاع از معامله، قرائن هم‌افزا هستند؛ اصالت و انتساب هر مدرک باید مستقلاً احراز شود.');
+    await choose('city-shell-tax',
+      'تا پیش از احراز واقعیت معامله و انتساب اسناد، صرفاً مغایرت‌ها و هزینه/اعتبار مورد اختلاف ثبت می‌شود. در صورت احراز عدم تحقق معامله، آثار مالیاتی آن در رسیدگی عملکرد و ارزش افزوده جداگانه و با رعایت مقررات مربوط تعیین می‌شود؛ مطالبه مالیات جایگزین اثبات جرم نیست.');
+    await choose('city-shell-referral',
+      'ارجاع کیفری فقط در صورت انطباق رفتار احرازشده با یکی از عناوین ماده ۲۷۴ و وجود ادله کافی انجام می‌شود. گزارش باید رفتار، شخص منتسب‌الیه، اسناد اصیل، رابطه سببیت و مستند قانونی را روشن کند؛ مسئولیت شخص حقوقی مانع مسئولیت شخص حقیقی مرتکب نیست (ماده ۲۷۵).');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-shell-company-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-shell-company-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۲۷۴'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
