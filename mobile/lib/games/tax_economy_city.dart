@@ -95,10 +95,10 @@ class _RaqtivaTaxEconomyCityPageState
   int get cityScore => (trust + compliance + prosperity + min(treasury, 100)) ~/ 4;
 
   void _clampStats() {
-    trust = trust.clamp(0, 100);
-    compliance = compliance.clamp(0, 100);
-    prosperity = prosperity.clamp(0, 100);
-    treasury = max(0, treasury);
+    trust = trust.clamp(0, 100).toInt();
+    compliance = compliance.clamp(0, 100).toInt();
+    prosperity = prosperity.clamp(0, 100).toInt();
+    treasury = max(0, treasury).toInt();
   }
 
   void _openCase() {
@@ -111,7 +111,7 @@ class _RaqtivaTaxEconomyCityPageState
 
   void _resolve(_Choice choice) {
     setState(() {
-      treasury = max(0, treasury + choice.cash + 12 - 7);
+      treasury = max(0, treasury + choice.cash + 12 - 7).toInt();
       trust += choice.trust;
       compliance += choice.compliance;
       prosperity += choice.prosperity;
