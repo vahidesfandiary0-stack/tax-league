@@ -112,4 +112,41 @@ void main() {
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('matter challenge only loads questions with legal sources',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[
+          <String, dynamic>{
+            'id': 'without-source',
+            'prompt': 'سؤال بدون مستند',
+            'options': <dynamic>[
+              <String, dynamic>{'id': 1, 'text': 'گزینه الف'},
+            ],
+          },
+          <String, dynamic>{
+            'id': 'with-source',
+            'prompt': 'سؤال مستند',
+            'source_reference': 'ماده ۱ قانون نمونه',
+            'options': <dynamic>[
+              <String, dynamic>{'id': 2, 'text': 'گزینه ب'},
+            ],
+          },
+        ],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+
+    await tester.ensureVisible(find.text('چالش ماده‌محور مالیاتی'));
+    await tester.tap(find.text('چالش ماده‌محور مالیاتی'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سؤال مستند'), findsOneWidget);
+    expect(find.text('سؤال بدون مستند'), findsNothing);
+    await tester.tap(find.text('گزینه ب'));
+    await tester.pumpAndSettle();
+    expect(find.text('منبع: ماده ۱ قانون نمونه'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
