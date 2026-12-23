@@ -87,9 +87,12 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(title: const Text('سودوکو مالیاتی')),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -209,7 +212,9 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(height: 1.8, fontSize: 12),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       );
