@@ -33,6 +33,8 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     phone_number = models.CharField(max_length=20, unique=True, db_index=True)
     display_name = models.CharField(max_length=80, blank=True)
+    first_name = models.CharField(max_length=80, blank=True, default="")
+    last_name = models.CharField(max_length=80, blank=True, default="")
     display_name_change_count = models.PositiveSmallIntegerField(default=0)
     province = models.CharField(max_length=32, blank=True, default="", verbose_name="استان")
     province_verified = models.BooleanField(default=False, verbose_name="استان تأیید شده")
