@@ -50,7 +50,7 @@ void main() {
     await tester.tap(detectiveCard);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('سؤال منتشرشده معتبری'), findsOneWidget);
+    expect(find.textContaining('سؤال منتشرشده‌ای با مستند قانونی'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -63,12 +63,13 @@ void main() {
       ),
     ));
 
-    await tester.drag(
-      find.byType(ListView).first,
-      const Offset(0, -1800),
-    );
+    final sudokuCard = find.ancestor(
+      of: find.text('سودوکو مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(sudokuCard);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('سودوکو مالیاتی'));
+    await tester.tap(sudokuCard);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('بررسی جدول'));
 
@@ -87,12 +88,13 @@ void main() {
         submitAnswer: submitAnswer,
       ),
     ));
-    await tester.drag(
-      find.byType(ListView).first,
-      const Offset(0, -1800),
-    );
+    final sudokuCard = find.ancestor(
+      of: find.text('سودوکو مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(sudokuCard);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('سودوکو مالیاتی'));
+    await tester.tap(sudokuCard);
     await tester.pumpAndSettle();
 
     const answers = <int, int>{
