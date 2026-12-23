@@ -1118,4 +1118,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('VAT audit case reconciles sales returns and eligible input credits',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-vat-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیات بر ارزش افزوده | پرونده ۱۴۰۵-۰۳۴'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-vat-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-vat-sales',
+      'فروش مشمول ثبت‌شده ۱۰٬۰۰۰ میلیون ریال و مالیات فروش ۹۰۰ میلیون ریال است؛ پس از برگشت معتبر ۱٬۰۰۰ میلیون ریالی با مالیات ۹۰ میلیون ریال، فروش خالص ۹٬۰۰۰ و مالیات فروش خالص ۸۱۰ میلیون ریال می‌شود.');
+    await choose('city-vat-returns',
+      'برگشت فروش ۱٬۰۰۰ میلیون ریالی با صورتحساب ارجاعی معتبر به صورتحساب اصلی و ثبت متناظر خریدار پشتیبانی شده است؛ مالیات فروش ۹۰ میلیون ریال از مالیات فروش دوره کسر می‌شود.');
+    await choose('city-vat-purchases',
+      'اعتبار قابل پذیرش ۵۴۰ میلیون ریال است: خرید مرتبط با فروش مشمول ۳۶۰ و ماشین‌آلات خط تولید ۱۸۰. مالیات خرید مختص فعالیت معاف ۹۰ و صورتحساب فاقد تطبیق/اعتبارسنجی ۶۰، فعلاً اعتبار قابل کسر نیست؛ خالص مالیات پرداختنی ۸۱۰ منهای ۵۴۰ برابر ۲۷۰ میلیون ریال است.');
+    await choose('city-vat-conclusion',
+      'اظهارنامه پیشنهادی: مالیات فروش پس از برگشت ۸۱۰؛ اعتبار خرید قابل پذیرش ۵۴۰؛ خالص بدهی دوره ۲۷۰ میلیون ریال. اعتبار مربوط به فعالیت معاف و صورتحساب فاقد احراز، تا زمان احراز شرایط ماده ۸ پذیرفته نمی‌شود؛ اعتبار ماشین‌آلات خط تولید طبق تبصره ۴ ماده ۸ حتی با فعالیت همزمان معاف و مشمول قابل کسر/تهاتر/استرداد است. این جمع‌بندی مشروط به صحت مدارک و عدم ثبت تکراری است.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-vat-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-vat-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۲۷۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
