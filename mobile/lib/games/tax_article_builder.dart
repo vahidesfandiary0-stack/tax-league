@@ -98,6 +98,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         ),
         childWhenDragging: Opacity(opacity: 0.25, child: _pieceFace(index)),
         child: InkWell(
+          key: ValueKey('article-piece-$index'),
           onTap: used || completed ? null : () => selectPiece(index),
           borderRadius: BorderRadius.circular(14),
           child: _pieceFace(index, selected: selected),
