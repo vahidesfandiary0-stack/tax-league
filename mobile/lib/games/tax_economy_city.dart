@@ -265,6 +265,13 @@ class _RaqtivaTaxEconomyCityPageState
   final _exemptIncomeController = TextEditingController();
   final _taxableIncomeController = TextEditingController();
   String? taxAdjustmentFeedback;
+  bool forensicAuditCaseOpen = false;
+  bool forensicAuditCaseSolved = false;
+  final _unexplainedDepositController = TextEditingController();
+  final _closingReceivableController = TextEditingController();
+  final _personalExpenseController = TextEditingController();
+  final _forensicTaxableIncomeController = TextEditingController();
+  String? forensicAuditFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -288,6 +295,10 @@ class _RaqtivaTaxEconomyCityPageState
     _addBackController.dispose();
     _exemptIncomeController.dispose();
     _taxableIncomeController.dispose();
+    _unexplainedDepositController.dispose();
+    _closingReceivableController.dispose();
+    _personalExpenseController.dispose();
+    _forensicTaxableIncomeController.dispose();
     super.dispose();
   }
 
@@ -555,6 +566,144 @@ class _RaqtivaTaxEconomyCityPageState
             ),
           const SizedBox(height: 8),
           Text('مستند این مرحله: ${stage.source}', style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+        ]),
+      ),
+    );
+  }
+
+  void _openForensicAuditCase() {
+    setState(() {
+      forensicAuditCaseOpen = true;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      forensicAuditCaseSolved = false;
+      forensicAuditFeedback = null;
+      _unexplainedDepositController.clear();
+      _closingReceivableController.clear();
+      _personalExpenseController.clear();
+      _forensicTaxableIncomeController.clear();
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkForensicAuditCase() async {
+    final unexplained = _parsePersianAmount(_unexplainedDepositController.text);
+    final receivable = _parsePersianAmount(_closingReceivableController.text);
+    final personal = _parsePersianAmount(_personalExpenseController.text);
+    final taxable = _parsePersianAmount(_forensicTaxableIncomeController.text);
+    if (unexplained == null || receivable == null || personal == null || taxable == null) {
+      setState(() => forensicAuditFeedback = 'هر چهار مبلغ را به میلیون ریال وارد کن.');
+      return;
+    }
+    final correct = unexplained == 0 && receivable == 300 &&
+        personal == 400 && taxable == 2700;
+    final report = [
+      'پرونده تحلیلی شماره ۱۴۰۵-۰۲۳ | شرکت داده‌پرداز آفتاب',
+      'واحد ارقام: میلیون ریال',
+      'جمع بستانکار گردش حساب بانکی: ۱۸٬۹۰۰',
+      'تسهیلات بانکی مستند: ۲٬۰۰۰؛ انتقال بین حساب‌های خود شرکت: ۳٬۱۰۰؛ افزایش سرمایه مستند: ۱٬۰۰۰؛ ودیعه قابل استرداد مستند: ۷۰۰',
+      'واریزی باقیمانده منتسب به دریافت از مشتریان: ۱۲٬۱۰۰',
+      'فروش خالص: ۱۳٬۱۰۰ صورتحساب منهای ۷۰۰ برگشت از فروش = ۱۲٬۴۰۰',
+      'مطالبات پایان دوره: ۳۰۰؛ اختلاف واریزی توضیح‌نداده‌شده: صفر',
+      'سود حسابداری: ۲٬۳۰۰؛ هزینه شخصی احرازشده: ۴۰۰؛ درآمد مشمول مالیات تمرینی: ۲٬۷۰۰',
+      'مستند: ماده ۱۴۷ و ماده ۲۲۹ قانون مالیات‌های مستقیم.',
+      'فرض پرونده: اسناد واریزهای غیرعملیاتی، برگشت فروش، مانده مطالبات و ماهیت شخصی هزینه در رسیدگی احراز شده‌اند.',
+      'واریزی بانکی به‌تنهایی درآمد نیست؛ ماهیت هر تراکنش و اسناد آن باید بررسی شود. این گزارش آموزشی است.',
+    ].join('\n');
+    setState(() {
+      forensicAuditCaseSolved = correct;
+      forensicAuditFeedback = correct
+          ? 'تحلیل درست است. واریزی توضیح‌نداده‌شده صفر، مطالبات ۳۰۰ و هزینه شخصی قابل انتساب ۴۰۰ است؛ درآمد مشمول مالیات تمرینی ۲٬۷۰۰ میلیون ریال. گزارش ذخیره شد.'
+          : 'دوباره تطبیق بده: ۱۸٬۹۰۰ منهای وام، انتقال داخلی، افزایش سرمایه و ودیعه؛ فروش خالص ۱۳٬۱۰۰ منهای برگشت ۷۰۰؛ سپس مطالبات و هزینه شخصی را بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _forensicAuditCasePanel() {
+    Widget row(String title, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(children: [
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+      ]),
+    );
+    Widget field(String label, TextEditingController controller, String key) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.right,
+        decoration: InputDecoration(labelText: label, helperText: 'میلیون ریال', border: const OutlineInputBorder()),
+      ),
+    );
+    return Card(
+      key: const ValueKey('city-forensic-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('پرونده تحلیلی ۱۴۰۵-۰۲۳ | شرکت داده‌پرداز آفتاب',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const SizedBox(height: 6),
+          const Text('این بار پاسخ آماده نیست. از روی گردش حساب، ترازنامه، صورت سود و زیان و مستندات، جریان‌های واقعی را کشف کن. همه ارقام میلیون ریال است.',
+            style: TextStyle(fontSize: 12, height: 1.8)),
+          const Divider(),
+          const Text('۱) گردش حساب بانکی؛ جمع بستانکار: ۱۸٬۹۰۰',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          row('قرارداد تسهیلات بانکی و واریز بانک', '۲٬۰۰۰'),
+          row('انتقال از حساب دیگر خود شرکت', '۳٬۱۰۰'),
+          row('واریز افزایش سرمایه با مصوبه مجمع', '۱٬۰۰۰'),
+          row('ودیعه دریافتی قابل استرداد با قرارداد', '۷۰۰'),
+          const Text('سایر واریزها از مشتریان یا بابت مطالبات فروش است. اسناد هر چهار قلم بالا در پرونده موجود است.',
+            style: TextStyle(fontSize: 11, height: 1.7)),
+          const Divider(),
+          const Text('۲) اطلاعات فروش و ترازنامه',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          row('صورتحساب‌های فروش صادرشده', '۱۳٬۱۰۰'),
+          row('برگشت از فروش مستند و ثبت‌شده', '۷۰۰'),
+          row('مانده حساب‌های دریافتنی پایان دوره', '۳۰۰'),
+          const Text('مانده اول دوره مطالبات صفر است. بخشی از فروش خالص هنوز وصول نشده؛ سایر دریافت‌های مشتریان از طریق بانک وصول شده‌اند.',
+            style: TextStyle(fontSize: 11, height: 1.7)),
+          const Divider(),
+          const Text('۳) صورت سود و زیان و سند هزینه مشکوک',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          row('فروش خالص در دفاتر', '۱۲٬۴۰۰'),
+          row('بهای تمام‌شده کالای فروش‌رفته', '۷٬۱۰۰'),
+          row('جمع سایر هزینه‌های ثبت‌شده', '۳٬۰۰۰'),
+          row('سود حسابداری قبل از مالیات', '۲٬۳۰۰'),
+          const Text('درون مبلغ ۳٬۰۰۰، هزینه‌ای ۴۰۰ میلیونی بابت خرید شخصی مدیرعامل ثبت شده است. فاکتور و گردش پرداخت به نام شخص و اسناد تحویل کالا به نشانی منزل اوست؛ ارتباط با فعالیت شرکت احراز نشده است.',
+            style: TextStyle(fontSize: 11, height: 1.7)),
+          const Divider(),
+          const Text('وظیفه مأمور رسیدگی؛ چهار خروجی را محاسبه کن',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          field('واریزی بانکی توضیح‌داده‌نشده', _unexplainedDepositController, 'city-forensic-unexplained'),
+          field('مانده مطالبات پایان دوره', _closingReceivableController, 'city-forensic-receivable'),
+          field('هزینه شخصی قابل اضافه به سود', _personalExpenseController, 'city-forensic-personal-expense'),
+          field('درآمد مشمول مالیات پیشنهادی', _forensicTaxableIncomeController, 'city-forensic-taxable-income'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const ValueKey('city-check-forensic-audit'),
+            onPressed: forensicAuditCaseSolved ? null : _checkForensicAuditCase,
+            icon: const Icon(Icons.manage_search_rounded),
+            label: const Text('ثبت نتیجه تطبیق و جمع‌بندی'),
+          ),
+          if (forensicAuditFeedback != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(forensicAuditFeedback!, key: const ValueKey('city-forensic-feedback'),
+                style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+            ),
+          const Divider(),
+          const Text('راهنمای حقوقی: ماده ۲۲۹ امکان رسیدگی به دفاتر و اسناد مربوط را مقرر می‌کند؛ ماده ۱۴۷ شرایط هزینه قابل قبول را بیان می‌کند. صرف واریز به حساب، بدون بررسی ماهیت و اسناد، به‌تنهایی اثبات درآمد نیست.',
+            style: TextStyle(color: gold, fontSize: 11, height: 1.8)),
+          TextButton(
+            onPressed: () => setState(() => forensicAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
         ]),
       ),
     );
@@ -1234,6 +1383,8 @@ class _RaqtivaTaxEconomyCityPageState
               _practicalAuditCasePanel()
             else if (taxAdjustmentCaseOpen)
               _taxAdjustmentCasePanel()
+            else if (forensicAuditCaseOpen)
+              _forensicAuditCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1241,6 +1392,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-forensic-audit-case'),
+                onPressed: _openForensicAuditCase,
+                icon: const Icon(Icons.manage_search_rounded),
+                label: const Text('کشف مغایرت از روی اسناد و گردش حساب'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
