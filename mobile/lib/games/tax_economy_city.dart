@@ -289,6 +289,13 @@ class _RaqtivaTaxEconomyCityPageState
   String? _documentConclusion;
   String? _documentReportBasis;
   String? documentAuditFeedback;
+  bool objectionCaseOpen = false;
+  bool objectionCaseSolved = false;
+  final Set<String> _reviewedObjectionDocuments = <String>{};
+  String? _objectionDeadlineDecision;
+  String? _objectionEvidenceDecision;
+  String? _objectionAdjustmentDecision;
+  String? objectionFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -593,6 +600,147 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+
+  void _openObjectionCase() {
+    setState(() {
+      objectionCaseOpen = true;
+      documentAuditOpen = false;
+      complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      objectionCaseSolved = false;
+      _reviewedObjectionDocuments.clear();
+      _objectionDeadlineDecision = null;
+      _objectionEvidenceDecision = null;
+      _objectionAdjustmentDecision = null;
+      objectionFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkObjectionCase() async {
+    const deadline = 'اعتراض کتبی در مهلت ۳۰ روز از تاریخ ابلاغ ثبت شده و باید رسیدگی مجدد شود';
+    const evidence = 'اسناد جدید، تحویل ۱۲۰ میلیون ریال را در همان سال مالی تأیید می‌کند؛ ۶۰ میلیون ریال همچنان فاقد دلیل کافی است';
+    const adjustment = 'در صورت پذیرش تعدیل ۱۲۰، درآمد تعدیل‌شده قطعی است؛ در صورت عدم پذیرش، فقط مابه‌التفاوت مورد اعتراض به هیأت ارجاع می‌شود';
+    final allDocs = _reviewedObjectionDocuments.containsAll(const [
+      'برگ تشخیص و گواهی ابلاغ',
+      'اعتراض کتبی مؤدی و رسید ثبت',
+      'رسید انبار تکمیلی به مبلغ ۱۲۰',
+      'تأییدیه فروشنده و حواله حمل',
+      'دفتر معین حساب پرداختنی',
+    ]);
+    final correct = allDocs && _objectionDeadlineDecision == deadline &&
+      _objectionEvidenceDecision == evidence && _objectionAdjustmentDecision == adjustment;
+    final report = [
+      'صورتجلسه رسیدگی مجدد به اعتراض | پرونده ۱۴۰۵-۰۲۶ | شرکت پخش باران',
+      'برگ تشخیص در تاریخ ۱۴۰۵/۰۴/۱۰ ابلاغ شده و اعتراض کتبی در تاریخ ۱۴۰۵/۰۴/۲۸ ثبت شده است؛ اعتراض در مهلت ۳۰ روزه ماده ۲۳۸ است.',
+      'اسناد جدید: رسید انبار، تأییدیه فروشنده و حواله حمل، تحویل ۱۲۰ میلیون ریال از مبلغ مورد اختلاف ۱۸۰ را در همان سال مالی تأیید می‌کند.',
+      'مبلغ ۶۰ میلیون ریال باقی‌مانده فاقد سند کافی تحویل است و باید در حدود موضوع اعتراض بررسی شود.',
+      'پیشنهاد: تعدیل ۱۲۰ میلیون ریال از افزایش درآمد مشمول مالیات؛ در صورت قبول مؤدی، درآمد تعدیل‌شده قطعی است. در صورت عدم قبول، مابه‌التفاوت مورد اعتراض به هیأت حل اختلاف مالیاتی ارجاع شود.',
+      'مهلت رسیدگی مسئول مربوط: حداکثر ۴۵ روز از تاریخ ثبت درخواست؛ تصمیم باید مستدل و مستند باشد.',
+      'مستند: ماده ۲۳۸ قانون مالیات‌های مستقیم. ماده ۲۳۹ نیز آثار عدم اعتراض در مهلت و مختومه شدن در صورت قبول/توافق را بیان می‌کند.',
+      'این صورتجلسه پیشنهادی و آموزشی است و جایگزین تصمیم مقام مالیاتی یا رأی هیأت نیست.',
+    ].join('\n');
+    setState(() {
+      objectionCaseSolved = correct;
+      objectionFeedback = correct
+        ? 'درست است. اعتراض به‌موقع است؛ اسناد ۱۲۰ را پشتیبانی می‌کنند و ۶۰ باقی‌مانده باید در مسیر قانونی تعیین تکلیف شود. صورتجلسه ذخیره شد.'
+        : 'پرونده را کامل بررسی کن. تاریخ ابلاغ و ثبت، اسناد تحویل تکمیلی و اثر قبول یا عدم قبول تعدیل را در ماده ۲۳۸ دنبال کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _objectionCasePanel() {
+    const docs = [
+      ('برگ تشخیص و گواهی ابلاغ', 'تاریخ ابلاغ: ۱۴۰۵/۰۴/۱۰؛ مبلغ مورد اختلاف بابت کسری تحویل: ۱۸۰ میلیون ریال.'),
+      ('اعتراض کتبی مؤدی و رسید ثبت', 'تاریخ ثبت اعتراض: ۱۴۰۵/۰۴/۲۸؛ اعتراض با ذکر دلایل و درخواست رسیدگی مجدد ثبت شده است.'),
+      ('رسید انبار تکمیلی به مبلغ ۱۲۰', 'رسید ورود کالا به تاریخ ۱۴۰۵/۱۲/۲۰؛ مبلغ ۱۲۰ میلیون ریال و مرتبط با همان سفارش است.'),
+      ('تأییدیه فروشنده و حواله حمل', 'فروشنده تحویل ۱۲۰ را تأیید کرده و حواله حمل با رسید انبار مطابقت دارد.'),
+      ('دفتر معین حساب پرداختنی', 'مانده ۶۰ میلیون ریال بابت بخش تحویل‌نشده در حساب پرداختنی باقی مانده است؛ سند تسویه یا تحویل برای این بخش ارائه نشده است.'),
+    ];
+    const deadlineOptions = [
+      'اعتراض کتبی در مهلت ۳۰ روز از تاریخ ابلاغ ثبت شده و باید رسیدگی مجدد شود',
+      'اعتراض خارج از مهلت است چون از تاریخ صدور برگ تشخیص محاسبه می‌شود',
+      'اعتراض فقط با پرداخت کامل مالیات قابل بررسی است',
+    ];
+    const evidenceOptions = [
+      'اسناد جدید، تحویل ۱۲۰ میلیون ریال را در همان سال مالی تأیید می‌کند؛ ۶۰ میلیون ریال همچنان فاقد دلیل کافی است',
+      'تمام ۱۸۰ میلیون ریال باید بدون بررسی پذیرفته شود',
+      'هیچ‌یک از اسناد جدید قابل بررسی نیستند چون پس از صدور برگ تشخیص ارائه شده‌اند',
+    ];
+    const adjustmentOptions = [
+      'در صورت پذیرش تعدیل ۱۲۰، درآمد تعدیل‌شده قطعی است؛ در صورت عدم پذیرش، فقط مابه‌التفاوت مورد اعتراض به هیأت ارجاع می‌شود',
+      'با هر میزان تعدیل، تمام پرونده خودکار به هیأت ارجاع می‌شود',
+      'مسئول رسیدگی می‌تواند بدون رضایت مؤدی کل اختلاف را قطعی کند',
+    ];
+    return Card(key: const ValueKey('city-objection-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('جلسه رسیدگی به اعتراض | پرونده ۱۴۰۵-۰۲۶',
+          style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('نقش تو: مسئول رسیدگی مجدد. اعتراض مؤدی را ثبت‌شده فرض کن، اسناد دفاعی را بررسی و درباره تعدیل یا ارجاع اختلاف تصمیم بگیر.',
+          style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('خط زمانی پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        const Text('ابلاغ برگ تشخیص: ۱۴۰۵/۰۴/۱۰\nثبت اعتراض: ۱۴۰۵/۰۴/۲۸\nمهلت اعتراض: ۳۰ روز از تاریخ ابلاغ\nمهلت رسیدگی مسئول: حداکثر ۴۵ روز از تاریخ ثبت درخواست',
+          style: TextStyle(fontSize: 11, height: 1.9)),
+        const Divider(),
+        const Text('مدارک دفاعی مؤدی', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ...docs.asMap().entries.map((entry) => Card(
+          color: const Color(0x182F8F68),
+          child: CheckboxListTile(
+            key: ValueKey('city-objection-doc-\${entry.key}'),
+            value: _reviewedObjectionDocuments.contains(entry.value.$1),
+            onChanged: (value) => setState(() {
+              if (value == true) { _reviewedObjectionDocuments.add(entry.value.$1); }
+              else { _reviewedObjectionDocuments.remove(entry.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(entry.value.$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            subtitle: Text(entry.value.$2, style: const TextStyle(fontSize: 11, height: 1.6)),
+          ),
+        )),
+        const Divider(),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-objection-deadline'), value: _objectionDeadlineDecision, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۱) تشخیص مهلت اعتراض', border: OutlineInputBorder()),
+          items: deadlineOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _objectionDeadlineDecision = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-objection-evidence'), value: _objectionEvidenceDecision, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۲) ارزیابی اسناد دفاعی', border: OutlineInputBorder()),
+          items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _objectionEvidenceDecision = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-objection-adjustment'), value: _objectionAdjustmentDecision, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۳) تصمیم نهایی طبق ماده ۲۳۸', border: OutlineInputBorder()),
+          items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _objectionAdjustmentDecision = v),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-objection-case'),
+          onPressed: objectionCaseSolved ? null : _checkObjectionCase,
+          icon: const Icon(Icons.gavel_rounded), label: const Text('ثبت تصمیم رسیدگی مجدد')),
+        if (objectionFeedback != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(objectionFeedback!,
+            key: const ValueKey('city-objection-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('مستند قانونی: ماده ۲۳۸ قانون مالیات‌های مستقیم؛ مهلت ۳۰ روز برای درخواست کتبی رسیدگی مجدد، مهلت حداکثر ۴۵ روز برای رسیدگی مسئول مربوط و تعیین تکلیف تعدیل یا ارجاع مابه‌التفاوت به هیأت. ماده ۲۳۹ آثار قبول و عدم اعتراض را بیان می‌کند.',
+          style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => objectionCaseOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
+  }
 
   void _openDocumentAuditCase() {
     setState(() {
@@ -1697,6 +1845,8 @@ class _RaqtivaTaxEconomyCityPageState
               _complexAuditCasePanel()
             else if (documentAuditOpen)
               _documentAuditCasePanel()
+            else if (objectionCaseOpen)
+              _objectionCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1704,6 +1854,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-objection-case'),
+                onPressed: _openObjectionCase,
+                icon: const Icon(Icons.gavel_rounded),
+                label: const Text('جلسه رسیدگی به اعتراض مؤدی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
