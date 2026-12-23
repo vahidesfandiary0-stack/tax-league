@@ -60,7 +60,7 @@ void main() {
     await tester.ensureVisible(find.text('سودوکو مالیاتی'));
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('بررسی جدول'), 250);
+    await tester.ensureVisible(find.text('بررسی جدول'));
 
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.textContaining('مرحله 1 از ۳'), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
     for (final entry in answers.entries) {
       final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
       final number = find.byKey(ValueKey('sudoku-number-${entry.value}'));
-      await tester.scrollUntilVisible(cell, 250);
+      await tester.ensureVisible(cell);
       await tester.tap(cell);
       await tester.ensureVisible(number);
       await tester.tap(number);
