@@ -353,6 +353,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     Future<void> openAtTurn(int turn) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
       SharedPreferences.setMockInitialValues({
         'raqtiva_city_progress_v1': jsonEncode({
           'turn': turn,
