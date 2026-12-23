@@ -474,4 +474,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('audit working paper creates and restores a structured report',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-audit-worksheet')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('city-audit-finding')),
+        'فروش ثبت‌شده با اطلاعات اظهارنامه اختلاف دارد.');
+    await tester.enterText(find.byKey(const ValueKey('city-audit-evidence')),
+        'صورتحساب‌های الکترونیکی و گردش حساب مرتبط');
+    await tester.enterText(find.byKey(const ValueKey('city-audit-discrepancy')),
+        'اختلاف مبلغ فروش در دوره بهمن');
+    await tester.enterText(find.byKey(const ValueKey('city-audit-legal-basis')),
+        'ماده ۱۹ قانون پایانه‌های فروشگاهی');
+    await tester.enterText(find.byKey(const ValueKey('city-audit-proposed-action')),
+        'اخذ توضیح و تطبیق اسناد پیش از جمع‌بندی');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-save-audit-report')));
+    await tester.tap(find.byKey(const ValueKey('city-save-audit-report')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-audit-worksheet')), findsNothing);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('فروش ثبت‌شده با اطلاعات اظهارنامه اختلاف دارد.'), findsOneWidget);
+    expect(find.textContaining('ماده ۱۹ قانون پایانه‌های فروشگاهی'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-copy-audit-report')), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('اخذ توضیح و تطبیق اسناد پیش از جمع‌بندی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
