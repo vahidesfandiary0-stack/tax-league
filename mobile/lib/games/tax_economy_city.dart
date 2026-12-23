@@ -819,8 +819,6 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('شروع مسیر جامع رسیدگی'),
               ),
             ]),
-            /*
-            */
             const SizedBox(height: 12),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
