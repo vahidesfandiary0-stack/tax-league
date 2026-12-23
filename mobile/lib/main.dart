@@ -2284,7 +2284,6 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               ),
             ),
           ),
-          ),
         ],
       );
     }
