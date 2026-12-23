@@ -1433,4 +1433,51 @@ void main() {
   });
 
 
+  testWidgets('Import audit reconciles customs base, VAT credit, inventory and domestic sales',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 8500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-import-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی واردات، گمرک و اعتبار مالیاتی | پرونده ۱۴۰۵-۰۴۱'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-import-audit-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-import-customs-base',
+      'طبق ماده ۶ قانون مالیات بر ارزش افزوده، مأخذ مالیات و عوارض واردات کالا مجموع ارزش گمرکی موضوع ماده ۱۴ قانون امور گمرکی و حقوق ورودی (حقوق گمرکی و سود بازرگانی) است؛ خود مالیات و عوارض واردات جزء حقوق ورودی محسوب نمی‌شود. در پرونده: ۱۰٬۰۰۰ + ۲٬۰۰۰ = ۱۲٬۰۰۰ میلیون ریال.');
+    await choose('city-import-credit',
+      'مالیات و عوارض پرداخت‌شده در گمرک را فقط با پروانه/رسید قطعی پرداخت و اسناد واردات تطبیق بده؛ اعتبار آن در فعالیت مشمول و با رعایت شرایط قانونی و نسبت به فعالیت‌های معاف/مختلط قابل پذیرش است. صرف ثبت سفارش یا اظهارنامه بدون احراز پرداخت، دلیل کافی برای اعتبار پرداخت‌شده نیست.');
+    await choose('city-import-inventory',
+      'تعداد و بهای کالای واردشده را با قبض انبار، رسید انبار شرکت، حواله خروج و موجودی پایان دوره تطبیق بده. حقوق ورودی و مخارج مستقیم قابل انتساب به تحصیل کالا در بهای تمام‌شده/موجودی بررسی می‌شود؛ مالیات بر ارزش افزوده قابل اعتبار را با بهای تمام‌شده مخلوط نکن.');
+    await choose('city-import-sales-match',
+      'فروش داخلی را با صورتحساب‌های الکترونیکی، خروج انبار، برگشت از فروش، دریافت‌های بانکی و دفاتر تطبیق بده. اختلاف مقدار یا مبلغ ابتدا مغایرت رسیدگی است؛ فروش پنهان یا کتمان درآمد فقط پس از بررسی زمان شناسایی، برگشت، انتقال بین انبارها و اسناد مثبته قابل نتیجه‌گیری است.');
+    await choose('city-import-tax-treatment',
+      'سه موضوع مستقل است: حقوق ورودی و ارزش گمرکی برای مأخذ واردات؛ مالیات و عوارض پرداختی در گمرک برای اعتبار مالیاتی با رعایت شرایط؛ و درآمد/هزینه و بهای تمام‌شده در مالیات عملکرد. نرخ مالیات و عوارض را از سند معتبر همان تاریخ و نوع کالا استخراج کن و نرخ ثابت فرضی به همه کالاها تعمیم نده.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-import-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-import-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('ماده ۶'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
