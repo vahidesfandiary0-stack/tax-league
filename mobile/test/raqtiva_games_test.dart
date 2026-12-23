@@ -618,7 +618,7 @@ void main() {
 
     expect(find.textContaining('تحلیل درست است. واریزی توضیح‌نداده‌شده صفر'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('درآمد مشمول مالیات تمرینی ۲٬۷۰۰'), findsOneWidget);
+    expect(find.textContaining('درآمد مشمول مالیات تمرینی: ۲٬۷۰۰'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
