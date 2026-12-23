@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool governmentContractCaseOpen = false;
+  bool governmentContractCaseSolved = false;
+  final Set<String> _reviewedGovernmentContractDocs = <String>{};
+  String? _governmentVatTiming, _governmentEmployerDuty, _governmentPaymentReconcile, _governmentCredit, _governmentTaxTreatment;
+  String? governmentContractFeedback;
   bool shellCompanyCaseOpen = false;
   bool shellCompanyCaseSolved = false;
   final Set<String> _reviewedShellDocs = <String>{};
@@ -1093,6 +1098,170 @@ class _RaqtivaTaxEconomyCityPageState
               style: TextStyle(color: gold, fontSize: 11)),
           TextButton(
             onPressed: () => setState(() => shellCompanyCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+
+  void _openGovernmentContractCase() {
+    setState(() {
+      governmentContractCaseOpen = true;
+      governmentContractCaseSolved = false;
+      shellCompanyCaseOpen = false; shellCompanyCaseSolved = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedGovernmentContractDocs.clear();
+      _governmentVatTiming = null; _governmentEmployerDuty = null;
+      _governmentPaymentReconcile = null; _governmentCredit = null;
+      _governmentTaxTreatment = null;
+      governmentContractFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkGovernmentContractCase() async {
+    const timing = 'در قرارداد پیمانکاری غیرنقدی، تاریخ تعلق مالیات و عوارض فروش اصولاً تاریخ صدور صورتحساب است؛ اما با رعایت تبصره ۱ ماده ۴، پرداخت مالیات فروش متناسب با ثمن دریافتی/مبلغ پرداختی کارفرما تا زمان پرداخت قابل تأخیر است. برای بخش پرداخت‌نشده، جریمه تأخیر تا زمان پرداخت مالیات فروش توسط خریدار/کارفرما اعمال نمی‌شود.';
+    const employer = 'کارفرمای دولتی مشمول ماده ۵ قانون مدیریت خدمات کشوری یا ماده ۲۹ قانون برنامه ششم باید اصل قرارداد پیمانکاری و همه پرداخت‌ها را در سامانه مؤدیان ثبت کند و همزمان با هر پرداخت، مالیات و عوارض متناسب را به پیمانکار بپردازد. اگر از پرداخت مالیات و عوارض خودداری کند، پس از مهلت قانونی اصل و جرایم از کارفرما وصول و اصل مالیات به حساب پیمانکار منظور می‌شود.';
+    const reconcile = 'صورت‌وضعیت تأییدشده، صورتحساب الکترونیکی، مبلغ ناخالص کارکرد، پیش‌پرداخت مستهلک‌شده، کسور قراردادی و مبلغ خالص پرداختی باید ردیف‌به‌ردیف تطبیق داده شوند. سپرده حسن انجام کار و کسور تضمینی را از مبلغ کارکرد و مالیات مندرج در صورتحساب جدا ثبت کن؛ صرف نگهداری سپرده به‌تنهایی صورتحساب یا مالیات متعلق را باطل نمی‌کند.';
+    const credit = 'اعتبار مالیاتی خرید کارفرما بابت معامله غیرنقدی تا زمان پرداخت مالیات و عوارض فروش به پیمانکار منظور نمی‌شود. مبلغ اعتبار باید با پرداخت واقعی مالیات و عوارض متناظر و اسناد صورتحساب/پرداخت تطبیق داده شود؛ از ثبت اعتبار زودهنگام برای بخش پرداخت‌نشده خودداری کن.';
+    const tax = 'مالیات عملکرد شرکت پیمانکار را جدا از مالیات و عوارض ارزش افزوده بررسی کن: درآمد و هزینه واقعی، صورت‌وضعیت‌های تأییدشده، درآمد تحقق‌یافته، پیش‌دریافت‌ها، کسور و دفاتر را تطبیق بده. صرف عنوان پیمانکاری مجوز کسر ۵٪ بر مبنای ماده ۱۰۴ سابق نیست؛ ماده ۱۰۴ حذف شده و هیچ نرخ یا کسور تکلیفی دیگری بدون احراز حکم خاص و ماهیت پرداخت اعمال نمی‌شود.';
+    final correct = _reviewedGovernmentContractDocs.length == 6 &&
+      _governmentVatTiming == timing && _governmentEmployerDuty == employer &&
+      _governmentPaymentReconcile == reconcile && _governmentCredit == credit &&
+      _governmentTaxTreatment == tax;
+    final report = [
+      'گزارش آموزشی رسیدگی قرارداد پیمانکاری دولتی | پرونده ۱۴۰۵-۰۴۰',
+      'کارفرما: دستگاه اجرایی دولتی؛ پیمانکار: شرکت سازه‌گستر؛ مبلغ قرارداد فرضی: ۲۴٬۰۰۰ میلیون ریال.',
+      'صورت‌وضعیت‌های تأییدشده مرحله‌ای باید با صورتحساب الکترونیکی، صورت‌جلسه تحویل، پرداخت بانکی و دفاتر دو طرف تطبیق داده شوند.',
+      'مالیات و عوارض فروش قرارداد غیرنقدی: تاریخ تعلق اصولاً تاریخ صدور صورتحساب؛ امکان تأخیر پرداخت متناسب تا زمان دریافت ثمن/پرداخت کارفرما طبق تبصره ۱ ماده ۴ قانون مالیات بر ارزش افزوده.',
+      'تکلیف کارفرمای دولتی: ثبت قرارداد و هر پرداخت در سامانه مؤدیان و پرداخت همزمان مالیات و عوارض متناسب با هر پرداخت طبق تبصره ۳ ماده ۴.',
+      'اعتبار مالیاتی کارفرما بابت معامله غیرنقدی تا زمان پرداخت مالیات و عوارض فروش به پیمانکار منظور نمی‌شود.',
+      'کنترل کسور: پیش‌پرداخت مستهلک‌شده، سپرده حسن انجام کار، کسور تضمینی، جرایم قراردادی و مبلغ خالص پرداختی باید جداگانه با صورت‌وضعیت و قرارداد تطبیق داده شوند؛ نرخ قراردادی را به عنوان نرخ مالیاتی تلقی نکن.',
+      'مالیات عملکرد پیمانکار از ارزش افزوده و تکالیف ثبت/پرداخت کارفرما تفکیک می‌شود. ماده ۱۰۴ سابق مبنای کسر عمومی ۵٪ نیست.',
+      'مبنای آموزشی: قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰، ماده ۴ و تبصره‌های ۱ تا ۳؛ قانون مالیات‌های مستقیم و مقررات مربوط به اشخاص حقوقی؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+      'تذکر: مبالغ و شرایط قراردادی تمرینی‌اند؛ هیچ نرخ ارزش افزوده یا کسور تکلیفی خارج از سند و حکم قانونی فرض نشده است.',
+    ].join('\\n');
+    setState(() {
+      governmentContractCaseSolved = correct;
+      governmentContractFeedback = correct
+        ? 'تحلیل درست است. تعلق، پرداخت، اعتبار مالیاتی و کسور قراردادی را تفکیک کردی. گزارش ذخیره شد.'
+        : 'اسناد را دوباره تطبیق بده؛ تاریخ تعلق، زمان پرداخت و زمان ایجاد اعتبار سه موضوع جدا هستند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _governmentContractCasePanel() {
+    const docs = [
+      ('قرارداد اصلی و الحاقیه‌ها', 'مبلغ پایه ۲۴٬۰۰۰ میلیون ریال؛ شرایط پیش‌پرداخت، سپرده حسن انجام کار، کسور و برنامه پرداخت را استخراج کن.'),
+      ('صورت‌وضعیت‌های مرحله‌ای', 'صورت‌وضعیت‌های تأییدشده و تاریخ تأیید کارفرما را با پیشرفت فیزیکی و مبلغ تجمعی تطبیق بده.'),
+      ('صورتحساب‌های الکترونیکی', 'شماره مالیاتی، تاریخ صدور، مبلغ کارکرد و مالیات و عوارض مندرج را با صورت‌وضعیت متناظر تطبیق بده.'),
+      ('دفتر ثبت قرارداد و پرداخت کارفرما', 'ثبت اصل قرارداد و هر پرداخت در سامانه مؤدیان و پرداخت همزمان مالیات و عوارض متناسب را کنترل کن.'),
+      ('گردش بانکی و صورت‌حساب پیمانکار', 'مبلغ ناخالص، مالیات و عوارض، استهلاک پیش‌پرداخت، سپرده و مبلغ خالص واریزی را تطبیق بده.'),
+      ('دفاتر و حساب سپرده‌ها/کسور', 'مانده پیش‌پرداخت، سپرده حسن انجام کار، کسور تضمینی و درآمد/هزینه ثبت‌شده در دفاتر هر دو طرف را بررسی کن.'),
+    ];
+    const timingOptions = [
+      'در قرارداد پیمانکاری غیرنقدی، تاریخ تعلق مالیات و عوارض فروش اصولاً تاریخ صدور صورتحساب است؛ اما با رعایت تبصره ۱ ماده ۴، پرداخت مالیات فروش متناسب با ثمن دریافتی/مبلغ پرداختی کارفرما تا زمان پرداخت قابل تأخیر است. برای بخش پرداخت‌نشده، جریمه تأخیر تا زمان پرداخت مالیات فروش توسط خریدار/کارفرما اعمال نمی‌شود.',
+      'مالیات و عوارض فقط در تاریخ تسویه کامل قرارداد تعلق می‌گیرد و تاریخ صدور صورتحساب هیچ اثری ندارد.',
+      'کل مالیات و عوارض همه صورت‌وضعیت‌ها باید پیش از دریافت هرگونه وجه و بدون توجه به حکم قرارداد غیرنقدی پرداخت شود.',
+    ];
+    const employerOptions = [
+      'کارفرمای دولتی مشمول ماده ۵ قانون مدیریت خدمات کشوری یا ماده ۲۹ قانون برنامه ششم باید اصل قرارداد پیمانکاری و همه پرداخت‌ها را در سامانه مؤدیان ثبت کند و همزمان با هر پرداخت، مالیات و عوارض متناسب را به پیمانکار بپردازد. اگر از پرداخت مالیات و عوارض خودداری کند، پس از مهلت قانونی اصل و جرایم از کارفرما وصول و اصل مالیات به حساب پیمانکار منظور می‌شود.',
+      'کارفرمای دولتی فقط قرارداد اولیه را ثبت می‌کند و ثبت پرداخت‌های بعدی اختیاری است.',
+      'کارفرما می‌تواند مالیات و عوارض متناظر را از پرداخت پیمانکار حذف کند و مسئولیتی ندارد.',
+    ];
+    const reconcileOptions = [
+      'صورت‌وضعیت تأییدشده، صورتحساب الکترونیکی، مبلغ ناخالص کارکرد، پیش‌پرداخت مستهلک‌شده، کسور قراردادی و مبلغ خالص پرداختی باید ردیف‌به‌ردیف تطبیق داده شوند. سپرده حسن انجام کار و کسور تضمینی را از مبلغ کارکرد و مالیات مندرج در صورتحساب جدا ثبت کن؛ صرف نگهداری سپرده به‌تنهایی صورتحساب یا مالیات متعلق را باطل نمی‌کند.',
+      'هر مبلغ کسرشده بابت سپرده یا تضمین، خودبه‌خود از مبلغ کارکرد و مالیات فروش حذف می‌شود.',
+      'فقط مبلغ خالص واریزی به حساب پیمانکار ملاک است و صورت‌وضعیت و صورتحساب نیازی به تطبیق ندارند.',
+    ];
+    const creditOptions = [
+      'اعتبار مالیاتی خرید کارفرما بابت معامله غیرنقدی تا زمان پرداخت مالیات و عوارض فروش به پیمانکار منظور نمی‌شود. مبلغ اعتبار باید با پرداخت واقعی مالیات و عوارض متناظر و اسناد صورتحساب/پرداخت تطبیق داده شود؛ از ثبت اعتبار زودهنگام برای بخش پرداخت‌نشده خودداری کن.',
+      'کارفرما از تاریخ دریافت صورتحساب، حتی پیش از پرداخت مالیات و عوارض به پیمانکار، کل اعتبار را قطعی منظور می‌کند.',
+      'اعتبار مالیاتی خرید در قراردادهای پیمانکاری دولتی هیچ‌گاه قابل استفاده نیست.',
+    ];
+    const taxOptions = [
+      'مالیات عملکرد شرکت پیمانکار را جدا از مالیات و عوارض ارزش افزوده بررسی کن: درآمد و هزینه واقعی، صورت‌وضعیت‌های تأییدشده، درآمد تحقق‌یافته، پیش‌دریافت‌ها، کسور و دفاتر را تطبیق بده. صرف عنوان پیمانکاری مجوز کسر ۵٪ بر مبنای ماده ۱۰۴ سابق نیست؛ ماده ۱۰۴ حذف شده و هیچ نرخ یا کسور تکلیفی دیگری بدون احراز حکم خاص و ماهیت پرداخت اعمال نمی‌شود.',
+      'از هر پرداخت به شرکت پیمانکار، بدون توجه به مقررات و تاریخ، ۵٪ طبق ماده ۱۰۴ سابق کسر کن.',
+      'مالیات ارزش افزوده و مالیات عملکرد یک مالیات هستند و باید در یک رقم واحد رسیدگی شوند.',
+    ];
+    return Card(
+      key: const ValueKey('city-government-contract-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی جامع قرارداد پیمانکاری دولتی | پرونده ۱۴۰۵-۰۴۰',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('قرارداد، صورت‌وضعیت، صورتحساب، پرداخت، سپرده و اعتبار مالیاتی را در یک پرونده چندمرحله‌ای تطبیق بده.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-government-contract-document-${e.key}'),
+            value: _reviewedGovernmentContractDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedGovernmentContractDocs.add(e.value.$1); }
+              else { _reviewedGovernmentContractDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-government-contract-timing'), value: _governmentVatTiming, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) زمان تعلق و پرداخت مالیات و عوارض', border: OutlineInputBorder()),
+            items: timingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _governmentVatTiming = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-government-contract-employer'), value: _governmentEmployerDuty, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) تکلیف کارفرمای دولتی', border: OutlineInputBorder()),
+            items: employerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _governmentEmployerDuty = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-government-contract-reconcile'), value: _governmentPaymentReconcile, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) تطبیق کارکرد، کسور و پرداخت', border: OutlineInputBorder()),
+            items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _governmentPaymentReconcile = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-government-contract-credit'), value: _governmentCredit, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) زمان شناسایی اعتبار مالیاتی کارفرما', border: OutlineInputBorder()),
+            items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _governmentCredit = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-government-contract-tax'), value: _governmentTaxTreatment, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) تفکیک مالیات عملکرد و ارزش افزوده', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _governmentTaxTreatment = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-government-contract-case'),
+            onPressed: _checkGovernmentContractCase,
+            icon: const Icon(Icons.account_balance_rounded),
+            label: const Text('تطبیق قرارداد و تنظیم گزارش رسیدگی')),
+          if (governmentContractFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(governmentContractFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (governmentContractCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => governmentContractCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
         ]),
@@ -3723,6 +3892,9 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+
+            else if (governmentContractCaseOpen)
+              _governmentContractCasePanel()
             else if (shellCompanyCaseOpen)
               _shellCompanyCasePanel()
             else if (vatChainCaseOpen)
@@ -3752,6 +3924,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-government-contract-case'),
+                onPressed: _openGovernmentContractCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('رسیدگی جامع قراردادهای پیمانکاری دولتی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
