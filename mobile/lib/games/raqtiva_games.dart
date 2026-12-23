@@ -26,7 +26,11 @@ class RaqtivaGamesEntryCard extends StatelessWidget {
 }
 
 class RaqtivaGamesPage extends StatefulWidget {
-  const RaqtivaGamesPage({super.key, required this.loadQuestions});
+  const RaqtivaGamesPage({
+    super.key,
+    required this.loadQuestions,
+    required this.submitAnswer,
+  });
   final Future<dynamic> Function() loadQuestions;
   final Future<dynamic> Function(String questionId, int optionId) submitAnswer;
 
