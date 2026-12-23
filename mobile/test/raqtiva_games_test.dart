@@ -781,4 +781,55 @@ void main() {
   });
 
 
+
+  testWidgets('tax dispute board hearing weighs both parties and records reasoned draft',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-tax-board-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('هیأت حل اختلاف مالیاتی | پرونده ۱۴۰۵-۰۲۷'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      final key = ValueKey('city-board-evidence-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-board-office-argument',
+      'اداره: مبلغ ۶۰ میلیون ریال باقی‌مانده فاقد دلیل کافی تحویل است؛ نسبت به همین بخش از تشخیص دفاع می‌شود');
+    await choose('city-board-taxpayer-argument',
+      'مؤدی: تحویل ۱۲۰ میلیون ریال با رسید انبار، حواله حمل و تأییدیه فروشنده ثابت است؛ نسبت به ۶۰ باقی‌مانده ادعای اثبات‌نشده مطرح نمی‌شود');
+    await choose('city-board-finding',
+      'پذیرش دفاع مؤدی نسبت به ۱۲۰ میلیون ریال و تأیید مستدل بخش ۶۰ میلیون ریالی باقیمانده، صرفاً بر پایه مدارک همین پرونده');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-board-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-tax-board-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تحلیل متوازن است'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۴۴ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
