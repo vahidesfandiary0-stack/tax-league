@@ -16,7 +16,7 @@ class GameQuestionSerializer(serializers.ModelSerializer):
         model = Question
         fields = [
             "id", "subject", "difficulty", "prompt", "options",
-            "version",
+            "version", "source_reference",
         ]
 
 
