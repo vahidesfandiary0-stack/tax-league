@@ -31,6 +31,7 @@ jobs:
 
   mobile:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: mobile
@@ -123,8 +124,18 @@ jobs:
               raise SystemExit("JitPack repository verification failed.")
           print(f"JitPack configured in {path}")
           INNER
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/android/**/gradle-wrapper.properties', 'mobile/android/**/*.gradle*', 'mobile/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Build debug APK
-        run: flutter build apk --debug --dart-define=API_BASE_URL=https://raqtiva.ir
+        timeout-minutes: 20
+        run: flutter build apk --debug --verbose --dart-define=API_BASE_URL=https://raqtiva.ir
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
