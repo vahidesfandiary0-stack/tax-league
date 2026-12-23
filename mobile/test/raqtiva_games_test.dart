@@ -1075,4 +1075,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Invoice network case traces documents payments and avoids premature guilt',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-invoice-network-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-network-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-network-chain',
+      'زنجیره ثبت‌شده: تولیدکننده آریا ← واسطه تجارت‌گستر ← خریدار پارس. شماره مالیاتی ۲۲ کاراکتری هر صورتحساب و شماره صورتحساب مرجع در اصلاحی/ابطالی را کنترل کن؛ صورتحساب ردشده خریدار را بدون سند ارجاعی، باطل فرض نکن.');
+    await choose('city-network-payment',
+      'از حساب پارس ۱٬۱۵۰ به تجارت‌گستر و از آنجا ۱٬۱۲۰ به آریا منتقل شده؛ اختلاف ۳۰ میلیون ریال باید از نظر کارمزد، بدهی، تهاتر یا گردش برگشتی مستند شود. پرداخت بانکی به‌تنهایی ماهیت معامله را ثابت نمی‌کند.');
+    await choose('city-network-conclusion',
+      'مدارک فعلی برای احراز کامل نقش واسطه کافی نیست: تحویل مستقیم کالا از آریا به پارس ثبت شده، اما اسناد انبار/حمل تجارت‌گستر ارائه نشده و نشانی و مدیر تماس مشترک قرینه بررسی است. باید اصالت معامله، اختیار و نقش واقعی واسطه، تحویل، اصلاح/ابطال صورتحساب و جریان وجوه تکمیل شود؛ فعلاً نه معامله صوری و نه جرم قطعی اعلام نشود.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-invoice-network-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-invoice-network-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('قرینه تحقیق'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
