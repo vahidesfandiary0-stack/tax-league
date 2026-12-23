@@ -161,12 +161,12 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
                 alignment: Alignment.center,
                 decoration: const BoxDecoration(
                   color: Color(0x33D2B477), shape: BoxShape.circle),
-                child: Text('\${index + 1}',
+                child: Text('${index + 1}',
                   style: const TextStyle(color: Color(0xFFFFD98A), fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 9),
               Expanded(child: piece == null
-                ? Text('قطعه شماره \${index + 1} را اینجا قرار بده',
+                ? Text('قطعه شماره ${index + 1} را اینجا قرار بده',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.62), height: 1.6))
                 : Text(parts[piece],
                     style: const TextStyle(color: Colors.white, height: 1.7, fontWeight: FontWeight.w600))),
@@ -195,7 +195,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
                 Row(children: [
                   const Icon(Icons.extension_rounded, color: Color(0xFFD2B477)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text('مرحله \${level + 1} از ۳ • \${stage['title']}',
+                  Expanded(child: Text('مرحله ${level + 1} از ۳ • ${stage['title']}',
                     style: const TextStyle(fontWeight: FontWeight.w900))),
                 ]),
                 const SizedBox(height: 8),
@@ -212,7 +212,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
               const SizedBox(width: 8),
               const Expanded(child: Text('صفحه تکمیل ماده',
                 style: TextStyle(fontWeight: FontWeight.w900))),
-              Text('\${placed.length} از \${parts.length}',
+              Text('${placed.length} از ${parts.length}',
                 style: const TextStyle(color: Color(0xFFD2B477), fontWeight: FontWeight.bold)),
             ]),
             const SizedBox(height: 9),
@@ -248,7 +248,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
                   const SizedBox(height: 6),
                   Text(stage['note'] as String, style: const TextStyle(height: 1.8)),
                   const SizedBox(height: 8),
-                  Text('مستند: \${stage['source']}',
+                  Text('مستند: ${stage['source']}',
                     style: const TextStyle(fontSize: 12, color: Color(0xFFD2B477), height: 1.7)),
                 ]),
               )),
