@@ -11,7 +11,7 @@ void main() {
         'source_reference': 'ماده آزمایشی',
       };
 
-  testWidgets('games hub lists three playable and two planned challenges',
+  testWidgets('games hub lists playable and planned challenges',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaGamesPage(
@@ -46,8 +46,6 @@ void main() {
     expect(find.textContaining('سؤال منتشرشده معتبری'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-}
-
 
   testWidgets('tax sudoku opens from the games hub and shows its first level',
       (tester) async {
@@ -67,3 +65,4 @@ void main() {
     expect(find.byKey(const ValueKey('sudoku-cell-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
