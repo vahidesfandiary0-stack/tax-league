@@ -296,6 +296,13 @@ class _RaqtivaTaxEconomyCityPageState
   String? _objectionEvidenceDecision;
   String? _objectionAdjustmentDecision;
   String? objectionFeedback;
+  bool taxBoardCaseOpen = false;
+  bool taxBoardCaseSolved = false;
+  final Set<String> _reviewedBoardEvidence = <String>{};
+  String? _boardTaxOfficeArgument;
+  String? _boardTaxpayerArgument;
+  String? _boardFinding;
+  String? taxBoardFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -601,6 +608,146 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openTaxBoardCase() {
+    setState(() {
+      taxBoardCaseOpen = true;
+      objectionCaseOpen = false;
+      documentAuditOpen = false;
+      complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      taxBoardCaseSolved = false;
+      _reviewedBoardEvidence.clear();
+      _boardTaxOfficeArgument = null;
+      _boardTaxpayerArgument = null;
+      _boardFinding = null;
+      taxBoardFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkTaxBoardCase() async {
+    const office = 'اداره: مبلغ ۶۰ میلیون ریال باقی‌مانده فاقد دلیل کافی تحویل است؛ نسبت به همین بخش از تشخیص دفاع می‌شود';
+    const taxpayer = 'مؤدی: تحویل ۱۲۰ میلیون ریال با رسید انبار، حواله حمل و تأییدیه فروشنده ثابت است؛ نسبت به ۶۰ باقی‌مانده ادعای اثبات‌نشده مطرح نمی‌شود';
+    const finding = 'پذیرش دفاع مؤدی نسبت به ۱۲۰ میلیون ریال و تأیید مستدل بخش ۶۰ میلیون ریالی باقیمانده، صرفاً بر پایه مدارک همین پرونده';
+    final allEvidence = _reviewedBoardEvidence.containsAll(const [
+      'برگ تشخیص و گزارش مبنای مطالبه',
+      'صورتجلسه رسیدگی ماده ۲۳۸',
+      'رسید انبار و حواله حمل ۱۲۰',
+      'تأییدیه فروشنده',
+      'دفتر معین پرداختنی برای ۶۰',
+    ]);
+    final correct = allEvidence && _boardTaxOfficeArgument == office &&
+      _boardTaxpayerArgument == taxpayer && _boardFinding == finding;
+    final report = [
+      'پیش‌نویس رأی آموزشی هیأت حل اختلاف مالیاتی | پرونده ۱۴۰۵-۰۲۷ | شرکت پخش باران',
+      'موضوع اختلاف: مبلغ ۱۸۰ میلیون ریال بابت کسری تحویل کالای خریداری‌شده.',
+      'مدارک ملاحظه‌شده: برگ تشخیص و گزارش مبنا، صورتجلسه رسیدگی مجدد ماده ۲۳۸، رسید انبار و حواله حمل ۱۲۰، تأییدیه فروشنده و دفتر معین پرداختنی.',
+      'دفاع اداره: بخش ۶۰ میلیون ریالی باقیمانده فاقد دلیل کافی بر تحویل است.',
+      'دفاع مؤدی: تحویل ۱۲۰ میلیون ریال با اسناد هم‌خوان اثبات شده و نسبت به ۶۰ باقی‌مانده دلیل تحویل ارائه نشده است.',
+      'جمع‌بندی پیشنهادی: دفاع مؤدی نسبت به ۱۲۰ میلیون ریال پذیرفته و بخش ۶۰ میلیون ریالی باقی‌مانده، با ذکر مستندات و حدود رسیدگی، تأیید شود.',
+      'مبنای آموزشی: ماده ۲۴۴ قانون مالیات‌های مستقیم با متن جایگزین‌شده به موجب ماده ۵۰ قانون مالیات بر ارزش افزوده؛ مرجع رسیدگی به اختلافات مالیاتی هیأت حل اختلاف مالیاتی است.',
+      'این متن پیش‌نویس تمرینی است، نه رأی واقعی یا قطعی هیأت. رأی واقعی باید با رعایت ترکیب قانونی هیأت، بررسی دفاعیات طرفین و استدلال مستند صادر شود.',
+    ].join('\n');
+    setState(() {
+      taxBoardCaseSolved = correct;
+      taxBoardFeedback = correct
+        ? 'تحلیل متوازن است: ۱۲۰ میلیون ریال مستند پذیرفته شد و درباره ۶۰ میلیون ریال باقی‌مانده تصمیم مستدل گرفته شد. پیش‌نویس رأی ذخیره شد.'
+        : 'هنوز همه مدارک و دفاعیات را درست ارزیابی نکرده‌ای. هیأت باید هر دو طرف را بشنود و برای هر بخش از اختلاف دلیل مستقل داشته باشد.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _taxBoardCasePanel() {
+    const docs = [
+      ('برگ تشخیص و گزارش مبنای مطالبه', 'گزارش ممیزی، کل ۱۸۰ میلیون ریال را به دلیل کسری تحویل، از هزینه قابل قبول خارج کرده است.'),
+      ('صورتجلسه رسیدگی ماده ۲۳۸', 'مسئول رسیدگی، ۱۲۰ میلیون ریال را قابل تعدیل دانسته؛ مؤدی با تعدیل موافقت نکرده و اختلاف ارجاع شده است.'),
+      ('رسید انبار و حواله حمل ۱۲۰', 'دو سند از نظر تاریخ، مقدار و سفارش با یکدیگر منطبق‌اند و ورود کالا به ارزش ۱۲۰ میلیون ریال را نشان می‌دهند.'),
+      ('تأییدیه فروشنده', 'فروشنده تحویل ۱۲۰ میلیون ریال را تأیید کرده و درباره ۶۰ میلیون ریال باقیمانده، تحویل را تأیید نمی‌کند.'),
+      ('دفتر معین پرداختنی برای ۶۰', '۶۰ میلیون ریال در حساب پرداختنی باقی مانده و سند تحویل یا تسویه آن ارائه نشده است.'),
+    ];
+    const officeOptions = [
+      'اداره: مبلغ ۶۰ میلیون ریال باقی‌مانده فاقد دلیل کافی تحویل است؛ نسبت به همین بخش از تشخیص دفاع می‌شود',
+      'اداره: کل ۱۸۰ میلیون ریال بدون توجه به اسناد جدید باید تأیید شود',
+      'اداره: هیچ توضیحی درباره مبنای تشخیص ارائه نمی‌کند',
+    ];
+    const taxpayerOptions = [
+      'مؤدی: تحویل ۱۲۰ میلیون ریال با رسید انبار، حواله حمل و تأییدیه فروشنده ثابت است؛ نسبت به ۶۰ باقی‌مانده ادعای اثبات‌نشده مطرح نمی‌شود',
+      'مؤدی: کل ۱۸۰ میلیون ریال باید پذیرفته شود، حتی بدون سند تحویل',
+      'مؤدی: صرف پرداخت وجه بانکی برای اثبات تحویل تمام کالا کافی است',
+    ];
+    const findings = [
+      'پذیرش دفاع مؤدی نسبت به ۱۲۰ میلیون ریال و تأیید مستدل بخش ۶۰ میلیون ریالی باقیمانده، صرفاً بر پایه مدارک همین پرونده',
+      'رد کامل اعتراض بدون تحلیل اسناد',
+      'پذیرش کامل ۱۸۰ میلیون ریال بدون وجود سند',
+    ];
+    return Card(key: const ValueKey('city-tax-board-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('هیأت حل اختلاف مالیاتی | پرونده ۱۴۰۵-۰۲۷',
+          style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('نقش تو: عضو هیأت. استمع به دفاع نماینده اداره و مؤدی، اسناد را بررسی و پیش‌نویس رأی مستدل تهیه کن. این شبیه‌سازی آموزشی است.',
+          style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('سه دیدگاه در جلسه', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        const ListTile(dense: true, leading: Icon(Icons.account_balance, color: gold), title: Text('نماینده اداره امور مالیاتی'), subtitle: Text('دفاع از مبنای تشخیص و توضیح مستندات پرونده')),
+        const ListTile(dense: true, leading: Icon(Icons.person, color: gold), title: Text('مؤدی / نماینده قانونی'), subtitle: Text('ارائه دفاعیات، اسناد و توضیح درباره بخش مورد اختلاف')),
+        const ListTile(dense: true, leading: Icon(Icons.gavel, color: gold), title: Text('هیأت حل اختلاف'), subtitle: Text('بررسی مستقل ادله و صدور رأی مستدل در چارچوب قانون')),
+        const Divider(),
+        const Text('مدارک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ...docs.asMap().entries.map((entry) => CheckboxListTile(
+          key: ValueKey('city-board-evidence-\${entry.key}'),
+          value: _reviewedBoardEvidence.contains(entry.value.$1),
+          onChanged: (value) => setState(() {
+            if (value == true) { _reviewedBoardEvidence.add(entry.value.$1); }
+            else { _reviewedBoardEvidence.remove(entry.value.$1); }
+          }),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(entry.value.$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+          subtitle: Text(entry.value.$2, style: const TextStyle(fontSize: 11, height: 1.6)),
+        )),
+        const Divider(),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-board-office-argument'), value: _boardTaxOfficeArgument, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۱) دفاع نماینده اداره', border: OutlineInputBorder()),
+          items: officeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _boardTaxOfficeArgument = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-board-taxpayer-argument'), value: _boardTaxpayerArgument, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۲) دفاع مؤدی', border: OutlineInputBorder()),
+          items: taxpayerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _boardTaxpayerArgument = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-board-finding'), value: _boardFinding, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۳) جمع‌بندی و نتیجه پیشنهادی', border: OutlineInputBorder()),
+          items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _boardFinding = v),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-tax-board-case'),
+          onPressed: taxBoardCaseSolved ? null : _checkTaxBoardCase,
+          icon: const Icon(Icons.gavel_rounded), label: const Text('تنظیم پیش‌نویس رأی هیأت')),
+        if (taxBoardFeedback != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(taxBoardFeedback!,
+            key: const ValueKey('city-tax-board-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('مبنای قانونی: ماده ۲۴۴ قانون مالیات‌های مستقیم با متن جایگزین‌شده به موجب ماده ۵۰ قانون مالیات بر ارزش افزوده. این بازی ترکیب و نقش‌ها را آموزشی نمایش می‌دهد؛ رأی واقعی باید مطابق متن کامل و جاری قانون و مقررات مربوط صادر شود.',
+          style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => taxBoardCaseOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
+  }
 
   void _openObjectionCase() {
     setState(() {
@@ -1847,6 +1994,8 @@ class _RaqtivaTaxEconomyCityPageState
               _documentAuditCasePanel()
             else if (objectionCaseOpen)
               _objectionCasePanel()
+            else if (taxBoardCaseOpen)
+              _taxBoardCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1854,6 +2003,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-tax-board-case'),
+                onPressed: _openTaxBoardCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('هیأت حل اختلاف؛ جلسه سه‌جانبه'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
