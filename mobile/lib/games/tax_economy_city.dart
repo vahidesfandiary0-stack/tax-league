@@ -148,7 +148,7 @@ class _RaqtivaTaxEconomyCityPageState
   Future<void> _restoreProgress() async {
     try {
       _preferences = widget.preferences ?? await SharedPreferences.getInstance();
-      final raw = _preferences!.getString('raqtiva_tax_office_progress_v1');
+      final raw = _preferences!.getString('raqtiva_city_progress_v1');
       if (raw != null) {
         final data = jsonDecode(raw) as Map<String, dynamic>;
         treasury = (data['collection'] as num?)?.toInt() ?? treasury;
@@ -175,7 +175,7 @@ class _RaqtivaTaxEconomyCityPageState
     try {
       final prefs = _preferences ??= widget.preferences ??
           await SharedPreferences.getInstance();
-      await prefs.setString('raqtiva_tax_office_progress_v1', jsonEncode({
+      await prefs.setString('raqtiva_city_progress_v1', jsonEncode({
         'collection': treasury,
         'serviceQuality': trust,
         'compliance': compliance,
