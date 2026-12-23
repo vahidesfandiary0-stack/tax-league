@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// A repeatable, local-first tax administration strategy game.
 /// Its score and resources are deliberately isolated from league XP and rank.
@@ -252,10 +253,27 @@ class _RaqtivaTaxEconomyCityPageState
   bool auditWorkflowOpen = false;
   int auditWorkflowStage = 0;
   int auditWorkflowScore = 0;
+  bool auditWorksheetOpen = false;
+  String? lastAuditReport;
+  final _findingController = TextEditingController();
+  final _evidenceController = TextEditingController();
+  final _discrepancyController = TextEditingController();
+  final _legalBasisController = TextEditingController();
+  final _proposedActionController = TextEditingController();
   String? feedback;
   final Set<String> builtDistricts = <String>{};
   SharedPreferences? _preferences;
   bool _restoring = true;
+
+  @override
+  void dispose() {
+    _findingController.dispose();
+    _evidenceController.dispose();
+    _discrepancyController.dispose();
+    _legalBasisController.dispose();
+    _proposedActionController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -276,6 +294,7 @@ class _RaqtivaTaxEconomyCityPageState
         turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
         resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
         eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
+        lastAuditReport = data['lastAuditReport'] as String?;
         builtDistricts
           ..clear()
           ..addAll(((data['units'] ?? data['builtDistricts']) as List? ?? const [])
@@ -309,6 +328,7 @@ class _RaqtivaTaxEconomyCityPageState
         'resolvedCases': resolvedCases,
         'eventsResolved': eventsResolved,
         'units': builtDistricts.toList(),
+        'lastAuditReport': lastAuditReport,
       }));
     } catch (_) {
       // Local storage is best-effort; play remains available offline.
@@ -519,6 +539,138 @@ class _RaqtivaTaxEconomyCityPageState
             ),
           const SizedBox(height: 8),
           Text('مستند این مرحله: ${stage.source}', style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+        ]),
+      ),
+    );
+  }
+
+  void _openAuditWorksheet() {
+    setState(() {
+      auditWorksheetOpen = true;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      _findingController.clear();
+      _evidenceController.clear();
+      _discrepancyController.clear();
+      _legalBasisController.clear();
+      _proposedActionController.clear();
+      feedback = null;
+    });
+  }
+
+  String _composeAuditReport() {
+    String value(TextEditingController controller) =>
+        controller.text.trim().isEmpty ? 'در این تمرین ثبت نشده است.' : controller.text.trim();
+    return [
+      'برگه کار و گزارش آموزشی رسیدگی مالیاتی',
+      'دوره رسیدگی: $turn',
+      '',
+      '۱) یافته‌های رسیدگی:',
+      value(_findingController),
+      '',
+      '۲) اسناد و مدارک مؤید:',
+      value(_evidenceController),
+      '',
+      '۳) مغایرت‌های احرازشده:',
+      value(_discrepancyController),
+      '',
+      '۴) مستند قانونی:',
+      value(_legalBasisController),
+      '',
+      '۵) پیشنهاد اقدام و نتیجه:',
+      value(_proposedActionController),
+      '',
+      'تذکر: این گزارش نمونه آموزشی است و جایگزین گزارش رسمی، تشریفات ابلاغ یا بررسی کامل پرونده نیست.',
+    ].join('\n');
+  }
+
+  Future<void> _saveAuditReport() async {
+    final report = _composeAuditReport();
+    setState(() {
+      lastAuditReport = report;
+      auditWorksheetOpen = false;
+      feedback = 'برگه کار رسیدگی ذخیره شد. گزارش آموزشی آماده مشاهده و کپی است.';
+    });
+    await _persistProgress();
+  }
+
+  Widget _auditField(String label, String hint, TextEditingController controller, String key) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        minLines: 2,
+        maxLines: 4,
+        textAlign: TextAlign.right,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          alignLabelWithHint: true,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+
+  Widget _auditWorksheetPanel() {
+    return Card(
+      key: const ValueKey('city-audit-worksheet'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('برگه کار رسیدگی مالیاتی',
+              style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 16)),
+          const SizedBox(height: 6),
+          const Text('اطلاعات پرونده را مستند و بی‌طرفانه ثبت کن. از درج اطلاعات هویتی واقعی مؤدی در این تمرین خودداری کن.',
+              style: TextStyle(height: 1.8, fontSize: 12)),
+          _auditField('یافته‌های رسیدگی', 'چه موضوع یا رویدادی مشاهده شد؟', _findingController, 'city-audit-finding'),
+          _auditField('اسناد و مدارک مؤید', 'دفاتر، صورتحساب‌ها، قراردادها یا داده‌های کارپوشه...', _evidenceController, 'city-audit-evidence'),
+          _auditField('مغایرت‌های احرازشده', 'مبلغ، دوره، نوع مغایرت و روش تطبیق...', _discrepancyController, 'city-audit-discrepancy'),
+          _auditField('مستند قانونی', 'ماده، تبصره، بند یا دستورالعمل مرتبط...', _legalBasisController, 'city-audit-legal-basis'),
+          _auditField('پیشنهاد اقدام و نتیجه', 'درخواست توضیح، تکمیل مستندات، اصلاح یا اقدام بعدی...', _proposedActionController, 'city-audit-proposed-action'),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-save-audit-report'),
+            onPressed: _saveAuditReport,
+            icon: const Icon(Icons.save_alt_rounded),
+            label: const Text('ثبت و ساخت گزارش آموزشی'),
+          ),
+          TextButton(
+            onPressed: () => setState(() => auditWorksheetOpen = false),
+            child: const Text('بازگشت بدون ثبت'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _savedAuditReportPanel() {
+    final report = lastAuditReport;
+    if (report == null) return const SizedBox.shrink();
+    return Card(
+      key: const ValueKey('city-saved-audit-report'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('آخرین گزارش آموزشی ثبت‌شده',
+              style: TextStyle(fontWeight: FontWeight.w900, color: gold)),
+          const SizedBox(height: 8),
+          SelectableText(report, style: const TextStyle(height: 1.8, fontSize: 12)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const ValueKey('city-copy-audit-report'),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: report));
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('گزارش در کلیپ‌بورد کپی شد.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.copy_rounded),
+            label: const Text('کپی گزارش'),
+          ),
         ]),
       ),
     );
@@ -803,6 +955,8 @@ class _RaqtivaTaxEconomyCityPageState
               _eventPanel()
             else if (auditWorkflowOpen)
               _auditWorkflowPanel()
+            else if (auditWorksheetOpen)
+              _auditWorksheetPanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -813,6 +967,13 @@ class _RaqtivaTaxEconomyCityPageState
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
+                key: const ValueKey('city-open-audit-worksheet'),
+                onPressed: _openAuditWorksheet,
+                icon: const Icon(Icons.assignment_rounded),
+                label: const Text('تکمیل برگه کار رسیدگی'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
                 key: const ValueKey('city-open-audit-workflow'),
                 onPressed: _openAuditWorkflow,
                 icon: const Icon(Icons.fact_check_rounded),
@@ -820,6 +981,7 @@ class _RaqtivaTaxEconomyCityPageState
               ),
             ]),
             const SizedBox(height: 12),
+            _savedAuditReportPanel(),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 8),
