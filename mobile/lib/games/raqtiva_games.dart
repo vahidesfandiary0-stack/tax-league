@@ -60,7 +60,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     ('چالش ماده‌محور مالیاتی', 'پاسخ به سؤال‌های دارای مستند قانونی', Icons.menu_book_rounded),
     ('ماده را بساز', 'تکه‌های یک حکم قانونی را مرتب کن', Icons.extension_rounded),
     ('بلوک‌چین مالیاتی', 'قطعات اسناد را بچین و سطرها را پاک کن', Icons.view_module_rounded),
-    ('نبض اقتصاد', 'شهر بساز، پرونده حل کن و اقتصاد را مدیریت کن', Icons.location_city_rounded),
+    ('مدیر مالیاتی', 'پرونده رسیدگی کن، تمکین را بالا ببر و اداره‌ات را توسعه بده', Icons.account_balance_rounded),
   ];
 
   List<Map<String, dynamic>> questions = [];
