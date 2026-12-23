@@ -42,8 +42,12 @@ void main() {
       ),
     ));
 
-    await tester.ensureVisible(find.text('کارآگاه مالیاتی'));
-    await tester.tap(find.text('کارآگاه مالیاتی'));
+    final detectiveCard = find.ancestor(
+      of: find.text('کارآگاه مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(detectiveCard);
+    await tester.tap(detectiveCard);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('سؤال منتشرشده معتبری'), findsOneWidget);
@@ -61,7 +65,7 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.text('سودوکو مالیاتی'), 300,
-      scrollable: find.byType(ListView).first,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
@@ -84,7 +88,7 @@ void main() {
     ));
     await tester.scrollUntilVisible(
       find.text('سودوکو مالیاتی'), 300,
-      scrollable: find.byType(ListView).first,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
@@ -147,7 +151,7 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.text('چالش ماده‌محور مالیاتی'), 300,
-      scrollable: find.byType(ListView).first,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('چالش ماده‌محور مالیاتی'));
     await tester.pumpAndSettle();
