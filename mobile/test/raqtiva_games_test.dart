@@ -96,6 +96,7 @@ void main() {
       final number = find.byKey(ValueKey('sudoku-number-${entry.value}'));
       await tester.ensureVisible(cell);
       await tester.tap(cell);
+      await tester.pump();
       await tester.ensureVisible(number);
       await tester.tap(number);
       await tester.pump();
