@@ -1251,4 +1251,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Rental tax case calculates taxable rent and corporate tenant withholding',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-rental-tax-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیات اجاره املاک | پرونده ۱۴۰۵-۰۳۷'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-rental-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-rental-base',
+      'اجاره نقدی سالانه ۲۴٬۰۰۰ میلیون ریال است؛ با کسر ۲۵٪ موضوع ماده ۵۳، درآمد مشمول مالیات اجاره ۱۸٬۰۰۰ میلیون ریال خواهد بود. این کسر قانونی جایگزین رسیدگی به واقعی بودن قرارداد و مبلغ اجاره نیست.');
+    await choose('city-rental-tax',
+      'موجر شخص حقوقی ایرانی است؛ با فرض نبود معافیت یا نرخ خاص، مالیات عملکرد اجاره با نرخ ۲۵٪ ماده ۱۰۵ برابر ۴٬۵۰۰ میلیون ریال در سال است (۱۸٬۰۰۰ × ۲۵٪).');
+    await choose('city-rental-duty',
+      'مستأجر شخص حقوقی مشمول تبصره ۹ ماده ۵۳ است؛ باید مالیات موضوع فصل اجاره را از اجاره‌بهای پرداختی کسر کند، تا پایان ماه بعد به اداره امور مالیاتی محل وقوع ملک بپردازد و رسید را به موجر تحویل دهد. در فرض اجاره یکنواخت و موجر حقوقی، مبلغ محاسباتی ماهانه ۳۷۵ میلیون ریال است.');
+    await choose('city-rental-conclusion',
+      'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ کسر قانونی ۲۵٪؛ درآمد مشمول ماهانه ۱٬۵۰۰ میلیون ریال؛ مالیات ماهانه با نرخ ۲۵٪ برای موجر حقوقی ۳۷۵ میلیون ریال. جمع سالانه ۴٬۵۰۰ میلیون ریال. پرداخت و ارائه رسید در مهلت تبصره ۹ ماده ۵۳ تا پایان ماه بعد کنترل شود.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-rental-tax-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-rental-tax-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۴٬۵۰۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
