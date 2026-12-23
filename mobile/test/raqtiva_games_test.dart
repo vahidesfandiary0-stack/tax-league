@@ -458,12 +458,13 @@ void main() {
       await tester.ensureVisible(option);
       await tester.tap(option);
       await tester.pumpAndSettle();
+      const nextTitles = <String>[
+        'مرحله دوم: ابلاغ مراجعه',
+        'مرحله سوم: تطبیق اسناد',
+        'مرحله چهارم: جمع‌بندی و گزارش',
+      ];
       if (stage < 3) {
-        expect(find.text('مرحله ${stage + 2}: ${[
-          'ابلاغ مراجعه',
-          'تطبیق اسناد',
-          'جمع‌بندی و گزارش',
-        ][stage]}'), findsOneWidget);
+        expect(find.text(nextTitles[stage]), findsOneWidget);
       }
     }
 
