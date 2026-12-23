@@ -623,4 +623,60 @@ void main() {
   });
 
 
+
+  testWidgets('complex audit case evaluates cross-source findings and legal actions',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-complex-audit-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده تخصصی ۱۴۰۵-۰۲۴ | شرکت بازرگانی سپیدار'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('city-complex-sales-gap')), '۳۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-complex-cogs-gap')), '۴۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-complex-related-risk')), '۸۰');
+    await tester.enterText(find.byKey(const ValueKey('city-complex-no-invoice-cost')), '۲۵۰');
+
+    const invoice = 'بررسی صورتحساب‌های ابطالی و برگشتی؛ در صورت احراز تخلف، اقدام مستند طبق ماده ۹';
+    const expense = 'رسیدگی به اعلام مؤدی از طریق کارپوشه تجاری طبق تبصره ۵ ماده ۵';
+    const related = 'احراز واقعیت خدمت و متعارف بودن مبلغ؛ عدم رد صرفاً به علت وابستگی';
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-complex-invoice-action')));
+    await tester.tap(find.byKey(const ValueKey('city-complex-invoice-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(invoice).last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-complex-related-action')));
+    await tester.tap(find.byKey(const ValueKey('city-complex-related-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(related).last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-complex-expense-action')));
+    await tester.tap(find.byKey(const ValueKey('city-complex-expense-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(expense).last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-complex-audit')));
+    await tester.tap(find.byKey(const ValueKey('city-check-complex-audit')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تصمیم‌های رسیدگی صحیح است'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('مغایرت خالص ۳۰۰'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
