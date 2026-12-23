@@ -933,5 +933,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  
+  testWidgets('Tax crime case distinguishes evidence from criminal conviction',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
 
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-tax-crime-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تشخیص جرم مالیاتی | پرونده ۱۴۰۵-۰۳۰'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-crime-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-crime-facts',
+      'قرائن مستقل نشان می‌دهد مدیر مالی شرکت دستور ثبت هزینه‌های صوری و حذف بخشی از فروش واقعی را داده؛ اسناد خرید و تحویل با دفاتر ساختگی تطبیق ندارند.');
+    await choose('city-crime-classification',
+      'در صورت احراز اصالت اسناد و انتساب رفتار، تنظیم و استناد به اسناد خلاف واقع و اختفای فعالیت یا کتمان درآمد می‌تواند با بندهای ۱ و ۲ ماده ۲۷۴ منطبق باشد؛ مغایرت به‌تنهایی اثبات جرم نیست.');
+    await choose('city-crime-action',
+      'اصل اسناد و زنجیره نگهداری حفظ شود؛ موضوع از مسیر حقوقی و مراجع صالح بررسی و در صورت احراز قرائن کافی، گزارش جرم طبق تبصره ۲ ماده ۲۷۴ از طریق سازمان امور مالیاتی و مراجع قانونی پیگیری شود؛ guilt را مرجع قضایی تعیین می‌کند.');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-crime-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-tax-crime-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۷۵'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  
 }
