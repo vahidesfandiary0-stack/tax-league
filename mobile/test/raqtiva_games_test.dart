@@ -26,6 +26,7 @@ void main() {
     expect(find.text('فرار از تله مالیاتی'), findsOneWidget);
     expect(find.text('درست یا نادرست'), findsOneWidget);
     expect(find.text('حراج دانش'), findsOneWidget);
+    expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.text('مرحله بعد'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
@@ -46,3 +47,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+
+  testWidgets('tax sudoku opens from the games hub and shows its first level',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+
+    await tester.tap(find.text('سودوکو مالیاتی'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سودوکو مالیاتی'), findsOneWidget);
+    expect(find.textContaining('مرحله 1 از ۳'), findsOneWidget);
+    expect(find.text('بررسی جدول'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sudoku-cell-1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
