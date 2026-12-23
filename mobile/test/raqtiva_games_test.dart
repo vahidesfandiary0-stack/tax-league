@@ -730,4 +730,55 @@ void main() {
   });
 
 
+
+  testWidgets('taxpayer objection review applies Article 238 timeline and adjustment rules',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 2800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-objection-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('جلسه رسیدگی به اعتراض | پرونده ۱۴۰۵-۰۲۶'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      final key = ValueKey('city-objection-doc-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-objection-deadline',
+      'اعتراض کتبی در مهلت ۳۰ روز از تاریخ ابلاغ ثبت شده و باید رسیدگی مجدد شود');
+    await choose('city-objection-evidence',
+      'اسناد جدید، تحویل ۱۲۰ میلیون ریال را در همان سال مالی تأیید می‌کند؛ ۶۰ میلیون ریال همچنان فاقد دلیل کافی است');
+    await choose('city-objection-adjustment',
+      'در صورت پذیرش تعدیل ۱۲۰، درآمد تعدیل‌شده قطعی است؛ در صورت عدم پذیرش، فقط مابه‌التفاوت مورد اعتراض به هیأت ارجاع می‌شود');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-objection-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-objection-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('اعتراض به‌موقع است'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۳۸ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
