@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'tax_sudoku.dart';
+
 class RaqtivaGamesEntryCard extends StatelessWidget {
   const RaqtivaGamesEntryCard({super.key, required this.onTap});
   final VoidCallback onTap;
@@ -51,6 +53,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     ('فرار از تله مالیاتی', 'عبور از پنج مرحله با حداکثر دو خطا', Icons.route),
     ('درست یا نادرست', 'در مرحله بعد اضافه می‌شود', Icons.rule),
     ('حراج دانش', 'در مرحله بعد اضافه می‌شود', Icons.gavel),
+    ('سودوکو مالیاتی', 'حل جدول منطقی در سه سطح دشواری', Icons.grid_4x4),
   ];
 
   List<Map<String, dynamic>> questions = [];
@@ -214,10 +217,16 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
                 leading: Icon(games[i].$3, color: const Color(0xFFE4C98F)),
                 title: Text(games[i].$1),
                 subtitle: Text(games[i].$2),
-                trailing: i < 3
+                trailing: i < 3 || i == 5
                     ? const Icon(Icons.play_circle_outline)
                     : const Chip(label: Text('مرحله بعد')),
-                onTap: i < 3 ? () => startGame(i) : null,
+                onTap: i < 3
+                    ? () => startGame(i)
+                    : i == 5
+                        ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const RaqtivaTaxSudokuPage(),
+                            ))
+                        : null,
               ),
             ),
           if (error != null)
