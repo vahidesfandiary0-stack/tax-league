@@ -148,7 +148,7 @@ void main() {
     expect(find.text('سؤال بدون مستند'), findsNothing);
     await tester.tap(find.text('گزینه ب'));
     await tester.pumpAndSettle();
-    expect(find.text('منبع: ماده ۱ قانون نمونه'), findsOneWidget);
+    expect(find.text('منبع: ماده آزمایشی'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
