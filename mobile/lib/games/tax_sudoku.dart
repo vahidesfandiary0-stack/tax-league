@@ -91,7 +91,8 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, fontWeight: fixed ? FontWeight.w900 : FontWeight.w600,
                         color: active ? Colors.white : null))))),
-              );
+                 ),
+               );
             })),
           const SizedBox(height: 14),
           Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 8, children: [
