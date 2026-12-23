@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool shellCompanyCaseOpen = false;
+  bool shellCompanyCaseSolved = false;
+  final Set<String> _reviewedShellDocs = <String>{};
+  String? _shellReality, _shellEvidence, _shellTax, _shellReferral;
+  String? shellCompanyFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -947,6 +952,153 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openShellCompanyCase() {
+    setState(() {
+      shellCompanyCaseOpen = true; shellCompanyCaseSolved = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedShellDocs.clear();
+      _shellReality = null; _shellEvidence = null;
+      _shellTax = null; _shellReferral = null;
+      shellCompanyFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkShellCompanyCase() async {
+    const reality = 'صرف نشانی مشترک، مدیر مشترک، سرمایه اندک یا نبود انبار مستقل برای اثبات صوری بودن معامله کافی نیست. باید تحویل کالا/خدمت، توان و فعالیت واقعی طرفین، مکاتبات، حمل، موجودی و جریان وجوه با هم سنجیده شوند.';
+    const evidence = 'در این پرونده، فقدان تحویل کالا، نبود اسناد حمل و انبار، گردش وجه رفت‌وبرگشتی در همان روز، بازگشت وجه به حساب مرتبط با فروشنده و تأیید کتبی مدیر اسمی مبنی بر عدم اطلاع از معامله، قرائن هم‌افزا هستند؛ اصالت و انتساب هر مدرک باید مستقلاً احراز شود.';
+    const tax = 'تا پیش از احراز واقعیت معامله و انتساب اسناد، صرفاً مغایرت‌ها و هزینه/اعتبار مورد اختلاف ثبت می‌شود. در صورت احراز عدم تحقق معامله، آثار مالیاتی آن در رسیدگی عملکرد و ارزش افزوده جداگانه و با رعایت مقررات مربوط تعیین می‌شود؛ مطالبه مالیات جایگزین اثبات جرم نیست.';
+    const referral = 'ارجاع کیفری فقط در صورت انطباق رفتار احرازشده با یکی از عناوین ماده ۲۷۴ و وجود ادله کافی انجام می‌شود. گزارش باید رفتار، شخص منتسب‌الیه، اسناد اصیل، رابطه سببیت و مستند قانونی را روشن کند؛ مسئولیت شخص حقوقی مانع مسئولیت شخص حقیقی مرتکب نیست (ماده ۲۷۵).';
+    final correct = _reviewedShellDocs.length == 6 &&
+      _shellReality == reality && _shellEvidence == evidence &&
+      _shellTax == tax && _shellReferral == referral;
+    final report = [
+      'گزارش آموزشی کشف معاملات غیرواقعی و شرکت صوری | پرونده ۱۴۰۵-۰۳۹',
+      'زنجیره فرضی: شرکت بازرگانی سپهر، شرکت واسط راهکار نو و شرکت خریدار پارس.',
+      'فاکتورهای ادعایی: ۳٬۰۰۰ میلیون ریال؛ پرداخت بانکی ۳٬۰۰۰ میلیون ریال با گردش برگشتی ۲٬۹۰۰ میلیون ریال در همان روز؛ تحویل کالا و اسناد حمل احراز نشده است.',
+      'قرائن: نبود انبار و حمل، گردش وجوه برگشتی، اظهارات مدیر اسمی و فقدان اسناد تحویل. هیچ قرینه منفردی به تنهایی دلیل قطعی صوری بودن نیست.',
+      'اقدامات: استعلام اصالت فاکتور و شناسه مالیاتی، ردیابی بانکی با مجوز و از مسیر قانونی، بررسی دفاتر دو طرف، موجودی و حمل، احراز ذی‌نفع واقعی و اخذ توضیح اشخاص مرتبط.',
+      'آثار مالیاتی: تعیین جداگانه آثار در مالیات عملکرد و ارزش افزوده پس از احراز واقعیت معامله و مقررات مربوط؛ جلوگیری از پذیرش خودکار هزینه یا اعتبار مورد اختلاف.',
+      'ارجاع کیفری: فقط پس از احراز رفتار منطبق با ماده ۲۷۴ و ادله کافی؛ مسئولیت شخص حقوقی و شخص حقیقی مطابق ماده ۲۷۵ بررسی می‌شود.',
+      'مبنای آموزشی: مواد ۲۷۴ و ۲۷۵ قانون مالیات‌های مستقیم؛ مواد مربوط به صورتحساب الکترونیکی و سامانه مؤدیان؛ مستندات و اطلاعات قانونی قابل دسترسی.',
+      'تذکر: این گزارش تمرینی و غیرقطعی است؛ وجود شرکت واسط، نشانی مشترک یا نقص مدرک به تنهایی جرم یا معامله صوری را اثبات نمی‌کند.',
+    ].join('\n');
+    setState(() {
+      shellCompanyCaseSolved = correct;
+      shellCompanyFeedback = correct
+        ? 'درست است. قرائن را از دلیل قطعی تفکیک کردی و آثار مالیاتی را از مسئولیت کیفری جدا نگه داشتی. گزارش ذخیره شد.'
+        : 'پرونده را با رویکرد مبتنی بر شواهد بررسی کن؛ نشانه خطر را با اثبات معامله صوری یا جرم یکی ندان.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _shellCompanyCasePanel() {
+    const docs = [
+      ('صورتحساب‌های الکترونیکی زنجیره', 'دو صورتحساب با شماره مالیاتی و مبلغ مجموع ۳٬۰۰۰ میلیون ریال؛ شناسه مرجع، فروشنده و خریدار را تطبیق بده.'),
+      ('گردش وجوه بانکی', 'پرداخت ۳٬۰۰۰ میلیون ریال و برگشت ۲٬۹۰۰ میلیون ریال در همان روز به حساب مرتبط؛ منشأ و ذی‌نفع واقعی را پیگیری کن.'),
+      ('اسناد حمل و انبار', 'رسید انبار، بارنامه، حواله خروج و تأیید تحویل برای معامله ادعایی ارائه نشده است.'),
+      ('مکاتبات و سفارش خرید', 'سفارش، مذاکره، مکاتبات تحویل و تأیید دریافت کالا را از طرفین مطالبه و اصالت‌سنجی کن.'),
+      ('اطلاعات ثبتی و مدیریتی', 'نشانی مشترک، مدیر اسمی مشترک و سرمایه اندک مشاهده شده؛ این موارد به تنهایی اثبات‌کننده صوری بودن نیستند.'),
+      ('دفاتر و اظهارات مدیر اسمی', 'هزینه و اعتبار در دفاتر ثبت شده؛ مدیر اسمی کتبی اظهار کرده از معامله اطلاع نداشته است. انتساب و صحت اظهارات بررسی شود.'),
+    ];
+    const realityOptions = [
+      'صرف نشانی مشترک، مدیر مشترک، سرمایه اندک یا نبود انبار مستقل برای اثبات صوری بودن معامله کافی نیست. باید تحویل کالا/خدمت، توان و فعالیت واقعی طرفین، مکاتبات، حمل، موجودی و جریان وجوه با هم سنجیده شوند.',
+      'وجود نشانی مشترک یا سرمایه اندک به تنهایی برای قطعی دانستن معامله صوری کافی است.',
+      'صدور صورتحساب الکترونیکی به تنهایی تحقق واقعی معامله و تحویل کالا را در همه حالات قطعی می‌کند.',
+    ];
+    const evidenceOptions = [
+      'در این پرونده، فقدان تحویل کالا، نبود اسناد حمل و انبار، گردش وجه رفت‌وبرگشتی در همان روز، بازگشت وجه به حساب مرتبط با فروشنده و تأیید کتبی مدیر اسمی مبنی بر عدم اطلاع از معامله، قرائن هم‌افزا هستند؛ اصالت و انتساب هر مدرک باید مستقلاً احراز شود.',
+      'فقط برگشت بخشی از وجه برای اثبات قطعی جرم کافی است و نیازی به بررسی سایر مدارک نیست.',
+      'نبود بارنامه به تنهایی ثابت می‌کند که معامله در تمام شرایط غیرواقعی بوده است.',
+    ];
+    const taxOptions = [
+      'تا پیش از احراز واقعیت معامله و انتساب اسناد، صرفاً مغایرت‌ها و هزینه/اعتبار مورد اختلاف ثبت می‌شود. در صورت احراز عدم تحقق معامله، آثار مالیاتی آن در رسیدگی عملکرد و ارزش افزوده جداگانه و با رعایت مقررات مربوط تعیین می‌شود؛ مطالبه مالیات جایگزین اثبات جرم نیست.',
+      'بدون رسیدگی به اسناد، تمام هزینه و اعتبار فوراً رد و جرم قطعی اعلام می‌شود.',
+      'اگر مالیات عملکرد مطالبه شود، دیگر بررسی ارزش افزوده یا اسناد معامله ضرورتی ندارد.',
+    ];
+    const referralOptions = [
+      'ارجاع کیفری فقط در صورت انطباق رفتار احرازشده با یکی از عناوین ماده ۲۷۴ و وجود ادله کافی انجام می‌شود. گزارش باید رفتار، شخص منتسب‌الیه، اسناد اصیل، رابطه سببیت و مستند قانونی را روشن کند؛ مسئولیت شخص حقوقی مانع مسئولیت شخص حقیقی مرتکب نیست (ماده ۲۷۵).',
+      'هر مغایرت مالیاتی باید بدون بررسی ارکان جرم به عنوان جرم ماده ۲۷۴ معرفی شود.',
+      'با مسئول شناختن شرکت، مسئولیت احتمالی شخص حقیقی مرتکب منتفی می‌شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-shell-company-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('کشف معاملات غیرواقعی و شرکت صوری | پرونده ۱۴۰۵-۰۳۹',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('زنجیره سه‌شرکتی را بررسی کن؛ قرائن خطر، آثار مالیاتی و مسئولیت کیفری را از هم تفکیک کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-shell-document-${e.key}'),
+            value: _reviewedShellDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedShellDocs.add(e.value.$1); }
+              else { _reviewedShellDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-shell-reality'), value: _shellReality, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) آیا معامله صوری احراز شده است؟', border: OutlineInputBorder()),
+            items: realityOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _shellReality = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-shell-evidence'), value: _shellEvidence, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) ارزیابی مجموعه قرائن', border: OutlineInputBorder()),
+            items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _shellEvidence = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-shell-tax'), value: _shellTax, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) اقدام در رسیدگی مالیاتی', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _shellTax = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-shell-referral'), value: _shellReferral, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) ارجاع احتمالی به مرجع کیفری', border: OutlineInputBorder()),
+            items: referralOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _shellReferral = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-shell-company-case'),
+            onPressed: _checkShellCompanyCase,
+            icon: const Icon(Icons.manage_search_rounded),
+            label: const Text('تحلیل زنجیره و تنظیم گزارش مستند')),
+          if (shellCompanyFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(shellCompanyFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (shellCompanyCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => shellCompanyCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openVatChainCase() {
     setState(() {
@@ -3571,6 +3723,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (shellCompanyCaseOpen)
+              _shellCompanyCasePanel()
             else if (vatChainCaseOpen)
               _vatChainCasePanel()
             else if (rentalTaxCaseOpen)
@@ -3598,6 +3752,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-shell-company-case'),
+                onPressed: _openShellCompanyCase,
+                icon: const Icon(Icons.manage_search_rounded),
+                label: const Text('کشف معاملات غیرواقعی و شرکت‌های صوری'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
