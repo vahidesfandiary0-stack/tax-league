@@ -272,6 +272,16 @@ class _RaqtivaTaxEconomyCityPageState
   final _personalExpenseController = TextEditingController();
   final _forensicTaxableIncomeController = TextEditingController();
   String? forensicAuditFeedback;
+  bool complexAuditCaseOpen = false;
+  bool complexAuditCaseSolved = false;
+  final _complexSalesGapController = TextEditingController();
+  final _complexCogsGapController = TextEditingController();
+  final _complexRelatedPartyRiskController = TextEditingController();
+  final _complexNoEInvoiceCostController = TextEditingController();
+  String? _complexInvoiceAction;
+  String? _complexExpenseAction;
+  String? _complexRelatedAction;
+  String? complexAuditFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -299,6 +309,10 @@ class _RaqtivaTaxEconomyCityPageState
     _closingReceivableController.dispose();
     _personalExpenseController.dispose();
     _forensicTaxableIncomeController.dispose();
+    _complexSalesGapController.dispose();
+    _complexCogsGapController.dispose();
+    _complexRelatedPartyRiskController.dispose();
+    _complexNoEInvoiceCostController.dispose();
     super.dispose();
   }
 
@@ -569,6 +583,157 @@ class _RaqtivaTaxEconomyCityPageState
         ]),
       ),
     );
+  }
+
+
+  void _openComplexAuditCase() {
+    setState(() {
+      complexAuditCaseOpen = true;
+      forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      complexAuditCaseSolved = false;
+      complexAuditFeedback = null;
+      _complexSalesGapController.clear();
+      _complexCogsGapController.clear();
+      _complexRelatedPartyRiskController.clear();
+      _complexNoEInvoiceCostController.clear();
+      _complexInvoiceAction = null;
+      _complexExpenseAction = null;
+      _complexRelatedAction = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkComplexAuditCase() async {
+    final sales = _parsePersianAmount(_complexSalesGapController.text);
+    final cogs = _parsePersianAmount(_complexCogsGapController.text);
+    final related = _parsePersianAmount(_complexRelatedPartyRiskController.text);
+    final expense = _parsePersianAmount(_complexNoEInvoiceCostController.text);
+    if (sales == null || cogs == null || related == null || expense == null ||
+        _complexInvoiceAction == null || _complexExpenseAction == null || _complexRelatedAction == null) {
+      setState(() => complexAuditFeedback = 'چهار مبلغ و هر سه تصمیم رسیدگی را تکمیل کن.');
+      return;
+    }
+    const invoice = 'بررسی صورتحساب‌های ابطالی و برگشتی؛ در صورت احراز تخلف، اقدام مستند طبق ماده ۹';
+    const expenseAction = 'رسیدگی به اعلام مؤدی از طریق کارپوشه تجاری طبق تبصره ۵ ماده ۵';
+    const relatedAction = 'احراز واقعیت خدمت و متعارف بودن مبلغ؛ عدم رد صرفاً به علت وابستگی';
+    final correct = sales == 300 && cogs == 400 && related == 80 && expense == 250 &&
+        _complexInvoiceAction == invoice && _complexExpenseAction == expenseAction &&
+        _complexRelatedAction == relatedAction;
+    final report = [
+      'پرونده تخصصی شماره ۱۴۰۵-۰۲۴ | شرکت بازرگانی سپیدار',
+      'واحد ارقام: میلیون ریال',
+      'فروش دفاتر ۱۴٬۸۰۰؛ صورتحساب سامانه ۱۶٬۱۰۰؛ ابطال ۶۰۰؛ برگشت ۴۰۰؛ مغایرت خالص ۳۰۰.',
+      'بهای تمام‌شده ثبت‌شده ۹٬۶۰۰؛ موجودی اول ۱٬۸۰۰ + خرید ۹٬۵۰۰ - موجودی پایان ۲٬۱۰۰ = ۹٬۲۰۰؛ اختلاف نیازمند رسیدگی ۴۰۰.',
+      'خدمت شخص وابسته ۸۰۰؛ مبلغ قابل مقایسه ۷۲۰؛ بخش نیازمند بررسی ۸۰.',
+      'هزینه فاقد صورتحساب الکترونیکی ۲۵۰ که در کارپوشه تجاری اعلام شده؛ رسیدگی طبق تبصره ۵ ماده ۵.',
+      'مستندات: ماده ۹ و تبصره ۵ ماده ۵ قانون پایانه‌های فروشگاهی؛ مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم حسب ماهیت هزینه.',
+      'اختلاف محاسباتی به‌تنهایی اثبات کتمان فروش یا رد هزینه نیست؛ اسناد اصلاحی، برگشت، موجودی، تحویل کالا، قرارداد و انجام خدمت باید بررسی شوند.',
+      'پرونده فرضی و آموزشی است و نتیجه قطعی مالیاتی صادر نمی‌کند.',
+    ].join('\n');
+    setState(() {
+      complexAuditCaseSolved = correct;
+      complexAuditFeedback = correct
+        ? 'تصمیم‌های رسیدگی صحیح است. مغایرت فروش ۳۰۰، اختلاف بهای تمام‌شده ۴۰۰ و ریسک مبلغ خدمت وابسته ۸۰ میلیون ریال شناسایی شد. گزارش ذخیره شد.'
+        : 'محاسبات و تصمیم‌ها را بازبینی کن؛ به ابطال و برگشت فروش، فرمول موجودی کالا، اسناد خدمت شخص وابسته و مسیر کارپوشه تجاری توجه کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _complexAuditCasePanel() {
+    Widget row(String title, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 11, color: Colors.white70))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11)),
+      ]),
+    );
+    Widget field(String label, TextEditingController controller, String key) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextField(key: ValueKey(key), controller: controller, keyboardType: TextInputType.number,
+        textAlign: TextAlign.right,
+        decoration: const InputDecoration(helperText: 'میلیون ریال', border: OutlineInputBorder()).copyWith(labelText: label)),
+    );
+    Widget decision(String label, String key, String? value, List<String> options, ValueChanged<String?> onChanged) =>
+      Padding(padding: const EdgeInsets.only(top: 9), child: DropdownButtonFormField<String>(
+        key: ValueKey(key), value: value, isExpanded: true,
+        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        items: options.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 3, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11)))).toList(),
+        onChanged: onChanged,
+      ));
+    const invoiceOptions = [
+      'بررسی صورتحساب‌های ابطالی و برگشتی؛ در صورت احراز تخلف، اقدام مستند طبق ماده ۹',
+      'کل اختلاف سامانه را بدون بررسی، درآمد کتمان‌شده قطعی تلقی کن',
+      'به دلیل وجود برگشت فروش، کل اختلاف را نادیده بگیر',
+    ];
+    const expenseOptions = [
+      'رسیدگی به اعلام مؤدی از طریق کارپوشه تجاری طبق تبصره ۵ ماده ۵',
+      'هزینه را بدون رسیدگی صرفاً به علت نبود صورتحساب رد کن',
+      'هزینه را بدون بررسی، قطعی و قابل قبول اعلام کن',
+    ];
+    const relatedOptions = [
+      'احراز واقعیت خدمت و متعارف بودن مبلغ؛ عدم رد صرفاً به علت وابستگی',
+      'رد کل هزینه فقط به دلیل وابستگی طرفین',
+      'پذیرش کل مبلغ بدون بررسی قرارداد و شواهد انجام خدمت',
+    ];
+    return Card(key: const ValueKey('city-complex-audit-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('پرونده تخصصی ۱۴۰۵-۰۲۴ | شرکت بازرگانی سپیدار',
+          style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('تطبیق دفاتر، سامانه مؤدیان، موجودی کالا و معامله با شخص وابسته؛ همه مبالغ میلیون ریال است.',
+          style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('الف) فروش و صورتحساب‌ها', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        row('فروش ثبت‌شده در دفاتر', '۱۴٬۸۰۰'),
+        row('صورتحساب‌های سامانه', '۱۶٬۱۰۰'),
+        row('ابطال مستند', '۶۰۰'),
+        row('برگشت فروش مستند', '۴۰۰'),
+        field('مغایرت خالص فروش', _complexSalesGapController, 'city-complex-sales-gap'),
+        decision('اقدام درباره مغایرت فروش', 'city-complex-invoice-action', _complexInvoiceAction, invoiceOptions,
+          (v) => setState(() => _complexInvoiceAction = v)),
+        const Divider(),
+        const Text('ب) آزمون بهای تمام‌شده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        row('موجودی اول دوره', '۱٬۸۰۰'),
+        row('خرید طی دوره', '۹٬۵۰۰'),
+        row('موجودی پایان دوره', '۲٬۱۰۰'),
+        row('بهای تمام‌شده ثبت‌شده', '۹٬۶۰۰'),
+        field('اختلاف بهای تمام‌شده', _complexCogsGapController, 'city-complex-cogs-gap'),
+        const Text('فرمول: موجودی اول + خرید - موجودی پایان. اختلاف، نقطه شروع رسیدگی است نه دلیل قطعی رد هزینه.',
+          style: TextStyle(fontSize: 10, height: 1.7, color: Colors.white70)),
+        const Divider(),
+        const Text('پ) معامله با شخص وابسته', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        row('مبلغ خدمت ثبت‌شده', '۸۰۰'),
+        row('مبلغ قابل مقایسه اولیه', '۷۲۰'),
+        const Text('قرارداد و گزارش خدمت موجود است؛ دامنه خدمت، مبنای قیمت‌گذاری و علت اختلاف باید بررسی شود.',
+          style: TextStyle(fontSize: 11, height: 1.7)),
+        field('مبلغ نیازمند بررسی بیشتر', _complexRelatedPartyRiskController, 'city-complex-related-risk'),
+        decision('اقدام درباره هزینه شخص وابسته', 'city-complex-related-action', _complexRelatedAction, relatedOptions,
+          (v) => setState(() => _complexRelatedAction = v)),
+        const Divider(),
+        const Text('ت) هزینه فاقد صورتحساب الکترونیکی', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        row('هزینه اعلام‌شده در کارپوشه تجاری', '۲۵۰'),
+        field('مبلغ هزینه نیازمند رسیدگی', _complexNoEInvoiceCostController, 'city-complex-no-invoice-cost'),
+        decision('اقدام قانونی درباره هزینه', 'city-complex-expense-action', _complexExpenseAction, expenseOptions,
+          (v) => setState(() => _complexExpenseAction = v)),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-complex-audit'), onPressed: complexAuditCaseSolved ? null : _checkComplexAuditCase,
+          icon: const Icon(Icons.fact_check_rounded), label: const Text('ارزیابی یافته‌ها و ثبت گزارش')),
+        if (complexAuditFeedback != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(complexAuditFeedback!,
+            key: const ValueKey('city-complex-audit-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('مستندات آموزشی: ماده ۹ و تبصره ۵ ماده ۵ قانون پایانه‌های فروشگاهی و سامانه مؤدیان؛ مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم. در پرونده واقعی، وضعیت اجرای حکم در دوره رسیدگی و تمام اسناد باید بررسی شود.',
+          style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => complexAuditCaseOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
   }
 
   void _openForensicAuditCase() {
@@ -1385,6 +1550,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxAdjustmentCasePanel()
             else if (forensicAuditCaseOpen)
               _forensicAuditCasePanel()
+            else if (complexAuditCaseOpen)
+              _complexAuditCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1392,6 +1559,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-complex-audit-case'),
+                onPressed: _openComplexAuditCase,
+                icon: const Icon(Icons.policy_rounded),
+                label: const Text('پرونده تخصصی تطبیق و معاملات وابسته'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
