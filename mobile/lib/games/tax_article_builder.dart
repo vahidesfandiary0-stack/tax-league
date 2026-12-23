@@ -18,7 +18,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'سازمان می‌تواند مؤدیانی که میزان فروش سالانه آنها کمتر از بیست و پنج برابر معافیت موضوع ماده (۸۴) قانون مالیات‌های مستقیم باشد را',
         'از صدور صورتحساب الکترونیکی معاف نماید.'
       ],
-      'order': [0, 1, 2],
+      'shuffle': [2, 0, 1],
     },
     {
       'title': 'تخصیص کارپوشه اختصاصی',
@@ -31,7 +31,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'همچنین سازمان موظف است حداکثر ظرف یک هفته پس از ثبت‌نام مؤدیان در نظام مالیاتی،',
         'نسبت به ثبت‌نام و عضویت و نیز تخصیص کارپوشه اختصاصی به آنها در سامانه مؤدیان اقدام نماید.'
       ],
-      'order': [0, 1, 2, 3],
+      'shuffle': [2, 0, 3, 1],
     },
     {
       'title': 'مهلت پرداخت مالیات و عوارض',
@@ -44,113 +44,230 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'با رعایت تبصره (۲) این ماده و پس از کسر اعتبار مالیاتی خود،',
         'به ترتیبی که سازمان مقرر می‌کند، پرداخت نماید.'
       ],
-      'order': [0, 1, 2, 3],
+      'shuffle': [1, 3, 0, 2],
     },
   ];
 
   int level = 0;
   int mistakes = 0;
-  List<int> chosen = [];
+  int? selectedPiece;
+  Map<int, int> placed = {};
   bool completed = false;
 
-  List<int> get shuffled => List<int>.generate(stages[level]['parts'].length, (i) => i)
-    ..sort((a, b) => ((a * 7 + level * 3) % 11).compareTo((b * 7 + level * 3) % 11));
-
-  List<int> get target => List<int>.from(stages[level]['order'] as List);
   List<String> get parts => List<String>.from(stages[level]['parts'] as List);
+  List<int> get shuffle => List<int>.from(stages[level]['shuffle'] as List);
+  bool get allPlaced => placed.length == parts.length;
 
-  void addPart(int index) {
-    if (completed || chosen.contains(index)) return;
-    setState(() => chosen.add(index));
+  void placePiece(int slot, int piece) {
+    if (completed || placed.containsKey(slot) || placed.values.contains(piece)) return;
+    if (slot != piece) {
+      setState(() { mistakes++; selectedPiece = null; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('این قطعه به این جایگاه نمی‌خورد؛ جای درستش را پیدا کن.')),
+      );
+      return;
+    }
+    setState(() {
+      placed[slot] = piece;
+      selectedPiece = null;
+      if (allPlaced) completed = true;
+    });
   }
 
-  void checkOrder() {
-    if (chosen.length != parts.length) return;
-    if (List.generate(chosen.length, (i) => chosen[i] == target[i]).every((v) => v)) {
-      setState(() => completed = true);
-    } else {
-      setState(() { mistakes++; chosen.clear(); });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ترتیب دقیق نیست؛ دوباره تلاش کن.')));
-    }
+  void selectPiece(int piece) {
+    if (completed || placed.values.contains(piece)) return;
+    setState(() => selectedPiece = selectedPiece == piece ? null : piece);
   }
 
   void nextLevel() {
     if (level == stages.length - 1) { Navigator.of(context).pop(); return; }
-    setState(() { level++; chosen.clear(); completed = false; });
+    setState(() { level++; mistakes = 0; selectedPiece = null; placed.clear(); completed = false; });
+  }
+
+  Widget _piece(int index) {
+    final used = placed.values.contains(index);
+    final selected = selectedPiece == index;
+    return Opacity(
+      opacity: used ? 0.28 : 1,
+      child: Draggable<int>(
+        data: index,
+        maxSimultaneousDrags: used || completed ? 0 : 1,
+        feedback: Material(
+          color: Colors.transparent,
+          child: SizedBox(width: 290, child: _pieceFace(index, elevated: true)),
+        ),
+        childWhenDragging: Opacity(opacity: 0.25, child: _pieceFace(index)),
+        child: InkWell(
+          onTap: used || completed ? null : () => selectPiece(index),
+          borderRadius: BorderRadius.circular(14),
+          child: _pieceFace(index, selected: selected),
+        ),
+      ),
+    );
+  }
+
+  Widget _pieceFace(int index, {bool selected = false, bool elevated = false}) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFF344A63) : const Color(0xFF18283B),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: selected ? const Color(0xFFFFD98A) : const Color(0xFFB99A58),
+          width: selected ? 2.2 : 1.2,
+        ),
+        boxShadow: elevated ? const [BoxShadow(color: Colors.black38, blurRadius: 12)] : null,
+      ),
+      child: Row(children: [
+        const Icon(Icons.extension_rounded, color: Color(0xFFFFD98A), size: 23),
+        const SizedBox(width: 9),
+        Expanded(child: Text(parts[index],
+          style: const TextStyle(color: Colors.white, height: 1.7, fontWeight: FontWeight.w600))),
+      ]),
+    );
+  }
+
+  Widget _slot(int index) {
+    final piece = placed[index];
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (details) => piece == null && !completed,
+      onAcceptWithDetails: (details) => placePiece(index, details.data),
+      builder: (context, candidates, rejected) {
+        final hovering = candidates.isNotEmpty;
+        return InkWell(
+          onTap: piece == null && selectedPiece != null
+              ? () => placePiece(index, selectedPiece!)
+              : null,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: piece != null ? const Color(0xFF213D35)
+                  : hovering ? const Color(0xFF344A63) : const Color(0x1818293B),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: piece != null ? const Color(0xFF65C99A)
+                    : hovering ? const Color(0xFFFFD98A) : const Color(0xFF8A7549),
+                width: piece != null || hovering ? 2 : 1.2,
+                style: piece == null ? BorderStyle.solid : BorderStyle.solid,
+              ),
+            ),
+            child: Row(children: [
+              Container(
+                width: 30, height: 30,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Color(0x33D2B477), shape: BoxShape.circle),
+                child: Text('\${index + 1}',
+                  style: const TextStyle(color: Color(0xFFFFD98A), fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 9),
+              Expanded(child: piece == null
+                ? Text('قطعه شماره \${index + 1} را اینجا قرار بده',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.62), height: 1.6))
+                : Text(parts[piece],
+                    style: const TextStyle(color: Colors.white, height: 1.7, fontWeight: FontWeight.w600))),
+              Icon(piece != null ? Icons.lock_rounded : Icons.add_box_outlined,
+                color: piece != null ? const Color(0xFF65C99A) : const Color(0xFFD2B477)),
+            ]),
+          ),
+        );
+      },
+    );
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('ماده را بساز')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('مرحله \${level + 1} از ۳ • \${stages[level]['title']}',
-              style: const TextStyle(fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            Text(stages[level]['article'] as String,
-              style: const TextStyle(color: Color(0xFFD2B477), fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            const Text('تکه‌های متن را به ترتیب قانونی انتخاب کن تا ماده کامل شود.',
-              style: TextStyle(height: 1.8)),
-        ]))),
-        const SizedBox(height: 12),
-        const Text('ترتیب انتخاب‌شده', style: TextStyle(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        if (chosen.isEmpty)
-          const Card(child: Padding(padding: EdgeInsets.all(16),
-            child: Text('هنوز بخشی انتخاب نشده است.', textAlign: TextAlign.center)))
-        else
-          for (var i = 0; i < chosen.length; i++)
-            Card(child: ListTile(
-              leading: CircleAvatar(child: Text('\${i + 1}')),
-              title: Text(parts[chosen[i]], style: const TextStyle(height: 1.7)),
-              trailing: completed ? const Icon(Icons.check_circle, color: Colors.green) :
-                IconButton(icon: const Icon(Icons.undo), tooltip: 'حذف آخرین انتخاب',
-                  onPressed: () => setState(() => chosen.removeAt(i))),
+  Widget build(BuildContext context) {
+    final stage = stages[level];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('ماده را بساز')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Icon(Icons.extension_rounded, color: Color(0xFFD2B477)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('مرحله \${level + 1} از ۳ • \${stage['title']}',
+                    style: const TextStyle(fontWeight: FontWeight.w900))),
+                ]),
+                const SizedBox(height: 8),
+                Text(stage['article'] as String,
+                  style: const TextStyle(color: Color(0xFFD2B477), fontWeight: FontWeight.w800, height: 1.7)),
+                const SizedBox(height: 8),
+                const Text('قطعات پازل را بکش و در جای درست رها کن؛ یا قطعه را لمس کن و جایگاهش را انتخاب کن.',
+                  style: TextStyle(height: 1.8)),
+              ]),
             )),
-        const SizedBox(height: 12),
-        const Text('تکه‌های متن', style: TextStyle(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        for (final index in shuffled)
-          if (!chosen.contains(index))
-            Card(child: ListTile(
-              leading: const Icon(Icons.drag_indicator_rounded),
-              title: Text(parts[index], style: const TextStyle(height: 1.8)),
-              trailing: const Icon(Icons.add_circle_outline),
-              onTap: completed ? null : () => addPart(index),
-            )),
-        const SizedBox(height: 12),
-        Text('تلاش ناموفق: $mistakes', textAlign: TextAlign.center),
-        if (completed) ...[
-          const Icon(Icons.workspace_premium_rounded, size: 52, color: Color(0xFFFFD98A)),
-          const Text('آفرین! متن ماده را درست ساختی.',
-            textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900)),
-          Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('نکته آموزشی', style: TextStyle(fontWeight: FontWeight.w900)),
-              Text(stages[level]['note'] as String, style: const TextStyle(height: 1.8)),
+            const SizedBox(height: 16),
+            Row(children: [
+              const Icon(Icons.grid_view_rounded, color: Color(0xFFD2B477)),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('صفحه تکمیل ماده',
+                style: TextStyle(fontWeight: FontWeight.w900))),
+              Text('\${placed.length} از \${parts.length}',
+                style: const TextStyle(color: Color(0xFFD2B477), fontWeight: FontWeight.bold)),
+            ]),
+            const SizedBox(height: 9),
+            for (var i = 0; i < parts.length; i++) ...[
+              _slot(i),
+              if (i != parts.length - 1) const SizedBox(height: 7),
+            ],
+            const SizedBox(height: 18),
+            Row(children: const [
+              Icon(Icons.extension_rounded, color: Color(0xFFD2B477)),
+              SizedBox(width: 8),
+              Text('قطعات به‌هم‌ریخته پازل',
+                style: TextStyle(fontWeight: FontWeight.w900)),
+            ]),
+            const SizedBox(height: 9),
+            for (final index in shuffle)
+              if (!placed.values.contains(index)) ...[
+                _piece(index),
+                const SizedBox(height: 8),
+              ],
+            Text('تلاش ناموفق: $mistakes', textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFD2B477))),
+            if (completed) ...[
+              const SizedBox(height: 14),
+              const Icon(Icons.emoji_events_rounded, size: 54, color: Color(0xFFFFD98A)),
+              const Text('پازل کامل شد! ماده را درست ساختی.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+              Card(child: Padding(
+                padding: const EdgeInsets.all(13),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('نکته آموزشی', style: TextStyle(fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 6),
+                  Text(stage['note'] as String, style: const TextStyle(height: 1.8)),
+                  const SizedBox(height: 8),
+                  Text('مستند: \${stage['source']}',
+                    style: const TextStyle(fontSize: 12, color: Color(0xFFD2B477), height: 1.7)),
+                ]),
+              )),
+              FilledButton.icon(onPressed: nextLevel,
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: Text(level == stages.length - 1 ? 'پایان بازی' : 'مرحله بعد')),
+            ] else ...[
               const SizedBox(height: 8),
-              Text('مستند: \${stages[level]['source']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFFD2B477))),
-          ]))),
-          FilledButton(onPressed: nextLevel,
-            child: Text(level == stages.length - 1 ? 'پایان بازی' : 'مرحله بعد')),
-        ] else ...[
-          FilledButton.icon(
-            onPressed: chosen.length == parts.length ? checkOrder : null,
-            icon: const Icon(Icons.fact_check_outlined),
-            label: const Text('بررسی ترتیب'),
-          ),
-          TextButton(onPressed: () => setState(() => chosen.clear()),
-            child: const Text('شروع دوباره این ماده')),
-        ],
-        const Text('این بازی آموزشی است؛ متن و ارجاع قانونی را برای استفاده حرفه‌ای با متن رسمی و اصلاحات بعدی تطبیق دهید. امتیاز بازی در رتبه رسمی لیگ محاسبه نمی‌شود.',
-          textAlign: TextAlign.center, style: TextStyle(height: 1.8, fontSize: 12)),
-      ]),
-    ),
-  );
+              OutlinedButton.icon(
+                onPressed: () => setState(() { selectedPiece = null; placed.clear(); }),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('شروع دوباره پازل'),
+              ),
+            ],
+            const SizedBox(height: 12),
+            const Text('این بازی آموزشی است؛ متن و ارجاع قانونی را برای استفاده حرفه‌ای با متن رسمی و اصلاحات بعدی تطبیق دهید. امتیاز بازی در رتبه رسمی لیگ محاسبه نمی‌شود.',
+              textAlign: TextAlign.center, style: TextStyle(height: 1.8, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
 }
