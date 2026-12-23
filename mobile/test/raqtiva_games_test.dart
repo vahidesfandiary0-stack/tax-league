@@ -233,6 +233,8 @@ void main() {
 
     expect(find.text('شهردار اقتصاد شهر خودت باش'), findsOneWidget);
     expect(find.text('شاخص سلامت شهر: 66'), findsOneWidget);
+    expect(find.text('جایگاه فعلی شهر تو: رتبه 2 از ۴'), findsOneWidget);
+    expect(find.textContaining('این رتبه‌بندی آنلاین و سراسری نیست'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-case')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('city-open-case')));
