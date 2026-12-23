@@ -59,7 +59,10 @@ void main() {
       ),
     ));
 
-    await tester.ensureVisible(find.text('سودوکو مالیاتی'));
+    await tester.scrollUntilVisible(
+      find.text('سودوکو مالیاتی'), 300,
+      scrollable: find.byType(ListView).first,
+    );
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('بررسی جدول'));
@@ -79,7 +82,10 @@ void main() {
         submitAnswer: submitAnswer,
       ),
     ));
-    await tester.ensureVisible(find.text('سودوکو مالیاتی'));
+    await tester.scrollUntilVisible(
+      find.text('سودوکو مالیاتی'), 300,
+      scrollable: find.byType(ListView).first,
+    );
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
 
@@ -141,7 +147,7 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.text('چالش ماده‌محور مالیاتی'), 300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byType(ListView).first,
     );
     await tester.tap(find.text('چالش ماده‌محور مالیاتی'));
     await tester.pumpAndSettle();
