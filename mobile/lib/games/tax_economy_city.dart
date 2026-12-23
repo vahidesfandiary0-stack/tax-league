@@ -310,6 +310,11 @@ class _RaqtivaTaxEconomyCityPageState
   String? _councilGround;
   String? _councilScope;
   String? councilReviewFeedback;
+  bool exceptionalReviewOpen = false;
+  bool exceptionalReviewSolved = false;
+  final Set<String> _reviewedExceptionalDocuments = <String>{};
+  String? _exceptionalFinality, _exceptionalEvidence, _exceptionalAction;
+  String? exceptionalReviewFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -617,6 +622,112 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openExceptionalReview() {
+    setState(() {
+      exceptionalReviewOpen = true;
+      councilReviewOpen = false; taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false; exceptionalReviewSolved = false;
+      _reviewedExceptionalDocuments.clear(); _exceptionalFinality = null;
+      _exceptionalEvidence = null; _exceptionalAction = null;
+      exceptionalReviewFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkExceptionalReview() async {
+    const finality = 'مالیات قطعی شده و موضوع در مرجع دیگری قابل طرح نیست';
+    const evidence = 'صورتحساب اصلی و فایل تجمیعی، شناسه یکتای یکسان دارند؛ مبلغ ۱٬۲۰۰ میلیون ریال یک معامله است که دوبار در مأخذ تشخیص منظور شده است';
+    const action = 'با توجه به قطعیت مالیات، نبود مرجع دیگر و اسناد کافی، پرونده برای تصمیم وزیر درباره ارجاع به هیأت سه‌نفره پیشنهاد شود؛ ارجاع حق خودکار مؤدی نیست';
+    final all = _reviewedExceptionalDocuments.length == 5;
+    final correct = all && _exceptionalFinality == finality &&
+      _exceptionalEvidence == evidence && _exceptionalAction == action;
+    final report = [
+      'گزارش آموزشی ماده ۲۵۱ مکرر | پرونده ۱۴۰۵-۰۲۹ | شرکت راهکار شرق',
+      'مالیات قطعی شده و در فرض پرونده، موضوع در مرجع دیگری قابل طرح نیست.',
+      'اسناد بررسی‌شده: برگ قطعی و ابلاغ، گردش پرونده، صورتحساب اصلی، فایل تجمیعی با شناسه یکتای T-778 و دفتر فروش.',
+      'قرینه: مبلغ ۱٬۲۰۰ میلیون ریال یک معامله در دو منبع اطلاعاتی ثبت شده و در گزارش مبنای تشخیص دوباره‌شماری شده است.',
+      'ارزیابی: ادعا با اسناد مشخص و قابل راستی‌آزمایی پشتیبانی می‌شود؛ اصالت داده‌ها و اثر آن بر مأخذ باید بررسی شود.',
+      'پیشنهاد: پرونده برای تصمیم وزیر امور اقتصادی و دارایی درباره ارجاع به هیأت سه‌نفره موضوع ماده ۲۵۱ مکرر ارائه شود.',
+      'ارجاع با اختیار وزیر است؛ رأی هیأت با اکثریت آرا قطعی و لازم‌الاجراست. این مسیر با شکایت ماده ۲۵۱ متفاوت است.',
+      'این گزارش آموزشی است و به معنای پذیرش قطعی درخواست یا دستور ارجاع نیست.',
+    ].join('\n');
+    setState(() {
+      exceptionalReviewSolved = correct;
+      exceptionalReviewFeedback = correct
+        ? 'درست است. قطعیت، نبود مرجع دیگر، دلیل مستند و اختیار وزیر را از یکدیگر تفکیک کردی. گزارش ذخیره شد.'
+        : 'سه شرط را جداگانه بسنج: قطعیت مالیات، نبود مرجع دیگر و مدارک کافی برای ادعای غیرعادلانه بودن. ارجاع در اختیار وزیر است.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _exceptionalReviewPanel() {
+    const docs = [
+      ('برگ قطعی مالیات و ابلاغ', 'مالیات عملکرد شرکت قطعی و به مؤدی ابلاغ شده است.'),
+      ('گردش پرونده و وضعیت مراجع دیگر', 'در فرض آموزشی، راه‌های عادی طی شده و موضوع در مرجع دیگری قابل طرح نیست.'),
+      ('صورتحساب اصلی معامله', 'صورتحساب الکترونیکی مبلغ ۱٬۲۰۰ میلیون ریال با شناسه یکتای T-778 دارد.'),
+      ('فایل تجمیعی', 'همان مبلغ با همان شناسه T-778 در فایل ثانویه نیز آمده؛ این فروش جداگانه نیست.'),
+      ('دفتر فروش', 'دفتر فروش فقط یک معامله را ثبت کرده، اما گزارش تشخیص دو ردیف را به فروش اضافه کرده است.'),
+    ];
+    const finals = ['مالیات قطعی شده و موضوع در مرجع دیگری قابل طرح نیست','مالیات هنوز قطعی نشده و ماده ۲۵۱ مکرر مسیر اعتراض عادی است','وجود مرجع دیگر برای رسیدگی مانعی ندارد'];
+    const evidences = [
+      'صورتحساب اصلی و فایل تجمیعی، شناسه یکتای یکسان دارند؛ مبلغ ۱٬۲۰۰ میلیون ریال یک معامله است که دوبار در مأخذ تشخیص منظور شده است',
+      'صرف ادعای سنگین بودن مالیات برای اثبات غیرعادلانه بودن کافی است',
+      'هر اختلاف تفسیری بدون ارائه سند مشخص دلیل کافی است',
+    ];
+    const actions = [
+      'با توجه به قطعیت مالیات، نبود مرجع دیگر و اسناد کافی، پرونده برای تصمیم وزیر درباره ارجاع به هیأت سه‌نفره پیشنهاد شود؛ ارجاع حق خودکار مؤدی نیست',
+      'با ثبت درخواست، پرونده الزاماً و بدون بررسی به هیأت ارجاع می‌شود',
+      'شورای عالی مالیاتی باید طبق ماده ۲۵۱ مکرر مبلغ را دوباره محاسبه کند',
+    ];
+    return Card(key: const ValueKey('city-exceptional-review-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('ماده ۲۵۱ مکرر | پرونده ۱۴۰۵-۰۲۹', style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('شرکت راهکار شرق مدعی است یک معامله دوبار در مأخذ مالیات قطعی منظور شده. نقش تو: ارزیابی شرایط قانونی و کفایت مدارک، نه صدور رأی قطعی.', style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('مدارک پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ...docs.asMap().entries.map((e) => CheckboxListTile(
+          key: ValueKey('city-exceptional-evidence-\${e.key}'),
+          value: _reviewedExceptionalDocuments.contains(e.value.$1),
+          onChanged: (v) => setState(() { if (v == true) { _reviewedExceptionalDocuments.add(e.value.$1); } else { _reviewedExceptionalDocuments.remove(e.value.$1); } }),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+        )),
+        const Divider(),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-exceptional-finality'), value: _exceptionalFinality, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۱) شرط قطعیت و نبود مرجع دیگر', border: OutlineInputBorder()),
+          items: finals.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _exceptionalFinality = v)),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-exceptional-evidence'), value: _exceptionalEvidence, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۲) ارزیابی دلیل غیرعادلانه بودن', border: OutlineInputBorder()),
+          items: evidences.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _exceptionalEvidence = v)),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-exceptional-action'), value: _exceptionalAction, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۳) اقدام پیشنهادی', border: OutlineInputBorder()),
+          items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _exceptionalAction = v)),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-exceptional-review'),
+          onPressed: exceptionalReviewSolved ? null : _checkExceptionalReview,
+          icon: const Icon(Icons.fact_check_rounded), label: const Text('ارزیابی شرایط و تنظیم گزارش')),
+        if (exceptionalReviewFeedback != null) Padding(padding: const EdgeInsets.only(top: 10),
+          child: Text(exceptionalReviewFeedback!, key: const ValueKey('city-exceptional-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('ماده ۲۵۱ مکرر: درباره مالیات قطعی که در مرجع دیگری قابل طرح نباشد، در صورت شکایت مستند مؤدی به ادعای غیرعادلانه بودن، وزیر می‌تواند پرونده را به هیأت سه‌نفره ارجاع دهد. رأی هیأت با اکثریت آرا قطعی و لازم‌الاجراست.', style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => exceptionalReviewOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
+  }
 
   void _openCouncilReview() {
     setState(() {
@@ -2142,6 +2253,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (exceptionalReviewOpen)
+              _exceptionalReviewPanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -2149,6 +2262,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-exceptional-review'),
+                onPressed: _openExceptionalReview,
+                icon: const Icon(Icons.balance_rounded),
+                label: const Text('درخواست ماده ۲۵۱ مکرر؛ مالیات غیرعادلانه'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
