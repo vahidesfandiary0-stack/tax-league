@@ -303,6 +303,13 @@ class _RaqtivaTaxEconomyCityPageState
   String? _boardTaxpayerArgument;
   String? _boardFinding;
   String? taxBoardFeedback;
+  bool councilReviewOpen = false;
+  bool councilReviewSolved = false;
+  final Set<String> _reviewedCouncilDocuments = <String>{};
+  String? _councilDeadline;
+  String? _councilGround;
+  String? _councilScope;
+  String? councilReviewFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -609,6 +616,143 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openCouncilReview() {
+    setState(() {
+      councilReviewOpen = true;
+      taxBoardCaseOpen = false;
+      objectionCaseOpen = false;
+      documentAuditOpen = false;
+      complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      councilReviewSolved = false;
+      _reviewedCouncilDocuments.clear();
+      _councilDeadline = null;
+      _councilGround = null;
+      _councilScope = null;
+      councilReviewFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkCouncilReview() async {
+    const deadline = 'اعتراض در مهلت دو ماه از تاریخ ابلاغ رأی قطعی ثبت شده است';
+    const ground = 'عدم بررسی و پاسخ مستدل به سند مؤثر و دفاع مشخص مؤدی در رأی؛ ادعای نقص رسیدگی باید با ذکر سند و اثر آن مطرح شود';
+    const scope = 'شورای عالی مالیاتی فقط رعایت قوانین، تشریفات و کامل بودن رسیدگی را بررسی می‌کند و وارد ماهیت و محاسبه مجدد مالیات نمی‌شود';
+    final all = _reviewedCouncilDocuments.containsAll(const [
+      'رأی قطعی هیأت و گواهی ابلاغ',
+      'اعتراض ثبت‌شده و رسید دبیرخانه',
+      'لایحه دفاعیه و فهرست اسناد ارائه‌شده',
+      'صورتجلسه جلسه هیأت',
+      'پرونده و گزارش رسیدگی',
+    ]);
+    final correct = all && _councilDeadline == deadline &&
+      _councilGround == ground && _councilScope == scope;
+    final report = [
+      'گزارش آموزشی بررسی شکایت از رأی قطعی | پرونده ۱۴۰۵-۰۲۸',
+      'موضوع: بررسی قابلیت طرح شکایت در شورای عالی مالیاتی از حیث نقض قوانین و مقررات یا نقص رسیدگی.',
+      'تاریخ ابلاغ رأی قطعی: ۱۴۰۵/۰۵/۰۱؛ تاریخ ثبت شکایت: ۱۴۰۵/۰۶/۲۰؛ در فرض پرونده، شکایت در مهلت دوماهه ماده ۲۵۱ ثبت شده است.',
+      'ایراد ادعایی: رأی هیأت به سند تحویل ۱۲۰ میلیون ریالی و دفاع مرتبط مؤدی پاسخ نداده و اثر آن را در استدلال رأی روشن نکرده است.',
+      'مستندات بررسی: رأی و ابلاغ، رسید ثبت شکایت، لایحه و فهرست اسناد، صورتجلسه جلسه و پرونده رسیدگی.',
+      'حدود رسیدگی: مطابق ماده ۲۵۶، شعبه شورای عالی مالیاتی بدون ورود به ماهیت، از حیث رعایت تشریفات، کامل بودن رسیدگی‌های قانونی و انطباق با قوانین و مقررات بررسی می‌کند؛ نتیجه می‌تواند نقض رأی یا رد شکایت باشد.',
+      'نتیجه آموزشی: در صورت احراز نقص مؤثر رسیدگی، موضوع قابلیت بررسی در شورای عالی مالیاتی دارد؛ صرف نارضایتی از ارزیابی دلایل یا درخواست محاسبه مجدد، به‌تنهایی جایگزین ایراد قانونی یا شکلی مستدل نیست.',
+      'تذکر: ماده ۲۵۱ مکرر مسیر جداگانه‌ای برای مالیات قطعیِ ادعاشده به‌عنوان غیرعادلانه با مدارک کافی و در شرایط مقرر قانونی است؛ با شکایت ماده ۲۵۱ یکی نیست.',
+      'این گزارش تمرینی است و تصمیم واقعی درباره پذیرش شکایت یا نقض رأی با مرجع قانونی خواهد بود.',
+    ].join('\n');
+    setState(() {
+      councilReviewSolved = correct;
+      councilReviewFeedback = correct
+        ? 'درست است. مهلت، جهت شکایت و حدود نظارت شورای عالی مالیاتی را تفکیک کردی. گزارش آموزشی ذخیره شد.'
+        : 'دوباره بررسی کن: ماده ۲۵۱ مهلت دوماهه دارد و ماده ۲۵۶ ورود به ماهیت را برای شعبه شورای عالی مالیاتی منع می‌کند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _councilReviewPanel() {
+    const docs = [
+      ('رأی قطعی هیأت و گواهی ابلاغ', 'رأی در ۱۴۰۵/۰۵/۰۱ ابلاغ شده است. در استدلال رأی، درباره سند تحویل تکمیلی ۱۲۰ میلیون ریالی پاسخ صریحی درج نشده است.'),
+      ('اعتراض ثبت‌شده و رسید دبیرخانه', 'شکایت مؤدی در ۱۴۰۵/۰۶/۲۰ ثبت شده و در آن به نقص رسیدگی و عدم پاسخ به سند مؤثر استناد شده است.'),
+      ('لایحه دفاعیه و فهرست اسناد ارائه‌شده', 'مؤدی پیش از صدور رأی، رسید انبار و حواله حمل ۱۲۰ میلیون ریالی را به هیأت تسلیم کرده است.'),
+      ('صورتجلسه جلسه هیأت', 'در صورتجلسه، ارائه اسناد ثبت شده اما درباره بررسی یا رد آن‌ها توضیحی درج نشده است.'),
+      ('پرونده و گزارش رسیدگی', 'گزارش اولیه اختلاف ۱۸۰ میلیون ریالی را مطرح کرده؛ مدارک بعدی در پرونده وجود دارد و باید بررسی شود آیا هیأت آن‌ها را ارزیابی کرده است یا خیر.'),
+    ];
+    const deadlines = [
+      'اعتراض در مهلت دو ماه از تاریخ ابلاغ رأی قطعی ثبت شده است',
+      'مهلت از تاریخ صدور برگ تشخیص محاسبه می‌شود و دو ماه نیست',
+      'هر زمان پس از قطعیت، بدون رعایت مهلت می‌توان طبق ماده ۲۵۱ شکایت کرد',
+    ];
+    const grounds = [
+      'عدم بررسی و پاسخ مستدل به سند مؤثر و دفاع مشخص مؤدی در رأی؛ ادعای نقص رسیدگی باید با ذکر سند و اثر آن مطرح شود',
+      'صرفاً مؤدی از نتیجه رأی ناراضی است و می‌خواهد شورای عالی مالیاتی مبلغ مالیات را دوباره محاسبه کند',
+      'اداره مالیاتی با نتیجه رأی موافق نیست، پس رأی بدون ارائه دلیل نقض قانون باید نقض شود',
+    ];
+    const scopes = [
+      'شورای عالی مالیاتی فقط رعایت قوانین، تشریفات و کامل بودن رسیدگی را بررسی می‌کند و وارد ماهیت و محاسبه مجدد مالیات نمی‌شود',
+      'شورای عالی مالیاتی تمام اسناد را از ابتدا بررسی و مبلغ واقعی مالیات را تعیین می‌کند',
+      'شورای عالی مالیاتی صرفاً درباره عدالت اقتصادی مالیات نظر می‌دهد',
+    ];
+    return Card(key: const ValueKey('city-council-review-case'), child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('شورای عالی مالیاتی | پرونده ۱۴۰۵-۰۲۸',
+          style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+        const Text('نقش تو: بررسی‌کننده شکایت از رأی قطعی. آیا ایراد مطرح‌شده از جنس نقض قانون یا نقص رسیدگی است یا فقط اعتراض به ماهیت رأی؟',
+          style: TextStyle(fontSize: 11, height: 1.8)),
+        const Divider(),
+        const Text('مدارک را پیش از تصمیم بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+        ...docs.asMap().entries.map((entry) => CheckboxListTile(
+          key: ValueKey('city-council-evidence-\${entry.key}'),
+          value: _reviewedCouncilDocuments.contains(entry.value.$1),
+          onChanged: (value) => setState(() {
+            if (value == true) { _reviewedCouncilDocuments.add(entry.value.$1); }
+            else { _reviewedCouncilDocuments.remove(entry.value.$1); }
+          }),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(entry.value.$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+          subtitle: Text(entry.value.$2, style: const TextStyle(fontSize: 11, height: 1.6)),
+        )),
+        const Divider(),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-council-deadline'), value: _councilDeadline, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۱) مهلت شکایت ماده ۲۵۱', border: OutlineInputBorder()),
+          items: deadlines.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _councilDeadline = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-council-ground'), value: _councilGround, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۲) جهت قانونی شکایت', border: OutlineInputBorder()),
+          items: grounds.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _councilGround = v),
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('city-council-scope'), value: _councilScope, isExpanded: true,
+          decoration: const InputDecoration(labelText: '۳) حدود رسیدگی شورای عالی مالیاتی', border: OutlineInputBorder()),
+          items: scopes.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
+          onChanged: (v) => setState(() => _councilScope = v),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(key: const ValueKey('city-check-council-review'),
+          onPressed: councilReviewSolved ? null : _checkCouncilReview,
+          icon: const Icon(Icons.policy_rounded), label: const Text('ارزیابی شکایت و تنظیم گزارش')),
+        if (councilReviewFeedback != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(councilReviewFeedback!,
+            key: const ValueKey('city-council-feedback'), style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700))),
+        const Divider(),
+        const Text('تفکیک قانونی مهم: ماده ۲۵۱ درباره شکایت ظرف دو ماه از ابلاغ رأی قطعی به استناد نقض قوانین یا نقص رسیدگی است. ماده ۲۵۶ حدود بررسی شعبه را بدون ورود به ماهیت تعیین می‌کند. ماده ۲۵۱ مکرر مسیر جداگانه‌ای است.',
+          style: TextStyle(color: gold, fontSize: 10, height: 1.8)),
+        TextButton(onPressed: () => setState(() => councilReviewOpen = false), child: const Text('بازگشت به اداره')),
+      ]),
+    ));
+  }
 
   void _openTaxBoardCase() {
     setState(() {
@@ -1996,6 +2140,8 @@ class _RaqtivaTaxEconomyCityPageState
               _objectionCasePanel()
             else if (taxBoardCaseOpen)
               _taxBoardCasePanel()
+            else if (councilReviewOpen)
+              _councilReviewPanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -2003,6 +2149,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-council-review'),
+                onPressed: _openCouncilReview,
+                icon: const Icon(Icons.policy_rounded),
+                label: const Text('شکایت از رأی قطعی؛ شورای عالی مالیاتی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
