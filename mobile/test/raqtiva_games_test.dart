@@ -130,7 +130,7 @@ void main() {
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
 
-    expect(find.text('آفرین! پرونده بدون مغایرت بسته شد.'), findsOneWidget);
+    expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
