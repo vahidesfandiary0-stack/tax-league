@@ -832,4 +832,55 @@ void main() {
   });
 
 
+
+  testWidgets('Supreme Tax Council review distinguishes legal review from merits',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-council-review')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('شورای عالی مالیاتی | پرونده ۱۴۰۵-۰۲۸'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      final key = ValueKey('city-council-evidence-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-council-deadline',
+      'اعتراض در مهلت دو ماه از تاریخ ابلاغ رأی قطعی ثبت شده است');
+    await choose('city-council-ground',
+      'عدم بررسی و پاسخ مستدل به سند مؤثر و دفاع مشخص مؤدی در رأی؛ ادعای نقص رسیدگی باید با ذکر سند و اثر آن مطرح شود');
+    await choose('city-council-scope',
+      'شورای عالی مالیاتی فقط رعایت قوانین، تشریفات و کامل بودن رسیدگی را بررسی می‌کند و وارد ماهیت و محاسبه مجدد مالیات نمی‌شود');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-council-review')));
+    await tester.tap(find.byKey(const ValueKey('city-check-council-review')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('مهلت، جهت شکایت و حدود نظارت'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۵۶'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
