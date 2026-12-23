@@ -54,6 +54,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     ('درست یا نادرست', 'در مرحله بعد اضافه می‌شود', Icons.rule),
     ('حراج دانش', 'در مرحله بعد اضافه می‌شود', Icons.gavel),
     ('سودوکو مالیاتی', 'حل جدول منطقی در سه سطح دشواری', Icons.grid_4x4),
+    ('چالش ماده‌محور مالیاتی', 'پاسخ به سؤال‌های دارای مستند قانونی', Icons.menu_book_rounded),
   ];
 
   List<Map<String, dynamic>> questions = [];
@@ -74,7 +75,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   Timer? gameTimer;
 
   Future<void> startGame(int selectedGameIndex) async {
-    if (selectedGameIndex > 2 || loading) return;
+    if (selectedGameIndex > 3 || loading) return;
     setState(() {
       loading = true;
       error = null;
@@ -93,10 +94,14 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .where((item) => item['options'] is List &&
-              (item['options'] as List).isNotEmpty)
+              (item['options'] as List).isNotEmpty &&
+              (selectedGameIndex != 3 ||
+                  (item['source_reference']?.toString().trim().isNotEmpty ?? false)))
           .toList();
       if (loaded.isEmpty) {
-        throw Exception('فعلاً سؤال منتشرشده معتبری برای بازی موجود نیست.');
+        throw Exception(selectedGameIndex == 3
+            ? 'فعلاً سؤال منتشرشده‌ای با مستند قانونی ثبت‌شده برای این چالش موجود نیست.'
+            : 'فعلاً سؤال منتشرشده معتبری برای بازی موجود نیست.');
       }
       if (!mounted) return;
       setState(() {
@@ -217,7 +222,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
                 leading: Icon(games[i].$3, color: const Color(0xFFE4C98F)),
                 title: Text(games[i].$1),
                 subtitle: Text(games[i].$2),
-                trailing: i < 3 || i == 5
+                trailing: i < 3 || i == 5 || i == 6
                     ? const Icon(Icons.play_circle_outline)
                     : const Chip(label: Text('مرحله بعد')),
                 onTap: i < 3
@@ -226,7 +231,9 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
                         ? () => Navigator.of(context).push(MaterialPageRoute<void>(
                               builder: (_) => const RaqtivaTaxSudokuPage(),
                             ))
-                        : null,
+                        : i == 6
+                            ? () => startGame(3)
+                            : null,
               ),
             ),
           if (error != null)
