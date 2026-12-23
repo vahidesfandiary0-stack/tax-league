@@ -312,6 +312,11 @@ class _RaqtivaTaxEconomyCityPageState
   String? councilReviewFeedback;
   bool exceptionalReviewOpen = false;
   bool taxCrimeCaseOpen = false;
+  bool relatedPartyCaseOpen = false;
+  bool relatedPartyCaseSolved = false;
+  final Set<String> _reviewedRelatedPartyDocuments = <String>{};
+  String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
+  String? relatedPartyFeedback;
   bool taxCrimeCaseSolved = false;
   final Set<String> _reviewedCrimeDocuments = <String>{};
   String? _crimeFacts, _crimeClassification, _crimeAction;
@@ -754,6 +759,147 @@ class _RaqtivaTaxEconomyCityPageState
               style: TextStyle(color: gold, fontSize: 11)),
           TextButton(
             onPressed: () => setState(() => taxCrimeCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _openRelatedPartyCase() {
+    setState(() {
+      relatedPartyCaseOpen = true; relatedPartyCaseSolved = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedRelatedPartyDocuments.clear();
+      _relatedPartyExpense = null; _relatedPartyAllocation = null;
+      _relatedPartySales = null; _relatedPartyAction = null;
+      relatedPartyFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkRelatedPartyCase() async {
+    const expense = 'از مبلغ ۶۰۰ میلیون ریال خدمات مدیریت، فقط ۴۵۰ میلیون ریال با گزارش کار، خروجی قابل تحویل و ارتباط با فعالیت شرکت پشتیبانی شده است؛ ۱۵۰ میلیون ریال فاقد مستندات کافی است.';
+    const allocation = 'از هزینه انبار مشترک ۳۰۰ میلیون ریالی، با توجه به استفاده مستند ۷۰ درصدی شرکت مادر، ۲۱۰ میلیون ریال به آن قابل انتساب است و ۹۰ میلیون ریال باید به شرکت استفاده‌کننده دیگر تخصیص یابد.';
+    const sales = 'فروش بین‌شرکتی ۲٬۰۰۰ میلیون ریالی در دفاتر دو طرف ثبت شده، اما رسید انبار ۱٬۹۰۰ میلیون ریال را نشان می‌دهد؛ اختلاف ۱۰۰ میلیون ریالی نیازمند پیگیری تحویل، برگشت یا اصلاح صورتحساب است و به‌تنهایی اثبات فروش پنهان یا رد کل معامله نیست.';
+    const action = 'رابطه وابستگی به‌تنهایی موجب رد هزینه یا اثبات تخلف نیست. قرارداد، انجام واقعی خدمت، اسناد پرداخت، تخصیص منصفانه هزینه مشترک، تحویل کالا و ثبت متقابل دو شرکت بررسی شود؛ تعدیل پیشنهادی شرکت مادر در این فرض ۲۴۰ میلیون ریال است (۱۵۰ + ۹۰)، مشروط به احراز داده‌ها و نبود اسناد تکمیلی.';
+    final correct = _reviewedRelatedPartyDocuments.length == 6 &&
+      _relatedPartyExpense == expense && _relatedPartyAllocation == allocation &&
+      _relatedPartySales == sales && _relatedPartyAction == action;
+    final report = [
+      'گزارش آموزشی رسیدگی به اشخاص وابسته | پرونده ۱۴۰۵-۰۳۱ | گروه بازرگانی سپهر',
+      'خدمات مدیریت: از ۶۰۰ میلیون ریال، مبلغ ۴۵۰ میلیون ریال مستند و مرتبط با فعالیت است؛ ۱۵۰ میلیون ریال فعلاً فاقد پشتوانه کافی است.',
+      'انبار مشترک: از ۳۰۰ میلیون ریال، سهم مستند شرکت مادر ۷۰ درصد و معادل ۲۱۰ میلیون ریال است؛ ۹۰ میلیون ریال باید به استفاده‌کننده دیگر تخصیص یابد.',
+      'فروش بین‌شرکتی: مبلغ ۲٬۰۰۰ میلیون ریال در دفاتر دو طرف ثبت شده؛ رسید انبار ۱٬۹۰۰ میلیون ریال را نشان می‌دهد. اختلاف ۱۰۰ میلیون ریالی نیازمند بررسی تکمیلی است.',
+      'تعدیل پیشنهادی هزینه شرکت مادر در سناریوی حاضر: ۲۴۰ میلیون ریال، متشکل از ۱۵۰ میلیون ریال خدمت فاقد مستند کافی و ۹۰ میلیون ریال هزینه مشترک منتسب به شرکت دیگر.',
+      'مبنای حقوقی: ماده ۱۴۷ قانون مالیات‌های مستقیم؛ هزینه باید متعارف، مستند، مربوط به تحصیل درآمد و متعلق به دوره مالی باشد. موارد ماده ۱۴۸ نیز حسب ماهیت هزینه بررسی می‌شود.',
+      'ماده ۲۲۹: امکان مراجعه و رسیدگی به دفاتر و اسناد مرتبط. رابطه اشخاص به‌تنهایی دلیل رد هزینه یا اثبات قیمت‌گذاری غیرواقعی نیست.',
+      'نتیجه مشروط به اصالت اسناد، پرداخت‌ها، قراردادها، انجام واقعی خدمت، تخصیص مصرف و دریافت اسناد تکمیلی است. گزارش آموزشی است و جایگزین تشخیص مستند پرونده واقعی نیست.',
+    ].join('\n');
+    setState(() {
+      relatedPartyCaseSolved = correct;
+      relatedPartyFeedback = correct
+        ? 'تحلیل صحیح است. رابطه وابستگی را از معیار پذیرش هزینه و اثبات معامله جدا کردی؛ تعدیل ۲۴۰ میلیون ریالی نیز مستند و مشروط محاسبه شد.'
+        : 'اسناد را جداگانه بسنج: انجام خدمت، تخصیص هزینه مشترک، تطبیق معامله دوطرفه و اثر هر مغایرت. صرف وابستگی برای رد هزینه کافی نیست.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _relatedPartyCasePanel() {
+    const docs = [
+      ('ساختار مالکیت و مدیران گروه', 'شرکت مادر ۸۰ درصد سهام شرکت خدماتی و ۶۰ درصد شرکت بازرگانی را در اختیار دارد؛ این سند رابطه را نشان می‌دهد، نه صوری بودن معامله را.'),
+      ('قرارداد خدمات مدیریت و گزارش کار', 'قرارداد ۶۰۰ میلیون ریالی است؛ گزارش‌های ماهانه و خروجی قابل تحویل فقط ۴۵۰ میلیون ریال را پشتیبانی می‌کنند.'),
+      ('صورتحساب و اسناد پرداخت خدمات', 'صورتحساب ۶۰۰ میلیون ریالی و پرداخت بانکی ثبت شده؛ پرداخت به‌تنهایی انجام واقعی تمام خدمات را ثابت نمی‌کند.'),
+      ('قرارداد و صورت‌حساب انبار مشترک', 'هزینه انبار ۳۰۰ میلیون ریال است؛ صورت‌جلسه و گزارش متراژ، استفاده ۷۰ درصدی شرکت مادر و ۳۰ درصدی شرکت تابعه را نشان می‌دهد.'),
+      ('دفاتر و صورتحساب فروش بین‌شرکتی', 'فروش ۲٬۰۰۰ میلیون ریال در دفاتر فروشنده و خریدار ثبت شده و صورتحساب دو طرف هم‌خوان است.'),
+      ('رسید انبار و اسناد حمل', 'رسید انبار ۱٬۹۰۰ میلیون ریال را تأیید می‌کند؛ ۱۰۰ میلیون ریال باید از نظر تحویل بعدی، کسری، برگشت یا اصلاح سند پیگیری شود.'),
+    ];
+    const expenses = [
+      'از مبلغ ۶۰۰ میلیون ریال خدمات مدیریت، فقط ۴۵۰ میلیون ریال با گزارش کار، خروجی قابل تحویل و ارتباط با فعالیت شرکت پشتیبانی شده است؛ ۱۵۰ میلیون ریال فاقد مستندات کافی است.',
+      'تمام ۶۰۰ میلیون ریال باید رد شود، چون طرف قرارداد شرکت وابسته است.',
+      'تمام ۶۰۰ میلیون ریال بدون بررسی پذیرفته شود، چون وجه پرداخت شده است.',
+    ];
+    const allocations = [
+      'از هزینه انبار مشترک ۳۰۰ میلیون ریالی، با توجه به استفاده مستند ۷۰ درصدی شرکت مادر، ۲۱۰ میلیون ریال به آن قابل انتساب است و ۹۰ میلیون ریال باید به شرکت استفاده‌کننده دیگر تخصیص یابد.',
+      'تمام ۳۰۰ میلیون ریال به شرکت مادر تعلق دارد، چون قرارداد به نام اوست؛ میزان استفاده اهمیتی ندارد.',
+      'کل ۳۰۰ میلیون ریال غیرقابل قبول است، چون انبار میان دو شرکت مشترک است.',
+    ];
+    const sales = [
+      'فروش بین‌شرکتی ۲٬۰۰۰ میلیون ریالی در دفاتر دو طرف ثبت شده، اما رسید انبار ۱٬۹۰۰ میلیون ریال را نشان می‌دهد؛ اختلاف ۱۰۰ میلیون ریالی نیازمند پیگیری تحویل، برگشت یا اصلاح صورتحساب است و به‌تنهایی اثبات فروش پنهان یا رد کل معامله نیست.',
+      'کل معامله ۲٬۰۰۰ میلیون ریالی صوری است و باید بدون بررسی بیشتر رد شود.',
+      'اختلاف ۱۰۰ میلیون ریالی حتماً درآمد پنهان فروشنده است و دیگر نیازی به سند نیست.',
+    ];
+    const actions = [
+      'رابطه وابستگی به‌تنهایی موجب رد هزینه یا اثبات تخلف نیست. قرارداد، انجام واقعی خدمت، اسناد پرداخت، تخصیص منصفانه هزینه مشترک، تحویل کالا و ثبت متقابل دو شرکت بررسی شود؛ تعدیل پیشنهادی شرکت مادر در این فرض ۲۴۰ میلیون ریال است (۱۵۰ + ۹۰)، مشروط به احراز داده‌ها و نبود اسناد تکمیلی.',
+      'صرف وابستگی شرکت‌ها برای رد همه هزینه‌ها و تلقی کل معاملات به‌عنوان درآمد پنهان کافی است.',
+      'بدون تطبیق اسناد دو طرف، کل هزینه‌ها پذیرفته و اختلاف تحویل نادیده گرفته شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-related-party-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی به اشخاص وابسته | پرونده ۱۴۰۵-۰۳۱',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('گروه بازرگانی سپهر؛ ساختار مالکیت، خدمات درون‌گروهی، هزینه انبار مشترک و فروش بین‌شرکتی را بررسی کن. رابطه وابستگی به‌تنهایی دلیل رد هزینه نیست.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-related-document-${e.key}'),
+            value: _reviewedRelatedPartyDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedRelatedPartyDocuments.add(e.value.$1); }
+              else { _reviewedRelatedPartyDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-related-expense'), value: _relatedPartyExpense, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) خدمات مدیریت ۶۰۰ میلیون ریالی', border: OutlineInputBorder()),
+            items: expenses.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _relatedPartyExpense = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-related-allocation'), value: _relatedPartyAllocation, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) تخصیص هزینه انبار مشترک', border: OutlineInputBorder()),
+            items: allocations.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _relatedPartyAllocation = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-related-sales'), value: _relatedPartySales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) اختلاف تحویل فروش بین‌شرکتی', border: OutlineInputBorder()),
+            items: sales.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _relatedPartySales = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-related-action'), value: _relatedPartyAction, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) جمع‌بندی و اقدام ممیزی', border: OutlineInputBorder()),
+            items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _relatedPartyAction = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-related-party-case'),
+            onPressed: _checkRelatedPartyCase,
+            icon: const Icon(Icons.account_tree_rounded),
+            label: const Text('تطبیق گروه و تنظیم گزارش رسیدگی')),
+          if (relatedPartyFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(relatedPartyFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (relatedPartyCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => relatedPartyCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
         ]),
@@ -2390,6 +2536,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (relatedPartyCaseOpen)
+              _relatedPartyCasePanel()
             else if (taxCrimeCaseOpen)
               _taxCrimeCasePanel()
             else if (exceptionalReviewOpen)
@@ -2401,6 +2549,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-related-party-case'),
+                onPressed: _openRelatedPartyCase,
+                icon: const Icon(Icons.account_tree_rounded),
+                label: const Text('رسیدگی به اشخاص وابسته و معاملات درون‌گروهی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
