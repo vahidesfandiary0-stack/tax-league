@@ -311,6 +311,11 @@ class _RaqtivaTaxEconomyCityPageState
   String? _councilScope;
   String? councilReviewFeedback;
   bool exceptionalReviewOpen = false;
+  bool taxCrimeCaseOpen = false;
+  bool taxCrimeCaseSolved = false;
+  final Set<String> _reviewedCrimeDocuments = <String>{};
+  String? _crimeFacts, _crimeClassification, _crimeAction;
+  String? taxCrimeFeedback;
   bool exceptionalReviewSolved = false;
   final Set<String> _reviewedExceptionalDocuments = <String>{};
   String? _exceptionalFinality, _exceptionalEvidence, _exceptionalAction;
@@ -623,6 +628,138 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openTaxCrimeCase() {
+    setState(() {
+      taxCrimeCaseOpen = true;
+      taxCrimeCaseSolved = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedCrimeDocuments.clear();
+      _crimeFacts = null; _crimeClassification = null; _crimeAction = null;
+      taxCrimeFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkTaxCrimeCase() async {
+    const facts = 'قرائن مستقل نشان می‌دهد مدیر مالی شرکت دستور ثبت هزینه‌های صوری و حذف بخشی از فروش واقعی را داده؛ اسناد خرید و تحویل با دفاتر ساختگی تطبیق ندارند.';
+    const classification = 'در صورت احراز اصالت اسناد و انتساب رفتار، تنظیم و استناد به اسناد خلاف واقع و اختفای فعالیت یا کتمان درآمد می‌تواند با بندهای ۱ و ۲ ماده ۲۷۴ منطبق باشد؛ مغایرت به‌تنهایی اثبات جرم نیست.';
+    const action = 'اصل اسناد و زنجیره نگهداری حفظ شود؛ موضوع از مسیر حقوقی و مراجع صالح بررسی و در صورت احراز قرائن کافی، گزارش جرم طبق تبصره ۲ ماده ۲۷۴ از طریق سازمان امور مالیاتی و مراجع قانونی پیگیری شود؛ guilt را مرجع قضایی تعیین می‌کند.';
+    final all = _reviewedCrimeDocuments.length == 6;
+    final correct = all && _crimeFacts == facts &&
+        _crimeClassification == classification && _crimeAction == action;
+    final report = [
+      'گزارش آموزشی بررسی ظن جرم مالیاتی | پرونده ۱۴۰۵-۰۳۰ | شرکت داده‌گستر آریا',
+      'موضوع: قرائن ثبت هزینه‌های صوری، حذف بخشی از فروش و استفاده از اسناد خلاف واقع.',
+      'مدارک بررسی‌شده: دفتر رسمی، دفتر موازی، صورتحساب‌های خرید، رسید انبار، مکاتبات داخلی و تطبیق فروش با گردش بانکی.',
+      'تحلیل: در صورت احراز اصالت و انتساب، رفتار می‌تواند مشمول بندهای ۱ و ۲ ماده ۲۷۴ قانون مالیات‌های مستقیم باشد. هر مغایرت یا اشتباه حسابداری به‌تنهایی جرم مالیاتی نیست.',
+      'اقدام: حفظ اصل اسناد و مستندات دیجیتال، ثبت منبع و زمان تحصیل، اخذ توضیح، تفکیک مسئولیت اشخاص و ارجاع برای بررسی حقوقی و قضایی در صورت کفایت قرائن.',
+      'ماده ۲۷۵: در صورت ارتکاب جرم مالیاتی توسط شخص حقوقی، محرومیت‌های مقرر برای شخص حقوقی قابل اعمال است؛ این امر مانع مسئولیت کیفری شخص حقیقی مرتکب نیست.',
+      'ماده ۲۷۶: مسئولیت اشخاص حرفه‌ای مذکور در ماده در صورت معاونت یا عدم گزارش تخلفات طبق حکم ماده بررسی می‌شود.',
+      'ماده ۲۷۷: مسئولیت مالیاتی و ضرر و زیان با شرایط مقرر و حکم مرجع صالح قضایی قابل مطالبه است.',
+      'تبصره ۲ ماده ۲۷۴: اعلام جرم و اقامه دعوی از طریق سازمان امور مالیاتی کشور و سایر مراجع قانونی انجام می‌شود.',
+      'این گزارش صرفاً آموزشی است؛ احراز جرم و مجرمیت در صلاحیت مرجع قضایی است و تشخیص مالیات باید مستقل و مستند انجام شود.',
+    ].join('\\n');
+    setState(() {
+      taxCrimeCaseSolved = correct;
+      taxCrimeFeedback = correct
+        ? 'تحلیل درست است. بین قرائن جرم، تشخیص مالیات و احراز مجرمیت قضایی تفکیک قائل شدی. گزارش ذخیره شد.'
+        : 'به سه نکته توجه کن: قرائن باید مستند و قابل انتساب باشند؛ عنوان قانونی باید دقیق انتخاب شود؛ احراز مجرمیت با مرجع قضایی است.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _taxCrimeCasePanel() {
+    const docs = [
+      ('دفاتر رسمی شرکت', 'در دفاتر رسمی، بخشی از فروش و هزینه‌ها با اطلاعات بیرونی اختلاف دارد؛ اختلاف به‌تنهایی نتیجه کیفری ندارد.'),
+      ('دفتر موازی کشف‌شده', 'در فایل داخلی، فروش نقدی ثبت‌نشده و هزینه‌هایی با شرح مشابه اما طرف معامله متفاوت دیده می‌شود.'),
+      ('صورتحساب‌های خرید', 'برخی صورتحساب‌ها از فروشنده‌ای صادر شده‌اند که تحویل کالا را تأیید نمی‌کند؛ اصالت باید مستقلاً بررسی شود.'),
+      ('رسیدهای انبار و حمل', 'برای بخشی از خریدهای ثبت‌شده، رسید ورود کالا و مدارک حمل وجود ندارد.'),
+      ('مکاتبات داخلی', 'در یک مکاتبه منتسب به مدیر مالی، درباره حذف فروش نقدی و ثبت هزینه فاقد معامله واقعی دستور داده شده؛ انتساب و اصالت باید احراز شود.'),
+      ('تطبیق فروش و گردش بانکی', 'واریزهای مرتبط با مشتریان با فروش ثبت‌شده تطبیق کامل ندارد؛ ماهیت هر واریز باید جداگانه بررسی شود.'),
+    ];
+    const factOptions = [
+      'قرائن مستقل نشان می‌دهد مدیر مالی شرکت دستور ثبت هزینه‌های صوری و حذف بخشی از فروش واقعی را داده؛ اسناد خرید و تحویل با دفاتر ساختگی تطبیق ندارند.',
+      'فقط یک اختلاف عددی بین اظهارنامه و گردش بانکی وجود دارد و هیچ سند دیگری ارائه نشده است.',
+      'اشتباه انتقال یک رقم در ثبت حسابداری شناسایی و با سند اصلاحی همان دوره اصلاح شده است.',
+    ];
+    const classifications = [
+      'در صورت احراز اصالت اسناد و انتساب رفتار، تنظیم و استناد به اسناد خلاف واقع و اختفای فعالیت یا کتمان درآمد می‌تواند با بندهای ۱ و ۲ ماده ۲۷۴ منطبق باشد؛ مغایرت به‌تنهایی اثبات جرم نیست.',
+      'هرگونه اختلاف در دفاتر، بدون بررسی علت و انتساب، قطعاً جرم مالیاتی است.',
+      'این موضوع صرفاً اختلاف در محاسبه مالیات است و هیچ‌گاه امکان بررسی کیفری ندارد.',
+    ];
+    const actions = [
+      'اصل اسناد و زنجیره نگهداری حفظ شود؛ موضوع از مسیر حقوقی و مراجع صالح بررسی و در صورت احراز قرائن کافی، گزارش جرم طبق تبصره ۲ ماده ۲۷۴ از طریق سازمان امور مالیاتی و مراجع قانونی پیگیری شود؛ guilt را مرجع قضایی تعیین می‌کند.',
+      'ممیز شخصاً مجرمیت مدیرعامل و شرکت را اعلام و مجازات را تعیین کند.',
+      'بدون ثبت مستندات، فوراً تمام واریزهای بانکی درآمد مشمول مالیات و دلیل قطعی جرم تلقی شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-tax-crime-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('تشخیص جرم مالیاتی | پرونده ۱۴۰۵-۰۳۰',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت داده‌گستر آریا؛ نقش تو ارزیابی قرائن، تفکیک اشتباه و تخلف از ظن جرم و تهیه گزارش مستند است. تو مرجع صدور حکم کیفری نیستی.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-crime-document-${e.key}'),
+            value: _reviewedCrimeDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedCrimeDocuments.add(e.value.$1); }
+              else { _reviewedCrimeDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-crime-facts'), value: _crimeFacts, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) ارزیابی واقعیت‌های پرونده', border: OutlineInputBorder()),
+            items: factOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _crimeFacts = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-crime-classification'), value: _crimeClassification, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) عنوان قانونی احتمالی', border: OutlineInputBorder()),
+            items: classifications.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _crimeClassification = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-crime-action'), value: _crimeAction, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) اقدام حرفه‌ای و قانونی', border: OutlineInputBorder()),
+            items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _crimeAction = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-tax-crime-case'),
+            onPressed: _checkTaxCrimeCase,
+            icon: const Icon(Icons.gavel_rounded),
+            label: const Text('ارزیابی پرونده و تنظیم گزارش'),
+          ),
+          if (taxCrimeFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(taxCrimeFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (taxCrimeCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => taxCrimeCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openExceptionalReview() {
     setState(() {
@@ -2253,6 +2390,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (taxCrimeCaseOpen)
+              _taxCrimeCasePanel()
             else if (exceptionalReviewOpen)
               _exceptionalReviewPanel()
             else if (caseOpen) _casePanel()
@@ -2262,6 +2401,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-tax-crime-case'),
+                onPressed: _openTaxCrimeCase,
+                icon: const Icon(Icons.gavel_rounded),
+                label: const Text('پرونده ظن جرم مالیاتی؛ مواد ۲۷۴ تا ۲۷۷'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
