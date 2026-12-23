@@ -254,6 +254,11 @@ class _RaqtivaTaxEconomyCityPageState
   int auditWorkflowStage = 0;
   int auditWorkflowScore = 0;
   bool auditWorksheetOpen = false;
+  bool practicalCaseOpen = false;
+  final _salesDifferenceController = TextEditingController();
+  final _purchaseDifferenceController = TextEditingController();
+  String? practicalCaseFeedback;
+  bool practicalCaseSolved = false;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -272,6 +277,8 @@ class _RaqtivaTaxEconomyCityPageState
     _discrepancyController.dispose();
     _legalBasisController.dispose();
     _proposedActionController.dispose();
+    _salesDifferenceController.dispose();
+    _purchaseDifferenceController.dispose();
     super.dispose();
   }
 
@@ -539,6 +546,146 @@ class _RaqtivaTaxEconomyCityPageState
             ),
           const SizedBox(height: 8),
           Text('مستند این مرحله: ${stage.source}', style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+        ]),
+      ),
+    );
+  }
+
+  void _openPracticalAuditCase() {
+    setState(() {
+      practicalCaseOpen = true;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      practicalCaseSolved = false;
+      practicalCaseFeedback = null;
+      _salesDifferenceController.clear();
+      _purchaseDifferenceController.clear();
+      feedback = null;
+    });
+  }
+
+  int? _parsePersianAmount(String raw) {
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    var normalized = raw.trim();
+    for (var i = 0; i < 10; i++) {
+      normalized = normalized.replaceAll(persian[i], '$i').replaceAll(arabic[i], '$i');
+    }
+    normalized = normalized.replaceAll(',', '').replaceAll('٬', '').replaceAll(' ', '');
+    return int.tryParse(normalized);
+  }
+
+  Future<void> _checkPracticalAuditCase() async {
+    final sales = _parsePersianAmount(_salesDifferenceController.text);
+    final purchases = _parsePersianAmount(_purchaseDifferenceController.text);
+    if (sales == null || purchases == null) {
+      setState(() => practicalCaseFeedback = 'هر دو اختلاف را به میلیون ریال و فقط با عدد وارد کن.');
+      return;
+    }
+    final correct = sales == 1700 && purchases == 700;
+    final report = [
+      'پرونده تمرینی شماره ۱۴۰۵-۰۲۱ | شرکت نمونه آریا',
+      'واحد ارقام: میلیون ریال',
+      'فروش اظهارشده: ۱۸٬۴۰۰',
+      'فروش منعکس در صورتحساب‌های سامانه: ۲۰٬۱۰۰',
+      'اختلاف فروش محاسباتی: ۱٬۷۰۰',
+      'خرید اظهارشده: ۱۱٬۶۰۰',
+      'خرید منعکس در صورتحساب‌های سامانه: ۱۰٬۹۰۰',
+      'اختلاف خرید محاسباتی: ۷۰۰',
+      'واریزی بانکی: ۲۲٬۸۰۰؛ شامل تسهیلات مستند ۱٬۲۰۰ و انتقال بین‌حسابی مستند ۲٬۴۰۰.',
+      'پاسخ کاربر: اختلاف فروش ' + sales.toString() + ' و اختلاف خرید ' + purchases.toString() + ' میلیون ریال.',
+      'نتیجه آموزشی: اختلاف داده‌ای به‌تنهایی درآمد مشمول مالیات یا تخلف قطعی را اثبات نمی‌کند. صورتحساب‌های اصلاحی/ابطالی، برگشت از فروش، تاریخ شناسایی، ماهیت خرید و اسناد بانکی باید بررسی و از دوباره‌شماری جلوگیری شود.',
+      'مستند آموزشی: ماده ۱۹ قانون پایانه‌های فروشگاهی و سامانه مؤدیان؛ ماده ۹ همان قانون در صورت احراز کتمان یا عدم ثبت و طی تشریفات مقرر.',
+      'این پرونده و ارقام کاملاً فرضی است و گزارش رسمی محسوب نمی‌شود.',
+    ].join('\n');
+    setState(() {
+      practicalCaseSolved = correct;
+      practicalCaseFeedback = correct
+          ? 'هر دو اختلاف را درست محاسبه کردی. امتیاز آموزشی +۲۰؛ حالا یافته‌ها را با اسناد پشتیبان راستی‌آزمایی کن. اختلاف داده‌ای به‌تنهایی تشخیص قطعی نیست.'
+          : 'حداقل یکی از محاسبات درست نیست. فروش: ۲۰٬۱۰۰ منهای ۱۸٬۴۰۰؛ خرید: ۱۱٬۶۰۰ منهای ۱۰٬۹۰۰. ارقام را دوباره بررسی کن.';
+      if (correct) {
+        treasury += 20;
+        prosperity += 5;
+        _clampStats();
+        lastAuditReport = report;
+      }
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _practicalAuditCasePanel() {
+    Widget evidence(String title, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+        const SizedBox(width: 8),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+      ]),
+    );
+    Widget amountField(String label, TextEditingController controller, String key) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: TextField(
+          key: ValueKey(key),
+          controller: controller,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.right,
+          decoration: InputDecoration(
+            labelText: label,
+            helperText: 'واحد: میلیون ریال',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      );
+    return Card(
+      key: const ValueKey('city-practical-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('پرونده عملیاتی ۱۴۰۵-۰۲۱ | شرکت نمونه آریا',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const SizedBox(height: 6),
+          const Text('سناریوی کاملاً فرضی؛ نقش مأمور رسیدگی را بر عهده بگیر و اختلاف داده‌ها را محاسبه کن.',
+            style: TextStyle(height: 1.7, fontSize: 12)),
+          const Divider(),
+          evidence('فروش اظهارشده', '۱۸٬۴۰۰'),
+          evidence('فروش صورتحساب‌های سامانه', '۲۰٬۱۰۰'),
+          evidence('خرید اظهارشده', '۱۱٬۶۰۰'),
+          evidence('خرید صورتحساب‌های سامانه', '۱۰٬۹۰۰'),
+          evidence('جمع واریزی بانکی', '۲۲٬۸۰۰'),
+          evidence('تسهیلات بانکی با قرارداد', '۱٬۲۰۰'),
+          evidence('انتقال بین‌حسابی مستند', '۲٬۴۰۰'),
+          const SizedBox(height: 8),
+          const Text('مدارک پیوست پرونده', style: TextStyle(fontWeight: FontWeight.w900)),
+          const Text('۱) خلاصه اظهارنامه عملکرد و جدول فروش/خرید\n۲) خروجی صورتحساب‌های الکترونیکی کارپوشه\n۳) گردش حساب بانکی و قرارداد تسهیلات\n۴) اسناد انتقال بین‌حسابی',
+            style: TextStyle(fontSize: 12, height: 1.8)),
+          const Divider(),
+          const Text('وظیفه مأمور رسیدگی', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const Text('اختلاف فروش و اختلاف خرید را جداگانه محاسبه کن. پاسخ را به میلیون ریال وارد کن.',
+            style: TextStyle(height: 1.7, fontSize: 12)),
+          amountField('اختلاف فروش', _salesDifferenceController, 'city-practical-sales-difference'),
+          amountField('اختلاف خرید', _purchaseDifferenceController, 'city-practical-purchase-difference'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const ValueKey('city-check-practical-audit'),
+            onPressed: practicalCaseSolved ? null : _checkPracticalAuditCase,
+            icon: const Icon(Icons.calculate_rounded),
+            label: const Text('بررسی محاسبات'),
+          ),
+          if (practicalCaseFeedback != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(practicalCaseFeedback!, key: const ValueKey('city-practical-audit-feedback'),
+                style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+            ),
+          const SizedBox(height: 8),
+          const Text('هشدار رسیدگی: اختلاف سامانه و اظهارنامه، به‌تنهایی اثبات‌کننده فروش کتمان‌شده یا هزینه غیرقابل‌قبول نیست. اسناد اصلاحی، برگشت از فروش، ماهیت وجوه بانکی و دوره تعلق باید بررسی شوند.',
+            style: TextStyle(fontSize: 11, height: 1.8, color: gold)),
+          TextButton(
+            onPressed: () => setState(() => practicalCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
         ]),
       ),
     );
@@ -957,6 +1104,8 @@ class _RaqtivaTaxEconomyCityPageState
               _auditWorkflowPanel()
             else if (auditWorksheetOpen)
               _auditWorksheetPanel()
+            else if (practicalCaseOpen)
+              _practicalAuditCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -964,6 +1113,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-practical-audit-case'),
+                onPressed: _openPracticalAuditCase,
+                icon: const Icon(Icons.analytics_rounded),
+                label: const Text('رسیدگی عملی به پرونده نمونه'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
