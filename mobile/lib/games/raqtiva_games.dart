@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'tax_sudoku.dart';
 import 'tax_article_builder.dart';
 import 'tax_blocks.dart';
+import 'tax_economy_city.dart';
 
 class RaqtivaGamesEntryCard extends StatelessWidget {
   const RaqtivaGamesEntryCard({super.key, required this.onTap});
@@ -59,6 +60,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     ('چالش ماده‌محور مالیاتی', 'پاسخ به سؤال‌های دارای مستند قانونی', Icons.menu_book_rounded),
     ('ماده را بساز', 'تکه‌های یک حکم قانونی را مرتب کن', Icons.extension_rounded),
     ('بلوک‌چین مالیاتی', 'قطعات اسناد را بچین و سطرها را پاک کن', Icons.view_module_rounded),
+    ('نبض اقتصاد', 'شهر بساز، پرونده حل کن و اقتصاد را مدیریت کن', Icons.location_city_rounded),
   ];
 
   List<Map<String, dynamic>> questions = [];
@@ -218,9 +220,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     [Color(0xFF4A285F), Color(0xFFB05A91)],
     [Color(0xFF24513B), Color(0xFF59A66A)],
     [Color(0xFF17445B), Color(0xFF2C9B91)],
+    [Color(0xFF203A43), Color(0xFF2C7873)],
   ];
 
-  bool _isPlayable(int game) => game < 3 || game == 5 || game == 6 || game == 7 || game == 8;
+  bool _isPlayable(int game) => game < 3 || game == 5 || game == 6 || game == 7 || game == 8 || game == 9;
 
   void _openGame(int game) {
     if (game < 3) {
@@ -238,6 +241,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     } else if (game == 8) {
       Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const RaqtivaTaxBlocksPage(),
+      ));
+    } else if (game == 9) {
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const RaqtivaTaxEconomyCityPage(),
       ));
     }
   }
