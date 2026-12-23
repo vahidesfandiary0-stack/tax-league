@@ -246,4 +246,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('economy city restores saved progress after reopening', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1':
+          '{"treasury":73,"trust":81,"compliance":64,"prosperity":58,"turn":4,"resolvedCases":3,"builtDistricts":["مرکز آموزش"]}',
+    });
+    final preferences = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره 4'), findsOneWidget);
+    expect(find.text('شاخص سلامت شهر: 69'), findsOneWidget);
+    expect(find.text('ساخته شده • افزایش آگاهی و اعتماد عمومی'), findsOneWidget);
+    expect(find.text('پرونده‌های رسیدگی‌شده: 3  •  پروژه‌های ساخته‌شده: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
