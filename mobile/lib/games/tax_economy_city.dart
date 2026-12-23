@@ -151,16 +151,23 @@ class _RaqtivaTaxEconomyCityPageState
       final raw = _preferences!.getString('raqtiva_city_progress_v1');
       if (raw != null) {
         final data = jsonDecode(raw) as Map<String, dynamic>;
-        treasury = (data['collection'] as num?)?.toInt() ?? treasury;
-        trust = (data['serviceQuality'] as num?)?.toInt() ?? trust;
+        treasury = ((data['collection'] ?? data['treasury']) as num?)?.toInt() ?? treasury;
+        trust = ((data['serviceQuality'] ?? data['trust']) as num?)?.toInt() ?? trust;
         compliance = (data['compliance'] as num?)?.toInt() ?? compliance;
-        prosperity = (data['accuracy'] as num?)?.toInt() ?? prosperity;
+        prosperity = ((data['accuracy'] ?? data['prosperity']) as num?)?.toInt() ?? prosperity;
         turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
         resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
         eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
         builtDistricts
           ..clear()
-          ..addAll((data['units'] as List? ?? const []).whereType<String>());
+          ..addAll(((data['units'] ?? data['builtDistricts']) as List? ?? const [])
+              .whereType<String>()
+              .map((name) => switch (name) {
+                    'مرکز آموزش' => 'واحد آموزش و پاسخگویی',
+                    'بازار شفاف' => 'واحد پایش صورتحساب‌ها',
+                    'ناوگان شهری' => 'گروه رسیدگی تخصصی',
+                    _ => name,
+                  }));
         buildings = builtDistricts.length;
         _clampStats();
       }
