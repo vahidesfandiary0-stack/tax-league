@@ -259,6 +259,12 @@ class _RaqtivaTaxEconomyCityPageState
   final _purchaseDifferenceController = TextEditingController();
   String? practicalCaseFeedback;
   bool practicalCaseSolved = false;
+  bool taxAdjustmentCaseOpen = false;
+  bool taxAdjustmentCaseSolved = false;
+  final _addBackController = TextEditingController();
+  final _exemptIncomeController = TextEditingController();
+  final _taxableIncomeController = TextEditingController();
+  String? taxAdjustmentFeedback;
   String? lastAuditReport;
   final _findingController = TextEditingController();
   final _evidenceController = TextEditingController();
@@ -279,6 +285,9 @@ class _RaqtivaTaxEconomyCityPageState
     _proposedActionController.dispose();
     _salesDifferenceController.dispose();
     _purchaseDifferenceController.dispose();
+    _addBackController.dispose();
+    _exemptIncomeController.dispose();
+    _taxableIncomeController.dispose();
     super.dispose();
   }
 
@@ -546,6 +555,123 @@ class _RaqtivaTaxEconomyCityPageState
             ),
           const SizedBox(height: 8),
           Text('مستند این مرحله: ${stage.source}', style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+        ]),
+      ),
+    );
+  }
+
+  void _openTaxAdjustmentCase() {
+    setState(() {
+      taxAdjustmentCaseOpen = true;
+      practicalCaseOpen = false;
+      auditWorksheetOpen = false;
+      auditWorkflowOpen = false;
+      caseOpen = false;
+      taxAdjustmentCaseSolved = false;
+      taxAdjustmentFeedback = null;
+      _addBackController.clear();
+      _exemptIncomeController.clear();
+      _taxableIncomeController.clear();
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkTaxAdjustmentCase() async {
+    final addBack = _parsePersianAmount(_addBackController.text);
+    final exempt = _parsePersianAmount(_exemptIncomeController.text);
+    final taxable = _parsePersianAmount(_taxableIncomeController.text);
+    if (addBack == null || exempt == null || taxable == null) {
+      setState(() => taxAdjustmentFeedback = 'هر سه مبلغ را به میلیون ریال وارد کن.');
+      return;
+    }
+    final correct = addBack == 500 && exempt == 1000 && taxable == 5100;
+    final report = [
+      'پرونده تمرینی شماره ۱۴۰۵-۰۲۲ | شرکت نمونه سپهر',
+      'واحد ارقام: میلیون ریال',
+      'سود حسابداری قبل از مالیات: ۵٬۶۰۰',
+      'استهلاک ناشی از افزایش تجدید ارزیابی: ۲۰۰',
+      'هزینه مرتبط با درآمد معاف: ۳۰۰',
+      'درآمد معاف منظورشده در سود حسابداری: ۱٬۰۰۰',
+      'جمع تعدیلات افزایشی: ۵۰۰',
+      'کسر درآمد معاف: ۱٬۰۰۰',
+      'درآمد مشمول مالیات تمرینی: ۵٬۱۰۰',
+      'پاسخ کاربر: تعدیلات افزایشی ' + addBack.toString() + '؛ کسر درآمد معاف ' + exempt.toString() + '؛ درآمد مشمول مالیات ' + taxable.toString(),
+      'مستند: تبصره ۲ ماده ۱۴۷ و تبصره ۱ ماده ۱۴۹ قانون مالیات‌های مستقیم.',
+      'فرض پرونده: ماهیت و ارتباط هزینه‌ها با درآمد معاف، و تعلق استهلاک به مازاد تجدید ارزیابی، قبلاً با اسناد احراز شده است.',
+      'این پرونده فرضی و آموزشی است و جایگزین محاسبه رسمی با بررسی همه مواد و معافیت‌ها نیست.',
+    ].join('\n');
+    setState(() {
+      taxAdjustmentCaseSolved = correct;
+      taxAdjustmentFeedback = correct
+          ? 'درست است. ۵۰۰ تعدیل افزایشی، منهای ۱٬۰۰۰ درآمد معاف؛ درآمد مشمول مالیات تمرینی ۵٬۱۰۰ میلیون ریال. گزارش محاسبات ذخیره شد.'
+          : 'محاسبه را دوباره بررسی کن: ۲۰۰ + ۳۰۰ تعدیل افزایشی؛ ۱٬۰۰۰ کسر درآمد معاف؛ سپس از سود حسابداری ۵٬۶۰۰ محاسبه کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _taxAdjustmentCasePanel() {
+    Widget row(String title, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(children: [
+        Expanded(child: Text(title, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+      ]),
+    );
+    Widget field(String label, TextEditingController controller, String key) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.right,
+        decoration: InputDecoration(labelText: label, helperText: 'میلیون ریال', border: const OutlineInputBorder()),
+      ),
+    );
+    return Card(
+      key: const ValueKey('city-tax-adjustment-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('پرونده عملیاتی ۱۴۰۵-۰۲۲ | شرکت نمونه سپهر',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const SizedBox(height: 6),
+          const Text('صورت سود و زیان و یادداشت‌های حسابداری را بررسی کن و تعدیلات مالیاتی را محاسبه کن. تمام مبالغ میلیون ریال است.',
+            style: TextStyle(fontSize: 12, height: 1.8)),
+          const Divider(),
+          row('سود حسابداری قبل از مالیات', '۵٬۶۰۰'),
+          row('استهلاک ناشی از افزایش تجدید ارزیابی', '۲۰۰'),
+          row('هزینه مرتبط با درآمد معاف', '۳۰۰'),
+          row('درآمد معاف ثبت‌شده در سود', '۱٬۰۰۰'),
+          const Divider(),
+          const Text('یادداشت‌های رسیدگی', style: TextStyle(fontWeight: FontWeight.w900)),
+          const Text('۱) مبلغ ۲۰۰، تماماً ناشی از افزایش تجدید ارزیابی دارایی است و مستندات آن بررسی شده است.\n۲) مبلغ ۳۰۰ هزینه‌ای است که مستقیماً به تحصیل درآمد معاف مربوط است.\n۳) درآمد معاف ۱٬۰۰۰ در سود حسابداری منظور شده است.\n۴) سایر اقلام در این تمرین فاقد تعدیل هستند.',
+            style: TextStyle(fontSize: 12, height: 1.8)),
+          const Divider(),
+          const Text('وظیفه مأمور رسیدگی', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          field('جمع تعدیلات افزایشی', _addBackController, 'city-tax-addbacks'),
+          field('مبلغ کسر درآمد معاف', _exemptIncomeController, 'city-tax-exempt-deduction'),
+          field('درآمد مشمول مالیات نهایی', _taxableIncomeController, 'city-tax-taxable-income'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const ValueKey('city-check-tax-adjustments'),
+            onPressed: taxAdjustmentCaseSolved ? null : _checkTaxAdjustmentCase,
+            icon: const Icon(Icons.calculate_rounded),
+            label: const Text('کنترل تعدیلات و محاسبه نهایی'),
+          ),
+          if (taxAdjustmentFeedback != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(taxAdjustmentFeedback!, key: const ValueKey('city-tax-adjustment-feedback'),
+                style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+            ),
+          const SizedBox(height: 8),
+          const Text('مستندات: تبصره ۲ ماده ۱۴۷ (هزینه مرتبط با درآمد معاف) و تبصره ۱ ماده ۱۴۹ (استهلاک ناشی از افزایش تجدید ارزیابی). فرض‌های پرونده باید در رسیدگی واقعی احراز شوند.',
+            style: TextStyle(color: gold, fontSize: 11, height: 1.8)),
+          TextButton(
+            onPressed: () => setState(() => taxAdjustmentCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
         ]),
       ),
     );
@@ -1106,6 +1232,8 @@ class _RaqtivaTaxEconomyCityPageState
               _auditWorksheetPanel()
             else if (practicalCaseOpen)
               _practicalAuditCasePanel()
+            else if (taxAdjustmentCaseOpen)
+              _taxAdjustmentCasePanel()
             else if (caseOpen) _casePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
@@ -1113,6 +1241,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-tax-adjustment-case'),
+                onPressed: _openTaxAdjustmentCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('محاسبه درآمد مشمول مالیات'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
