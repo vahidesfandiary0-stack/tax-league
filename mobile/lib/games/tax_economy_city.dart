@@ -343,6 +343,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedRentalDocuments = <String>{};
   String? _rentalBase, _rentalTax, _rentalDuty, _rentalConclusion;
   String? rentalTaxFeedback;
+  bool vatChainCaseOpen = false;
+  bool vatChainCaseSolved = false;
+  final Set<String> _reviewedVatChainDocs = <String>{};
+  String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
+  String? vatChainFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -941,6 +946,153 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openVatChainCase() {
+    setState(() {
+      vatChainCaseOpen = true; vatChainCaseSolved = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedVatChainDocs.clear();
+      _vatCreditDecision = null; _vatReturnDecision = null;
+      _vatVoidDecision = null; _vatNetDecision = null;
+      vatChainFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkVatChainCase() async {
+    const credit = 'اعتبار ۱٬۲۰۰ میلیون ریالی فقط برای صورتحساب الکترونیکی نوع اول صادرشده توسط فروشنده دارای شرایط لازم و با تأیید خریدار مؤدی قابل پذیرش است؛ نوع صورتحساب و وضعیت کارپوشه و تأیید خریدار باید احراز شود.';
+    const returned = 'برای کاهش بخشی از کالا، فروشنده باید صورتحساب برگشت از فروش با ارجاع به شماره منحصر‌به‌فرد مالیاتی صورتحساب مرجع صادر کند و مقدار کالا در آن از صورتحساب مرجع کمتر باشد. در برگشت تمام اقلام، صورتحساب ابطالی لازم است.';
+    const voided = 'ابطال صورتحساب در موارد مقرر از جمله تغییر اطلاعات خریدار، برگشت تمام اقلام یا احراز عدم تحقق معامله با اسناد مثبته توسط فروشنده انجام می‌شود؛ صورتحساب ابطالی قابل اصلاح نیست. رد خریدار به‌تنهایی جایگزین ابطال فروشنده نیست.';
+    const net = 'مالیات و عوارض خروجی پس از برگشت مستند ۲۰۰ میلیون ریالی برابر ۲٬۲۰۰ میلیون ریال است. پس از کسر اعتبار خرید قابل قبول ۱٬۲۰۰ میلیون ریالی، مانده این محاسبه ۱٬۰۰۰ میلیون ریال خواهد بود؛ مشروط به احراز تمام شرایط اعتبار و نبود تعدیلات دیگر.';
+    final correct = _reviewedVatChainDocs.length == 6 &&
+      _vatCreditDecision == credit && _vatReturnDecision == returned &&
+      _vatVoidDecision == voided && _vatNetDecision == net;
+    final report = [
+      'گزارش آموزشی رسیدگی زنجیره معاملات VAT | پرونده ۱۴۰۵-۰۳۸',
+      'فروشنده: شرکت تولیدی آریا؛ خریدار: شرکت پخش پارس؛ دوره: یک دوره مالیاتی فرضی.',
+      'مالیات و عوارض خروجی اولیه ۲٬۴۰۰ میلیون ریال؛ برگشت بخشی از کالا با سند ارجاعی معتبر ۲۰۰ میلیون ریال؛ خروجی تعدیل‌شده ۲٬۲۰۰ میلیون ریال.',
+      'خرید اول: صورتحساب الکترونیکی نوع اول، فروشنده دارای شرایط لازم و تأیید خریدار؛ مالیات خرید ۱٬۲۰۰ میلیون ریال، در فرض احراز سایر شرایط اعتبار قابل قبول.',
+      'خرید دوم: صورتحساب فاقد شرایط اعتبار در این سناریو؛ مبلغ آن در اعتبار قابل کسر منظور نشده است.',
+      'خالص محاسبه آموزشی: ۲٬۲۰۰ - ۱٬۲۰۰ = ۱٬۰۰۰ میلیون ریال، پیش از سایر تعدیلات و با فرض احراز اعتبار.',
+      'کنترل‌ها: شماره مالیاتی و صورتحساب مرجع، نوع و الگو، وضعیت کارپوشه فروشنده و خریدار، تأیید/رد، برگشت مقدار کالا، صورتحساب ابطالی و انطباق دفاتر و گردش وجوه.',
+      'مبنای آموزشی: قانون مالیات بر ارزش افزوده مصوب ۱۴۰۰، قانون پایانه‌های فروشگاهی و سامانه مؤدیان، قانون تسهیل تکالیف مؤدیان و پرسش‌های متداول رسمی همراه قانون.',
+      'تذکر: این پرونده نرخ مالیات بر ارزش افزوده را مفروض نمی‌گیرد و صرفاً ارقام مالیات مندرج در صورتحساب‌ها را بررسی می‌کند. اعتبار مالیاتی منوط به احراز شرایط قانونی و مقررات دوره مربوط است.',
+    ].join('\n');
+    setState(() {
+      vatChainCaseSolved = correct;
+      vatChainFeedback = correct
+        ? 'درست است. اعتبار خرید، صورتحساب ارجاعی و ابطال را تفکیک کردی. گزارش رسیدگی ذخیره شد.'
+        : 'اسناد را کامل بررسی کن؛ اعتبار خرید را بدون احراز نوع صورتحساب و تأیید خریدار نپذیر و برگشت/ابطال را طبق قواعد ارجاعی تشخیص بده.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _vatChainCasePanel() {
+    const docs = [
+      ('صورتحساب فروش اصلی', 'صورتحساب نوع اول با مالیات و عوارض خروجی ۲٬۴۰۰ میلیون ریال؛ شماره مالیاتی مرجع باید ثبت و ردیابی شود.'),
+      ('صورتحساب خرید نوع اول', 'مالیات خرید ۱٬۲۰۰ میلیون ریال؛ وضعیت فروشنده و کارپوشه و تأیید خریدار مؤدی را کنترل کن.'),
+      ('صورتحساب خرید فاقد شرایط اعتبار', 'برای این خرید، شرایط لازم اعتبار در سناریو احراز نشده است؛ آن را خودکار قابل کسر فرض نکن.'),
+      ('اسناد برگشت بخشی از کالا', 'بخشی از اقلام برگشت شده و مالیات و عوارض متناظر ۲۰۰ میلیون ریال است؛ مقدار و شماره مرجع کنترل شود.'),
+      ('درخواست تغییر مشخصات خریدار', 'اطلاعات خریدار در صورتحساب ارجاعی قابل اصلاح نیست؛ در موارد مقرر باید صورتحساب مرجع ابطال و صورتحساب جدید صادر شود.'),
+      ('کارپوشه و دفاتر دو طرف', 'وضعیت تأیید یا رد، ثبت صورتحساب ارجاعی، فروش و خرید در دفاتر و گردش بانکی را تطبیق بده.'),
+    ];
+    const creditOptions = [
+      'اعتبار ۱٬۲۰۰ میلیون ریالی فقط برای صورتحساب الکترونیکی نوع اول صادرشده توسط فروشنده دارای شرایط لازم و با تأیید خریدار مؤدی قابل پذیرش است؛ نوع صورتحساب و وضعیت کارپوشه و تأیید خریدار باید احراز شود.',
+      'هر مبلغ مالیات مندرج در هر رسید یا صورتحسابی بدون بررسی نوع صورتحساب و وضعیت طرفین اعتبار است.',
+      'صورتحساب نوع دوم در همه شرایط و بدون احراز هویت فروشنده و وضعیت خریدار اعتبار کامل ایجاد می‌کند.',
+    ];
+    const returnOptions = [
+      'برای کاهش بخشی از کالا، فروشنده باید صورتحساب برگشت از فروش با ارجاع به شماره منحصر‌به‌فرد مالیاتی صورتحساب مرجع صادر کند و مقدار کالا در آن از صورتحساب مرجع کمتر باشد. در برگشت تمام اقلام، صورتحساب ابطالی لازم است.',
+      'خریدار به‌تنهایی صورتحساب اصلی را از دفاتر حذف می‌کند و نیازی به صورتحساب ارجاعی نیست.',
+      'برای برگشت بخشی از کالا باید صورتحساب اصلی را بدون ارجاع و با مبلغ صفر دوباره صادر کرد.',
+    ];
+    const voidOptions = [
+      'ابطال صورتحساب در موارد مقرر از جمله تغییر اطلاعات خریدار، برگشت تمام اقلام یا احراز عدم تحقق معامله با اسناد مثبته توسط فروشنده انجام می‌شود؛ صورتحساب ابطالی قابل اصلاح نیست. رد خریدار به‌تنهایی جایگزین ابطال فروشنده نیست.',
+      'رد صورتحساب توسط خریدار به‌تنهایی آن را برای فروشنده باطل می‌کند.',
+      'صورتحساب ابطالی را می‌توان با صدور صورتحساب اصلاحی دیگری اصلاح کرد.',
+    ];
+    const netOptions = [
+      'مالیات و عوارض خروجی پس از برگشت مستند ۲۰۰ میلیون ریالی برابر ۲٬۲۰۰ میلیون ریال است. پس از کسر اعتبار خرید قابل قبول ۱٬۲۰۰ میلیون ریالی، مانده این محاسبه ۱٬۰۰۰ میلیون ریال خواهد بود؛ مشروط به احراز تمام شرایط اعتبار و نبود تعدیلات دیگر.',
+      'مانده مالیات ۱٬۲۰۰ میلیون ریال است؛ چون برگشت از فروش در مالیات خروجی اثری ندارد.',
+      'مانده مالیات ۲٬۴۰۰ میلیون ریال است؛ زیرا اعتبار خرید و برگشت از فروش هر دو نادیده گرفته می‌شوند.',
+    ];
+    return Card(
+      key: const ValueKey('city-vat-chain-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی زنجیره معاملات و اعتبار VAT | پرونده ۱۴۰۵-۰۳۸',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('اعتبار مالیاتی را راستی‌آزمایی کن؛ صورتحساب‌های اصلی، اصلاحی، برگشت از فروش و ابطالی را از هم تفکیک کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-vat-chain-document-${e.key}'),
+            value: _reviewedVatChainDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedVatChainDocs.add(e.value.$1); }
+              else { _reviewedVatChainDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-chain-credit'), value: _vatCreditDecision, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) اعتبار خرید قابل قبول', border: OutlineInputBorder()),
+            items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatCreditDecision = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-chain-return'), value: _vatReturnDecision, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) برگشت بخشی از کالا', border: OutlineInputBorder()),
+            items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatReturnDecision = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-chain-void'), value: _vatVoidDecision, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) ابطال و رد صورتحساب', border: OutlineInputBorder()),
+            items: voidOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatVoidDecision = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-vat-chain-net'), value: _vatNetDecision, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) محاسبه مانده دوره', border: OutlineInputBorder()),
+            items: netOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _vatNetDecision = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-vat-chain-case'),
+            onPressed: _checkVatChainCase,
+            icon: const Icon(Icons.receipt_long_rounded),
+            label: const Text('رسیدگی اعتبار و محاسبه مانده VAT')),
+          if (vatChainFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(vatChainFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (vatChainCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => vatChainCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openRentalTaxCase() {
     setState(() {
@@ -3419,6 +3571,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (vatChainCaseOpen)
+              _vatChainCasePanel()
             else if (rentalTaxCaseOpen)
               _rentalTaxCasePanel()
             else if (contractorTaxCaseOpen)
@@ -3444,6 +3598,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-vat-chain-case'),
+                onPressed: _openVatChainCase,
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: const Text('رسیدگی زنجیره معاملات و اعتبار مالیات بر ارزش افزوده'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
