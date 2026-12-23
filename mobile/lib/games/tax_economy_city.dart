@@ -249,6 +249,9 @@ class _RaqtivaTaxEconomyCityPageState
   int buildings = 0;
   int selectedCase = 0;
   bool caseOpen = false;
+  bool auditWorkflowOpen = false;
+  int auditWorkflowStage = 0;
+  int auditWorkflowScore = 0;
   String? feedback;
   final Set<String> builtDistricts = <String>{};
   SharedPreferences? _preferences;
@@ -397,6 +400,128 @@ class _RaqtivaTaxEconomyCityPageState
       }
     });
     _persistProgress();
+  }
+
+
+  static const _auditStages = <_AuditStage>[
+    _AuditStage(
+      title: 'مرحله اول: انتخاب پرونده',
+      question: 'برای کنترل صحت اسناد اظهارشده در سامانه مؤدیان، کدام مؤدیان در دامنه انتخاب مقرر قرار می‌گیرند؟',
+      options: [
+        'انتخاب تصادفی حداکثر ۲/۵ درصد از مؤدیان عضو سامانه که اظهارنامه عملکرد را در موعد تسلیم کرده‌اند',
+        'انتخاب همه مؤدیان عضو سامانه بدون محدودیت',
+        'انتخاب صرفاً مؤدیانی که اظهارنامه نداده‌اند',
+      ],
+      correct: 0,
+      source: 'قانون پایانه‌های فروشگاهی و سامانه مؤدیان، ماده ۱۹ و تبصره ۱',
+      lesson: 'حکم ماده ۱۹ درباره قبول اظهارنامه‌های واجد شرایط پس از راستی‌آزمایی اطلاعات است؛ تبصره ۱ امکان انتخاب تصادفی حداکثر ۲/۵ درصد مؤدیان عضو سامانه را برای حصول اطمینان از صحت اسناد پیش‌بینی می‌کند.',
+    ),
+    _AuditStage(
+      title: 'مرحله دوم: ابلاغ مراجعه',
+      question: 'پس از انتخاب مؤدی، تاریخ مراجعه برای بررسی دفاتر و اسناد درخواستی چگونه باید تعیین و اعلام شود؟',
+      options: [
+        'تاریخ مراجعه حسب مورد با رعایت آیین‌نامه ماده ۲۱۹ به مؤدی ابلاغ شود',
+        'بدون ابلاغ قبلی به محل مراجعه شود',
+        'صرفاً تلفنی و بدون ثبت، زمان مراجعه اعلام شود',
+      ],
+      correct: 0,
+      source: 'دستورالعمل اجرایی قانون پایانه‌های فروشگاهی، ماده ۳',
+      lesson: 'ماده ۳ دستورالعمل، ابلاغ تاریخ مراجعه برای بررسی دفاتر و اسناد و مدارک درخواستی را با رعایت آیین‌نامه اجرایی ماده ۲۱۹ قانون مالیات‌های مستقیم مقرر کرده است.',
+    ),
+    _AuditStage(
+      title: 'مرحله سوم: تطبیق اسناد',
+      question: 'در رسیدگی موضوع این دستورالعمل، کدام تطبیق باید انجام شود؟',
+      options: [
+        'انطباق دفاتر و اسناد سال مراجعه با سال مورد رسیدگی و اطلاعات کارپوشه',
+        'بررسی فقط مانده حساب بانکی روز مراجعه',
+        'مقایسه اسناد سال جاری با یک سال انتخابی بدون ارتباط با پرونده',
+      ],
+      correct: 0,
+      source: 'دستورالعمل اجرایی قانون پایانه‌های فروشگاهی، ماده ۴',
+      lesson: 'ماده ۴ انطباق و رسیدگی دفاتر و اسناد سال مراجعه و سال مورد رسیدگی را مقرر کرده است. تبصره آن، در صورت نبود مغایرت میان دفاتر، اسناد و کارپوشه و تنظیم قانونی اظهارنامه، تنظیم گزارش انطباق و تأیید اظهارنامه را پیش‌بینی می‌کند.',
+    ),
+    _AuditStage(
+      title: 'مرحله چهارم: جمع‌بندی و گزارش',
+      question: 'اگر مغایرتی وجود نداشته باشد و اظهارنامه نیز در چارچوب قانون تنظیم شده باشد، اقدام مناسب چیست؟',
+      options: [
+        'تنظیم گزارش انطباق و تأیید اظهارنامه؛ در غیر این صورت اقدام طبق مقررات',
+        'صدور برگ تشخیص افزایشی در همه پرونده‌ها',
+        'مختومه‌کردن بدون گزارش و ثبت نتیجه',
+      ],
+      correct: 0,
+      source: 'دستورالعمل اجرایی قانون پایانه‌های فروشگاهی، ماده ۴ و تبصره آن',
+      lesson: 'نتیجه رسیدگی باید مستند شود. در فرض احراز انطباق و رعایت مقررات، گزارش انطباق و تأیید اظهارنامه تنظیم می‌شود؛ در غیر این صورت، اقدام بعدی باید مطابق مقررات مربوط باشد.',
+    ),
+  ];
+
+  void _openAuditWorkflow() {
+    setState(() {
+      auditWorkflowOpen = true;
+      auditWorkflowStage = 0;
+      auditWorkflowScore = 0;
+      caseOpen = false;
+      feedback = null;
+    });
+  }
+
+  void _answerAuditStage(int option) {
+    final stage = _auditStages[auditWorkflowStage];
+    final correct = option == stage.correct;
+    setState(() {
+      if (correct) auditWorkflowScore += 10;
+      feedback = correct
+          ? 'پاسخ درست بود. نکته آموزشی: ${stage.lesson}'
+          : 'این انتخاب با مستند این مرحله منطبق نیست. نکته آموزشی: ${stage.lesson}';
+      if (auditWorkflowStage == _auditStages.length - 1) {
+        auditWorkflowOpen = false;
+        treasury = max(0, treasury + auditWorkflowScore).toInt();
+        prosperity += auditWorkflowScore ~/ 2;
+        _clampStats();
+        resolvedCases++;
+        turn++;
+        feedback = 'مسیر رسیدگی تکمیل شد؛ امتیاز آموزشی: $auditWorkflowScore از ۴۰.\n\n$feedback';
+      } else {
+        auditWorkflowStage++;
+      }
+    });
+    _persistProgress();
+  }
+
+  Widget _auditWorkflowPanel() {
+    final stage = _auditStages[auditWorkflowStage];
+    return Card(
+      key: const ValueKey('city-audit-workflow'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.fact_check_rounded, color: gold),
+            const SizedBox(width: 8),
+            Expanded(child: Text('شبیه‌ساز مسیر رسیدگی | مرحله ${auditWorkflowStage + 1} از ${_auditStages.length}',
+              style: const TextStyle(fontWeight: FontWeight.w900))),
+          ]),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: (auditWorkflowStage + 1) / _auditStages.length),
+          const SizedBox(height: 10),
+          Text(stage.title, style: const TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Text(stage.question, style: const TextStyle(height: 1.8)),
+          const SizedBox(height: 8),
+          for (var i = 0; i < stage.options.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(top: 7),
+              child: OutlinedButton(
+                key: ValueKey('city-audit-stage-$auditWorkflowStage-option-$i'),
+                onPressed: () => _answerAuditStage(i),
+                style: OutlinedButton.styleFrom(alignment: Alignment.centerRight, padding: const EdgeInsets.all(12)),
+                child: Text(stage.options[i], textAlign: TextAlign.right),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text('مستند این مرحله: ${stage.source}', style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+        ]),
+      ),
+    );
   }
 
   void _resolveEvent(_Choice choice) {
@@ -676,13 +801,26 @@ class _RaqtivaTaxEconomyCityPageState
               )),
             if (eventPending)
               _eventPanel()
+            else if (auditWorkflowOpen)
+              _auditWorkflowPanel()
             else if (caseOpen) _casePanel()
-            else FilledButton.icon(
-              key: const ValueKey('city-open-case'),
-              onPressed: _openCase,
-              icon: const Icon(Icons.assignment_turned_in_rounded),
-              label: const Text('دریافت پرونده جدید'),
-            ),
+            else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              FilledButton.icon(
+                key: const ValueKey('city-open-case'),
+                onPressed: _openCase,
+                icon: const Icon(Icons.assignment_turned_in_rounded),
+                label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-audit-workflow'),
+                onPressed: _openAuditWorkflow,
+                icon: const Icon(Icons.fact_check_rounded),
+                label: const Text('شروع مسیر جامع رسیدگی'),
+              ),
+            ]),
+            /*
+            */
             const SizedBox(height: 12),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
@@ -709,6 +847,23 @@ class _RaqtivaTaxEconomyCityPageState
       ),
     ),
   );
+}
+
+class _AuditStage {
+  const _AuditStage({
+    required this.title,
+    required this.question,
+    required this.options,
+    required this.correct,
+    required this.source,
+    required this.lesson,
+  });
+  final String title;
+  final String question;
+  final List<String> options;
+  final int correct;
+  final String source;
+  final String lesson;
 }
 
 class _CityCase {
