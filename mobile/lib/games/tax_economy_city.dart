@@ -313,6 +313,11 @@ class _RaqtivaTaxEconomyCityPageState
   bool exceptionalReviewOpen = false;
   bool taxCrimeCaseOpen = false;
   bool relatedPartyCaseOpen = false;
+  bool lossCompanyCaseOpen = false;
+  bool lossCompanyCaseSolved = false;
+  final Set<String> _reviewedLossCompanyDocuments = <String>{};
+  String? _lossCompanySales, _lossCompanyCogs, _lossCompanyExpenses, _lossCompanyDepreciation, _lossCompanyConclusion;
+  String? lossCompanyFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -900,6 +905,163 @@ class _RaqtivaTaxEconomyCityPageState
               style: TextStyle(color: gold, fontSize: 11)),
           TextButton(
             onPressed: () => setState(() => relatedPartyCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _openLossCompanyCase() {
+    setState(() {
+      lossCompanyCaseOpen = true; lossCompanyCaseSolved = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedLossCompanyDocuments.clear();
+      _lossCompanySales = null; _lossCompanyCogs = null;
+      _lossCompanyExpenses = null; _lossCompanyDepreciation = null;
+      _lossCompanyConclusion = null; lossCompanyFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkLossCompanyCase() async {
+    const sales = 'فروش ثبت‌شده ۱۸٬۵۰۰ میلیون ریال است؛ صورتحساب‌های معتبر ۱۹٬۱۰۰ میلیون ریال را نشان می‌دهند. پس از کسر ابطال و برگشت مستند ۲۵۰ میلیون ریالی، اختلاف باقی‌مانده ۳۵۰ میلیون ریال است.';
+    const cogs = 'بهای تمام‌شده ثبت‌شده ۱۲٬۱۰۰ میلیون ریال است؛ با موجودی اول دوره ۲٬۴۰۰، خرید مستند ۱۲٬۰۰۰ و موجودی پایان دوره تأییدشده ۳٬۱۰۰، بهای تمام‌شده قابل پشتیبانی ۱۱٬۳۰۰ و اختلاف ۸۰۰ میلیون ریال است.';
+    const expenses = 'از هزینه‌های ثبت‌شده، ۲۵۰ میلیون ریال خرید شخصی مدیر فاقد ارتباط با فعالیت شرکت است؛ این مبلغ با سند پرداخت و فاکتور شخصی قابل تفکیک و پیشنهاد تعدیل است.';
+    const depreciation = 'هزینه استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ جدول و بهای تمام‌شده دارایی‌ها فقط ۴۰۰ میلیون ریال استهلاک قابل قبول را پشتیبانی می‌کند؛ اختلاف ۱۵۰ میلیون ریال نیازمند تعدیل طبق مقررات استهلاک است.';
+    const conclusion = 'زیان دفتری ۱٬۲۰۰ میلیون ریالی با تعدیلات مستند ۱٬۵۵۰ میلیون ریالی به درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال پیش از بررسی زیان سنواتی و سایر معافیت‌ها/اعتبارات می‌رسد. این نتیجه مشروط به صحت اسناد و عدم هم‌پوشانی اقلام است؛ زیان‌ده بودن یا مغایرت به‌تنهایی اثبات فرار مالیاتی نیست.';
+    final correct = _reviewedLossCompanyDocuments.length == 6 &&
+      _lossCompanySales == sales && _lossCompanyCogs == cogs &&
+      _lossCompanyExpenses == expenses && _lossCompanyDepreciation == depreciation &&
+      _lossCompanyConclusion == conclusion;
+    final report = [
+      'گزارش آموزشی رسیدگی به شرکت زیان‌ده | پرونده ۱۴۰۵-۰۳۲ | شرکت تولیدی آذرخش',
+      'زیان دفتری قبل از مالیات: ۱٬۲۰۰ میلیون ریال.',
+      'فروش: اختلاف اولیه ۶۰۰ میلیون ریال؛ پس از کسر ابطال و برگشت مستند ۲۵۰ میلیون ریالی، تعدیل پیشنهادی فروش ۳۵۰ میلیون ریال.',
+      'بهای تمام‌شده: ۲٬۴۰۰ + ۱۲٬۰۰۰ - ۳٬۱۰۰ = ۱۱٬۳۰۰ میلیون ریال؛ در برابر ۱۲٬۱۰۰ ثبت‌شده، تعدیل پیشنهادی ۸۰۰ میلیون ریال.',
+      'هزینه شخصی مدیر فاقد ارتباط با فعالیت: ۲۵۰ میلیون ریال.',
+      'استهلاک: ۵۵۰ ثبت‌شده در برابر ۴۰۰ مستند و قابل قبول؛ تعدیل پیشنهادی ۱۵۰ میلیون ریال.',
+      'جمع تعدیلات پیشنهادی: ۱٬۵۵۰ میلیون ریال. نتیجه: زیان دفتری ۱٬۲۰۰- + تعدیلات ۱٬۵۵۰ = درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال، پیش از بررسی زیان سنواتی، معافیت‌ها و سایر اقلام قانونی.',
+      'مبنای حقوقی: مواد ۱۴۷ و ۱۴۸ درباره شرایط هزینه‌های قابل قبول و ماده ۱۴۹ درباره استهلاک. تشخیص باید مستند و مبتنی بر بررسی اسناد و ماهیت هر قلم باشد.',
+      'تذکر: این سناریو آموزشی است؛ وجود زیان، اختلاف فروش یا خطای بهای تمام‌شده به‌تنهایی دلیل جرم یا کتمان درآمد نیست. احتمال هم‌پوشانی تعدیلات باید کنترل شود.',
+    ].join('\n');
+    setState(() {
+      lossCompanyCaseSolved = correct;
+      lossCompanyFeedback = correct
+        ? 'درست است. تعدیلات را از روی اسناد محاسبه کردی و زیان دفتری را با درآمد مشمول مالیات یکی نگرفتی. گزارش ذخیره شد.'
+        : 'دوباره تطبیق کن: برگشت فروش معتبر را کسر کن، بهای تمام‌شده را از گردش موجودی بساز و فقط هزینه‌های فاقد شرایط قانونی را تعدیل کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _lossCompanyCasePanel() {
+    const docs = [
+      ('اظهارنامه و صورت سود و زیان', 'فروش ثبت‌شده ۱۸٬۵۰۰، بهای تمام‌شده ۱۲٬۱۰۰ و زیان قبل از مالیات ۱٬۲۰۰ میلیون ریال گزارش شده است.'),
+      ('گزارش صورتحساب‌های فروش', 'صورتحساب‌های معتبر فروش ۱۹٬۱۰۰ میلیون ریال را نشان می‌دهد؛ بخشی از اختلاف باید با ابطال و برگشت بررسی شود.'),
+      ('اسناد ابطال و برگشت فروش', 'ابطال و برگشت مستند ۲۵۰ میلیون ریالی تأیید شده است؛ این مبلغ نباید دوباره به فروش اضافه شود.'),
+      ('کاردکس و شمارش موجودی', 'موجودی اول دوره ۲٬۴۰۰، خرید مستند ۱۲٬۰۰۰ و موجودی پایان دوره تأییدشده ۳٬۱۰۰ میلیون ریال است.'),
+      ('فاکتورهای هزینه و پرداخت بانکی', '۲۵۰ میلیون ریال از هزینه‌ها مربوط به خرید شخصی مدیر است و ارتباطی با فعالیت شرکت ندارد.'),
+      ('دفتر دارایی ثابت و جدول استهلاک', 'استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ اسناد دارایی و جدول قابل اعمال ۴۰۰ میلیون ریال را پشتیبانی می‌کند.'),
+    ];
+    const salesOptions = [
+      'فروش ثبت‌شده ۱۸٬۵۰۰ میلیون ریال است؛ صورتحساب‌های معتبر ۱۹٬۱۰۰ میلیون ریال را نشان می‌دهند. پس از کسر ابطال و برگشت مستند ۲۵۰ میلیون ریالی، اختلاف باقی‌مانده ۳۵۰ میلیون ریال است.',
+      'تمام اختلاف ۶۰۰ میلیون ریالی باید به فروش اضافه شود و برگشت مستند اهمیتی ندارد.',
+      'به دلیل زیان شرکت، اختلاف فروش قابل پیگیری نیست.',
+    ];
+    const cogsOptions = [
+      'بهای تمام‌شده ثبت‌شده ۱۲٬۱۰۰ میلیون ریال است؛ با موجودی اول دوره ۲٬۴۰۰، خرید مستند ۱۲٬۰۰۰ و موجودی پایان دوره تأییدشده ۳٬۱۰۰، بهای تمام‌شده قابل پشتیبانی ۱۱٬۳۰۰ و اختلاف ۸۰۰ میلیون ریال است.',
+      'بهای تمام‌شده ۱۲٬۱۰۰ میلیون ریال بدون تطبیق موجودی پذیرفته شود.',
+      'کل خرید ۱۲٬۰۰۰ میلیون ریالی باید درآمد تلقی شود.',
+    ];
+    const expenseOptions = [
+      'از هزینه‌های ثبت‌شده، ۲۵۰ میلیون ریال خرید شخصی مدیر فاقد ارتباط با فعالیت شرکت است؛ این مبلغ با سند پرداخت و فاکتور شخصی قابل تفکیک و پیشنهاد تعدیل است.',
+      'تمام هزینه‌های شرکت زیان‌ده غیرقابل قبول است.',
+      'هزینه شخصی مدیر به دلیل پرداخت بانکی حتماً هزینه قابل قبول شرکت است.',
+    ];
+    const depreciationOptions = [
+      'هزینه استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ جدول و بهای تمام‌شده دارایی‌ها فقط ۴۰۰ میلیون ریال استهلاک قابل قبول را پشتیبانی می‌کند؛ اختلاف ۱۵۰ میلیون ریال نیازمند تعدیل طبق مقررات استهلاک است.',
+      'تمام استهلاک ثبت‌شده بدون بررسی جدول پذیرفته شود.',
+      'هیچ‌گونه استهلاکی در مالیات قابل قبول نیست.',
+    ];
+    const conclusions = [
+      'زیان دفتری ۱٬۲۰۰ میلیون ریالی با تعدیلات مستند ۱٬۵۵۰ میلیون ریالی به درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال پیش از بررسی زیان سنواتی و سایر معافیت‌ها/اعتبارات می‌رسد. این نتیجه مشروط به صحت اسناد و عدم هم‌پوشانی اقلام است؛ زیان‌ده بودن یا مغایرت به‌تنهایی اثبات فرار مالیاتی نیست.',
+      'چون شرکت زیان‌ده است، باید تمام هزینه‌ها رد و کل گردش بانکی درآمد تلقی شود.',
+      'هر اختلافی دلیل قطعی کتمان درآمد است و نیازی به بررسی برگشت‌ها و موجودی نیست.',
+    ];
+    return Card(
+      key: const ValueKey('city-loss-company-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی به شرکت زیان‌ده | پرونده ۱۴۰۵-۰۳۲',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت تولیدی آذرخش؛ گردش مالی بالا و زیان دفتری ۱٬۲۰۰ میلیون ریالی. علت زیان را از روی اسناد پیدا کن؛ زیان‌ده بودن به‌تنهایی نشانه تخلف نیست.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-loss-document-${e.key}'),
+            value: _reviewedLossCompanyDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedLossCompanyDocuments.add(e.value.$1); }
+              else { _reviewedLossCompanyDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-loss-sales'), value: _lossCompanySales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تطبیق فروش و برگشت‌ها', border: OutlineInputBorder()),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _lossCompanySales = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-loss-cogs'), value: _lossCompanyCogs, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) محاسبه بهای تمام‌شده', border: OutlineInputBorder()),
+            items: cogsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _lossCompanyCogs = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-loss-expenses'), value: _lossCompanyExpenses, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) هزینه‌های فاقد ارتباط', border: OutlineInputBorder()),
+            items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _lossCompanyExpenses = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-loss-depreciation'), value: _lossCompanyDepreciation, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) کنترل استهلاک', border: OutlineInputBorder()),
+            items: depreciationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _lossCompanyDepreciation = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-loss-conclusion'), value: _lossCompanyConclusion, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) جمع‌بندی مأخذ پیشنهادی', border: OutlineInputBorder()),
+            items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _lossCompanyConclusion = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-loss-company-case'),
+            onPressed: _checkLossCompanyCase,
+            icon: const Icon(Icons.query_stats_rounded),
+            label: const Text('محاسبه تعدیلات و تنظیم گزارش')),
+          if (lossCompanyFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(lossCompanyFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (lossCompanyCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => lossCompanyCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
         ]),
@@ -2536,6 +2698,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (lossCompanyCaseOpen)
+              _lossCompanyCasePanel()
             else if (relatedPartyCaseOpen)
               _relatedPartyCasePanel()
             else if (taxCrimeCaseOpen)
@@ -2549,6 +2713,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-loss-company-case'),
+                onPressed: _openLossCompanyCase,
+                icon: const Icon(Icons.query_stats_rounded),
+                label: const Text('رسیدگی به شرکت زیان‌ده و گردش مالی بالا'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
