@@ -1163,4 +1163,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Payroll audit case calculates annual salary tax and third party withholding',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-payroll-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-payroll-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-payroll-base',
+      'حقوق نقدی ۶٬۰۰۰ + پاداش شغلی ۹۰۰ + مزایای نقدی شغل ۳۰۰ = درآمد مشمول قبل از معافیت ۷٬۲۰۰ میلیون ریال؛ اقلام مرتبط با شغل در پایه منظور می‌شوند و کسور بیمه/بازنشستگی بدون حکم قانونی از پایه کسر نمی‌شوند.');
+    await choose('city-payroll-tax',
+      'فرض آموزشی معافیت سالانه ماده ۸۴ برابر ۳٬۶۰۰ میلیون ریال است؛ مازاد ۳٬۶۰۰ تا سقف هفت برابر معافیت با نرخ ۱۰٪ محاسبه می‌شود: ۳۶۰ میلیون ریال. نرخ ۲۰٪ فقط نسبت به مازاد بر هفت برابر سقف معافیت اعمال می‌شود.');
+    await choose('city-payroll-duty',
+      'کارفرمای اصلی ۳۶۰ میلیون ریال را هنگام پرداخت/تخصیص کسر و تا پایان ماه بعد همراه فهرست حقوق ارسال می‌کند. پرداخت‌کننده مستقل بابت حق‌الزحمه ۱٬۰۰۰ میلیون ریالی، با رعایت معافیت‌های قانونی مربوط به حقوق به‌جز معافیت ماده ۸۴، ۱۰٪ یعنی ۱۰۰ میلیون ریال کسر و تا پایان ماه بعد فهرست و وجه را ایصال می‌کند.');
+    await choose('city-payroll-conclusion',
+      'جمع مالیات کسرشده در سناریو ۴۶۰ میلیون ریال است: ۳۶۰ توسط کارفرمای اصلی طبق ماده ۸۵ و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. فهرست و پرداخت هر دو باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-payroll-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-payroll-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۴۶۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
