@@ -30,9 +30,10 @@ void main() {
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.text('ماده را بساز'), findsOneWidget);
     expect(find.text('بلوک‌چین مالیاتی'), findsOneWidget);
+    expect(find.text('نبض اقتصاد'), findsOneWidget);
     expect(find.text('به‌زودی'), findsNWidgets(2));
     expect(find.byType(GridView), findsOneWidget);
-    expect(find.text('قابل بازی'), findsNWidgets(7));
+    expect(find.text('قابل بازی'), findsNWidgets(8));
     expect(tester.takeException(), isNull);
   });
 
@@ -206,3 +207,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+
+  testWidgets('economy city game opens and resolves a tax case', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('نبض اقتصاد'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.text('شهردار اقتصاد شهر خودت باش'), findsOneWidget);
+    expect(find.text('شاخص سلامت شهر: 66'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-open-case')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('فاکتورهای زنجیره‌ای'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره 2'), findsOneWidget);
+    expect(find.text('پرونده‌های رسیدگی‌شده: 1  •  پروژه‌های ساخته‌شده: 0'), findsOneWidget);
+    expect(find.textContaining('رسیدگی مستند، اعتماد را حفظ کرد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
