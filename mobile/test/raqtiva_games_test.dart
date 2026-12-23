@@ -523,4 +523,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('practical audit case reconciles sales and purchases and saves report',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-practical-audit-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۱ | شرکت نمونه آریا'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('city-practical-sales-difference')), '۱۷۰۰');
+    await tester.enterText(
+      find.byKey(const ValueKey('city-practical-purchase-difference')), '۷۰۰');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-practical-audit')));
+    await tester.tap(find.byKey(const ValueKey('city-check-practical-audit')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('هر دو اختلاف را درست محاسبه کردی'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('اختلاف فروش محاسباتی: ۱٬۷۰۰'), findsOneWidget);
+    expect(find.textContaining('اختلاف خرید محاسباتی: ۷۰۰'), findsOneWidget);
+    expect(find.textContaining('به‌تنهایی درآمد مشمول مالیات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
