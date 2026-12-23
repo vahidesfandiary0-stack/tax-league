@@ -318,6 +318,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedLossCompanyDocuments = <String>{};
   String? _lossCompanySales, _lossCompanyCogs, _lossCompanyExpenses, _lossCompanyDepreciation, _lossCompanyConclusion;
   String? lossCompanyFeedback;
+  bool invoiceNetworkCaseOpen = false;
+  bool invoiceNetworkCaseSolved = false;
+  final Set<String> _reviewedInvoiceNetworkDocuments = <String>{};
+  String? _invoiceNetworkChain, _invoiceNetworkPayment, _invoiceNetworkConclusion;
+  String? invoiceNetworkFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -905,6 +910,136 @@ class _RaqtivaTaxEconomyCityPageState
               style: TextStyle(color: gold, fontSize: 11)),
           TextButton(
             onPressed: () => setState(() => relatedPartyCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+
+  void _openInvoiceNetworkCase() {
+    setState(() {
+      invoiceNetworkCaseOpen = true; invoiceNetworkCaseSolved = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedInvoiceNetworkDocuments.clear();
+      _invoiceNetworkChain = null; _invoiceNetworkPayment = null;
+      _invoiceNetworkConclusion = null; invoiceNetworkFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkInvoiceNetworkCase() async {
+    const chain = 'زنجیره ثبت‌شده: تولیدکننده آریا ← واسطه تجارت‌گستر ← خریدار پارس. شماره مالیاتی ۲۲ کاراکتری هر صورتحساب و شماره صورتحساب مرجع در اصلاحی/ابطالی را کنترل کن؛ صورتحساب ردشده خریدار را بدون سند ارجاعی، باطل فرض نکن.';
+    const payment = 'از حساب پارس ۱٬۱۵۰ به تجارت‌گستر و از آنجا ۱٬۱۲۰ به آریا منتقل شده؛ اختلاف ۳۰ میلیون ریال باید از نظر کارمزد، بدهی، تهاتر یا گردش برگشتی مستند شود. پرداخت بانکی به‌تنهایی ماهیت معامله را ثابت نمی‌کند.';
+    const conclusion = 'مدارک فعلی برای احراز کامل نقش واسطه کافی نیست: تحویل مستقیم کالا از آریا به پارس ثبت شده، اما اسناد انبار/حمل تجارت‌گستر ارائه نشده و نشانی و مدیر تماس مشترک قرینه بررسی است. باید اصالت معامله، اختیار و نقش واقعی واسطه، تحویل، اصلاح/ابطال صورتحساب و جریان وجوه تکمیل شود؛ فعلاً نه معامله صوری و نه جرم قطعی اعلام نشود.';
+    final correct = _reviewedInvoiceNetworkDocuments.length == 6 &&
+      _invoiceNetworkChain == chain && _invoiceNetworkPayment == payment &&
+      _invoiceNetworkConclusion == conclusion;
+    final report = [
+      'گزارش آموزشی ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳ | شبکه آریا، تجارت‌گستر و پارس',
+      'زنجیره صورتحساب: آریا ← تجارت‌گستر ← پارس. شماره منحصر به فرد مالیاتی و ارجاع صورتحساب‌های اصلاحی/ابطالی باید برای هر حلقه جداگانه تطبیق شود.',
+      'جریان وجوه: ۱٬۱۵۰ میلیون ریال از پارس به تجارت‌گستر و ۱٬۱۲۰ میلیون ریال از تجارت‌گستر به آریا؛ اختلاف ۳۰ میلیون ریال نیازمند مستندات ماهوی است.',
+      'قرائن: تحویل مستقیم کالا از آریا به پارس، نبود اسناد حمل/انبار واسطه، نشانی و مدیر تماس مشترک. این موارد قرینه تحقیق‌اند نه اثبات مستقل معامله صوری.',
+      'اقدام پیشنهادی: اخذ قراردادها، سفارش‌ها، اسناد حمل و انبار، تأییدیه طرفین، گردش کامل بانکی، وضعیت صورتحساب‌ها در کارپوشه و توضیح اختلاف وجوه؛ سپس ارزیابی نقش واقعی واسطه و آثار مالیاتی.',
+      'نتیجه: با مدارک فعلی برای انتساب معامله صوری یا جرم کفایت وجود ندارد. رد صورتحساب توسط خریدار به‌تنهایی آن را باطل نمی‌کند و باید صورتحساب ارجاعی و وضعیت سامانه بررسی شود.',
+      'مبنای آموزشی: قانون پایانه‌های فروشگاهی و سامانه مؤدیان؛ ماده ۲۷۴ قانون مالیات‌های مستقیم صرفاً در صورت احراز ارکان قانونی و انتساب رفتار قابل بررسی است. تشخیص مالیاتی و احراز جرم دو موضوع جداگانه‌اند.',
+    ].join('\n');
+    setState(() {
+      invoiceNetworkCaseSolved = correct;
+      invoiceNetworkFeedback = correct
+        ? 'تحلیل درست است. زنجیره و جریان وجوه را ردیابی کردی و قرائن را با اثبات قطعی اشتباه نگرفتی. گزارش ذخیره شد.'
+        : 'مدارک را کامل بررسی کن؛ شماره صورتحساب و ارجاعات، مسیر پول، تحویل واقعی و قرائن ارتباط اشخاص را از هم تفکیک کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _invoiceNetworkCasePanel() {
+    const docs = [
+      ('پرونده هویتی و ارتباط اشخاص', 'آریا، تجارت‌گستر و پارس؛ دو شرکت نشانی ثبتی یکسان و مدیر تماس مشترک دارند. این موضوع به‌تنهایی اثبات‌کننده صوری بودن نیست.'),
+      ('صورتحساب فروش آریا', 'صورتحساب الکترونیکی نوع اول به مبلغ ۱٬۱۲۰ میلیون ریال برای تجارت‌گستر؛ شماره مالیاتی ۲۲ کاراکتری و وضعیت کارپوشه قابل استعلام است.'),
+      ('صورتحساب فروش تجارت‌گستر', 'صورتحساب ۱٬۱۵۰ میلیون ریالی برای پارس؛ خریدار آن را رد کرده اما صورتحساب ارجاعی اصلاحی/ابطالی در پرونده ارائه نشده است.'),
+      ('رسید انبار و بارنامه', 'پارس تحویل مستقیم ۱٬۱۵۰ میلیون ریال کالا از آریا را ثبت کرده؛ تجارت‌گستر سند انبار یا حمل مستقل ارائه نکرده است.'),
+      ('گردش حساب بانکی', 'پارس ۱٬۱۵۰ به تجارت‌گستر و تجارت‌گستر ۱٬۱۲۰ به آریا پرداخته؛ اختلاف ۳۰ میلیون ریال توضیح مستند ندارد.'),
+      ('قراردادها و مکاتبات', 'قرارداد واسطه‌گری و مکاتبات موجود است، اما شرح خدمت، مسئولیت حمل و مبنای کارمزد به‌طور کامل روشن نیست.'),
+    ];
+    const chainOptions = [
+      'زنجیره ثبت‌شده: تولیدکننده آریا ← واسطه تجارت‌گستر ← خریدار پارس. شماره مالیاتی ۲۲ کاراکتری هر صورتحساب و شماره صورتحساب مرجع در اصلاحی/ابطالی را کنترل کن؛ صورتحساب ردشده خریدار را بدون سند ارجاعی، باطل فرض نکن.',
+      'صورتحساب ردشده خودبه‌خود باطل است و نیازی به بررسی شماره مرجع یا وضعیت سامانه نیست.',
+      'وجود نشانی مشترک یعنی هر سه شرکت یک مؤدی و معامله قطعاً صوری است.',
+    ];
+    const paymentOptions = [
+      'از حساب پارس ۱٬۱۵۰ به تجارت‌گستر و از آنجا ۱٬۱۲۰ به آریا منتقل شده؛ اختلاف ۳۰ میلیون ریال باید از نظر کارمزد، بدهی، تهاتر یا گردش برگشتی مستند شود. پرداخت بانکی به‌تنهایی ماهیت معامله را ثابت نمی‌کند.',
+      'تمام ۱٬۱۵۰ میلیون ریال قطعاً درآمد تجارت‌گستر است و پرداخت بعدی اهمیتی ندارد.',
+      'اختلاف ۳۰ میلیون ریال اثبات قطعی پول‌شویی یا فرار مالیاتی است.',
+    ];
+    const conclusions = [
+      'مدارک فعلی برای احراز کامل نقش واسطه کافی نیست: تحویل مستقیم کالا از آریا به پارس ثبت شده، اما اسناد انبار/حمل تجارت‌گستر ارائه نشده و نشانی و مدیر تماس مشترک قرینه بررسی است. باید اصالت معامله، اختیار و نقش واقعی واسطه، تحویل، اصلاح/ابطال صورتحساب و جریان وجوه تکمیل شود؛ فعلاً نه معامله صوری و نه جرم قطعی اعلام نشود.',
+      'به دلیل نشانی مشترک، تمام صورتحساب‌ها صوری و همه مدیران مجرم هستند.',
+      'چون پول از حساب بانکی عبور کرده، تمام معاملات واقعی و بدون نیاز به رسیدگی هستند.',
+    ];
+    return Card(
+      key: const ValueKey('city-invoice-network-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شبکه آریا، تجارت‌گستر و پارس؛ سه شخصیت حقوقی، صورتحساب‌های زنجیره‌ای و جریان وجوهی که باید از روی اسناد تحلیل شود.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-network-document-${e.key}'),
+            value: _reviewedInvoiceNetworkDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedInvoiceNetworkDocuments.add(e.value.$1); }
+              else { _reviewedInvoiceNetworkDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-network-chain'), value: _invoiceNetworkChain, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تحلیل زنجیره صورتحساب‌ها', border: OutlineInputBorder()),
+            items: chainOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _invoiceNetworkChain = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-network-payment'), value: _invoiceNetworkPayment, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) ردیابی جریان وجوه', border: OutlineInputBorder()),
+            items: paymentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _invoiceNetworkPayment = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-network-conclusion'), value: _invoiceNetworkConclusion, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
+            items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _invoiceNetworkConclusion = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-invoice-network-case'),
+            onPressed: _checkInvoiceNetworkCase,
+            icon: const Icon(Icons.account_tree_rounded),
+            label: const Text('تحلیل شبکه و تنظیم گزارش')),
+          if (invoiceNetworkFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(invoiceNetworkFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (invoiceNetworkCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => invoiceNetworkCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
         ]),
@@ -2698,6 +2833,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (invoiceNetworkCaseOpen)
+              _invoiceNetworkCasePanel()
             else if (lossCompanyCaseOpen)
               _lossCompanyCasePanel()
             else if (relatedPartyCaseOpen)
@@ -2713,6 +2850,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-invoice-network-case'),
+                onPressed: _openInvoiceNetworkCase,
+                icon: const Icon(Icons.account_tree_rounded),
+                label: const Text('ردیابی زنجیره معاملات و شرکت‌های کاغذی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
