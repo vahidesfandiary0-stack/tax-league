@@ -36,7 +36,6 @@ class _RaqtivaTaxBlocksPageState extends State<RaqtivaTaxBlocksPage> {
   late List<int> pieces;
   int selected = -1;
   int score = 0;
-  int best = 0;
   int clearedLines = 0;
   bool gameOver = false;
 
@@ -134,7 +133,7 @@ class _RaqtivaTaxBlocksPageState extends State<RaqtivaTaxBlocksPage> {
     final active = selected == index;
     if (pieceIndex < 0) return const SizedBox(height: 76);
     final cells = shapes[pieceIndex];
-    final maxRow = cells.map((cell) => cell[0]).reduce(max) + 1;
+    final maxRow = cells.map((cell) => cell[0]).reduce((a, b) => a > b ? a : b) + 1;
     final maxCol = cells.map((cell) => cell[1]).reduce(max) + 1;
     return InkWell(
       key: ValueKey('tax-block-piece-$index'),
