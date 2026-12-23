@@ -271,4 +271,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('city triggers a strategic event after three tax cases', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
+    expect(find.textContaining('رویداد ویژه:'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
+    expect(find.text('رویدادهای ویژه حل‌شده: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
