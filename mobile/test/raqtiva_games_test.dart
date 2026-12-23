@@ -205,7 +205,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-}
 
   testWidgets('tax block puzzle opens and displays an eight by eight board',
       (tester) async {
@@ -233,3 +232,4 @@ void main() {
     expect(find.text('بازی جدید'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
