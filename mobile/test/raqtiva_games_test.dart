@@ -32,7 +32,7 @@ void main() {
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.text('ماده را بساز'), findsOneWidget);
     expect(find.text('بلوک‌چین مالیاتی'), findsOneWidget);
-    expect(find.text('نبض اقتصاد'), findsOneWidget);
+    expect(find.text('مدیر مالیاتی'), findsOneWidget);
     expect(find.text('به‌زودی'), findsNWidgets(2));
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('قابل بازی'), findsNWidgets(8));
@@ -209,7 +209,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('economy city game opens and resolves a tax case', (tester) async {
+  testWidgets('tax administration simulator opens and resolves a case', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -223,7 +223,7 @@ void main() {
       ),
     ));
     final card = find.ancestor(
-      of: find.text('نبض اقتصاد'),
+      of: find.text('مدیر مالیاتی'),
       matching: find.byType(InkWell),
     ).first;
     await tester.ensureVisible(card);
@@ -231,26 +231,26 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
 
-    expect(find.text('شهردار اقتصاد شهر خودت باش'), findsOneWidget);
-    expect(find.text('شاخص سلامت شهر: 66'), findsOneWidget);
-    expect(find.text('جایگاه فعلی شهر تو: رتبه 2 از ۴'), findsOneWidget);
+    expect(find.text('مدیر اداره امور مالیاتی باش'), findsOneWidget);
+    expect(find.text('شاخص عملکرد اداره: 66'), findsOneWidget);
+    expect(find.text('جایگاه اداره تو: رتبه 2 از ۴'), findsOneWidget);
     expect(find.textContaining('این رتبه‌بندی آنلاین و سراسری نیست'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-case')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('city-open-case')));
     await tester.pumpAndSettle();
-    expect(find.text('فاکتورهای زنجیره‌ای'), findsOneWidget);
+    expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
-    expect(find.text('دوره 2'), findsOneWidget);
-    expect(find.text('پرونده‌های رسیدگی‌شده: 1  •  پروژه‌های ساخته‌شده: 0'), findsOneWidget);
-    expect(find.textContaining('رسیدگی مستند، اعتماد را حفظ کرد'), findsOneWidget);
+    expect(find.text('دوره رسیدگی 2'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 1  •  واحدهای فعال: 0'), findsOneWidget);
+    expect(find.textContaining('رسیدگی مستند، احتمال خطا را از تخلف تفکیک کرد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
 
-  testWidgets('economy city restores saved progress after reopening', (tester) async {
+  testWidgets('tax administration simulator restores saved progress', (tester) async {
     SharedPreferences.setMockInitialValues({
       'raqtiva_city_progress_v1':
           '{"treasury":73,"trust":81,"compliance":64,"prosperity":58,"turn":4,"resolvedCases":3,"builtDistricts":["مرکز آموزش"]}',
@@ -266,10 +266,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('دوره 4'), findsOneWidget);
-    expect(find.text('شاخص سلامت شهر: 69'), findsOneWidget);
-    expect(find.text('ساخته شده • افزایش آگاهی و اعتماد عمومی'), findsOneWidget);
-    expect(find.text('پرونده‌های رسیدگی‌شده: 3  •  پروژه‌های ساخته‌شده: 1'), findsOneWidget);
+    expect(find.text('دوره رسیدگی 4'), findsOneWidget);
+    expect(find.text('شاخص عملکرد اداره: 69'), findsOneWidget);
+    expect(find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -300,7 +300,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
-    expect(find.text('رویدادهای ویژه حل‌شده: 1'), findsOneWidget);
+    expect(find.text('چالش‌های مدیریتی حل‌شده: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
