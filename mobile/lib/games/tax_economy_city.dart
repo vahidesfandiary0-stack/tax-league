@@ -85,6 +85,48 @@ class _RaqtivaTaxEconomyCityPageState
     ),
   ];
 
+    _CityCase(
+      title: 'مهلت اظهارنامه عملکرد شخص حقوقی',
+      story: 'شرکت «پارس‌گستر» سال مالی منطبق با سال شمسی ندارد. مدیر مالی می‌پرسد مهلت تسلیم اظهارنامه و صورت‌های مالی از چه زمانی محاسبه می‌شود؟',
+      choices: [
+        _Choice('چهار ماه شمسی پس از پایان سال مالی شرکت', 8, 5, 8, 5,
+            'در فرض سؤال، مبنا پایان سال مالی شرکت است؛ نه الزاماً پایان اسفند.'),
+        _Choice('چهار ماه پس از پایان سال شمسی', 3, -2, -3, 0,
+            'این پاسخ تفاوت سال مالی خاص شخص حقوقی با سال شمسی را نادیده گرفت.'),
+        _Choice('سه ماه پس از پایان سال مالی', 2, -3, -4, 0,
+            'مهلت مقرر ماده ۱۱۰ چهار ماه شمسی پس از سال مالی است.'),
+      ],
+      sourceReference: 'قانون مالیات‌های مستقیم، مواد ۱۵۵ و ۱۱۰',
+      lesson: 'برای شخص حقوقی که سال مالی آن با سال شمسی منطبق نیست، سال مالی مبنای تشخیص است و موعد تسلیم و پرداخت چهار ماه شمسی پس از پایان سال مالی خواهد بود.',
+    ),
+    _CityCase(
+      title: 'هزینه فاقد صورتحساب الکترونیکی',
+      story: 'شرکت هزینه‌ای مرتبط با فعالیت خود را اعلام کرده اما صورتحساب الکترونیکی ندارد. شرکت آن را از طریق کارپوشه تجاری اعلام و نسبت به مالیات متعلق اعتراض کرده است. رویکرد رسیدگی چیست؟',
+      choices: [
+        _Choice('رسیدگی به اعلام مؤدی طبق حکم خاص قانون', 8, 5, 7, 5,
+            'حکم خاص تبصره ۵ ماده ۵ باید در کنار شرایط و مدارک هزینه بررسی شود.'),
+        _Choice('رد خودکار هزینه در هر شرایطی', 4, -7, -6, 2,
+            'قانون برای اعلام هزینه فاقد صورتحساب از مسیر کارپوشه، سازوکار رسیدگی پیش‌بینی کرده است.'),
+        _Choice('پذیرش خودکار هر هزینه اعلام‌شده', -5, 2, -5, -2,
+            'اعلام هزینه به‌تنهایی به معنای پذیرش بی‌قیدوشرط آن نیست؛ باید حکم خاص و مدارک بررسی شود.'),
+      ],
+      sourceReference: 'قانون پایانه‌های فروشگاهی و سامانه مؤدیان، تبصره ۵ ماده ۵؛ قانون مالیات‌های مستقیم، ماده ۱۴۷',
+      lesson: 'اصل ماده ۱۴۷، متعارف‌بودن، اتکا به مدارک و ارتباط انحصاری هزینه با تحصیل درآمد را می‌خواهد. تبصره ۵ ماده ۵ قانون پایانه‌ها برای هزینه فاقد صورتحساب الکترونیکی که از مسیر مقرر در کارپوشه اعلام شود، حکم رسیدگی ویژه دارد.',
+    ),
+    _CityCase(
+      title: 'اعتراض به برگ تشخیص در مهلت قانونی',
+      story: 'برگ تشخیص به شرکت ابلاغ شده و شرکت در روز بیست‌وپنجم پس از ابلاغ، با اسناد و دلایل کتبی درخواست رسیدگی مجدد می‌کند. اقدام درست چیست؟',
+      choices: [
+        _Choice('ثبت اعتراض و رسیدگی مجدد در چارچوب ماده ۲۳۸', 8, 8, 6, 5,
+            'اعتراض در مهلت سی‌روزه ثبت شده و باید با رعایت تشریفات ماده ۲۳۸ بررسی شود.'),
+        _Choice('رد درخواست چون مهلت اعتراض ده روز است', 2, -8, -5, 1,
+            'مهلت مقرر در ماده ۲۳۸ سی روز از تاریخ ابلاغ است.'),
+        _Choice('ارجاع فوری بدون بررسی اولیه به هیأت', 4, -2, -2, 1,
+            'ماده ۲۳۸ ابتدا سازوکار رسیدگی مجدد در اداره امور مالیاتی را مقرر کرده است.'),
+      ],
+      sourceReference: 'قانون مالیات‌های مستقیم، مواد ۲۳۸ و ۲۳۹',
+      lesson: 'مؤدی ظرف سی روز از تاریخ ابلاغ می‌تواند با ارائه دلایل و مدارک کتبی درخواست رسیدگی مجدد کند. مسئول مربوط باید حداکثر ظرف چهل‌وپنج روز از ثبت درخواست رسیدگی کند؛ نتیجه و مسیر بعدی تابع مفاد ماده ۲۳۸ است.',
+    ),
   static const _events = <_CityCase>[
     _CityCase(
       title: 'موج اظهارنامه‌های ناقص',
@@ -277,6 +319,9 @@ class _RaqtivaTaxEconomyCityPageState
       turn++;
       caseOpen = false;
       feedback = choice.feedback;
+      if (_cases[selectedCase].lesson != null) {
+        feedback = '${choice.feedback}\n\nنکته آموزشی: ${_cases[selectedCase].lesson}';
+      }
     });
     _persistProgress();
   }
@@ -387,6 +432,12 @@ class _RaqtivaTaxEconomyCityPageState
           ]),
           const SizedBox(height: 8),
           Text(current.story, style: const TextStyle(height: 1.9)),
+          if (current.sourceReference != null) ...[
+            const SizedBox(height: 8),
+            Text('مستند قانونی: ${current.sourceReference}',
+                key: const ValueKey('city-case-source'),
+                style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+          ],
           const SizedBox(height: 8),
           const Text('کدام اقدام مالیاتی را انتخاب می‌کنی؟',
               style: TextStyle(color: gold, fontWeight: FontWeight.w800)),
@@ -428,6 +479,11 @@ class _RaqtivaTaxEconomyCityPageState
           ]),
           const SizedBox(height: 8),
           Text(current.story, style: const TextStyle(height: 1.9)),
+          if (current.sourceReference != null) ...[
+            const SizedBox(height: 8),
+            Text('مستند قانونی: ${current.sourceReference}',
+                style: const TextStyle(color: gold, fontSize: 11, height: 1.7)),
+          ],
           const SizedBox(height: 8),
           const Text('برای مدیریت این چالش تصمیم بگیر:',
               style: TextStyle(color: gold, fontWeight: FontWeight.w800)),
@@ -583,10 +639,18 @@ class _RaqtivaTaxEconomyCityPageState
 }
 
 class _CityCase {
-  const _CityCase({required this.title, required this.story, required this.choices});
+  const _CityCase({
+    required this.title,
+    required this.story,
+    required this.choices,
+    this.sourceReference,
+    this.lesson,
+  });
   final String title;
   final String story;
   final List<_Choice> choices;
+  final String? sourceReference;
+  final String? lesson;
 }
 
 class _Choice {
