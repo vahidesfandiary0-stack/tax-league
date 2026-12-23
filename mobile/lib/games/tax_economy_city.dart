@@ -338,6 +338,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedContractorDocuments = <String>{};
   String? _contractorClassification, _contractorWithholding, _contractorCompliance;
   String? contractorTaxFeedback;
+  bool rentalTaxCaseOpen = false;
+  bool rentalTaxCaseSolved = false;
+  final Set<String> _reviewedRentalDocuments = <String>{};
+  String? _rentalBase, _rentalTax, _rentalDuty, _rentalConclusion;
+  String? rentalTaxFeedback;
   bool relatedPartyCaseSolved = false;
   final Set<String> _reviewedRelatedPartyDocuments = <String>{};
   String? _relatedPartyExpense, _relatedPartyAllocation, _relatedPartySales, _relatedPartyAction;
@@ -935,6 +940,152 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openRentalTaxCase() {
+    setState(() {
+      rentalTaxCaseOpen = true; rentalTaxCaseSolved = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedRentalDocuments.clear();
+      _rentalBase = null; _rentalTax = null; _rentalDuty = null;
+      _rentalConclusion = null; rentalTaxFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkRentalTaxCase() async {
+    const base = 'اجاره نقدی سالانه ۲۴٬۰۰۰ میلیون ریال است؛ با کسر ۲۵٪ موضوع ماده ۵۳، درآمد مشمول مالیات اجاره ۱۸٬۰۰۰ میلیون ریال خواهد بود. این کسر قانونی جایگزین رسیدگی به واقعی بودن قرارداد و مبلغ اجاره نیست.';
+    const tax = 'موجر شخص حقوقی ایرانی است؛ با فرض نبود معافیت یا نرخ خاص، مالیات عملکرد اجاره با نرخ ۲۵٪ ماده ۱۰۵ برابر ۴٬۵۰۰ میلیون ریال در سال است (۱۸٬۰۰۰ × ۲۵٪).';
+    const duty = 'مستأجر شخص حقوقی مشمول تبصره ۹ ماده ۵۳ است؛ باید مالیات موضوع فصل اجاره را از اجاره‌بهای پرداختی کسر کند، تا پایان ماه بعد به اداره امور مالیاتی محل وقوع ملک بپردازد و رسید را به موجر تحویل دهد. در فرض اجاره یکنواخت و موجر حقوقی، مبلغ محاسباتی ماهانه ۳۷۵ میلیون ریال است.';
+    const conclusion = 'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ کسر قانونی ۲۵٪؛ درآمد مشمول ماهانه ۱٬۵۰۰ میلیون ریال؛ مالیات ماهانه با نرخ ۲۵٪ برای موجر حقوقی ۳۷۵ میلیون ریال. جمع سالانه ۴٬۵۰۰ میلیون ریال. پرداخت و ارائه رسید در مهلت تبصره ۹ ماده ۵۳ تا پایان ماه بعد کنترل شود.';
+    final correct = _reviewedRentalDocuments.length == 6 &&
+      _rentalBase == base && _rentalTax == tax &&
+      _rentalDuty == duty && _rentalConclusion == conclusion;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیات اجاره املاک | پرونده ۱۴۰۵-۰۳۷',
+      'موجر: شرکت آریا؛ مستأجر: شرکت توسعه پارس؛ ملک اداری در ایران.',
+      'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ اجاره نقدی سالانه ۲۴٬۰۰۰ میلیون ریال.',
+      'درآمد مشمول مالیات اجاره طبق ماده ۵۳: ۲۴٬۰۰۰ × ۷۵٪ = ۱۸٬۰۰۰ میلیون ریال.',
+      'مالیات فرضی موجر حقوقی طبق ماده ۱۰۵ با نرخ ۲۵٪: ۱۸٬۰۰۰ × ۲۵٪ = ۴٬۵۰۰ میلیون ریال در سال.',
+      'تکلیف مستأجر حقوقی طبق تبصره ۹ ماده ۵۳: کسر مالیات موضوع فصل از مال‌الاجاره پرداختی، پرداخت تا پایان ماه بعد به اداره امور مالیاتی محل وقوع ملک و تحویل رسید به موجر.',
+      'با فرض اجاره یکنواخت و موجر حقوقی و نبود معافیت/نرخ خاص: مالیات ماهانه ۳۷۵ میلیون ریال؛ اجاره خالص پرداختی پس از کسر مالیات ۱٬۶۲۵ میلیون ریال.',
+      'کنترل‌ها: اصالت قرارداد و تمدیدیه‌ها، مبلغ پرداخت واقعی، گردش بانکی، ثبت هزینه اجاره، محل وقوع ملک، هویت و وضعیت مالیاتی موجر، اسناد کسر و رسید پرداخت.',
+      'مبنای حقوقی: مواد ۵۲، ۵۳، ۵۴ و ۱۰۵ قانون مالیات‌های مستقیم و تبصره ۹ ماده ۵۳.',
+      'تذکر: این سناریو برای موجر شخص حقوقی ایرانی و اجاره نقدی یکنواخت طراحی شده است؛ برای موجر حقیقی، املاک دارای معافیت یا تخفیف و اجاره غیرنقدی، محاسبه و نرخ باید جداگانه بررسی شود.',
+    ].join('\n');
+    setState(() {
+      rentalTaxCaseSolved = correct;
+      rentalTaxFeedback = correct
+        ? 'درست است. پایه مشمول، نرخ موجر حقوقی و تکلیف کسر و پرداخت مستأجر را درست تشخیص دادی. گزارش ذخیره شد.'
+        : 'ابتدا ۲۵٪ ماده ۵۳ را از کل اجاره کسر کن؛ سپس نرخ موجر حقوقی و تکلیف مستقل مستأجر طبق تبصره ۹ را بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _rentalTaxCasePanel() {
+    const docs = [
+      ('قرارداد اجاره ملک اداری', 'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ موجر شرکت آریا و مستأجر شرکت توسعه پارس است.'),
+      ('الحاقیه و تمدید قرارداد', 'مدت قرارداد دوازده ماه است؛ تغییر مبلغ یا توافق جانبی را کنترل کن.'),
+      ('گردش بانکی پرداخت اجاره', 'پرداخت ماهانه ۲٬۰۰۰ میلیون ریال؛ با ثبت حسابداری و رسید موجر تطبیق بده.'),
+      ('روزنامه و دفتر کل هزینه اجاره', 'هزینه اجاره ثبت‌شده با قرارداد و پرداخت بانکی تطبیق داده شود؛ مالیات کسرشده نباید دوباره هزینه اجاره تلقی شود.'),
+      ('مدارک هویتی و وضعیت موجر', 'موجر شخص حقوقی ایرانی است؛ نرخ عمومی ماده ۱۰۵ در این تمرین و نبود معافیت فرض شده است.'),
+      ('رسیدهای مالیات اجاره و تحویل به موجر', 'کنترل کن مالیات هر ماه تا پایان ماه بعد پرداخت و رسید آن به موجر تحویل شده باشد.'),
+    ];
+    const baseOptions = [
+      'اجاره نقدی سالانه ۲۴٬۰۰۰ میلیون ریال است؛ با کسر ۲۵٪ موضوع ماده ۵۳، درآمد مشمول مالیات اجاره ۱۸٬۰۰۰ میلیون ریال خواهد بود. این کسر قانونی جایگزین رسیدگی به واقعی بودن قرارداد و مبلغ اجاره نیست.',
+      'تمام ۲۴٬۰۰۰ میلیون ریال بدون هیچ کسر قانونی درآمد مشمول مالیات است.',
+      'فقط ۲۵٪ اجاره‌بها درآمد مشمول مالیات است.',
+    ];
+    const taxOptions = [
+      'موجر شخص حقوقی ایرانی است؛ با فرض نبود معافیت یا نرخ خاص، مالیات عملکرد اجاره با نرخ ۲۵٪ ماده ۱۰۵ برابر ۴٬۵۰۰ میلیون ریال در سال است (۱۸٬۰۰۰ × ۲۵٪).',
+      'مالیات موجر حقوقی با نرخ ماده ۱۳۱ اشخاص حقیقی محاسبه می‌شود.',
+      'نرخ ۲۵٪ روی کل اجاره ناخالص ۲۴٬۰۰۰ میلیون ریال اعمال می‌شود و مالیات ۶٬۰۰۰ میلیون ریال است.',
+    ];
+    const dutyOptions = [
+      'مستأجر شخص حقوقی مشمول تبصره ۹ ماده ۵۳ است؛ باید مالیات موضوع فصل اجاره را از اجاره‌بهای پرداختی کسر کند، تا پایان ماه بعد به اداره امور مالیاتی محل وقوع ملک بپردازد و رسید را به موجر تحویل دهد. در فرض اجاره یکنواخت و موجر حقوقی، مبلغ محاسباتی ماهانه ۳۷۵ میلیون ریال است.',
+      'مستأجر حقوقی هیچ تکلیف کسر و پرداختی ندارد و موجر فقط در پایان سال مالیات را می‌پردازد.',
+      'مستأجر باید ۲۵٪ کل اجاره ناخالص را بدون کسر قانونی ماده ۵۳ بپردازد.',
+    ];
+    const conclusions = [
+      'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ کسر قانونی ۲۵٪؛ درآمد مشمول ماهانه ۱٬۵۰۰ میلیون ریال؛ مالیات ماهانه با نرخ ۲۵٪ برای موجر حقوقی ۳۷۵ میلیون ریال. جمع سالانه ۴٬۵۰۰ میلیون ریال. پرداخت و ارائه رسید در مهلت تبصره ۹ ماده ۵۳ تا پایان ماه بعد کنترل شود.',
+      'مالیات ماهانه ۵۰۰ میلیون ریال است و رسید به موجر ضرورتی ندارد.',
+      'مالیات سالانه ۶٬۰۰۰ میلیون ریال است و مستأجر می‌تواند آن را در پایان سال پرداخت کند.',
+    ];
+    return Card(
+      key: const ValueKey('city-rental-tax-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیات اجاره املاک | پرونده ۱۴۰۵-۰۳۷',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('موجر و مستأجر هر دو شخص حقوقی‌اند؛ درآمد مشمول اجاره و تکلیف کسر مالیات مستأجر را محاسبه کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-rental-document-${e.key}'),
+            value: _reviewedRentalDocuments.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedRentalDocuments.add(e.value.$1); }
+              else { _reviewedRentalDocuments.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-rental-base'), value: _rentalBase, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تعیین درآمد مشمول اجاره', border: OutlineInputBorder()),
+            items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _rentalBase = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-rental-tax'), value: _rentalTax, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) نرخ و مالیات موجر حقوقی', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _rentalTax = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-rental-duty'), value: _rentalDuty, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) تکلیف مستأجر حقوقی', border: OutlineInputBorder()),
+            items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _rentalDuty = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-rental-conclusion'), value: _rentalConclusion, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) جمع‌بندی محاسبه و کنترل', border: OutlineInputBorder()),
+            items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _rentalConclusion = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-rental-tax-case'),
+            onPressed: _checkRentalTaxCase,
+            icon: const Icon(Icons.home_work_rounded),
+            label: const Text('محاسبه مالیات اجاره و تنظیم گزارش')),
+          if (rentalTaxFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(rentalTaxFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (rentalTaxCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => rentalTaxCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openContractorTaxCase() {
     setState(() {
@@ -3268,6 +3419,8 @@ class _RaqtivaTaxEconomyCityPageState
               _taxBoardCasePanel()
             else if (councilReviewOpen)
               _councilReviewPanel()
+            else if (rentalTaxCaseOpen)
+              _rentalTaxCasePanel()
             else if (contractorTaxCaseOpen)
               _contractorTaxCasePanel()
             else if (payrollAuditCaseOpen)
@@ -3291,6 +3444,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-rental-tax-case'),
+                onPressed: _openRentalTaxCase,
+                icon: const Icon(Icons.home_work_rounded),
+                label: const Text('رسیدگی به مالیات اجاره املاک و تکالیف مستأجر'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
