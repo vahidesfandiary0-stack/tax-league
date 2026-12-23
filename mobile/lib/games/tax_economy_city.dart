@@ -1,11 +1,16 @@
+import 'dart:convert';
 import 'dart:math';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
 
 /// A repeatable, local-first city/economy strategy game.
 /// Its score and resources are deliberately isolated from league XP and rank.
 class RaqtivaTaxEconomyCityPage extends StatefulWidget {
-  const RaqtivaTaxEconomyCityPage({super.key});
+  const RaqtivaTaxEconomyCityPage({super.key, this.preferences});
+
+  final SharedPreferences? preferences;
 
   @override
   State<RaqtivaTaxEconomyCityPage> createState() =>
@@ -91,6 +96,57 @@ class _RaqtivaTaxEconomyCityPageState
   bool caseOpen = false;
   String? feedback;
   final Set<String> builtDistricts = <String>{};
+  SharedPreferences? _preferences;
+  bool _restoring = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreProgress();
+  }
+
+  Future<void> _restoreProgress() async {
+    try {
+      _preferences = widget.preferences ?? await SharedPreferences.getInstance();
+      final raw = _preferences!.getString('raqtiva_city_progress_v1');
+      if (raw != null) {
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        treasury = (data['treasury'] as num?)?.toInt() ?? treasury;
+        trust = (data['trust'] as num?)?.toInt() ?? trust;
+        compliance = (data['compliance'] as num?)?.toInt() ?? compliance;
+        prosperity = (data['prosperity'] as num?)?.toInt() ?? prosperity;
+        turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
+        resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
+        builtDistricts
+          ..clear()
+          ..addAll((data['builtDistricts'] as List? ?? const []).whereType<String>());
+        buildings = builtDistricts.length;
+        _clampStats();
+      }
+    } catch (_) {
+      // A damaged or unavailable local save must never block the game.
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  Future<void> _persistProgress() async {
+    try {
+      final prefs = _preferences ??= widget.preferences ??
+          await SharedPreferences.getInstance();
+      await prefs.setString('raqtiva_city_progress_v1', jsonEncode({
+        'treasury': treasury,
+        'trust': trust,
+        'compliance': compliance,
+        'prosperity': prosperity,
+        'turn': turn,
+        'resolvedCases': resolvedCases,
+        'builtDistricts': builtDistricts.toList(),
+      }));
+    } catch (_) {
+      // Local storage is best-effort; play remains available offline.
+    }
+  }
 
   int get cityScore => (trust + compliance + prosperity + min(treasury, 100)) ~/ 4;
 
@@ -111,7 +167,7 @@ class _RaqtivaTaxEconomyCityPageState
 
   void _resolve(_Choice choice) {
     setState(() {
-      treasury = max(0, treasury + choice.cash + 12 - 7).toInt();
+      treasury = max(0, treasury + choice.cash + 5).toInt();
       trust += choice.trust;
       compliance += choice.compliance;
       prosperity += choice.prosperity;
@@ -121,6 +177,7 @@ class _RaqtivaTaxEconomyCityPageState
       caseOpen = false;
       feedback = choice.feedback;
     });
+    _persistProgress();
   }
 
   void _build(String name, int cost, int trustGain, int prosperityGain) {
@@ -140,6 +197,7 @@ class _RaqtivaTaxEconomyCityPageState
       _clampStats();
       feedback = 'پروژه «$name» با موفقیت به شهر اضافه شد.';
     });
+    _persistProgress();
   }
 
   void _restart() {
@@ -155,6 +213,7 @@ class _RaqtivaTaxEconomyCityPageState
       feedback = null;
       builtDistricts.clear();
     });
+    _persistProgress();
   }
 
   Widget _metric(String label, int value, IconData icon, {bool currency = false}) {
@@ -272,7 +331,9 @@ class _RaqtivaTaxEconomyCityPageState
           icon: const Icon(Icons.restart_alt_rounded),
         )],
       ),
-      body: SafeArea(
+      body: _restoring
+          ? const Center(child: CircularProgressIndicator())
+          : SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
           children: [
@@ -289,7 +350,7 @@ class _RaqtivaTaxEconomyCityPageState
                 const Text('شهردار اقتصاد شهر خودت باش',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                const Text('پرونده‌ها را بررسی کن، منابع را مدیریت کن و شهری شفاف و آباد بساز.',
+                const Text('پرونده‌ها را بررسی کن، منابع را مدیریت کن و شهری شفاف و آباد بساز. هر دوره ۵ واحد درآمد پایه به خزانه اضافه می‌شود.',
                     style: TextStyle(height: 1.8, color: Colors.white70)),
                 const SizedBox(height: 12),
                 Row(children: [
