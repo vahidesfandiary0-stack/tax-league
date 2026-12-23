@@ -590,4 +590,37 @@ void main() {
   });
 
 
+
+  testWidgets('forensic audit case reconciles bank deposits and taxable profit',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-forensic-audit-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده تحلیلی ۱۴۰۵-۰۲۳ | شرکت داده‌پرداز آفتاب'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('city-forensic-unexplained')), '۰');
+    await tester.enterText(find.byKey(const ValueKey('city-forensic-receivable')), '۳۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-forensic-personal-expense')), '۴۰۰');
+    await tester.enterText(find.byKey(const ValueKey('city-forensic-taxable-income')), '۲۷۰۰');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-forensic-audit')));
+    await tester.tap(find.byKey(const ValueKey('city-check-forensic-audit')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تحلیل درست است. واریزی توضیح‌نداده‌شده صفر'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('درآمد مشمول مالیات تمرینی ۲٬۷۰۰'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
