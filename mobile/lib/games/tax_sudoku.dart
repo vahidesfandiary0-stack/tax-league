@@ -63,7 +63,7 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('مرحله \${level + 1} از ۳ • \${levels[level]}',
+              Text('مرحله ${level + 1} از ۳ • ${levels[level]}',
                 style: const TextStyle(fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               const Text('چهار مفهوم مالیاتی را طوری بچین که در هر سطر، ستون و مربع ۲×۲ هرکدام فقط یک‌بار بیایند.',
