@@ -430,4 +430,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('audit workflow guides the user through four documented stages',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-audit-workflow')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-audit-workflow')), findsOneWidget);
+    expect(find.text('مرحله اول: انتخاب پرونده'), findsOneWidget);
+    expect(find.textContaining('ماده ۱۹'), findsOneWidget);
+
+    for (var stage = 0; stage < 4; stage++) {
+      final option = find.byKey(
+        ValueKey('city-audit-stage-$stage-option-0'),
+      );
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      if (stage < 3) {
+        expect(find.text('مرحله ${stage + 2}: ${[
+          'ابلاغ مراجعه',
+          'تطبیق اسناد',
+          'جمع‌بندی و گزارش',
+        ][stage]}'), findsOneWidget);
+      }
+    }
+
+    expect(find.byKey(const ValueKey('city-audit-workflow')), findsNothing);
+    expect(find.textContaining('امتیاز آموزشی: 40 از ۴۰'), findsOneWidget);
+    expect(find.textContaining('گزارش انطباق و تأیید اظهارنامه'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
