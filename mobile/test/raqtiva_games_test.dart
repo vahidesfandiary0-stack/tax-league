@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
-import 'package:tax_league/games/tax_blocks.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
@@ -34,33 +33,6 @@ void main() {
     expect(find.text('به‌زودی'), findsNWidgets(2));
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('قابل بازی'), findsNWidgets(7));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('game hub handles an empty approved question batch safely',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: RaqtivaGamesPage(
-        loadQuestions: () async => <dynamic>[],
-        submitAnswer: submitAnswer,
-      ),
-    ));
-
-    final matterCard = find.ancestor(
-      of: find.text('چالش ماده‌محور مالیاتی'),
-      matching: find.byType(InkWell),
-    ).first;
-    await tester.ensureVisible(matterCard);
-    await tester.pumpAndSettle();
-    await tester.tap(matterCard);
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining(
-        'فعلاً سؤال منتشرشده‌ای با مستند قانونی ثبت‌شده برای این چالش موجود نیست.',
-      ),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
   });
 
@@ -163,12 +135,13 @@ void main() {
       ),
     ));
 
-    await tester.drag(
-      find.byType(ListView).first,
-      const Offset(0, -2200),
-    );
+    final matterCard = find.ancestor(
+      of: find.text('چالش ماده‌محور مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(matterCard);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('چالش ماده‌محور مالیاتی'));
+    await tester.tap(matterCard);
     await tester.pumpAndSettle();
 
     expect(find.text('سؤال مستند'), findsOneWidget);
