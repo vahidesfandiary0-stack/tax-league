@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
+import 'package:tax_league/games/tax_article_builder.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
@@ -27,9 +28,10 @@ void main() {
     expect(find.text('درست یا نادرست'), findsOneWidget);
     expect(find.text('حراج دانش'), findsOneWidget);
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
+    expect(find.text('ماده را بساز'), findsOneWidget);
     expect(find.text('به‌زودی'), findsNWidgets(2));
     expect(find.byType(GridView), findsOneWidget);
-    expect(find.text('قابل بازی'), findsNWidgets(5));
+    expect(find.text('قابل بازی'), findsNWidgets(6));
     expect(tester.takeException(), isNull);
   });
 
@@ -79,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('بررسی جدول'));
 
-    expect(find.text('سودوکو مالیاتی'), findsOneWidget);
+    expect(find.text('سودوکو مفاهیم مالیاتی'), findsOneWidget);
     expect(find.textContaining('مرحله 1 از ۳'), findsOneWidget);
     expect(find.text('بررسی جدول'), findsOneWidget);
     expect(find.byKey(const ValueKey('sudoku-cell-1')), findsOneWidget);
@@ -115,7 +117,7 @@ void main() {
     };
     for (final entry in answers.entries) {
       final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
-      final number = find.byKey(ValueKey('sudoku-number-${entry.value}'));
+      final number = find.byKey(ValueKey('sudoku-term-${entry.value}'));
       await tester.ensureVisible(cell);
       await tester.tap(cell);
       await tester.pump();
@@ -172,6 +174,23 @@ void main() {
     await tester.tap(find.text('گزینه ب'));
     await tester.pumpAndSettle();
     expect(find.text('منبع: ماده آزمایشی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('article builder assembles a sourced legal provision', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
+    expect(find.text('ماده را بساز'), findsOneWidget);
+    await tester.tap(find.textContaining('سازمان می‌تواند مؤدیانی'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('به منظور تسهیل تکالیف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('از صدور صورتحساب الکترونیکی'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بررسی ترتیب'));
+    await tester.pumpAndSettle();
+    expect(find.text('آفرین! متن ماده را درست ساختی.'), findsOneWidget);
+    expect(find.textContaining('مستند: قانون تسهیل تکالیف مؤدیان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
