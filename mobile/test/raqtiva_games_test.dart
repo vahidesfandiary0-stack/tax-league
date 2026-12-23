@@ -40,6 +40,7 @@ void main() {
       ),
     ));
 
+    await tester.ensureVisible(find.text('کارآگاه مالیاتی'));
     await tester.tap(find.text('کارآگاه مالیاتی'));
     await tester.pumpAndSettle();
 
@@ -56,8 +57,10 @@ void main() {
       ),
     ));
 
+    await tester.ensureVisible(find.text('سودوکو مالیاتی'));
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('بررسی جدول'));
 
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.textContaining('مرحله 1 از ۳'), findsOneWidget);
@@ -74,6 +77,7 @@ void main() {
         submitAnswer: submitAnswer,
       ),
     ));
+    await tester.ensureVisible(find.text('سودوکو مالیاتی'));
     await tester.tap(find.text('سودوکو مالیاتی'));
     await tester.pumpAndSettle();
 
@@ -88,11 +92,16 @@ void main() {
       14: 2,
     };
     for (final entry in answers.entries) {
-      await tester.tap(find.byKey(ValueKey('sudoku-cell-${entry.key}')));
-      await tester.tap(find.byKey(ValueKey('sudoku-number-${entry.value}')));
+      final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
+      final number = find.byKey(ValueKey('sudoku-number-${entry.value}'));
+      await tester.ensureVisible(cell);
+      await tester.tap(cell);
+      await tester.ensureVisible(number);
+      await tester.tap(number);
       await tester.pump();
     }
 
+    await tester.ensureVisible(find.text('بررسی جدول'));
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
 
