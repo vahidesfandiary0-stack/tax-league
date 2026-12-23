@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
 
-/// A repeatable, local-first city/economy strategy game.
+/// A repeatable, local-first tax administration strategy game.
 /// Its score and resources are deliberately isolated from league XP and rank.
 class RaqtivaTaxEconomyCityPage extends StatefulWidget {
   const RaqtivaTaxEconomyCityPage({super.key, this.preferences});
@@ -24,108 +24,107 @@ class _RaqtivaTaxEconomyCityPageState
 
   static const _cases = <_CityCase>[
     _CityCase(
-      title: 'فاکتورهای زنجیره‌ای',
-      story: 'در بررسی معاملات یک بازار، بخشی از صورتحساب‌ها با اطلاعات طرف معامله هم‌خوانی ندارد. چه تصمیمی می‌گیری؟',
+      title: 'مغایرت صورتحساب الکترونیکی',
+      story: 'در کارپوشه مؤدی، چند صورتحساب با اطلاعات ثبت‌شده طرف معامله مغایرت دارد. پیش از هر اقدام چه می‌کنی؟',
       choices: [
-        _Choice('بررسی مستندات و دعوت به ارائه توضیح', 8, 5, 7, 4,
-            'رسیدگی مستند، اعتماد را حفظ کرد و تمکین را بالا برد.'),
-        _Choice('مسدودکردن فعالیت همه کسب‌وکارها', -5, -12, -8, 9,
-            'تصمیم شتاب‌زده به اعتماد و رونق بازار آسیب زد.'),
-        _Choice('نادیده‌گرفتن مغایرت‌ها', 0, 3, -12, -3,
-            'درآمد کوتاه‌مدت حفظ شد، اما ریسک تخلف افزایش یافت.'),
+        _Choice('تطبیق اسناد و سوابق و درخواست توضیح مستند', 8, 6, 8, 4,
+            'رسیدگی مستند، احتمال خطا را از تخلف تفکیک کرد و تمکین را بالا برد.'),
+        _Choice('تعیین مالیات بدون بررسی اسناد', 4, -10, -8, 7,
+            'تشخیص شتاب‌زده، ریسک اعتراض و نقض دادرسی را افزایش داد.'),
+        _Choice('نادیده‌گرفتن مغایرت‌ها', -5, 2, -12, -3,
+            'فرصت شناسایی ریسک مالیاتی از دست رفت.'),
       ],
     ),
     _CityCase(
-      title: 'کارگاه تولیدی در آستانه تعطیلی',
-      story: 'یک کارگاه تولیدی برای حفظ اشتغال، درخواست بررسی وضعیت مالیاتی و برنامه پرداخت دارد.',
+      title: 'هزینه‌های قابل قبول مالیاتی',
+      story: 'شخص حقوقی بخشی از هزینه‌های ثبت‌شده را در محاسبه درآمد مشمول مالیات منظور کرده است؛ مدارک برخی اقلام ناقص است.',
       choices: [
-        _Choice('بررسی شرایط و اجرای مقررات تقسیط در صورت احراز', -3, 9, 5, 3,
-            'حمایت منطبق با مقررات به حفظ اشتغال کمک کرد.'),
-        _Choice('چشم‌پوشی از همه بدهی‌ها بدون بررسی', -12, 4, -8, -4,
-            'بخشش بدون مبنای قانونی، عدالت مالیاتی را تضعیف کرد.'),
-        _Choice('رسیدگی فوری بدون شنیدن توضیحات', 5, -9, 0, 6,
-            'درآمد کوتاه‌مدت افزایش یافت، اما اعتماد کاهش پیدا کرد.'),
+        _Choice('بررسی ارتباط هزینه با فعالیت و مدارک مثبته', 7, 6, 7, 3,
+            'بررسی موردی، هزینه قابل قبول را از اقلام فاقد مستند تفکیک کرد.'),
+        _Choice('رد تمام هزینه‌ها بدون بررسی', 9, -12, -7, 5,
+            'رد کلی هزینه‌ها رسیدگی را آسیب‌پذیر و اعتماد را کمتر کرد.'),
+        _Choice('پذیرش همه اقلام بدون رسیدگی', -7, 3, -10, -2,
+            'کنترل کافی انجام نشد و احتمال کتمان درآمد یا هزینه‌سازی بالا رفت.'),
       ],
     ),
     _CityCase(
-      title: 'بودجه مدرسه محله',
-      story: 'شورای شهر برای بازسازی مدرسه درخواست بودجه دارد؛ خزانه محدود است.',
+      title: 'درخواست تقسیط بدهی',
+      story: 'یک مؤدی حقوقی برای پرداخت بدهی قطعی‌شده درخواست تقسیط داده است. پرونده باید مطابق ضوابط بررسی شود.',
       choices: [
-        _Choice('تخصیص مرحله‌ای و شفاف بودجه', -8, 8, 3, 2,
-            'سرمایه‌گذاری هدفمند، کیفیت زندگی را بالا برد.'),
-        _Choice('توقف کامل خدمات عمومی', 7, -13, -2, 0,
-            'خزانه بیشتر شد، اما رضایت شهروندان افت کرد.'),
-        _Choice('تأمین هزینه با بدهی سنگین', 3, 2, -1, 5,
-            'خدمت‌رسانی حفظ شد، ولی فشار مالی آینده بیشتر شد.'),
+        _Choice('بررسی وضعیت و احراز شرایط قانونی تقسیط', -3, 8, 5, 3,
+            'تصمیم مستند و منطبق با مقررات، وصول و همکاری مؤدی را متوازن کرد.'),
+        _Choice('موافقت بدون بررسی شرایط', -8, 2, -5, 1,
+            'تصمیم بدون احراز شرایط، عدالت و انضباط وصول را تضعیف کرد.'),
+        _Choice('رد درخواست بدون بررسی مدارک', 3, -9, -2, 2,
+            'درخواست مؤدی بدون بررسی کافی رد شد و احتمال اختلاف افزایش یافت.'),
       ],
     ),
     _CityCase(
-      title: 'بازار شفاف',
-      story: 'بازاریان پیشنهاد داده‌اند با آموزش و راهنمایی، خطاهای ثبت صورتحساب را کاهش دهند.',
+      title: 'تکالیف سامانه مؤدیان',
+      story: 'یک کسب‌وکار درباره ثبت و ارسال صورتحساب الکترونیکی و تکالیف قانونی خود ابهام دارد.',
       choices: [
-        _Choice('برگزاری کارگاه آموزشی و راهنمایی', -5, 7, 10, 3,
-            'آموزش، خطاها را کم و تمکین داوطلبانه را تقویت کرد.'),
-        _Choice('جریمه یکسان برای همه', 8, -8, -4, 4,
-            'درآمد بالا رفت، اما خطاهای غیرعمد هم نادیده گرفته شدند.'),
-        _Choice('واگذاری موضوع به آینده', 0, -2, -8, -1,
-            'فرصت پیشگیری از خطاها از دست رفت.'),
+        _Choice('راهنمایی دقیق بر اساس قانون و مهلت‌های معتبر', -4, 8, 10, 3,
+            'آموزش درست، خطاهای قابل پیشگیری را کاهش داد.'),
+        _Choice('اعمال برخورد یکسان بدون بررسی وضعیت', 7, -8, -5, 4,
+            'تفاوت شرایط و مقررات انتقالی نادیده گرفته شد.'),
+        _Choice('ارجاع شفاهی و بدون ثبت راهنمایی', 0, -3, -7, -1,
+            'ابهام مؤدی باقی ماند و امکان پیگیری پاسخ کاهش یافت.'),
       ],
     ),
     _CityCase(
-      title: 'پروژه حمل‌ونقل عمومی',
-      story: 'ترافیک شهر رو به افزایش است. سرمایه‌گذاری در حمل‌ونقل عمومی هزینه دارد اما بهره‌وری را بالا می‌برد.',
+      title: 'اعتراض به برگ تشخیص',
+      story: 'مؤدی نسبت به برگ تشخیص اعتراض کرده و اسناد تازه‌ای ارائه داده است. نحوه رسیدگی چه باشد؟',
       choices: [
-        _Choice('اجرای پروژه در چند مرحله', -9, 8, 2, 5,
-            'هزینه کنترل شد و دسترسی شهروندان بهبود یافت.'),
-        _Choice('صرف‌نظر از پروژه', 4, -4, 0, -2,
-            'منابع حفظ شد، اما مشکل بهره‌وری باقی ماند.'),
-        _Choice('اجرای فوری بدون ارزیابی هزینه', -15, 2, -1, 1,
-            'پروژه آغاز شد، ولی فشار بر خزانه بالا رفت.'),
+        _Choice('بررسی مستند اعتراض و رعایت تشریفات قانونی', 2, 9, 6, 4,
+            'رسیدگی بی‌طرفانه، کیفیت تصمیم و اعتماد را تقویت کرد.'),
+        _Choice('رد اعتراض بدون مطالعه مستندات', 5, -12, -6, 3,
+            'بی‌توجهی به مستندات، احتمال نقض تصمیم را بالا برد.'),
+        _Choice('تغییر مبلغ بدون ثبت مستندات', -4, -5, -3, 1,
+            'تصمیم فاقد ردپای مستند، قابلیت دفاع را کاهش داد.'),
       ],
     ),
   ];
-
 
   static const _events = <_CityCase>[
     _CityCase(
-      title: 'موج تازه سرمایه‌گذاری',
-      story: 'چند سرمایه‌گذار برای ورود به شهر اعلام آمادگی کرده‌اند؛ شهر باید بین سرعت جذب سرمایه و آماده‌سازی زیرساخت تعادل برقرار کند.',
+      title: 'موج اظهارنامه‌های ناقص',
+      story: 'در پایان مهلت تسلیم، تعداد زیادی اظهارنامه دارای نقص یا مغایرت هستند. ظرفیت کارشناسی محدود است.',
       choices: [
-        _Choice('آماده‌سازی زیرساخت و شفاف‌سازی فرایندها', 12, 5, 6, 8,
-            'سرمایه‌گذاری با زیرساخت و فرایند شفاف، پایدارتر شد.'),
-        _Choice('اعطای امتیاز بدون ارزیابی', 18, -8, -5, 4,
-            'جذب سریع سرمایه با کاهش اعتماد و تمکین همراه شد.'),
-        _Choice('رد همه پیشنهادها', 0, 1, 0, -7,
-            'ریسک کوتاه‌مدت کم شد، اما فرصت رشد از دست رفت.'),
+        _Choice('اولویت‌بندی ریسک و اطلاع‌رسانی هدفمند', 8, 7, 8, 5,
+            'مدیریت ریسک‌محور، منابع رسیدگی را به پرونده‌های مهم اختصاص داد.'),
+        _Choice('رسیدگی تصادفی و بدون اولویت', -3, -3, -2, 1,
+            'منابع محدود بدون اولویت‌بندی مصرف شد.'),
+        _Choice('نادیده‌گرفتن همه موارد ناقص', -8, 1, -9, -2,
+            'ریسک‌های مهم نیز بدون بررسی باقی ماندند.'),
       ],
     ),
     _CityCase(
-      title: 'خشکسالی و فشار بر بودجه',
-      story: 'کاهش منابع آب هزینه خدمات شهری را بالا برده است. شهروندان انتظار برنامه‌ای منصفانه و شفاف دارند.',
+      title: 'تراکم پرونده‌های رسیدگی',
+      story: 'تعداد پرونده‌های در انتظار رسیدگی افزایش یافته و احتمال تأخیر در انجام وظایف وجود دارد.',
       choices: [
-        _Choice('اولویت‌بندی خدمات ضروری و اطلاع‌رسانی', -8, 8, 2, 4,
-            'مدیریت شفاف منابع، اعتماد شهروندان را تقویت کرد.'),
-        _Choice('کاهش یکسان همه خدمات', 5, -9, -1, -6,
-            'صرفه‌جویی انجام شد، اما فشار بر خدمات ضروری بالا رفت.'),
-        _Choice('هزینه‌کرد بدون برنامه', -15, -3, 0, 2,
-            'اقدام فوری بود، اما منابع بهینه مصرف نشد.'),
+        _Choice('تقسیم کار بر اساس تخصص و ریسک پرونده', 5, 6, 7, 6,
+            'تخصیص تخصصی کار، کیفیت و سرعت رسیدگی را بهبود داد.'),
+        _Choice('بستن سریع پرونده‌ها بدون کنترل کیفیت', 7, -9, -6, 4,
+            'سرعت ظاهری افزایش یافت اما خطای رسیدگی بیشتر شد.'),
+        _Choice('ارجاع همه پرونده‌ها به یک گروه', -4, -2, -3, 0,
+            'گلوگاه جدیدی در فرایند رسیدگی ایجاد شد.'),
       ],
     ),
     _CityCase(
-      title: 'هفته شفافیت اقتصادی',
-      story: 'شهر می‌تواند با انتشار گزارش بودجه و آموزش مؤدیان، مشارکت عمومی را افزایش دهد.',
+      title: 'افزایش تمکین داوطلبانه',
+      story: 'بررسی‌ها نشان می‌دهد بخشی از خطاهای مؤدیان ناشی از ناآگاهی از تکالیف و فرایندهای مالیاتی است.',
       choices: [
-        _Choice('انتشار گزارش قابل فهم و آموزش عمومی', -6, 10, 8, 3,
-            'شفافیت و آموزش، مشارکت و تمکین را افزایش داد.'),
-        _Choice('گزارش محدود و غیرقابل فهم', 2, -5, -2, 0,
-            'هزینه کمتر شد، اما اعتماد عمومی رشد نکرد.'),
-        _Choice('تمرکز صرف بر وصول کوتاه‌مدت', 9, -7, -4, 2,
-            'درآمد کوتاه‌مدت بالا رفت، اما شفافیت عقب ماند.'),
+        _Choice('آموزش هدفمند و انتشار راهنمای روشن', -4, 9, 10, 4,
+            'آموزش مستمر، تمکین داوطلبانه را تقویت کرد.'),
+        _Choice('تمرکز صرف بر جرایم و برخورد', 8, -8, -4, 3,
+            'وصول کوتاه‌مدت افزایش یافت اما پیشگیری از خطا تضعیف شد.'),
+        _Choice('عدم اقدام تا زمان بروز تخلف', 0, -3, -8, -2,
+            'فرصت پیشگیری و اصلاح رفتار مؤدی از دست رفت.'),
       ],
     ),
   ];
 
-  int treasury = 100;
+  int treasury = 100; // Operational collection capacity points.
   int trust = 60;
   int compliance = 55;
   int prosperity = 50;
@@ -149,19 +148,19 @@ class _RaqtivaTaxEconomyCityPageState
   Future<void> _restoreProgress() async {
     try {
       _preferences = widget.preferences ?? await SharedPreferences.getInstance();
-      final raw = _preferences!.getString('raqtiva_city_progress_v1');
+      final raw = _preferences!.getString('raqtiva_tax_office_progress_v1');
       if (raw != null) {
         final data = jsonDecode(raw) as Map<String, dynamic>;
-        treasury = (data['treasury'] as num?)?.toInt() ?? treasury;
-        trust = (data['trust'] as num?)?.toInt() ?? trust;
+        treasury = (data['collection'] as num?)?.toInt() ?? treasury;
+        trust = (data['serviceQuality'] as num?)?.toInt() ?? trust;
         compliance = (data['compliance'] as num?)?.toInt() ?? compliance;
-        prosperity = (data['prosperity'] as num?)?.toInt() ?? prosperity;
+        prosperity = (data['accuracy'] as num?)?.toInt() ?? prosperity;
         turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
         resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
         eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
         builtDistricts
           ..clear()
-          ..addAll((data['builtDistricts'] as List? ?? const []).whereType<String>());
+          ..addAll((data['units'] as List? ?? const []).whereType<String>());
         buildings = builtDistricts.length;
         _clampStats();
       }
@@ -176,15 +175,15 @@ class _RaqtivaTaxEconomyCityPageState
     try {
       final prefs = _preferences ??= widget.preferences ??
           await SharedPreferences.getInstance();
-      await prefs.setString('raqtiva_city_progress_v1', jsonEncode({
-        'treasury': treasury,
-        'trust': trust,
+      await prefs.setString('raqtiva_tax_office_progress_v1', jsonEncode({
+        'collection': treasury,
+        'serviceQuality': trust,
         'compliance': compliance,
-        'prosperity': prosperity,
+        'accuracy': prosperity,
         'turn': turn,
         'resolvedCases': resolvedCases,
         'eventsResolved': eventsResolved,
-        'builtDistricts': builtDistricts.toList(),
+        'units': builtDistricts.toList(),
       }));
     } catch (_) {
       // Local storage is best-effort; play remains available offline.
@@ -196,9 +195,9 @@ class _RaqtivaTaxEconomyCityPageState
 
 
   List<MapEntry<String, int>> get rivalCities => [
-    MapEntry('شهر دانایی', 70 + min(turn ~/ 3, 8)),
-    MapEntry('شهر آفتاب', 62 + min(turn ~/ 2, 10)),
-    MapEntry('شهر نوآور', 57 + min(turn ~/ 2, 12)),
+    MapEntry('اداره شمال', 70 + min(turn ~/ 3, 8)),
+    MapEntry('اداره مرکزی', 62 + min(turn ~/ 2, 10)),
+    MapEntry('اداره جنوب', 57 + min(turn ~/ 2, 12)),
   ];
 
   int get cityRank =>
@@ -207,16 +206,16 @@ class _RaqtivaTaxEconomyCityPageState
   Widget _cityCompetition() {
     final standings = [
       ...rivalCities,
-      MapEntry('شهر من', cityScore),
+      MapEntry('اداره من', cityScore),
     ]..sort((a, b) => b.value.compareTo(a.value));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('رقابت شهرها',
+          const Text('رقابت ادارات مالیاتی',
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           const SizedBox(height: 4),
-          const Text('حریفان شبیه‌سازی‌شده؛ این رتبه‌بندی آنلاین و سراسری نیست.',
+          const Text('ادارات رقیب شبیه‌سازی‌شده‌اند؛ این رتبه‌بندی آنلاین و سراسری نیست.',
               style: TextStyle(fontSize: 10, color: Colors.white70)),
           const SizedBox(height: 8),
           for (var i = 0; i < standings.length; i++)
@@ -227,7 +226,7 @@ class _RaqtivaTaxEconomyCityPageState
                     style: const TextStyle(color: gold, fontWeight: FontWeight.w900))),
                 Expanded(child: Text(standings[i].key,
                     style: TextStyle(
-                      fontWeight: standings[i].key == 'شهر من'
+                      fontWeight: standings[i].key == 'اداره من'
                           ? FontWeight.w900 : FontWeight.normal,
                     ))),
                 Text('${standings[i].value}',
@@ -235,7 +234,7 @@ class _RaqtivaTaxEconomyCityPageState
               ]),
             ),
           const Divider(),
-          Text('جایگاه فعلی شهر تو: رتبه $cityRank از ۴',
+          Text('جایگاه اداره تو: رتبه $cityRank از ۴',
               key: const ValueKey('city-rank'),
               style: const TextStyle(color: gold, fontWeight: FontWeight.w900)),
         ]),
@@ -292,7 +291,7 @@ class _RaqtivaTaxEconomyCityPageState
     if (builtDistricts.contains(name)) return;
     if (treasury < cost) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('موجودی خزانه برای این پروژه کافی نیست.')),
+        const SnackBar(content: Text('منابع عملیاتی اداره برای این واحد کافی نیست.')),
       );
       return;
     }
@@ -303,7 +302,7 @@ class _RaqtivaTaxEconomyCityPageState
       buildings++;
       builtDistricts.add(name);
       _clampStats();
-      feedback = 'پروژه «$name» با موفقیت به شهر اضافه شد.';
+      feedback = 'واحد «$name» با موفقیت در اداره فعال شد.';
     });
     _persistProgress();
   }
@@ -326,7 +325,7 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
   Widget _metric(String label, int value, IconData icon, {bool currency = false}) {
-    final shown = currency ? '$value' : '$value از ۱۰۰';
+    final shown = currency ? '$value واحد' : '$value از ۱۰۰';
     return Expanded(
       child: Card(
         color: navy,
@@ -382,7 +381,7 @@ class _RaqtivaTaxEconomyCityPageState
           const SizedBox(height: 8),
           Text(current.story, style: const TextStyle(height: 1.9)),
           const SizedBox(height: 8),
-          const Text('تصمیم تو چه اثری بر شهر می‌گذارد؟',
+          const Text('کدام اقدام مالیاتی را انتخاب می‌کنی؟',
               style: TextStyle(color: gold, fontWeight: FontWeight.w800)),
           for (var i = 0; i < current.choices.length; i++)
             Padding(
@@ -423,7 +422,7 @@ class _RaqtivaTaxEconomyCityPageState
           const SizedBox(height: 8),
           Text(current.story, style: const TextStyle(height: 1.9)),
           const SizedBox(height: 8),
-          const Text('برای عبور از این رویداد تصمیم بگیر:',
+          const Text('برای مدیریت این چالش تصمیم بگیر:',
               style: TextStyle(color: gold, fontWeight: FontWeight.w800)),
           for (var i = 0; i < current.choices.length; i++)
             Padding(
@@ -455,12 +454,12 @@ class _RaqtivaTaxEconomyCityPageState
           child: Icon(icon, color: gold),
         ),
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.w900)),
-        subtitle: Text(built ? 'ساخته شده • $description' : '$description • هزینه: $cost',
+        subtitle: Text(built ? 'فعال • $description' : '$description • هزینه: $cost',
             style: const TextStyle(height: 1.6, fontSize: 11)),
         trailing: built
             ? const Icon(Icons.check_circle, color: Colors.green)
             : IconButton(
-                tooltip: 'ساخت پروژه',
+                tooltip: 'فعال‌سازی واحد',
                 onPressed: () => _build(name, cost, trustGain, prosperityGain),
                 icon: const Icon(Icons.add_circle_outline, color: gold),
               ),
@@ -473,9 +472,9 @@ class _RaqtivaTaxEconomyCityPageState
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('نبض اقتصاد؛ شهر من، تصمیم من'),
+        title: const Text('مدیریت مالیاتی؛ اداره من، تصمیم من'),
         actions: [IconButton(
-          tooltip: 'شروع دوباره شهر',
+          tooltip: 'شروع دوباره اداره',
           onPressed: _restart,
           icon: const Icon(Icons.restart_alt_rounded),
         )],
@@ -496,17 +495,17 @@ class _RaqtivaTaxEconomyCityPageState
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('شهردار اقتصاد شهر خودت باش',
+                const Text('مدیر اداره امور مالیاتی باش',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                const Text('پرونده‌ها را بررسی کن، منابع را مدیریت کن و شهری شفاف و آباد بساز. هر دوره ۵ واحد درآمد پایه به خزانه اضافه می‌شود.',
+                const Text('پرونده‌ها را رسیدگی کن، تکالیف مؤدیان را پیگیری کن و وصولی را با دقت و عدالت افزایش بده. هر پرونده مختومه ۵ امتیاز منابع عملیاتی ایجاد می‌کند.',
                     style: TextStyle(height: 1.8, color: Colors.white70)),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: Text('دوره $turn',
+                  Expanded(child: Text('دوره رسیدگی $turn',
                       key: const ValueKey('city-turn'),
                       style: const TextStyle(color: gold, fontWeight: FontWeight.w900))),
-                  Text('شاخص سلامت شهر: $cityScore',
+                  Text('شاخص عملکرد اداره: $cityScore',
                       key: const ValueKey('city-score'),
                       style: const TextStyle(fontWeight: FontWeight.w900)),
                 ]),
@@ -514,23 +513,23 @@ class _RaqtivaTaxEconomyCityPageState
             ),
             const SizedBox(height: 10),
             Row(children: [
-              _metric('خزانه', treasury, Icons.account_balance_wallet_rounded, currency: true),
-              _metric('اعتماد', trust, Icons.people_alt_rounded),
+              _metric('وصولی', treasury, Icons.account_balance_wallet_rounded, currency: true),
+              _metric('کیفیت خدمت', trust, Icons.people_alt_rounded),
             ]),
             Row(children: [
-              _metric('تمکین', compliance, Icons.fact_check_rounded),
-              _metric('رونق', prosperity, Icons.trending_up_rounded),
+              _metric('تمکین مؤدیان', compliance, Icons.fact_check_rounded),
+              _metric('دقت رسیدگی', prosperity, Icons.trending_up_rounded),
             ]),
             _cityCompetition(),
             Card(child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('نبض شهر', style: TextStyle(fontWeight: FontWeight.w900)),
+                const Text('عملکرد اداره', style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                _meter('اعتماد', trust, Icons.people),
-                _meter('تمکین', compliance, Icons.fact_check),
-                _meter('رونق', prosperity, Icons.storefront),
-                Text('پرونده‌های رسیدگی‌شده: $resolvedCases  •  پروژه‌های ساخته‌شده: $buildings',
+                _meter('کیفیت خدمت', trust, Icons.people),
+                _meter('تمکین مؤدیان', compliance, Icons.fact_check),
+                _meter('دقت رسیدگی', prosperity, Icons.storefront),
+                Text('پرونده‌های مختومه: $resolvedCases  •  واحدهای فعال: $buildings',
                     style: const TextStyle(fontSize: 11, color: Colors.white70)),
               ]),
             )),
@@ -549,20 +548,20 @@ class _RaqtivaTaxEconomyCityPageState
               label: const Text('دریافت پرونده جدید'),
             ),
             const SizedBox(height: 12),
-            Text('رویدادهای ویژه حل‌شده: $eventsResolved',
+            Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 8),
-            const Text('توسعه شهر', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-            const Text('با درآمد خزانه، محله‌ها و خدمات شهر را ارتقا بده.',
+            const Text('توسعه ظرفیت اداره', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const Text('با منابع عملیاتی، واحدهای تخصصی و ظرفیت خدمت‌رسانی را تقویت کن.',
                 style: TextStyle(fontSize: 11, color: Colors.white70, height: 1.8)),
-            _district('مرکز آموزش', 'افزایش آگاهی و اعتماد عمومی', Icons.school_rounded, 25, 8, 3),
-            _district('بازار شفاف', 'تقویت کسب‌وکار و تمکین داوطلبانه', Icons.storefront_rounded, 30, 4, 8),
-            _district('ناوگان شهری', 'بهبود رفت‌وآمد و بهره‌وری', Icons.directions_bus_rounded, 35, 5, 7),
+            _district('واحد آموزش و پاسخگویی', 'آموزش تکالیف و راهنمایی مؤدیان', Icons.school_rounded, 25, 8, 3),
+            _district('واحد پایش صورتحساب‌ها', 'کنترل مغایرت‌ها و تحلیل ریسک', Icons.storefront_rounded, 30, 4, 8),
+            _district('گروه رسیدگی تخصصی', 'افزایش کیفیت و سرعت رسیدگی', Icons.directions_bus_rounded, 35, 5, 7),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _restart,
               icon: const Icon(Icons.restart_alt_rounded),
-              label: const Text('شروع شهر تازه'),
+              label: const Text('شروع دوره مالیاتی تازه'),
             ),
             const Text(
               'این یک شبیه‌ساز آموزشی و سرگرمی است؛ تصمیم‌های بازی جایگزین مقررات و نظر کارشناسی مالیاتی نیستند. امتیاز بازی مستقل از XP و رتبه رسمی لیگ است.',
