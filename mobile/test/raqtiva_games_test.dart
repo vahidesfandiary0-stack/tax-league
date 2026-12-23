@@ -983,4 +983,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   
+
+  testWidgets('Related party case reviews evidence and calculates supported adjustment',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 5200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-related-party-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی به اشخاص وابسته | پرونده ۱۴۰۵-۰۳۱'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-related-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-related-expense',
+      'از مبلغ ۶۰۰ میلیون ریال خدمات مدیریت، فقط ۴۵۰ میلیون ریال با گزارش کار، خروجی قابل تحویل و ارتباط با فعالیت شرکت پشتیبانی شده است؛ ۱۵۰ میلیون ریال فاقد مستندات کافی است.');
+    await choose('city-related-allocation',
+      'از هزینه انبار مشترک ۳۰۰ میلیون ریالی، با توجه به استفاده مستند ۷۰ درصدی شرکت مادر، ۲۱۰ میلیون ریال به آن قابل انتساب است و ۹۰ میلیون ریال باید به شرکت استفاده‌کننده دیگر تخصیص یابد.');
+    await choose('city-related-sales',
+      'فروش بین‌شرکتی ۲٬۰۰۰ میلیون ریالی در دفاتر دو طرف ثبت شده، اما رسید انبار ۱٬۹۰۰ میلیون ریال را نشان می‌دهد؛ اختلاف ۱۰۰ میلیون ریالی نیازمند پیگیری تحویل، برگشت یا اصلاح صورتحساب است و به‌تنهایی اثبات فروش پنهان یا رد کل معامله نیست.');
+    await choose('city-related-action',
+      'رابطه وابستگی به‌تنهایی موجب رد هزینه یا اثبات تخلف نیست. قرارداد، انجام واقعی خدمت، اسناد پرداخت، تخصیص منصفانه هزینه مشترک، تحویل کالا و ثبت متقابل دو شرکت بررسی شود؛ تعدیل پیشنهادی شرکت مادر در این فرض ۲۴۰ میلیون ریال است (۱۵۰ + ۹۰)، مشروط به احراز داده‌ها و نبود اسناد تکمیلی.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-related-party-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-related-party-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل صحیح است'), findsOneWidget);
+    expect(find.textContaining('۲۴۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
