@@ -1028,4 +1028,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Loss-making company case reconciles sales inventory and expenses',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-loss-company-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی به شرکت زیان‌ده | پرونده ۱۴۰۵-۰۳۲'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-loss-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-loss-sales',
+      'فروش ثبت‌شده ۱۸٬۵۰۰ میلیون ریال است؛ صورتحساب‌های معتبر ۱۹٬۱۰۰ میلیون ریال را نشان می‌دهند. پس از کسر ابطال و برگشت مستند ۲۵۰ میلیون ریالی، اختلاف باقی‌مانده ۳۵۰ میلیون ریال است.');
+    await choose('city-loss-cogs',
+      'بهای تمام‌شده ثبت‌شده ۱۲٬۱۰۰ میلیون ریال است؛ با موجودی اول دوره ۲٬۴۰۰، خرید مستند ۱۲٬۰۰۰ و موجودی پایان دوره تأییدشده ۳٬۱۰۰، بهای تمام‌شده قابل پشتیبانی ۱۱٬۳۰۰ و اختلاف ۸۰۰ میلیون ریال است.');
+    await choose('city-loss-expenses',
+      'از هزینه‌های ثبت‌شده، ۲۵۰ میلیون ریال خرید شخصی مدیر فاقد ارتباط با فعالیت شرکت است؛ این مبلغ با سند پرداخت و فاکتور شخصی قابل تفکیک و پیشنهاد تعدیل است.');
+    await choose('city-loss-depreciation',
+      'هزینه استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ جدول و بهای تمام‌شده دارایی‌ها فقط ۴۰۰ میلیون ریال استهلاک قابل قبول را پشتیبانی می‌کند؛ اختلاف ۱۵۰ میلیون ریال نیازمند تعدیل طبق مقررات استهلاک است.');
+    await choose('city-loss-conclusion',
+      'زیان دفتری ۱٬۲۰۰ میلیون ریالی با تعدیلات مستند ۱٬۵۵۰ میلیون ریالی به درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال پیش از بررسی زیان سنواتی و سایر معافیت‌ها/اعتبارات می‌رسد. این نتیجه مشروط به صحت اسناد و عدم هم‌پوشانی اقلام است؛ زیان‌ده بودن یا مغایرت به‌تنهایی اثبات فرار مالیاتی نیست.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-loss-company-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-loss-company-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۳۵۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
