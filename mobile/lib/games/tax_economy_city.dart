@@ -4060,8 +4060,6 @@ class _RaqtivaTaxEconomyCityPageState
             else if (councilReviewOpen)
               _councilReviewPanel()
 
-            else if (importAuditCaseOpen)
-              _importAuditCasePanel()
             else if (governmentContractCaseOpen)
               _governmentContractCasePanel()
             else if (shellCompanyCaseOpen)
@@ -4087,6 +4085,8 @@ class _RaqtivaTaxEconomyCityPageState
             else if (exceptionalReviewOpen)
               _exceptionalReviewPanel()
             else if (caseOpen) _casePanel()
+            else if (importAuditCaseOpen)
+              _importAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
