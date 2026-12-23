@@ -18,7 +18,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'سازمان می‌تواند مؤدیانی که میزان فروش سالانه آنها کمتر از بیست و پنج برابر معافیت موضوع ماده (۸۴) قانون مالیات‌های مستقیم باشد را',
         'از صدور صورتحساب الکترونیکی معاف نماید.'
       ],
-      'order': [1, 0, 2],
+      'order': [0, 1, 2],
     },
     {
       'title': 'تخصیص کارپوشه اختصاصی',
@@ -31,7 +31,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'همچنین سازمان موظف است حداکثر ظرف یک هفته پس از ثبت‌نام مؤدیان در نظام مالیاتی،',
         'نسبت به ثبت‌نام و عضویت و نیز تخصیص کارپوشه اختصاصی به آنها در سامانه مؤدیان اقدام نماید.'
       ],
-      'order': [2, 0, 3, 1],
+      'order': [0, 1, 2, 3],
     },
     {
       'title': 'مهلت پرداخت مالیات و عوارض',
@@ -44,7 +44,7 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
         'با رعایت تبصره (۲) این ماده و پس از کسر اعتبار مالیاتی خود،',
         'به ترتیبی که سازمان مقرر می‌کند، پرداخت نماید.'
       ],
-      'order': [1, 3, 0, 2],
+      'order': [0, 1, 2, 3],
     },
   ];
 
