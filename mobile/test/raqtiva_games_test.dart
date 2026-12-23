@@ -679,4 +679,55 @@ void main() {
   });
 
 
+
+  testWidgets('document audit dossier requires evidence review and creates reasoned report',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-document-audit-case')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پرونده اسنادی ۱۴۰۵-۰۲۵ | شرکت پخش باران'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      final key = ValueKey('city-doc-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-document-finding',
+      'عدم انطباق مقدار تحویل‌شده با صورتحساب؛ نیازمند تطبیق حواله انبار و صورتجلسه کسری');
+    await choose('city-document-conclusion',
+      'فعلاً فقط بخش فاقد تحویل مستند را در حد قرینه ثبت کن؛ از انتساب قطعی معامله صوری خودداری کن');
+    await choose('city-document-report-basis',
+      'در گزارش، فعالیت، مبلغ، اسناد مؤید و نحوه محاسبه را روشن و قابل پیگیری درج کن');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-document-audit')));
+    await tester.tap(find.byKey(const ValueKey('city-check-document-audit')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('مدارک را کامل بررسی کردی'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۳۷ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
