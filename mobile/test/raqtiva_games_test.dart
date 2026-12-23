@@ -42,15 +42,21 @@ void main() {
       ),
     ));
 
-    final detectiveCard = find.ancestor(
-      of: find.text('کارآگاه مالیاتی'),
+    final matterCard = find.ancestor(
+      of: find.text('چالش ماده‌محور مالیاتی'),
       matching: find.byType(InkWell),
     ).first;
-    await tester.ensureVisible(detectiveCard);
-    await tester.tap(detectiveCard);
+    await tester.ensureVisible(matterCard);
+    await tester.pumpAndSettle();
+    await tester.tap(matterCard);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('سؤال منتشرشده‌ای با مستند قانونی'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'فعلاً سؤال منتشرشده‌ای با مستند قانونی ثبت‌شده برای این چالش موجود نیست.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
