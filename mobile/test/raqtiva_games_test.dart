@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
+import 'package:tax_league/games/tax_blocks.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
@@ -29,9 +30,10 @@ void main() {
     expect(find.text('حراج دانش'), findsOneWidget);
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
     expect(find.text('ماده را بساز'), findsOneWidget);
+    expect(find.text('بلوک‌چین مالیاتی'), findsOneWidget);
     expect(find.text('به‌زودی'), findsNWidgets(2));
     expect(find.byType(GridView), findsOneWidget);
-    expect(find.text('قابل بازی'), findsNWidgets(6));
+    expect(find.text('قابل بازی'), findsNWidgets(7));
     expect(tester.takeException(), isNull);
   });
 
@@ -204,3 +206,30 @@ void main() {
   });
 
 }
+
+  testWidgets('tax block puzzle opens and displays an eight by eight board',
+      (tester) async {
+    await tester.view.setPhysicalSize(const Size(800, 1200));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('بلوک‌چین مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('قطعات اسناد را بچین؛ سطر یا ستون را کامل کن و امتیاز بگیر!'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tax-block-cell-0-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tax-block-piece-0')), findsOneWidget);
+    expect(find.text('بازی جدید'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
