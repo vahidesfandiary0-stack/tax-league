@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
+import 'package:tax_league/games/tax_economy_city.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
