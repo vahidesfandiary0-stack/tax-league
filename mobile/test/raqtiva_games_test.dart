@@ -65,4 +65,41 @@ void main() {
     expect(find.byKey(const ValueKey('sudoku-cell-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('tax sudoku accepts a correct solution and unlocks next level',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    await tester.tap(find.text('سودوکو مالیاتی'));
+    await tester.pumpAndSettle();
+
+    const answers = <int, int>{
+      1: 2,
+      2: 3,
+      4: 3,
+      7: 2,
+      9: 1,
+      11: 3,
+      12: 4,
+      14: 2,
+    };
+    for (final entry in answers.entries) {
+      await tester.tap(find.byKey(ValueKey('sudoku-cell-${entry.key}')));
+      await tester.tap(find.byKey(ValueKey('sudoku-number-${entry.value}')));
+      await tester.pump();
+    }
+
+    await tester.tap(find.text('بررسی جدول'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('آفرین! پرونده بدون مغایرت بسته شد.'), findsOneWidget);
+    await tester.tap(find.text('مرحله بعد'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
