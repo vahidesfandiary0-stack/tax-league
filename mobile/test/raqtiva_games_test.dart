@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 
@@ -206,8 +207,6 @@ void main() {
     expect(find.text('بازی جدید'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-}
-
 
   testWidgets('economy city game opens and resolves a tax case', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
@@ -215,6 +214,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaGamesPage(
         loadQuestions: () async => <dynamic>[],
@@ -245,3 +245,5 @@ void main() {
     expect(find.textContaining('رسیدگی مستند، اعتماد را حفظ کرد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+}
