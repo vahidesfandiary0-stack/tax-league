@@ -187,18 +187,13 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
     expect(find.text('ماده را بساز'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
     for (final pair in <List<int>>[[2, 2], [0, 0], [1, 1]]) {
       final piece = find.byKey(ValueKey('article-piece-${pair[0]}'));
       final slot = find.byKey(ValueKey('article-slot-${pair[1]}'));
 
-      await tester.scrollUntilVisible(piece, 240, scrollable: scrollable);
-      await tester.pumpAndSettle();
       await tester.tap(piece);
       await tester.pump();
 
-      await tester.scrollUntilVisible(slot, 240, scrollable: scrollable);
-      await tester.pumpAndSettle();
       await tester.tap(slot);
       await tester.pumpAndSettle();
     }
