@@ -137,7 +137,10 @@ void main() {
       ),
     ));
 
-    await tester.ensureVisible(find.text('چالش ماده‌محور مالیاتی'));
+    await tester.scrollUntilVisible(
+      find.text('چالش ماده‌محور مالیاتی'), 300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('چالش ماده‌محور مالیاتی'));
     await tester.pumpAndSettle();
 
