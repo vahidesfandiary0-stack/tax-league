@@ -1386,4 +1386,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Government contractor audit reconciles progress statements, VAT timing and public employer duties',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 7500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-government-contract-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی جامع قرارداد پیمانکاری دولتی | پرونده ۱۴۰۵-۰۴۰'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-government-contract-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-government-contract-timing',
+      'در قرارداد پیمانکاری غیرنقدی، تاریخ تعلق مالیات و عوارض فروش اصولاً تاریخ صدور صورتحساب است؛ اما با رعایت تبصره ۱ ماده ۴، پرداخت مالیات فروش متناسب با ثمن دریافتی/مبلغ پرداختی کارفرما تا زمان پرداخت قابل تأخیر است. برای بخش پرداخت‌نشده، جریمه تأخیر تا زمان پرداخت مالیات فروش توسط خریدار/کارفرما اعمال نمی‌شود.');
+    await choose('city-government-contract-employer',
+      'کارفرمای دولتی مشمول ماده ۵ قانون مدیریت خدمات کشوری یا ماده ۲۹ قانون برنامه ششم باید اصل قرارداد پیمانکاری و همه پرداخت‌ها را در سامانه مؤدیان ثبت کند و همزمان با هر پرداخت، مالیات و عوارض متناسب را به پیمانکار بپردازد. اگر از پرداخت مالیات و عوارض خودداری کند، پس از مهلت قانونی اصل و جرایم از کارفرما وصول و اصل مالیات به حساب پیمانکار منظور می‌شود.');
+    await choose('city-government-contract-reconcile',
+      'صورت‌وضعیت تأییدشده، صورتحساب الکترونیکی، مبلغ ناخالص کارکرد، پیش‌پرداخت مستهلک‌شده، کسور قراردادی و مبلغ خالص پرداختی باید ردیف‌به‌ردیف تطبیق داده شوند. سپرده حسن انجام کار و کسور تضمینی را از مبلغ کارکرد و مالیات مندرج در صورتحساب جدا ثبت کن؛ صرف نگهداری سپرده به‌تنهایی صورتحساب یا مالیات متعلق را باطل نمی‌کند.');
+    await choose('city-government-contract-credit',
+      'اعتبار مالیاتی خرید کارفرما بابت معامله غیرنقدی تا زمان پرداخت مالیات و عوارض فروش به پیمانکار منظور نمی‌شود. مبلغ اعتبار باید با پرداخت واقعی مالیات و عوارض متناظر و اسناد صورتحساب/پرداخت تطبیق داده شود؛ از ثبت اعتبار زودهنگام برای بخش پرداخت‌نشده خودداری کن.');
+    await choose('city-government-contract-tax',
+      'مالیات عملکرد شرکت پیمانکار را جدا از مالیات و عوارض ارزش افزوده بررسی کن: درآمد و هزینه واقعی، صورت‌وضعیت‌های تأییدشده، درآمد تحقق‌یافته، پیش‌دریافت‌ها، کسور و دفاتر را تطبیق بده. صرف عنوان پیمانکاری مجوز کسر ۵٪ بر مبنای ماده ۱۰۴ سابق نیست؛ ماده ۱۰۴ حذف شده و هیچ نرخ یا کسور تکلیفی دیگری بدون احراز حکم خاص و ماهیت پرداخت اعمال نمی‌شود.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-government-contract-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-government-contract-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('تبصره ۳ ماده ۴'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
