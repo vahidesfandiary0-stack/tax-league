@@ -27,7 +27,9 @@ void main() {
     expect(find.text('درست یا نادرست'), findsOneWidget);
     expect(find.text('حراج دانش'), findsOneWidget);
     expect(find.text('سودوکو مالیاتی'), findsOneWidget);
-    expect(find.text('مرحله بعد'), findsNWidgets(2));
+    expect(find.text('به‌زودی'), findsNWidgets(2));
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('قابل بازی'), findsNWidgets(5));
     expect(tester.takeException(), isNull);
   });
 
