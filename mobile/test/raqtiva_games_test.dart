@@ -883,4 +883,55 @@ void main() {
   });
 
 
+
+  testWidgets('Article 251 bis review checks finality, evidence and ministerial referral',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-exceptional-review')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ماده ۲۵۱ مکرر | پرونده ۱۴۰۵-۰۲۹'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      final key = ValueKey('city-exceptional-evidence-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('city-exceptional-finality',
+      'مالیات قطعی شده و موضوع در مرجع دیگری قابل طرح نیست');
+    await choose('city-exceptional-evidence',
+      'صورتحساب اصلی و فایل تجمیعی، شناسه یکتای یکسان دارند؛ مبلغ ۱٬۲۰۰ میلیون ریال یک معامله است که دوبار در مأخذ تشخیص منظور شده است');
+    await choose('city-exceptional-action',
+      'با توجه به قطعیت مالیات، نبود مرجع دیگر و اسناد کافی، پرونده برای تصمیم وزیر درباره ارجاع به هیأت سه‌نفره پیشنهاد شود؛ ارجاع حق خودکار مؤدی نیست');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-exceptional-review')));
+    await tester.tap(find.byKey(const ValueKey('city-check-exceptional-review')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('قطعیت، نبود مرجع دیگر'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(find.textContaining('ماده ۲۵۱ مکرر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
