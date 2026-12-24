@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool longTermContractAuditOpen = false;
+  bool longTermContractAuditSolved = false;
+  final Set<String> _reviewedLongTermDocs = <String>{};
+  String? _ltProgress, _ltAdvance, _ltRetention, _ltAdjustment, _ltVat;
+  String? longTermContractFeedback;
   bool internationalAuditOpen = false;
   bool internationalAuditSolved = false;
   final Set<String> _reviewedInternationalDocs = <String>{};
@@ -1344,6 +1349,185 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openLongTermContractAuditCase() {
+    setState(() {
+      longTermContractAuditOpen = true; longTermContractAuditSolved = false;
+      internationalAuditOpen = false; internationalAuditSolved = false;
+      holdingAuditOpen = false; holdingAuditSolved = false;
+      healthcareAuditOpen = false; healthcareAuditSolved = false;
+      telecomAuditOpen = false; telecomAuditSolved = false;
+      digitalAuditOpen = false; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      contractorProgressAuditOpen = false; contractorProgressAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; knowledgeBasedAuditCaseOpen = false;
+      manufacturingAuditCaseOpen = false; importAuditCaseOpen = false;
+      governmentContractCaseOpen = false; shellCompanyCaseOpen = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedLongTermDocs.clear();
+      _ltProgress = null; _ltAdvance = null; _ltRetention = null;
+      _ltAdjustment = null; _ltVat = null;
+      longTermContractFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkLongTermContractAuditCase() async {
+    const progress = 'صورت‌وضعیت‌های موقت و قطعی را با کارکرد واقعی، تأیید دستگاه نظارت و کارفرما، تاریخ تأیید، اصلاحات، کسورات، مبلغ قابل پرداخت و ثبت حسابداری تطبیق بده. صدور یا تأیید صورت‌وضعیت، دریافت وجه و شناسایی درآمد سه رویداد یکسان نیستند؛ مبنای شناسایی درآمد و آثار مالیاتی را با قرارداد، استاندارد حسابداری مربوط و مقررات دوره احراز کن.';
+    const advance = 'پیش‌پرداخت را با شرط قرارداد، ضمانت‌نامه، تاریخ پرداخت، نحوه استهلاک در صورت‌وضعیت‌ها و مانده پایان دوره بررسی کن. دریافت پیش‌پرداخت را بدون بررسی ماهیت و ضوابط، خودکار درآمد قطعی یا فروش نهایی تلقی نکن؛ استهلاک پیش‌پرداخت در صورت‌وضعیت و ثبت بدهکار/بستانکار را در هر دو طرف تطبیق بده.';
+    const retention = 'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.';
+    const adjustment = 'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.';
+    const vat = 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.';
+    const correct = _reviewedLongTermDocs.length == 6 &&
+      _ltProgress == progress && _ltAdvance == advance &&
+      _ltRetention == retention && _ltAdjustment == adjustment && _ltVat == vat;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی پیمان چندساله | پرونده ۱۴۰۵-۰۵۹',
+      'مؤدی: شرکت سازه‌گستر ایرانیان؛ پروژه فرضی احداث آزادراه؛ دوره ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'مبلغ اولیه پیمان ۱۲۰٬۰۰۰؛ کارکرد تأییدشده سال ۱۴۰۵ برابر ۳۸٬۰۰۰؛ صورت‌وضعیت تأییدشده پرداخت‌نشده ۶٬۵۰۰.',
+      'پیش‌پرداخت دریافتی ۱۵٬۰۰۰؛ استهلاک پیش‌پرداخت ۵٬۰۰۰؛ سپرده حسن انجام کار ۲٬۲۰۰؛ کسور بیمه ۱٬۱۰۰.',
+      'تعدیل تأییدشده ۴٬۸۰۰؛ ادعای تعدیل تأییدنشده ۲٬۰۰۰؛ پیمانکاران جزء ۱۲٬۰۰۰؛ مالیات و عوارض صورتحساب‌ها تابع دوره و ماهیت کارکرد.',
+      'مبنای بررسی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ قانون مالیات بر ارزش افزوده؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان؛ ماده ۳۸ قانون تأمین اجتماعی حسب مورد.',
+      'درآمد، زمان تعلق مالیات بر ارزش افزوده، هزینه قابل قبول و کسور بیمه باید جداگانه و بر اساس قرارداد، کارکرد، تأییدیه‌ها و مقررات دوره تعیین شود.',
+      'ارقام فرضی‌اند و گزارش آموزشی جایگزین محاسبه مالیات یا رسیدگی به پرونده واقعی نیست.',
+    ].join('\\n');
+    setState(() {
+      longTermContractAuditSolved = correct;
+      longTermContractFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ کارکرد، پیش‌پرداخت، سپرده و تعدیل را از هم تفکیک کردی.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ صورت‌وضعیت تأییدشده، وجه وصولی و سپرده را یکی فرض نکن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _longTermContractAuditCasePanel() {
+    const docs = [
+      ('پیمان اصلی و موافقت‌نامه‌ها', 'مبلغ اولیه، مدت، نحوه پرداخت، تغییر مقادیر و شرایط تعدیل.'),
+      ('صورت‌وضعیت‌های موقت و قطعی', 'کارکرد، تأیید دستگاه نظارت، اصلاحات و مبلغ پرداخت‌نشده.'),
+      ('اسناد پیش‌پرداخت و ضمانت‌نامه', 'پرداخت اولیه، ضمانت‌نامه، استهلاک و مانده پیش‌پرداخت.'),
+      ('سپرده‌ها و کسورات قرارداد', 'حسن انجام کار، کسور بیمه، مالیات، آزادسازی و مفاصاحساب.'),
+      ('دستورکارها و صورت‌جلسات تعدیل', 'تغییر مقادیر، شاخص‌ها، تمدید، ادعاها و تأیید کارفرما.'),
+      ('صورتحساب‌ها و اسناد پیمانکاران جزء', 'صورتحساب پیمانکاری، قرارداد جزء، پرداخت و اسناد سامانه مؤدیان.'),
+    ];
+    const progressOptions = [
+      'صورت‌وضعیت‌های موقت و قطعی را با کارکرد واقعی، تأیید دستگاه نظارت و کارفرما، تاریخ تأیید، اصلاحات، کسورات، مبلغ قابل پرداخت و ثبت حسابداری تطبیق بده. صدور یا تأیید صورت‌وضعیت، دریافت وجه و شناسایی درآمد سه رویداد یکسان نیستند؛ مبنای شناسایی درآمد و آثار مالیاتی را با قرارداد، استاندارد حسابداری مربوط و مقررات دوره احراز کن.',
+      'فقط وجهی که به حساب بانکی پیمانکار واریز شده، درآمد قابل بررسی است.',
+      'تمام صورت‌وضعیت‌های تأییدنشده نیز بدون مدرک، درآمد قطعی و نهایی محسوب می‌شوند.',
+    ];
+    const advanceOptions = [
+      'پیش‌پرداخت را با شرط قرارداد، ضمانت‌نامه، تاریخ پرداخت، نحوه استهلاک در صورت‌وضعیت‌ها و مانده پایان دوره بررسی کن. دریافت پیش‌پرداخت را بدون بررسی ماهیت و ضوابط، خودکار درآمد قطعی یا فروش نهایی تلقی نکن؛ استهلاک پیش‌پرداخت در صورت‌وضعیت و ثبت بدهکار/بستانکار را در هر دو طرف تطبیق بده.',
+      'تمام پیش‌پرداخت‌های دریافتی، بدون توجه به مفاد پیمان، درآمد قطعی همان روز هستند.',
+      'پیش‌پرداخت هیچ‌گاه در صورتحساب یا رسیدگی مالیاتی قابل ردیابی نیست.',
+    ];
+    const retentionOptions = [
+      'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.',
+      'سپرده حسن انجام کار و کسور بیمه، در همه شرایط هزینه قطعی پیمانکار محسوب می‌شوند.',
+      'کسور بیمه ماده ۳۸ همان مالیات بر ارزش افزوده قرارداد است.',
+    ];
+    const adjustmentOptions = [
+      'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.',
+      'هر ادعای تعدیل اعلام‌شده از سوی پیمانکار، بدون تأیید کارفرما درآمد قطعی است.',
+      'تعدیل قرارداد هیچ اثری بر مبلغ صورتحساب و درآمد پروژه ندارد.',
+    ];
+    const vatOptions = [
+      'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.',
+      'نرخ و زمان تعلق مالیات بر ارزش افزوده تمام قراردادهای پیمانکاری در همه سال‌ها ثابت و یکسان است.',
+      'با تأیید صورت‌وضعیت، صدور صورتحساب الکترونیکی و تکالیف سامانه مؤدیان منتفی می‌شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-long-term-contract-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی | پرونده ۱۴۰۵-۰۵۹',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت سازه‌گستر ایرانیان؛ پروژه احداث آزادراه و صورت‌وضعیت‌های چنددوره‌ای.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-long-term-document-' + e.key.toString()),
+            value: _reviewedLongTermDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedLongTermDocs.add(e.value.$1); }
+              else { _reviewedLongTermDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-long-term-progress'), value: _ltProgress, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. صورت‌وضعیت و شناسایی درآمد'),
+            items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _ltProgress = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-long-term-advance'), value: _ltAdvance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. پیش‌پرداخت و استهلاک آن'),
+            items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _ltAdvance = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-long-term-retention'), value: _ltRetention, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. سپرده حسن انجام کار و کسورات بیمه'),
+            items: retentionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _ltRetention = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-long-term-adjustment'), value: _ltAdjustment, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. تعدیل و تغییر مقادیر پیمان'),
+            items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _ltAdjustment = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-long-term-vat'), value: _ltVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. صورتحساب پیمانکاری و ارزش افزوده'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _ltVat = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-long-term-contract-audit-case'),
+            onPressed: _checkLongTermContractAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (longTermContractFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(longTermContractFeedback!, key: const ValueKey('city-long-term-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (longTermContractAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => longTermContractAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openInternationalAuditCase() {
     setState(() {
@@ -6707,6 +6891,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (longTermContractAuditOpen)
+              _longTermContractAuditCasePanel()
             else if (internationalAuditOpen)
               _internationalAuditCasePanel()
             else if (holdingAuditOpen)
@@ -6777,6 +6963,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
                 label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-long-term-contract-audit-case'),
+                onPressed: _openLongTermContractAuditCase,
+                icon: const Icon(Icons.engineering_rounded),
+                label: const Text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
