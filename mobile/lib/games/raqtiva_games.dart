@@ -36,10 +36,15 @@ class RaqtivaGamesPage extends StatefulWidget {
     required this.loadQuestions,
     required this.submitAnswer,
     this.accountId,
+    this.fetchTaxAuditProgress,
+    this.saveTaxAuditProgress,
   });
   final Future<dynamic> Function() loadQuestions;
   final Future<dynamic> Function(String questionId, int optionId) submitAnswer;
   final String? accountId;
+  final Future<dynamic> Function()? fetchTaxAuditProgress;
+  final Future<dynamic> Function(int revision, Map<String, dynamic> payload)?
+      saveTaxAuditProgress;
 
   @override
   State<RaqtivaGamesPage> createState() => _RaqtivaGamesPageState();
@@ -246,7 +251,11 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       ));
     } else if (game == 9) {
       Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => RaqtivaTaxEconomyCityPage(accountId: widget.accountId),
+        builder: (_) => RaqtivaTaxEconomyCityPage(
+          accountId: widget.accountId,
+          fetchCloudProgress: widget.fetchTaxAuditProgress,
+          saveCloudProgress: widget.saveTaxAuditProgress,
+        ),
       ));
     }
   }
