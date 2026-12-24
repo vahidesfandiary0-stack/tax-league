@@ -74,3 +74,54 @@ def test_authenticated_profile_endpoints_return_stable_user_id():
     assert location_response.status_code == 200
     assert name_response.data["id"] == user.pk
     assert location_response.data["id"] == user.pk
+
+
+@pytest.mark.django_db
+def test_tax_audit_progress_is_private_and_revision_checked():
+    user_a = get_user_model().objects.create_user(phone_number="+989121234572")
+    user_b = get_user_model().objects.create_user(phone_number="+989121234573")
+    client_a = APIClient()
+    client_a.force_authenticate(user=user_a)
+    client_b = APIClient()
+    client_b.force_authenticate(user=user_b)
+    url = "/api/v1/auth/games/tax-audit-progress/"
+
+    initial = client_a.get(url)
+    assert initial.status_code == 200
+    assert initial.data["revision"] == 1
+    assert initial.data["payload"] == {}
+
+    saved = client_a.put(
+        url,
+        {"revision": 1, "payload": {"caseProgress": {"case-a": {"started": True}}}},
+        format="json",
+    )
+    assert saved.status_code == 200
+    assert saved.data["revision"] == 2
+
+    conflict = client_a.put(
+        url,
+        {"revision": 1, "payload": {"caseProgress": {"case-a": {"completed": True}}}},
+        format="json",
+    )
+    assert conflict.status_code == 409
+
+    other_account = client_b.get(url)
+    assert other_account.status_code == 200
+    assert other_account.data["payload"] == {}
+
+
+@pytest.mark.django_db
+def test_tax_audit_progress_rejects_unauthenticated_and_invalid_payload():
+    client = APIClient()
+    url = "/api/v1/auth/games/tax-audit-progress/"
+    assert client.get(url).status_code == 401
+
+    user = get_user_model().objects.create_user(phone_number="+989121234574")
+    client.force_authenticate(user=user)
+    assert client.put(
+        url, {"revision": 1, "payload": ["not", "an", "object"]}, format="json"
+    ).status_code == 400
+    assert client.put(
+        url, {"revision": 1, "payload": {"large": "x" * 270000}}, format="json"
+    ).status_code == 413
