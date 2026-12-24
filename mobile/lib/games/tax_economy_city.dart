@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool listedCompanyAuditOpen = false;
+  bool listedCompanyAuditSolved = false;
+  final Set<String> _reviewedListedCompanyDocs = <String>{};
+  String? _listedAcceptance, _listedTransfer, _listedCapital, _listedDividend, _listedReconcile;
+  String? listedCompanyAuditFeedback;
   bool insuranceAuditCaseOpen = false;
   bool insuranceAuditSolved = false;
   final Set<String> _reviewedInsuranceAuditDocs = <String>{};
@@ -1136,6 +1141,155 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openListedCompanyAuditCase() {
+    setState(() {
+      listedCompanyAuditOpen = true; listedCompanyAuditSolved = false;
+      insuranceAuditCaseOpen = false; bankAuditCaseOpen = false;
+      _reviewedListedCompanyDocs.clear();
+      _listedAcceptance = null; _listedTransfer = null; _listedCapital = null;
+      _listedDividend = null; _listedReconcile = null;
+      listedCompanyAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkListedCompanyAuditCase() async {
+    const acceptance = 'شرکت سهامی پذیرفته‌شده در بورس داخلی، در فرض پرونده، مشمول بخشودگی معادل ۱۰٪ از مالیات بر درآمد مربوط از سال پذیرش تا زمان حذف از فهرست است؛ اگر در پایان دوره مالی حداقل ۲۵٪ سهام شناور آزاد با تأیید سازمان داشته باشد، بخشودگی دو برابر می‌شود. برای بازار خارج از بورس، مبنا ۵٪ و با شرط شناوری ۲۵٪، دو برابر آن است. این حکم «کسر از مبلغ مالیات» است، نه کاهش نرخ مالیاتی شرکت؛ پذیرش، استمرار حضور و تأیید سهام شناور را مستند کن.';
+    const transfer = 'ارزش فروش سهام و حق تقدم منتقل‌شده در بورس/بازار خارج از بورس دارای مجوز ۱۰٬۰۰۰٬۰۰۰ میلیون ریال است. مالیات مقطوع ماده ۱۴۳ مکرر با نرخ نیم درصد ارزش فروش برابر ۵۰٬۰۰۰ میلیون ریال است. این مالیات از انتقال‌دهنده وصول می‌شود؛ کارگزار آن را هنگام انتقال وصول و واریز کرده و ظرف ده روز رسید و فهرست تعداد و مبلغ فروش را برای اداره مالیاتی ارسال می‌کند. آن را با مالیات بر درآمد شرکت ناشر یا مالیات نقل‌وانتقال سهام در شرکت‌های غیر بورسی خلط نکن.';
+    const capital = 'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.';
+    const dividend = 'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.';
+    const reconcile = 'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.';
+    const correct = _reviewedListedCompanyDocs.length === 6 &&
+      _listedAcceptance === acceptance && _listedTransfer === transfer &&
+      _listedCapital === capital && _listedDividend === dividend && _listedReconcile === reconcile;
+    const report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت پذیرفته‌شده در بورس | پرونده ۱۴۰۵-۰۴۷',
+      'مؤدی: شرکت سرمایه‌گذاری و تولیدی آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'مبنای پذیرش: ماده ۱۴۳؛ بورس داخلی ۱۰٪ از مالیات بر درآمد و بازار خارج از بورس ۵٪؛ با حداقل ۲۵٪ سهام شناور آزاد مورد تأیید سازمان، دو برابر بخشودگی.',
+      'نقل‌وانتقال سهام و حق تقدم در بازار مجاز: ارزش فروش ۱۰٬۰۰۰٬۰۰۰؛ مالیات مقطوع نیم درصد ماده ۱۴۳ مکرر: ۵۰٬۰۰۰؛ وصول از انتقال‌دهنده توسط کارگزار.',
+      'اندوخته صرف سهام: ۲٬۰۰۰٬۰۰۰؛ مالیات مقطوع نیم درصد تبصره ۲ ماده ۱۴۳: ۱۰٬۰۰۰؛ سررسید تا پایان ماه بعد از ثبت افزایش سرمایه.',
+      'سود سهام مصوب: ۱٬۵۰۰٬۰۰۰؛ بررسی صورتجلسه، سود قابل تقسیم، پرداخت سامانه‌ای و صدور صورتحساب الکترونیکی.',
+      'نمونه بخشودگی: مالیات قبل از بخشودگی ۵٬۰۰۰٬۰۰۰؛ بخشودگی پایه بورس ۵۰۰٬۰۰۰؛ پس از بخشودگی ۴٬۵۰۰٬۰۰۰؛ در فرض احراز شناوری ۲۵٪، بخشودگی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰.',
+      'تذکر: مالیات مقطوع نقل‌وانتقال متعلق به فروشنده سهام است، نه شرکت ناشر؛ مالیات اندوخته صرف سهام نیز موضوعی جداگانه است. ارقام و نرخ مالیات بر درآمد صرفاً فرض آموزشی‌اند.',
+      'مبنای قانونی: مواد ۱۰۵، ۱۴۳ و ۱۴۳ مکرر قانون مالیات‌های مستقیم؛ تبصره ۲ ماده ۱۴۳؛ ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+    ].join('\\n');
+    setState(() {
+      listedCompanyAuditSolved = correct;
+      listedCompanyAuditFeedback = correct
+        ? 'تحلیل درست است. بخشودگی ناشر، مالیات مقطوع فروش سهام، اندوخته صرف سهام و سود سهام را از هم تفکیک کردی. گزارش ذخیره شد.'
+        : 'در تصمیم‌ها دقت کن: مالیات ناشر، مالیات فروشنده سهام و مالیات اندوخته صرف سهام سه موضوع جداگانه‌اند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _listedCompanyAuditCasePanel() {
+    const docs = [
+      ('گواهی پذیرش و سوابق حضور در بورس/فرابورس', 'تاریخ پذیرش، استمرار پذیرش، وضعیت حذف احتمالی و تأیید سازمان.'),
+      ('گزارش سهام شناور آزاد', 'درصد سهام شناور آزاد در پایان دوره مالی و تأیید رسمی حداقل ۲۵٪.'),
+      ('گزارش معاملات و تسویه کارگزاری', 'ارزش فروش سهام و حق تقدم، مالیات نیم درصد، رسید و فهرست ارسالی ظرف ده روز.'),
+      ('پرونده افزایش سرمایه و اندوخته صرف سهام', 'مصوبه مجمع، گزارش توجیهی، ثبت افزایش سرمایه، مبلغ صرف سهام و پرداخت مالیات.'),
+      ('صورتجلسه تقسیم سود و گزارش سپرده‌گذاری مرکزی', 'سود مصوب، سهامداران مشمول، پرداخت سامانه‌ای و صورتحساب الکترونیکی.'),
+      ('دفاتر، صورت‌های مالی و اظهارنامه عملکرد', 'درآمد مشمول مالیات، مالیات محاسبه‌شده، محاسبه بخشودگی ماده ۱۴۳ و تطبیق یادداشت‌ها.'),
+    ];
+    const acceptanceOptions = [
+      'شرکت سهامی پذیرفته‌شده در بورس داخلی، در فرض پرونده، مشمول بخشودگی معادل ۱۰٪ از مالیات بر درآمد مربوط از سال پذیرش تا زمان حذف از فهرست است؛ اگر در پایان دوره مالی حداقل ۲۵٪ سهام شناور آزاد با تأیید سازمان داشته باشد، بخشودگی دو برابر می‌شود. برای بازار خارج از بورس، مبنا ۵٪ و با شرط شناوری ۲۵٪، دو برابر آن است. این حکم «کسر از مبلغ مالیات» است، نه کاهش نرخ مالیاتی شرکت؛ پذیرش، استمرار حضور و تأیید سهام شناور را مستند کن.',
+      'شرکت پذیرفته‌شده در بورس از کل مالیات عملکرد معاف است و نیازی به احراز شناوری ندارد.',
+      'درصد بخشودگی ماده ۱۴۳ از درآمد فروش سهام سهامداران محاسبه می‌شود.',
+    ];
+    const transferOptions = [
+      'ارزش فروش سهام و حق تقدم منتقل‌شده در بورس/بازار خارج از بورس دارای مجوز ۱۰٬۰۰۰٬۰۰۰ میلیون ریال است. مالیات مقطوع ماده ۱۴۳ مکرر با نرخ نیم درصد ارزش فروش برابر ۵۰٬۰۰۰ میلیون ریال است. این مالیات از انتقال‌دهنده وصول می‌شود؛ کارگزار آن را هنگام انتقال وصول و واریز کرده و ظرف ده روز رسید و فهرست تعداد و مبلغ فروش را برای اداره مالیاتی ارسال می‌کند. آن را با مالیات بر درآمد شرکت ناشر یا مالیات نقل‌وانتقال سهام در شرکت‌های غیر بورسی خلط نکن.',
+      'مالیات نیم درصد از سود خالص شرکت ناشر محاسبه می‌شود و شرکت آن را می‌پردازد.',
+      'مبنای مالیات نقل‌وانتقال سهام در بورس، ارزش اسمی سهام است و کارگزار تکلیفی ندارد.',
+    ];
+    const capitalOptions = [
+      'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.',
+      'تمام افزایش سرمایه از محل سود انباشته مشمول نیم درصد اندوخته صرف سهام است.',
+      'اندوخته صرف سهام هیچ‌گاه مشمول مالیات نیست.',
+    ];
+    const dividendOptions = [
+      'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.',
+      'سود سهام پرداختی به سهامداران هزینه قابل قبول شرکت و قابل کسر از درآمد مشمول مالیات است.',
+      'شرکت می‌تواند سود سهام ناشر ثبت‌شده را خارج از مسیر سامانه‌ای پرداخت کند و تکلیف دیگری ندارد.',
+    ];
+    const reconcileOptions = [
+      'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.',
+      'بخشودگی ماده ۱۴۳ همان مالیات مقطوع نیم درصد فروش سهام است.',
+      'بخشودگی ماده ۱۴۳ نرخ مالیات عملکرد را به صفر می‌رساند.',
+    ];
+    return Card(
+      key: const ValueKey('city-listed-company-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی | پرونده ۱۴۰۵-۰۴۷',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('بخشودگی ناشر، مالیات مقطوع انتقال سهام، اندوخته صرف سهام و تقسیم سود را از هم تفکیک کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-listed-company-audit-document-' + e.key.toString()),
+            value: _reviewedListedCompanyDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedListedCompanyDocs.add(e.value.$1); }
+              else { _reviewedListedCompanyDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-listed-acceptance'), value: _listedAcceptance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) احراز پذیرش و بخشودگی ماده ۱۴۳', border: OutlineInputBorder()),
+            items: acceptanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _listedAcceptance = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-listed-transfer'), value: _listedTransfer, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) مالیات مقطوع نقل‌وانتقال سهام', border: OutlineInputBorder()),
+            items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _listedTransfer = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-listed-capital'), value: _listedCapital, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) افزایش سرمایه و اندوخته صرف سهام', border: OutlineInputBorder()),
+            items: capitalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _listedCapital = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-listed-dividend'), value: _listedDividend, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) تقسیم سود و تکالیف سامانه‌ای', border: OutlineInputBorder()),
+            items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _listedDividend = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-listed-reconcile'), value: _listedReconcile, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) محاسبه بخشودگی و تطبیق اظهارنامه', border: OutlineInputBorder()),
+            items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _listedReconcile = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-listed-company-audit-case'),
+            onPressed: _checkListedCompanyAuditCase,
+            icon: const Icon(Icons.account_balance_rounded),
+            label: const Text('تحلیل پرونده شرکت بورسی و تنظیم گزارش')),
+          if (listedCompanyAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(listedCompanyAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (listedCompanyAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => listedCompanyAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openInsuranceAuditCase() {
     setState(() {
@@ -4933,12 +5087,21 @@ class _RaqtivaTaxEconomyCityPageState
               _bankAuditCasePanel()
             else if (insuranceAuditCaseOpen)
               _insuranceAuditCasePanel()
+            else if (listedCompanyAuditOpen)
+              _listedCompanyAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-listed-company-audit-case'),
+                onPressed: _openListedCompanyAuditCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
