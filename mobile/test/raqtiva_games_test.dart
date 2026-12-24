@@ -1572,4 +1572,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Contractor progress audit reconciles contract, progress, advance, retention and VAT timing',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-contractor-progress-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های پیمانکاری و صورت‌وضعیت‌ها | پرونده ۱۴۰۵-۰۴۴'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-contractor-progress-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-cp-contract',
+      'قرارداد ۳۰٬۰۰۰ میلیون ریالی و الحاقیه‌ها را با موضوع، مبلغ، مدت، تعدیل، دامنه کار و کارفرما تطبیق بده. مبلغ قرارداد به‌تنهایی درآمد تحقق‌یافته یا فروش قطعی دوره نیست؛ کار انجام‌شده، تأییدشده و تعهدات باقیمانده را جدا کن.');
+    await choose('city-cp-progress',
+      'صورت‌وضعیت ناخالص تأییدشده ۱۸٬۰۰۰ میلیون ریال است. آن را با گزارش پیشرفت، صورت‌جلسه تحویل، مقادیر کارکرد و ثبت حسابداری تطبیق بده؛ صورت‌وضعیت تأییدنشده ۲٬۰۰۰ را بدون بررسی شرایط شناسایی درآمد، قطعی تلقی نکن.');
+    await choose('city-cp-vat',
+      'برای دوره ارزش افزوده، صورتحساب الکترونیکی و تاریخ تعلق مالیات را با ماهیت نقدی/غیرنقدی قرارداد تطبیق بده. در قرارداد غیرنقدی، تاریخ صدور صورتحساب مبنای تعلق است؛ امکان پرداخت متناسب با دریافت مابه‌ازا فقط در حدود تبصره ۱ ماده ۴ قانون و شرایط آن بررسی می‌شود. در قرارداد با دستگاه عمومی، تکالیف ثبت قرارداد و پرداخت‌های موضوع تبصره ۳ ماده ۴ جداگانه کنترل شود. نرخ را برای سال و نوع عرضه احراز کن و از فرض نرخ ثابت خودداری کن.');
+    await choose('city-cp-advance',
+      'از صورت‌وضعیت ناخالص ۱۸٬۰۰۰، استهلاک پیش‌پرداخت ۱٬۸۰۰، سپرده حسن انجام کار ۹۰۰ و کسور قراردادی مستند ۳۰۰ کسر شده و خالص پرداخت ۱۵٬۰۰۰ میلیون ریال است. پیش‌پرداخت قبلی ۶٬۰۰۰ را دوباره درآمد یا فروش این دوره نشمار؛ استهلاک آن را از دریافت/پرداخت جدید تفکیک کن. سپرده حسن انجام کار و سایر کسور تا زمان تحقق شرایط آزادسازی، با درآمد یا هزینه قطعی یکی نیستند.');
+    await choose('city-cp-income',
+      'درآمد پیمان را با مبنای تحقق و اسناد کارکرد، نه صرفاً وصول نقدی یا کل مبلغ قرارداد، بررسی کن. هزینه‌های مستقیم و سربار قابل انتساب، صورت‌وضعیت‌ها، تعدیلات، کار در جریان و تعهدات را مستند کن. هزینه قابل قبول باید شرایط مواد ۱۴۷ و ۱۴۸ را داشته باشد؛ درآمد مشمول مالیات شخص حقوقی طبق ماده ۱۰۵ و پس از تعدیلات قانونی تعیین می‌شود. کسور بیمه/قراردادی یا سپرده‌ها را بدون بررسی ماهیت و اسناد، مالیات تکلیفی فرض نکن.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-contractor-progress-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-contractor-progress-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('۱۸٬۰۰۰ - ۱٬۸۰۰ - ۹۰۰ - ۳۰۰ = ۱۵٬۰۰۰'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
