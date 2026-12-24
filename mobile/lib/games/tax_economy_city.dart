@@ -5252,9 +5252,8 @@ class _RaqtivaTaxEconomyCityPageState
                 padding: const EdgeInsets.all(12),
                 child: Text(feedback!, style: const TextStyle(height: 1.7)),
               )),
-            if (eventPending)
-              _eventPanel()
-            else if (auditWorkflowOpen)
+            if (eventPending) _eventPanel(),
+            if (auditWorkflowOpen)
               _auditWorkflowPanel()
             else if (auditWorksheetOpen)
               _auditWorksheetPanel()
