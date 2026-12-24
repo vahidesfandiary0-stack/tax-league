@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool telecomAuditOpen = false;
+  bool telecomAuditSolved = false;
+  final Set<String> _reviewedTelecomDocs = <String>{};
+  String? _telecomRevenue, _telecomInterconnect, _telecomVat, _telecomCosts, _telecomInvoices;
+  String? telecomAuditFeedback;
   bool digitalAuditOpen = false;
   bool digitalAuditSolved = false;
   final Set<String> _reviewedDigitalDocs = <String>{};
@@ -1321,6 +1326,65 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openTelecomAuditCase() {
+    setState(() {
+      telecomAuditOpen = true; telecomAuditSolved = false;
+      digitalAuditOpen = false; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedTelecomDocs.clear();
+      _telecomRevenue = null; _telecomInterconnect = null; _telecomVat = null;
+      _telecomCosts = null; _telecomInvoices = null;
+      telecomAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkTelecomAuditCase() async {
+    const revenue = 'درآمد اشتراک اینترنت و تلفن، بسته‌های مصرفی، فروش تجهیزات، نصب و راه‌اندازی، خدمات سازمانی و خدمات ارزش‌افزوده را جداگانه طبقه‌بندی کن. دوره ارائه خدمت، تمدید، مصرف واقعی، تخفیف، قطع سرویس، استرداد و قرارداد را با صورتحساب و دفتر کل تطبیق بده؛ پیش‌دریافت را بدون بررسی زمان تحقق، خودکار درآمد قطعی تلقی نکن.';
+    const interconnect = 'درآمد و هزینه اتصال متقابل، رومینگ، پهنای باند عمده‌فروشی و تسهیم درآمد را با قرارداد اپراتورها، گزارش ترافیک، CDR، صورت‌حساب طرف مقابل، نرخ توافقی و تسویه ارزی/ریالی تطبیق بده. تهاتر دوطرفه را با درآمد و هزینه ناخالص اشتباه نگیر و اختلاف دوره ثبت را بررسی کن.';
+    const vat = 'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.';
+    const costs = 'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.';
+    const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.';
+    const correct = _reviewedTelecomDocs.length == 6 &&
+      _telecomRevenue == revenue && _telecomInterconnect == interconnect &&
+      _telecomVat == vat && _telecomCosts == costs && _telecomInvoices == invoices;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی اپراتور ارتباطات و اینترنت | پرونده ۱۴۰۵-۰۵۵',
+      'مؤدی: شرکت ارتباطات فراگیر؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'اشتراک و بسته‌های مصرفی ۲۸٬۰۰۰؛ خدمات سازمانی و پهنای باند ۱۲٬۰۰۰؛ فروش تجهیزات ۵٬۰۰۰؛ نصب و پشتیبانی ۳٬۰۰۰.',
+      'درآمد اتصال متقابل و رومینگ ۴٬۵۰۰؛ هزینه اتصال متقابل ۳٬۲۰۰؛ تخفیف و استرداد ۱٬۱۰۰.',
+      'هزینه اجاره دکل و فیبر ۴٬۰۰۰؛ برق و نگهداری ۲٬۲۰۰؛ تجهیزات شبکه ۶٬۰۰۰؛ پیمانکار نصب ۱٬۸۰۰.',
+      'محورهای قانونی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ مواد ۹ و ۱۷ قانون مالیات بر ارزش افزوده؛ مواد ۴ و ۵ قانون پایانه‌های فروشگاهی و تبصره‌های مرتبط ماده ۲ اصلاحی.',
+      'معافیت ارزش افزوده صرفاً با احراز انطباق دقیق خدمت با حکم قانونی اعمال می‌شود؛ ارقام فرضی و گزارش آموزشی است.',
+    ].join('\\n');
+    setState(() {
+      telecomAuditSolved = correct;
+      telecomAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openDigitalAuditCase() {
     setState(() {
       digitalAuditOpen = true; digitalAuditSolved = false;
@@ -1661,6 +1725,122 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  Widget _telecomAuditCasePanel() {
+    const docs = [
+      ('قراردادهای مشترکان و سازمان‌ها', 'اشتراک، بسته، دوره خدمت، تمدید، قطع، تخفیف و استرداد.'),
+      ('گزارش مصرف و سامانه‌های عملیاتی', 'گزارش مصرف، CDR، شماره مشترک، ترافیک و دوره صورتحساب.'),
+      ('صورتحساب‌های الکترونیکی', 'شناسه یکتا، شناسه کالا/خدمت، اصلاحی، ابطالی و کارپوشه.'),
+      ('قراردادهای اتصال متقابل و رومینگ', 'ترافیک، نرخ، تسهیم درآمد، تهاتر و تسویه طرفین.'),
+      ('اسناد تجهیزات و عملیات شبکه', 'خرید تجهیزات، اجاره دکل، فیبر، برق، تعمیرات و استهلاک.'),
+      ('قرارداد پیمانکاران و گردش بانکی', 'نصب، پشتیبانی، صورت‌وضعیت، پرداخت و اسناد هزینه.'),
+    ];
+    const revenueOptions = [
+      'درآمد اشتراک اینترنت و تلفن، بسته‌های مصرفی، فروش تجهیزات، نصب و راه‌اندازی، خدمات سازمانی و خدمات ارزش‌افزوده را جداگانه طبقه‌بندی کن. دوره ارائه خدمت، تمدید، مصرف واقعی، تخفیف، قطع سرویس، استرداد و قرارداد را با صورتحساب و دفتر کل تطبیق بده؛ پیش‌دریافت را بدون بررسی زمان تحقق، خودکار درآمد قطعی تلقی نکن.',
+      'تمام واریزی مشترکان بدون توجه به استرداد، تخفیف یا دوره ارائه خدمت، درآمد قطعی همان روز است.',
+      'تنها مبلغی که در پایان سال به بانک واریز شده درآمد محسوب می‌شود.',
+    ];
+    const interconnectOptions = [
+      'درآمد و هزینه اتصال متقابل، رومینگ، پهنای باند عمده‌فروشی و تسهیم درآمد را با قرارداد اپراتورها، گزارش ترافیک، CDR، صورت‌حساب طرف مقابل، نرخ توافقی و تسویه ارزی/ریالی تطبیق بده. تهاتر دوطرفه را با درآمد و هزینه ناخالص اشتباه نگیر و اختلاف دوره ثبت را بررسی کن.',
+      'تهاتر میان اپراتورها موجب حذف کامل درآمد و هزینه از دفاتر هر دو طرف است.',
+      'صورت‌حساب طرف مقابل بدون بررسی ترافیک و قرارداد برای اثبات هزینه کافی است.',
+    ];
+    const vatOptions = [
+      'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.',
+      'تمام خدمات و کالاهای اپراتور صرفاً به دلیل فعالیت مخابراتی از ارزش افزوده معاف هستند.',
+      'هیچ‌یک از خدمات ارتباطی در هیچ شرایطی مشمول معافیت قانونی نمی‌شود.',
+    ];
+    const costsOptions = [
+      'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.',
+      'تمام مخارج شبکه با ثبت در دفتر کل بدون سند دیگر قابل قبول است.',
+      'هزینه تجهیزات شبکه باید تماماً در همان سال خرید به‌عنوان هزینه جاری منظور شود.',
+    ];
+    const invoiceOptions = [
+      'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.',
+      'گزارش مصرف داخلی شبکه در همه موارد جایگزین صورتحساب الکترونیکی است.',
+      'به دلیل تعداد زیاد مشترکان، اپراتور از تکالیف سامانه مؤدیان معاف است.',
+    ];
+    return Card(
+      key: const ValueKey('city-telecom-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی اپراتور ارتباطات و اینترنت | پرونده ۱۴۰۵-۰۵۵',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('درآمد مشترکان، فروش تجهیزات، اتصال متقابل، رومینگ و هزینه‌های شبکه را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-telecom-document-' + e.key.toString()),
+            value: _reviewedTelecomDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedTelecomDocs.add(e.value.$1); }
+              else { _reviewedTelecomDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-telecom-revenue'), value: _telecomRevenue, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای اپراتور'),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _telecomRevenue = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-telecom-interconnect'), value: _telecomInterconnect, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. اتصال متقابل و رومینگ'),
+            items: interconnectOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _telecomInterconnect = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-telecom-vat'), value: _telecomVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات ارتباطی'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _telecomVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-telecom-costs'), value: _telecomCosts, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک شبکه'),
+            items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _telecomCosts = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-telecom-invoices'), value: _telecomInvoices, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
+            items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _telecomInvoices = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-telecom-audit-case'),
+            onPressed: _checkTelecomAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (telecomAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(telecomAuditFeedback!, key: const ValueKey('city-telecom-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (telecomAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => telecomAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _digitalAuditCasePanel() {
     const docs = [
@@ -5976,6 +6156,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (telecomAuditOpen)
+              _telecomAuditCasePanel()
             else if (digitalAuditOpen)
               _digitalAuditCasePanel()
             else if (exportAuditOpen)
@@ -6031,6 +6213,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openDigitalAuditCase,
                 icon: const Icon(Icons.devices_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های فناوری و کسب‌وکار دیجیتال'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-telecom-audit-case'),
+                onPressed: _openTelecomAuditCase,
+                icon: const Icon(Icons.cell_tower_rounded),
+                label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
