@@ -2427,4 +2427,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('reviewed tax audit documents persist when resuming a case',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+
+    final document = find.byKey(const ValueKey('city-petrochemical-document-0'));
+    expect(tester.widget<CheckboxListTile>(document).value, isFalse);
+    await tester.tap(document);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(document).value, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+
+    final resumedDocument =
+        find.byKey(const ValueKey('city-petrochemical-document-0'));
+    expect(tester.widget<CheckboxListTile>(resumedDocument).value, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
 }
