@@ -246,10 +246,14 @@ void main() {
     expect(find.textContaining('این رتبه‌بندی آنلاین و سراسری نیست'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-case')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-open-case')));
     await tester.pumpAndSettle();
     expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.text('دوره رسیدگی 2'), findsOneWidget);
@@ -297,7 +301,11 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 3; i++) {
+      await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
@@ -305,7 +313,9 @@ void main() {
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
     expect(find.textContaining('رویداد ویژه:'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
@@ -329,22 +339,32 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 5; i++) {
+      await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       if (i == 2) {
         expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
       }
     }
 
-    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-open-case')));
     await tester.pumpAndSettle();
     expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
     expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
     expect(find.textContaining('چهار ماه شمسی پس از پایان سال مالی'), findsOneWidget);
@@ -374,6 +394,8 @@ void main() {
         home: RaqtivaTaxEconomyCityPage(preferences: preferences),
       ));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
     }
@@ -381,7 +403,9 @@ void main() {
     await openAtTurn(9);
     expect(find.text('کتمان درآمد در رسیدگی تکمیلی'), findsOneWidget);
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
@@ -418,6 +442,8 @@ void main() {
         home: RaqtivaTaxEconomyCityPage(preferences: preferences),
       ));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
     }
@@ -425,7 +451,9 @@ void main() {
     await openAtTurn(13);
     expect(find.text('دسترسی به دفاتر و اسناد شرکت'), findsOneWidget);
     expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رد خودکار تمام دفاتر'), findsNothing);
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
