@@ -281,7 +281,11 @@ class TaxAuditProgressView(APIView):
                 {"detail": "حجم اطلاعات پیشرفت بیش از حد مجاز است."},
                 status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             )
-        if not isinstance(expected_revision, int) or expected_revision < 0:
+        if (
+            not isinstance(expected_revision, int)
+            or isinstance(expected_revision, bool)
+            or expected_revision < 0
+        ):
             return Response(
                 {"detail": "نسخه همگام‌سازی معتبر نیست."},
                 status=status.HTTP_400_BAD_REQUEST,
