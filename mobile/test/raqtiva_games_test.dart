@@ -2134,4 +2134,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Long-term contract audit separates progress certificates and retention',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-long-term-contract-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی | پرونده ۱۴۰۵-۰۵۹'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-long-term-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-long-term-progress', 'صورت‌وضعیت‌های موقت و قطعی را با کارکرد واقعی');
+    await choose('city-long-term-advance', 'پیش‌پرداخت را با شرط قرارداد');
+    await choose('city-long-term-retention', 'سپرده حسن انجام کار، کسور بیمه و مالیات');
+    await choose('city-long-term-adjustment', 'تعدیل، تغییر مقادیر، دستورکار جدید');
+    await choose('city-long-term-vat', 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-long-term-contract-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-long-term-contract-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
