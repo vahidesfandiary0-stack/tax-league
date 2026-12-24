@@ -1526,4 +1526,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Knowledge-based company audit separates eligible revenue, expenses and R&D tax credit',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-knowledge-based-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان | پرونده ۱۴۰۵-۰۴۳'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-knowledge-based-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-kb-certificate',
+      'گواهی دانش‌بنیان به‌تنهایی تمام درآمد شرکت را معاف نمی‌کند. اعتبار گواهی، نوع شرکت و محصول/خدمت تأییدشده، تاریخ شروع و پایان تأیید و فهرست ابلاغی برای سال عملکرد را جداگانه احراز کن؛ فروش پیش از تاریخ تأیید یا محصول خارج از فهرست را خودکار مشمول حمایت فرض نکن.');
+    await choose('city-kb-revenue-split',
+      'درآمدها را تفکیک کن: محصول الفِ تأییدشده پس از تاریخ تأیید ۶٬۰۰۰؛ همان محصول پیش از تأیید ۱٬۰۰۰؛ محصول بِ تأییدنشده ۳٬۰۰۰؛ خدمات مشاوره عادی ۲٬۰۰۰؛ فروش مجدد تجهیزات ۱٬۰۰۰ و قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ میلیون ریال. فقط درآمدهای واجد شرایط و تأییدشده در چارچوب مقررات مربوط بررسی می‌شوند؛ کل فروش شرکت معاف نیست.');
+    await choose('city-kb-expenses',
+      'هزینه‌های مستقیم هر فعالیت را به همان فعالیت منتسب کن و سربار مشترک را با مبنای منطقی، مستند و یکنواخت تخصیص بده. هزینه‌های مربوط به درآمد معاف و مشمول را مخلوط نکن؛ حقوق، مواد، پیمانکار، استهلاک و هزینه‌های مشترک باید با دفاتر و اسناد پشتیبان تطبیق داده شوند.');
+    await choose('city-kb-r-and-d',
+      'قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ و هزینه‌های مستند ۱٬۲۰۰ میلیون ریالی را جداگانه بررسی کن: موضوع، خروجی فنی، طرف قرارداد، پرداخت، ثبت حسابداری و تأیید مرجع ذی‌صلاح لازم است. معافیت درآمد ناشی از فعالیت واجد شرایط و اعتبار مالیاتی تحقیق‌وتوسعه موضوع بند «ب» ماده ۱۱ قانون جهش تولید دانش‌بنیان دو سازوکار متفاوت‌اند؛ اعتبار را خودکار و بدون تأیید و شرایط قانونی منظور نکن.');
+    await choose('city-kb-tax-benefit',
+      'مبنای بررسی، بند «الف» ماده ۳ قانون حمایت از شرکت‌ها و مؤسسات دانش‌بنیان، مقررات اجرایی و مصوبات معتبر شورای راهبری در سال عملکرد است. مدت پانزده‌ساله، نوع محصول، سطح/نوع تأیید، حدود و شرایط مصوبه و تاریخ اعتبار را احراز کن؛ برای محصولات نوع ۲ یا پرونده‌های دارای نصاب و سقف ویژه، محدودیت‌های مصوبه و هزینه تحقیق‌وتوسعه تأییدشده را کنترل کن و حکم یک سال را به سال دیگر تعمیم نده.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-knowledge-based-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-knowledge-based-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('درست است'), findsOneWidget);
+    expect(find.textContaining('۱۵٬۰۰۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
