@@ -6,6 +6,7 @@ import 'tax_sudoku.dart';
 import 'tax_article_builder.dart';
 import 'tax_blocks.dart';
 import 'tax_economy_city.dart';
+import 'tax_true_false.dart';
 
 class RaqtivaGamesEntryCard extends StatelessWidget {
   const RaqtivaGamesEntryCard({super.key, required this.onTap});
@@ -54,8 +55,8 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     ('کارآگاه مالیاتی', 'کشف پاسخ درست و بررسی مستندات', Icons.manage_search),
     ('نبرد سرعتی', 'چالش پاسخ‌گویی سریع؛ فعلاً تک‌نفره', Icons.bolt),
     ('فرار از تله مالیاتی', 'عبور از پنج مرحله با حداکثر دو خطا', Icons.route),
-    ('درست یا نادرست', 'در مرحله بعد اضافه می‌شود', Icons.rule),
-    ('حراج دانش', 'در مرحله بعد اضافه می‌شود', Icons.gavel),
+    ('درست یا نادرست', 'ده گزاره مستند؛ امتیاز زنجیره‌ای بگیر', Icons.rule),
+    ('حراج دانش', 'برای پاسخ‌ها اعتبار مجازی پیشنهاد بده', Icons.gavel),
     ('سودوکو مالیاتی', 'حل جدول منطقی در سه سطح دشواری', Icons.grid_4x4),
     ('چالش ماده‌محور مالیاتی', 'پاسخ به سؤال‌های دارای مستند قانونی', Icons.menu_book_rounded),
     ('ماده را بساز', 'تکه‌های یک حکم قانونی را مرتب کن', Icons.extension_rounded),
@@ -78,10 +79,13 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   int mistakes = 0;
   int gameIndex = 0;
   int secondsLeft = 12;
+  int auctionWallet = 1000;
+  int auctionBid = 100;
+  bool auctionBidPlaced = false;
   Timer? gameTimer;
 
   Future<void> startGame(int selectedGameIndex) async {
-    if (selectedGameIndex > 3 || loading) return;
+    if (selectedGameIndex > 4 || loading) return;
     setState(() {
       loading = true;
       error = null;
@@ -92,6 +96,9 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       gameIndex = selectedGameIndex;
       answered = false;
       finished = false;
+      auctionWallet = 1000;
+      auctionBid = 100;
+      auctionBidPlaced = false;
     });
     try {
       final raw = await widget.loadQuestions();
@@ -146,7 +153,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   }
 
   Future<void> choose(Map option) async {
-    if (answered || submittingAnswer) return;
+    if (answered || submittingAnswer || (gameIndex == 4 && !auctionBidPlaced)) return;
     gameTimer?.cancel();
     setState(() => submittingAnswer = true);
     try {
@@ -167,7 +174,11 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         answerExplanation = result['explanation']?.toString();
         answerSource = result['source_reference']?.toString();
         if (correct) {
-          score++;
+          if (gameIndex == 4) {
+            auctionWallet += auctionBid * 2;
+          } else {
+            score++;
+          }
         } else {
           mistakes++;
         }
@@ -191,6 +202,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     setState(() {
       index++;
       answered = false;
+      if (gameIndex == 4) {
+        auctionBidPlaced = false;
+        auctionBid = 100;
+      }
     });
     if (gameIndex == 1) _startSpeedTimer();
   }
@@ -223,11 +238,15 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     [Color(0xFF203A43), Color(0xFF2C7873)],
   ];
 
-  bool _isPlayable(int game) => game < 3 || game == 5 || game == 6 || game == 7 || game == 8 || game == 9;
+  bool _isPlayable(int game) => game <= 9;
 
   void _openGame(int game) {
-    if (game < 3) {
+    if (game < 3 || game == 4) {
       startGame(game);
+    } else if (game == 3) {
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const RaqtivaTaxTrueFalsePage(),
+      ));
     } else if (game == 5) {
       Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const RaqtivaTaxSudokuPage(),
@@ -449,8 +468,26 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
             Text('سؤال ' + (index + 1).toString() + ' از ' + questions.length.toString()),
             if (gameIndex == 1) Text('زمان: ' + secondsLeft.toString() + ' ثانیه'),
             if (gameIndex == 2) Text('خطا: ' + mistakes.toString() + ' از ۲'),
+            if (gameIndex == 4) Text('اعتبار: $auctionWallet'),
           ],
         ),
+        if (gameIndex == 4 && !answered) ...[
+          const SizedBox(height: 10),
+          const Text('مبلغ پیشنهادی برای این سؤال', style: TextStyle(fontWeight: FontWeight.w900)),
+          Wrap(spacing: 8, children: [100, 200, 300].map((amount) => ChoiceChip(
+            label: Text('$amount'),
+            selected: auctionBid == amount,
+            onSelected: auctionBidPlaced || auctionWallet < amount ? null : (_) => setState(() => auctionBid = amount),
+          )).toList()),
+          FilledButton.tonal(
+            key: const ValueKey('auction-place-bid'),
+            onPressed: auctionBidPlaced || auctionWallet < auctionBid ? null : () => setState(() {
+              auctionWallet -= auctionBid;
+              auctionBidPlaced = true;
+            }),
+            child: Text(auctionBidPlaced ? 'پیشنهاد ثبت شد' : 'ثبت پیشنهاد $auctionBid امتیاز'),
+          ),
+        ],
         const SizedBox(height: 12),
         Card(
           child: Padding(
@@ -469,7 +506,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
               trailing: answered && int.tryParse(option['id'].toString()) == correctOptionId
                   ? const Icon(Icons.check_circle, color: Colors.greenAccent)
                   : null,
-              onTap: answered ? null : () => choose(option),
+              onTap: answered || (gameIndex == 4 && !auctionBidPlaced) ? null : () => choose(option),
             ),
           ),
         if (submittingAnswer)
@@ -507,6 +544,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
               Text('پاسخ صحیح: ' + score.toString()),
               Text('تعداد خطا: ' + mistakes.toString()),
+              if (gameIndex == 4) Text('اعتبار باقی‌مانده: $auctionWallet'),
               const SizedBox(height: 12),
               const Text(
                 'این نتیجه فقط برای همین نوبت بازی است و به XP یا رتبه رسمی منتقل نمی‌شود.',
