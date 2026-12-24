@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
+import 'package:tax_league/games/tax_true_false.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
@@ -35,9 +36,64 @@ void main() {
     expect(find.text('ماده را بساز'), findsOneWidget);
     expect(find.text('بلوک‌چین مالیاتی'), findsOneWidget);
     expect(find.text('مدیر مالیاتی'), findsOneWidget);
-    expect(find.text('به‌زودی'), findsNWidgets(2));
+    expect(find.text('به‌زودی'), findsNothing);
     expect(find.byType(GridView), findsOneWidget);
-    expect(find.text('قابل بازی'), findsNWidgets(8));
+    expect(find.text('قابل بازی'), findsNWidgets(10));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('true false challenge opens and explains a legal statement', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('درست یا نادرست'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('گزاره 1 از 10'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('true-false-false')));
+    await tester.pumpAndSettle();
+    expect(find.text('آفرین؛ پاسخ درست بود.'), findsOneWidget);
+    expect(find.textContaining('مواد ۱۴۷ و ۱۴۸'), findsOneWidget);
+    expect(find.text('گزاره بعدی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('knowledge auction requires a bid and awards virtual credits', (tester) async {
+    final question = <String, dynamic>{
+      'id': 'auction-question',
+      'prompt': 'کدام گزینه درست است؟',
+      'options': <dynamic>[
+        <String, dynamic>{'id': 1, 'text': 'گزینه درست'},
+        <String, dynamic>{'id': 2, 'text': 'گزینه نادرست'},
+      ],
+    };
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[question, question],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('حراج دانش'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('اعتبار: 1000'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('auction-place-bid')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('گزینه درست'));
+    await tester.pumpAndSettle();
+    expect(find.text('اعتبار: 1100'), findsOneWidget);
+    expect(find.text('ادامه'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
