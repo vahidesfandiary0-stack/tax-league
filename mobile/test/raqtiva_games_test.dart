@@ -1107,6 +1107,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-difficulty-open-petrochemical')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-difficulty-open-vat')), findsNothing);
+    expect(find.byKey(const ValueKey('city-open-petrochemical-audit-case')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-open-vat-audit-case')), findsNothing);
+    expect(find.byKey(const ValueKey('city-open-document-audit-case')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('city-difficulty-filter-همه')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('city-open-vat-audit-case')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-open-document-audit-case')), findsOneWidget);
 
     final advancedCase = find.byKey(const ValueKey('city-open-petrochemical-audit-case'));
     await tester.ensureVisible(advancedCase);
