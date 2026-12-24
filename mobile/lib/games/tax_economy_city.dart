@@ -348,6 +348,15 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool importExportAuditOpen = false;
+  bool importExportAuditSolved = false;
+  final Set<String> _reviewedImportExportDocs = <String>{};
+  String? _importBase;
+  String? _importInventory;
+  String? _exportVat;
+  String? _exportDocs;
+  String? _exportIncome;
+  String? importExportAuditFeedback;
   bool oilGasContractAuditOpen = false;
   bool oilGasContractAuditSolved = false;
   final Set<String> _reviewedOilGasDocs = <String>{};
@@ -1146,6 +1155,115 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openImportExportAuditCase() {
+    setState(() {
+      importExportAuditOpen = true; importExportAuditSolved = false;
+      oilGasContractAuditOpen = false; listedCompanyAuditOpen = false;
+      insuranceAuditCaseOpen = false; bankAuditCaseOpen = false;
+      _reviewedImportExportDocs.clear();
+      _importBase = null;
+      _importInventory = null;
+      _exportVat = null;
+      _exportDocs = null;
+      _exportIncome = null;
+      importExportAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkImportExportAuditCase() async {
+    final ok = _reviewedImportExportDocs.length == 6 &&
+      _importBase == "ارزش گمرکی کالای وارداتی ۸٬۰۰۰ و حقوق ورودی ۱٬۶۰۰ میلیون ریال است؛ مأخذ مالیات و عوارض واردات طبق ماده ۶ قانون مالیات بر ارزش افزوده، مجموع این دو یعنی ۹٬۶۰۰ میلیون ریال است. مبلغ مالیات پرداختی را فقط از پروانه گمرکی و رسید پرداخت قطعی احراز کن؛ مالیات و عوارض جزء حقوق ورودی محسوب نمی‌شود." &&
+      _importInventory == "کالای وارداتی پس از ترخیص به انبار منتقل شده؛ مقدار واردات، رسید انبار، حواله مصرف/فروش، موجودی پایان دوره و بهای تمام‌شده را تطبیق بده. مالیات پرداختی قابل اعتبار را با حقوق ورودی و سایر بهای مستقیم تحصیل کالا مخلوط نکن؛ اعتبار مالیاتی تابع شرایط قانونی و اسناد پرداخت است." &&
+      _exportVat == "صادرات کالای غیرنفتی ۱۰٬۰۰۰ میلیون ریال و صادرات ماده خام/واسطه‌ای نیمه‌خامِ فرضاً مندرج در فهرست ماده ۱۴۱ برابر ۲٬۰۰۰ میلیون ریال است. طبق ماده ۱۰ قانون مالیات بر ارزش افزوده، صادرات با پروانه سبز گمرکی یا برگ خروجی معاف است و مالیات خرید نهاده‌ها اصولاً مسترد می‌شود؛ اما تبصره ۲ ماده ۱۰ استرداد مالیات خرید صادرات مواد خام و مواد اولیه تولید مندرج در فهرست ماده ۱۴۱ را ممنوع کرده است. طبقه‌بندی کالا را با فهرست قانونی تطبیق بده." &&
+      _exportDocs == "برای صادرات کالا، پروانه سبز گمرکی یا برگ خروجی، اسناد حمل و اظهارنامه صادراتی را با صورتحساب الکترونیکی الگوی صادرات و دفاتر تطبیق بده. صادرات خدمات و برخی خدمات با ارز حاصل و واردشده نیز شرایط خاص بند الف و تبصره ۳ ماده ۱۰ را دارند؛ این حکم را بدون احراز شرایط به هر دریافت ارزی تعمیم نده. درآمدهای صادراتی و سود تسعیرِ فاقد امکان صدور صورتحساب باید طبق تبصره ۷ ماده ۵ قانون پایانه‌های فروشگاهی در سامانه مؤدیان ثبت شوند." &&
+      _exportIncome == "درآمد صادرات غیرنفتی ۱۰٬۰۰۰ و درآمد صادرات مواد خام/واسطه‌ای نیمه‌خامِ مندرج در فهرست ۲٬۰۰۰ میلیون ریال فرض شده است. ماده ۱۴۱ قانون مالیات‌های مستقیم، ۱۰۰٪ درآمد صادرات خدمات و کالاهای غیرنفتی و ۲۰٪ درآمد صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام را با نرخ صفر مشمول می‌کند. ابتدا نوع کالا و قرارگرفتن آن در فهرست مصوب را احراز کن؛ این نرخ صفر را با معافیت ارزش افزوده ماده ۱۰ یکی ندان. مدارک رفع تعهد/بازگشت ارز را به‌عنوان کنترل مستقل و با مقررات و بخشنامه‌های لازم‌الاجرا در سال مربوط بررسی کن.";
+    final report = [
+      'گزارش رسیدگی واردات و صادرات | پرونده ۱۴۰۵-۰۴۹',
+      'ارزش گمرکی ۸٬۰۰۰؛ حقوق ورودی ۱٬۶۰۰؛ مأخذ مالیات واردات طبق ماده ۶ برابر ۹٬۶۰۰ میلیون ریال.',
+      'اعتبار مالیات واردات صرفاً با پروانه، رسید پرداخت قطعی و احراز شرایط قانونی.',
+      'صادرات کالای غیرنفتی ۱۰٬۰۰۰؛ صادرات مواد خام/واسطه‌ای نیمه‌خام فرضاً مندرج در فهرست ۲٬۰۰۰ میلیون ریال.',
+      'ماده ۱۰ قانون ارزش افزوده: صادرات با مدارک مقرر معاف؛ استرداد مالیات خرید مواد خام و مواد اولیه تولید مندرج در فهرست ماده ۱۴۱ طبق تبصره ۲ ممنوع است.',
+      'ماده ۱۴۱ قانون مالیات‌های مستقیم: ۱۰۰٪ درآمد صادرات خدمات و کالاهای غیرنفتی و ۲۰٪ درآمد صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام با نرخ صفر؛ احراز فهرست مصوب ضروری است.',
+      'ثبت درآمد صادراتی و سود تسعیر فاقد امکان صدور صورتحساب طبق تبصره ۷ ماده ۵ قانون پایانه‌های فروشگاهی بررسی شود.',
+      'رفع تعهد ارزی به‌صورت کنترل مستقل بر اساس مقررات لازم‌الاجرای سال مربوط انجام شود؛ از تعمیم حکم بدون بررسی خودداری شود.',
+    ].join('\\n');
+    setState(() {
+      importExportAuditSolved = ok;
+      importExportAuditFeedback = ok
+        ? 'تحلیل درست است؛ مأخذ واردات، استرداد VAT صادرات و نرخ صفر مالیات مستقیم را از هم تفکیک کردی. گزارش ذخیره شد.'
+        : 'پرونده را دوباره بررسی کن؛ صادرات در ارزش افزوده و مالیات مستقیم دو حکم متفاوت دارد.';
+      if (ok) lastAuditReport = report;
+    });
+    if (ok) await _persistProgress();
+  }
+
+  Widget _importExportAuditCasePanel() {
+    const docs = [["سفارش خرید و پروفرما","قرارداد خارجی، ارز معامله، شرایط تحویل و مشخصات دقیق کالا."],["اظهارنامه و پروانه گمرکی","ارزش گمرکی ۸٬۰۰۰؛ حقوق ورودی ۱٬۶۰۰؛ طبقه‌بندی و مجوز ترخیص."],["رسید پرداخت مالیات واردات","رسید قطعی پرداخت مالیات و عوارض و تطبیق با پروانه گمرکی."],["اسناد انبار و مصرف","رسید انبار، حواله مصرف/فروش، موجودی و بهای تمام‌شده."],["اسناد صادرات و صورتحساب","پروانه سبز/برگ خروجی، بارنامه، صورتحساب الگوی صادرات و دفاتر."],["مدارک بازگشت ارز و طبقه‌بندی کالا","اسناد دریافت/بازگشت ارز، فهرست ماده ۱۴۱ و مدارک رفع تعهد."]];
+    const options = [["importBase","۱) مأخذ مالیات واردات و رسید پرداخت","ارزش گمرکی کالای وارداتی ۸٬۰۰۰ و حقوق ورودی ۱٬۶۰۰ میلیون ریال است؛ مأخذ مالیات و عوارض واردات طبق ماده ۶ قانون مالیات بر ارزش افزوده، مجموع این دو یعنی ۹٬۶۰۰ میلیون ریال است. مبلغ مالیات پرداختی را فقط از پروانه گمرکی و رسید پرداخت قطعی احراز کن؛ مالیات و عوارض جزء حقوق ورودی محسوب نمی‌شود.","مأخذ واردات فقط ارزش گمرکی است و حقوق ورودی از آن حذف می‌شود؛ مالیات پرداختی هم جزء حقوق ورودی است."],["importInventory","۲) ورود کالا، موجودی و اعتبار خرید","کالای وارداتی پس از ترخیص به انبار منتقل شده؛ مقدار واردات، رسید انبار، حواله مصرف/فروش، موجودی پایان دوره و بهای تمام‌شده را تطبیق بده. مالیات پرداختی قابل اعتبار را با حقوق ورودی و سایر بهای مستقیم تحصیل کالا مخلوط نکن؛ اعتبار مالیاتی تابع شرایط قانونی و اسناد پرداخت است.","به محض ورود کالا، تمام مالیات محاسبه‌شده اعتبار قطعی است؛ رسید پرداخت گمرک و ارتباط با فعالیت مؤدی اهمیتی ندارد."],["exportVat","۳) صادرات و استرداد مالیات ارزش افزوده","صادرات کالای غیرنفتی ۱۰٬۰۰۰ میلیون ریال و صادرات ماده خام/واسطه‌ای نیمه‌خامِ فرضاً مندرج در فهرست ماده ۱۴۱ برابر ۲٬۰۰۰ میلیون ریال است. طبق ماده ۱۰ قانون مالیات بر ارزش افزوده، صادرات با پروانه سبز گمرکی یا برگ خروجی معاف است و مالیات خرید نهاده‌ها اصولاً مسترد می‌شود؛ اما تبصره ۲ ماده ۱۰ استرداد مالیات خرید صادرات مواد خام و مواد اولیه تولید مندرج در فهرست ماده ۱۴۱ را ممنوع کرده است. طبقه‌بندی کالا را با فهرست قانونی تطبیق بده.","تمام صادرات بدون استثنا هم از مالیات مستقیم و هم از مالیات ارزش افزوده معاف است و مالیات خرید همه کالاها مسترد می‌شود."],["exportDocs","۴) اسناد گمرکی و صورتحساب صادرات","برای صادرات کالا، پروانه سبز گمرکی یا برگ خروجی، اسناد حمل و اظهارنامه صادراتی را با صورتحساب الکترونیکی الگوی صادرات و دفاتر تطبیق بده. صادرات خدمات و برخی خدمات با ارز حاصل و واردشده نیز شرایط خاص بند الف و تبصره ۳ ماده ۱۰ را دارند؛ این حکم را بدون احراز شرایط به هر دریافت ارزی تعمیم نده. درآمدهای صادراتی و سود تسعیرِ فاقد امکان صدور صورتحساب باید طبق تبصره ۷ ماده ۵ قانون پایانه‌های فروشگاهی در سامانه مؤدیان ثبت شوند.","برای صادرات فقط فاکتور فروش کافی است؛ پروانه گمرکی و صورتحساب الکترونیکی صادرات لازم نیست و درآمد ارزی در سامانه ثبت نمی‌شود."],["exportIncome","۵) نرخ صفر صادرات در مالیات مستقیم و رفع تعهد ارزی","درآمد صادرات غیرنفتی ۱۰٬۰۰۰ و درآمد صادرات مواد خام/واسطه‌ای نیمه‌خامِ مندرج در فهرست ۲٬۰۰۰ میلیون ریال فرض شده است. ماده ۱۴۱ قانون مالیات‌های مستقیم، ۱۰۰٪ درآمد صادرات خدمات و کالاهای غیرنفتی و ۲۰٪ درآمد صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام را با نرخ صفر مشمول می‌کند. ابتدا نوع کالا و قرارگرفتن آن در فهرست مصوب را احراز کن؛ این نرخ صفر را با معافیت ارزش افزوده ماده ۱۰ یکی ندان. مدارک رفع تعهد/بازگشت ارز را به‌عنوان کنترل مستقل و با مقررات و بخشنامه‌های لازم‌الاجرا در سال مربوط بررسی کن.","ماده ۱۴۱ برای تمام صادرات ۱۰۰٪ نرخ صفر مقرر کرده و مواد خام و نیمه‌خام هیچ تفاوتی ندارند."]];
+    return Card(
+      key: const ValueKey('city-import-export-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی واردکننده و صادرکننده | پرونده ۱۴۰۵-۰۴۹',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('گمرک، اعتبار مالیات واردات، صادرات، استرداد و نرخ صفر ماده ۱۴۱ را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-import-export-document-' + e.key.toString()),
+            value: _reviewedImportExportDocs.contains(e.value[0]),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedImportExportDocs.add(e.value[0]); }
+              else { _reviewedImportExportDocs.remove(e.value[0]); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value[0], style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value[1], style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          ...options.asMap().entries.map((e) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('city-import-export-${e.value[0]}'),
+              value: [_importBase, _importInventory, _exportVat, _exportDocs, _exportIncome][e.key],
+              isExpanded: true,
+              decoration: InputDecoration(labelText: e.value[1], border: const OutlineInputBorder()),
+              items: [
+                DropdownMenuItem<String>(value: e.value[2], child: Text(e.value[2], style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem<String>(value: e.value[3], child: Text(e.value[3], style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => setState(() {
+                switch (e.value[0]) {
+                  case 'importBase': _importBase = v; break;
+                  case 'importInventory': _importInventory = v; break;
+                  case 'exportVat': _exportVat = v; break;
+                  case 'exportDocs': _exportDocs = v; break;
+                  case 'exportIncome': _exportIncome = v; break;
+                }
+              }),
+            ),
+          )),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            key: const ValueKey('city-check-import-export-audit-case'),
+            onPressed: _checkImportExportAuditCase,
+            icon: const Icon(Icons.public_rounded),
+            label: const Text('تحلیل پرونده واردات و صادرات')),
+          if (importExportAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(importExportAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (importExportAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.', style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(onPressed: () => setState(() => importExportAuditOpen = false),
+            child: const Text('بازگشت به اداره')),
+        ]),
+      ),
+    );
+  }
 
   void _openOilGasContractAuditCase() {
     setState(() {
@@ -5198,12 +5316,21 @@ class _RaqtivaTaxEconomyCityPageState
               _listedCompanyAuditCasePanel()
             else if (oilGasContractAuditOpen)
               _oilGasContractAuditCasePanel()
+            else if (importExportAuditOpen)
+              _importExportAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-import-export-audit-case'),
+                onPressed: _openImportExportAuditCase,
+                icon: const Icon(Icons.public_rounded),
+                label: const Text('رسیدگی مالیاتی واردات و صادرات'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
