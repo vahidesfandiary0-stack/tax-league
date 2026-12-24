@@ -7309,6 +7309,85 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
+  String _caseReportTitle(String key) {
+    final cleaned = key.replaceFirst('city-open-', '').replaceAll('-', ' ');
+    const names = <String, String>{
+      'petrochemical audit case': 'پتروشیمی و پالایشگاه | پرونده ۱۴۰۵-۰۶۱',
+      'leasing audit case': 'شرکت لیزینگ و تأمین مالی',
+      'international audit case': 'فعالیت بین‌المللی و تسعیر ارز',
+      'holding audit case': 'شرکت هلدینگ و سرمایه‌گذاری',
+      'healthcare audit case': 'بیمارستان و مرکز تشخیصی',
+      'telecom audit case': 'اپراتور مخابرات و اینترنت',
+      'digital audit case': 'کسب‌وکار دیجیتال و نرم‌افزار',
+      'export audit case': 'صادرات و واردات',
+      'construction audit case': 'ساخت‌وساز و انبوه‌سازی',
+      'pharma audit case': 'دارو و پخش تجهیزات پزشکی',
+      'logistics audit case': 'حمل‌ونقل و لجستیک',
+      'insurance audit case': 'شرکت بیمه',
+      'bank audit case': 'بانک و مؤسسه اعتباری',
+      'listed company audit case': 'شرکت پذیرفته‌شده در بورس',
+      'long term contract audit case': 'پیمان بلندمدت',
+      'invoice network case': 'ردیابی زنجیره صورتحساب‌ها',
+      'payroll audit case': 'مالیات حقوق و تکالیف کارفرما',
+    };
+    return names[cleaned] ?? cleaned;
+  }
+
+  Widget _caseReportArchivePanel() {
+    final reports = _caseProgress.entries
+        .where((entry) => entry.value['report'] is String &&
+            (entry.value['report'] as String).trim().isNotEmpty)
+        .toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    if (reports.isEmpty) return const SizedBox.shrink();
+    return Card(
+      key: const ValueKey('city-case-report-archive'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('آرشیو گزارش‌های پرونده‌ها',
+              style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 6),
+          Text('گزارش مستقل ${reports.length} پرونده تکمیل‌شده؛ ذخیره‌شده روی همین دستگاه.',
+              style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          ...reports.map((entry) {
+            final report = entry.value['report'] as String;
+            final title = _caseReportTitle(entry.key);
+            return ExpansionTile(
+              key: ValueKey('city-case-report-${entry.key}'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+              subtitle: const Text('مشاهده گزارش ذخیره‌شده', style: TextStyle(fontSize: 10)),
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: SelectableText(report,
+                      key: ValueKey('city-case-report-content-${entry.key}'),
+                      style: const TextStyle(fontSize: 11, height: 1.8)),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: report));
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('گزارش این پرونده کپی شد.')),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    label: const Text('کپی گزارش همین پرونده'),
+                  ),
+                ),
+              ],
+            );
+          }),
+        ]),
+      ),
+    );
+  }
+
   Widget _savedAuditReportPanel() {
     final report = lastAuditReport;
     if (report == null) return const SizedBox.shrink();
@@ -8211,6 +8290,7 @@ class _RaqtivaTaxEconomyCityPageState
             ]),
             const SizedBox(height: 12),
             _savedAuditReportPanel(),
+            _caseReportArchivePanel(),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 8),
