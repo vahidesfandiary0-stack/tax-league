@@ -5381,6 +5381,7 @@ class _RaqtivaTaxEconomyCityPageState
                 padding: const EdgeInsets.all(12),
                 child: Text(feedback!, style: const TextStyle(height: 1.7)),
               )),
+            _savedAuditReportPanel(),
             if (eventPending) _eventPanel(),
             if (auditWorkflowOpen)
               _auditWorkflowPanel()
@@ -5672,7 +5673,6 @@ class _RaqtivaTaxEconomyCityPageState
               ),
             ]),
             const SizedBox(height: 12),
-            _savedAuditReportPanel(),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 8),
