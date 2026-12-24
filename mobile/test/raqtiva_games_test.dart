@@ -239,7 +239,13 @@ void main() {
     expect(find.textContaining('این رتبه‌بندی آنلاین و سراسری نیست'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-case')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-case'));
+
+    await tester.ensureVisible(openTarget);
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('city-choice-0')));
@@ -290,7 +296,10 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      final openTarget = find.byKey(const ValueKey('city-open-case'));
+      await tester.ensureVisible(openTarget);
+      await tester.pumpAndSettle();
+      await tester.tap(openTarget);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
@@ -322,7 +331,10 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      final openTarget = find.byKey(const ValueKey('city-open-case'));
+      await tester.ensureVisible(openTarget);
+      await tester.pumpAndSettle();
+      await tester.tap(openTarget);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
@@ -333,7 +345,13 @@ void main() {
       }
     }
 
-    await tester.tap(find.byKey(const ValueKey('city-open-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-case'));
+
+    await tester.ensureVisible(openTarget);
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
     expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
@@ -367,7 +385,10 @@ void main() {
         home: RaqtivaTaxEconomyCityPage(preferences: preferences),
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      final openTarget = find.byKey(const ValueKey('city-open-case'));
+      await tester.ensureVisible(openTarget);
+      await tester.pumpAndSettle();
+      await tester.tap(openTarget);
       await tester.pumpAndSettle();
     }
 
@@ -411,7 +432,10 @@ void main() {
         home: RaqtivaTaxEconomyCityPage(preferences: preferences),
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      final openTarget = find.byKey(const ValueKey('city-open-case'));
+      await tester.ensureVisible(openTarget);
+      await tester.pumpAndSettle();
+      await tester.tap(openTarget);
       await tester.pumpAndSettle();
     }
 
@@ -444,7 +468,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-audit-workflow')));
+    final openTarget = find.byKey(const ValueKey('city-open-audit-workflow'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-audit-workflow')), findsOneWidget);
@@ -488,7 +515,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-audit-worksheet')));
+    final openTarget = find.byKey(const ValueKey('city-open-audit-worksheet'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const ValueKey('city-audit-finding')),
@@ -537,7 +567,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-practical-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-practical-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۱ | شرکت نمونه آریا'), findsOneWidget);
@@ -572,7 +605,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-adjustment-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-tax-adjustment-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۲ | شرکت نمونه سپهر'), findsOneWidget);
@@ -604,7 +640,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-forensic-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-forensic-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده تحلیلی ۱۴۰۵-۰۲۳ | شرکت داده‌پرداز آفتاب'), findsOneWidget);
@@ -637,7 +676,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-complex-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-complex-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده تخصصی ۱۴۰۵-۰۲۴ | شرکت بازرگانی سپیدار'), findsOneWidget);
@@ -693,7 +735,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-document-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-document-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده اسنادی ۱۴۰۵-۰۲۵ | شرکت پخش باران'), findsOneWidget);
@@ -744,7 +789,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-objection-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-objection-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('جلسه رسیدگی به اعتراض | پرونده ۱۴۰۵-۰۲۶'), findsOneWidget);
@@ -795,7 +843,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-board-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-tax-board-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('هیأت حل اختلاف مالیاتی | پرونده ۱۴۰۵-۰۲۷'), findsOneWidget);
@@ -846,7 +897,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-council-review')));
+    final openTarget = find.byKey(const ValueKey('city-open-council-review'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('شورای عالی مالیاتی | پرونده ۱۴۰۵-۰۲۸'), findsOneWidget);
@@ -897,7 +951,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-exceptional-review')));
+    final openTarget = find.byKey(const ValueKey('city-open-exceptional-review'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('ماده ۲۵۱ مکرر | پرونده ۱۴۰۵-۰۲۹'), findsOneWidget);
@@ -947,7 +1004,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-crime-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-tax-crime-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
 
     expect(find.text('تشخیص جرم مالیاتی | پرونده ۱۴۰۵-۰۳۰'), findsOneWidget);
@@ -996,7 +1056,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-related-party-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-related-party-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی به اشخاص وابسته | پرونده ۱۴۰۵-۰۳۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1041,7 +1104,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-loss-company-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-loss-company-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی به شرکت زیان‌ده | پرونده ۱۴۰۵-۰۳۲'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1088,7 +1154,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-invoice-network-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-invoice-network-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1131,7 +1200,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-vat-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-vat-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات بر ارزش افزوده | پرونده ۱۴۰۵-۰۳۴'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1176,7 +1248,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-payroll-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-payroll-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1221,7 +1296,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-contractor-tax-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-contractor-tax-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات تکلیفی و پیمانکاری | پرونده ۱۴۰۵-۰۳۶'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1264,7 +1342,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-rental-tax-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-rental-tax-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات اجاره املاک | پرونده ۱۴۰۵-۰۳۷'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1309,7 +1390,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-vat-chain-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-vat-chain-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی زنجیره معاملات و اعتبار VAT | پرونده ۱۴۰۵-۰۳۸'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1354,7 +1438,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-shell-company-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-shell-company-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('کشف معاملات غیرواقعی و شرکت صوری | پرونده ۱۴۰۵-۰۳۹'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1398,7 +1485,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-government-contract-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-government-contract-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی جامع قرارداد پیمانکاری دولتی | پرونده ۱۴۰۵-۰۴۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1445,7 +1535,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-import-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-import-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی واردات، گمرک و اعتبار مالیاتی | پرونده ۱۴۰۵-۰۴۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1492,7 +1585,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-manufacturing-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-manufacturing-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی جامع شرکت تولیدی و صنعتی | پرونده ۱۴۰۵-۰۴۲'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1538,7 +1634,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-knowledge-based-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-knowledge-based-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان | پرونده ۱۴۰۵-۰۴۳'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1584,7 +1683,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-contractor-progress-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-contractor-progress-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های پیمانکاری و صورت‌وضعیت‌ها | پرونده ۱۴۰۵-۰۴۴'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1630,7 +1732,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-bank-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-bank-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری | پرونده ۱۴۰۵-۰۴۵'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1676,7 +1781,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-insurance-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-insurance-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های بیمه | پرونده ۱۴۰۵-۰۴۶'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1722,7 +1830,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-listed-company-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-listed-company-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی | پرونده ۱۴۰۵-۰۴۷'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1769,7 +1880,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-logistics-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-logistics-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
@@ -1811,7 +1925,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-pharma-audit-case')));
+    final openTarget = find.byKey(const ValueKey('city-open-pharma-audit-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.pumpAndSettle();
+    await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی | پرونده ۱۴۰۵-۰۵۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
