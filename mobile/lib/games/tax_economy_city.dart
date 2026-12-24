@@ -7456,6 +7456,13 @@ class _RaqtivaTaxEconomyCityPageState
             else if (listedCompanyAuditOpen)
               _listedCompanyAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('کتابخانه آزاد پرونده‌های مالیاتی',
+                style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 16)),
+              const SizedBox(height: 5),
+              const Text('از هر پرونده‌ای که می‌خواهی شروع کن؛ هیچ پرونده‌ای به تکمیل پرونده قبلی قفل نیست. مسیر پیشنهادی آموزشی فقط راهنماست و انتخاب آزاد تو را محدود نمی‌کند.',
+                key: ValueKey('city-free-case-selection-note'),
+                style: TextStyle(fontSize: 11, height: 1.8, color: Colors.white70)),
+              const SizedBox(height: 10),
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
