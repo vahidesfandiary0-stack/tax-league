@@ -2776,7 +2776,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
-    await tester.pumpAndSettle();
+    // The app-bar sync indicator remains indeterminate while the choice dialog is open.
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('تعارض پیشرفت بازی'), findsOneWidget);
     await _tapVisible(tester, find.text('نسخه ابری'));
     await tester.pumpAndSettle();
@@ -2839,7 +2840,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
-    await tester.pumpAndSettle();
+    // Do not settle an indeterminate app-bar spinner while the conflict dialog awaits input.
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(fetchCount, 2);
     expect(find.text('تعارض نسخه ابری'), findsOneWidget);
