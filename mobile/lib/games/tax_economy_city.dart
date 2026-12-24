@@ -9,10 +9,19 @@ import 'package:flutter/services.dart';
 /// A repeatable, local-first tax administration strategy game.
 /// Its score and resources are deliberately isolated from league XP and rank.
 class RaqtivaTaxEconomyCityPage extends StatefulWidget {
-  const RaqtivaTaxEconomyCityPage({super.key, this.preferences, this.accountId});
+  const RaqtivaTaxEconomyCityPage({
+    super.key,
+    this.preferences,
+    this.accountId,
+    this.fetchCloudProgress,
+    this.saveCloudProgress,
+  });
 
   final SharedPreferences? preferences;
   final String? accountId;
+  final Future<dynamic> Function()? fetchCloudProgress;
+  final Future<dynamic> Function(int revision, Map<String, dynamic> payload)?
+      saveCloudProgress;
 
   @override
   State<RaqtivaTaxEconomyCityPage> createState() =>
@@ -25,6 +34,8 @@ class _RaqtivaTaxEconomyCityPageState
   static const navy = Color(0xFF17263A);
   String _selectedCaseDifficulty = 'همه';
   String? _activeCaseKey;
+  int _cloudRevision = 1;
+  bool _syncingCloud = false;
   final Map<String, Map<String, dynamic>> _caseProgress =
       <String, Map<String, dynamic>>{};
 
@@ -720,7 +731,13 @@ class _RaqtivaTaxEconomyCityPageState
     try {
       final prefs = _preferences ??= widget.preferences ??
           await SharedPreferences.getInstance();
-      await prefs.setString(_progressStorageKey, jsonEncode({
+      await prefs.setString(_progressStorageKey, jsonEncode(_progressPayload()));
+    } catch (_) {
+      // Local storage is best-effort; play remains available offline.
+    }
+  }
+
+  Map<String, dynamic> _progressPayload() => {
         'collection': treasury,
         'serviceQuality': trust,
         'compliance': compliance,
@@ -731,9 +748,126 @@ class _RaqtivaTaxEconomyCityPageState
         'units': builtDistricts.toList(),
         'lastAuditReport': lastAuditReport,
         'caseProgress': _caseProgress,
-      }));
-    } catch (_) {
-      // Local storage is best-effort; play remains available offline.
+      };
+
+  bool _hasMeaningfulProgress(Map<String, dynamic> data) {
+    final cases = data['caseProgress'];
+    return (cases is Map && cases.isNotEmpty) ||
+        ((data['turn'] as num?)?.toInt() ?? 1) > 1 ||
+        ((data['resolvedCases'] as num?)?.toInt() ?? 0) > 0 ||
+        (data['lastAuditReport'] is String &&
+            (data['lastAuditReport'] as String).isNotEmpty);
+  }
+
+  Future<void> _applyCloudProgress(Map<String, dynamic> data) async {
+    treasury = ((data['collection'] ?? data['treasury']) as num?)?.toInt() ?? treasury;
+    trust = ((data['serviceQuality'] ?? data['trust']) as num?)?.toInt() ?? trust;
+    compliance = (data['compliance'] as num?)?.toInt() ?? compliance;
+    prosperity = ((data['accuracy'] ?? data['prosperity']) as num?)?.toInt() ?? prosperity;
+    turn = max(1, (data['turn'] as num?)?.toInt() ?? turn);
+    resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
+    eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
+    lastAuditReport = data['lastAuditReport'] as String?;
+    final savedCases = data['caseProgress'];
+    _caseProgress.clear();
+    if (savedCases is Map) {
+      _caseProgress.addAll(savedCases.map((key, value) => MapEntry(
+        key.toString(), Map<String, dynamic>.from(value as Map),
+      )));
+    }
+    builtDistricts
+      ..clear()
+      ..addAll(((data['units'] ?? data['builtDistricts']) as List? ?? const [])
+          .whereType<String>()
+          .map((name) => switch (name) {
+            'مرکز آموزش' => 'واحد آموزش و پاسخگویی',
+            'بازار شفاف' => 'واحد پایش صورتحساب‌ها',
+            'ناوگان شهری' => 'گروه رسیدگی تخصصی',
+            _ => name,
+          }));
+    buildings = builtDistricts.length;
+    _clampStats();
+    await _persistProgress();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _syncCloudProgress() async {
+    final fetch = widget.fetchCloudProgress;
+    final save = widget.saveCloudProgress;
+    if (fetch == null || save == null || _syncingCloud) return;
+    setState(() => _syncingCloud = true);
+    try {
+      final response = await fetch();
+      if (response is! Map || response['payload'] is! Map) {
+        throw const FormatException('پاسخ پیشرفت ابری معتبر نیست.');
+      }
+      final cloud = Map<String, dynamic>.from(response['payload'] as Map);
+      final revision = (response['revision'] as num?)?.toInt();
+      if (revision == null || revision < 1) {
+        throw const FormatException('نسخه پیشرفت ابری معتبر نیست.');
+      }
+      _cloudRevision = revision;
+      final local = _progressPayload();
+      final hasLocal = _hasMeaningfulProgress(local);
+      final hasCloud = _hasMeaningfulProgress(cloud);
+      if (!hasCloud && hasLocal) {
+        final saved = await save(_cloudRevision, local);
+        _cloudRevision = (saved['revision'] as num).toInt();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('پیشرفت این دستگاه در حساب ابری ذخیره شد.')),
+          );
+        }
+      } else if (hasCloud && !hasLocal) {
+        await _applyCloudProgress(cloud);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('پیشرفت حساب ابری روی این دستگاه بازیابی شد.')),
+          );
+        }
+      } else if (hasCloud && hasLocal) {
+        if (jsonEncode(local) == jsonEncode(cloud)) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('پیشرفت دستگاه و حساب ابری یکسان است.')),
+          );
+        } else {
+          final choice = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('تعارض پیشرفت بازی'),
+              content: const Text(
+                'هم روی این دستگاه و هم در حساب ابری پیشرفت وجود دارد. کدام نسخه حفظ شود؟ نسخه دیگر بازنویسی خواهد شد.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('نسخه ابری'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('نسخه این دستگاه'),
+                ),
+              ],
+            ),
+          );
+          if (choice == true) {
+            final saved = await save(_cloudRevision, local);
+            _cloudRevision = (saved['revision'] as num).toInt();
+          } else if (choice == false) {
+            await _applyCloudProgress(cloud);
+          }
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('هنوز پیشرفتی برای همگام‌سازی وجود ندارد.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('همگام‌سازی انجام نشد: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _syncingCloud = false);
     }
   }
 
@@ -7632,7 +7766,16 @@ class _RaqtivaTaxEconomyCityPageState
     child: Scaffold(
       appBar: AppBar(
         title: const Text('مدیریت مالیاتی؛ اداره من، تصمیم من'),
-        actions: [IconButton(
+        actions: [
+        if (widget.fetchCloudProgress != null && widget.saveCloudProgress != null)
+          IconButton(
+            tooltip: 'همگام‌سازی پیشرفت با حساب',
+            onPressed: _syncingCloud ? null : _syncCloudProgress,
+            icon: _syncingCloud
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.cloud_sync_rounded),
+          ),
+        IconButton(
           tooltip: 'شروع دوباره اداره',
           onPressed: _restart,
           icon: const Icon(Icons.restart_alt_rounded),
