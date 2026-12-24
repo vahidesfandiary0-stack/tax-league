@@ -1,3 +1,9 @@
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -63,7 +69,7 @@ void main() {
     ).first;
     await tester.ensureVisible(sudokuCard);
     await tester.pumpAndSettle();
-    await tester.tap(sudokuCard);
+    await _tapVisible(tester, sudokuCard);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('بررسی جدول'));
 
@@ -88,7 +94,7 @@ void main() {
     ).first;
     await tester.ensureVisible(sudokuCard);
     await tester.pumpAndSettle();
-    await tester.tap(sudokuCard);
+    await _tapVisible(tester, sudokuCard);
     await tester.pumpAndSettle();
 
     const answers = <int, int>{
@@ -105,19 +111,19 @@ void main() {
       final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
       final number = find.byKey(ValueKey('sudoku-term-${entry.value}'));
       await tester.ensureVisible(cell);
-      await tester.tap(cell);
+      await _tapVisible(tester, cell);
       await tester.pump();
       await tester.ensureVisible(number);
-      await tester.tap(number);
+      await _tapVisible(tester, number);
       await tester.pump();
     }
 
     await tester.ensureVisible(find.text('بررسی جدول'));
-    await tester.tap(find.text('بررسی جدول'));
+    await _tapVisible(tester, find.text('بررسی جدول'));
     await tester.pumpAndSettle();
 
     expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
-    await tester.tap(find.text('مرحله بعد'));
+    await _tapVisible(tester, find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -153,12 +159,12 @@ void main() {
     ).first;
     await tester.ensureVisible(matterCard);
     await tester.pumpAndSettle();
-    await tester.tap(matterCard);
+    await _tapVisible(tester, matterCard);
     await tester.pumpAndSettle();
 
     expect(find.text('سؤال مستند'), findsOneWidget);
     expect(find.text('سؤال بدون مستند'), findsNothing);
-    await tester.tap(find.text('گزینه ب'));
+    await _tapVisible(tester, find.text('گزینه ب'));
     await tester.pumpAndSettle();
     expect(find.text('منبع: ماده آزمایشی'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -178,10 +184,10 @@ void main() {
       final piece = find.byKey(ValueKey('article-piece-${pair[0]}'));
       final slot = find.byKey(ValueKey('article-slot-${pair[1]}'));
 
-      await tester.tap(piece);
+      await _tapVisible(tester, piece);
       await tester.pump();
 
-      await tester.tap(slot);
+      await _tapVisible(tester, slot);
       await tester.pumpAndSettle();
     }
 
@@ -209,7 +215,7 @@ void main() {
     ).first;
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
-    await tester.tap(card);
+    await _tapVisible(tester, card);
     await tester.pumpAndSettle();
     expect(find.text('قطعات اسناد را بچین؛ سطر یا ستون را کامل کن و امتیاز بگیر!'), findsOneWidget);
     expect(find.byKey(const ValueKey('tax-block-cell-0-0')), findsOneWidget);
@@ -237,7 +243,7 @@ void main() {
     ).first;
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
-    await tester.tap(card);
+    await _tapVisible(tester, card);
     await tester.pumpAndSettle();
 
     expect(find.text('مدیر اداره امور مالیاتی باش'), findsOneWidget);
@@ -248,12 +254,12 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
     await tester.pumpAndSettle();
     expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.text('دوره رسیدگی 2'), findsOneWidget);
@@ -303,11 +309,11 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
     }
 
@@ -315,7 +321,7 @@ void main() {
     expect(find.textContaining('رویداد ویژه:'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+        await _tapVisible(tester, find.byKey(const ValueKey('city-event-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
@@ -341,30 +347,30 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       if (i == 2) {
         expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
         await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+        await _tapVisible(tester, find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
       }
     }
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
     await tester.pumpAndSettle();
     expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
     expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
     expect(find.textContaining('چهار ماه شمسی پس از پایان سال مالی'), findsOneWidget);
@@ -396,7 +402,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
     }
 
@@ -405,7 +411,7 @@ void main() {
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
@@ -444,7 +450,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-open-case')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-open-case')));
       await tester.pumpAndSettle();
     }
 
@@ -453,7 +459,7 @@ void main() {
     expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+      await _tapVisible(tester, find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رد خودکار تمام دفاتر'), findsNothing);
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
@@ -479,7 +485,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-audit-workflow')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-audit-workflow')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-audit-workflow')), findsOneWidget);
@@ -491,7 +497,7 @@ void main() {
         ValueKey('city-audit-stage-$stage-option-0'),
       );
       await tester.ensureVisible(option);
-      await tester.tap(option);
+      await _tapVisible(tester, option);
       await tester.pumpAndSettle();
       const nextTitles = <String>[
         'مرحله دوم: ابلاغ مراجعه',
@@ -523,7 +529,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-audit-worksheet')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-audit-worksheet')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const ValueKey('city-audit-finding')),
@@ -538,7 +544,7 @@ void main() {
         'اخذ توضیح و تطبیق اسناد پیش از جمع‌بندی');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-save-audit-report')));
-    await tester.tap(find.byKey(const ValueKey('city-save-audit-report')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-save-audit-report')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-audit-worksheet')), findsNothing);
@@ -572,7 +578,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-practical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-practical-audit-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۱ | شرکت نمونه آریا'), findsOneWidget);
@@ -581,7 +587,7 @@ void main() {
     await tester.enterText(
       find.byKey(const ValueKey('city-practical-purchase-difference')), '۷۰۰');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-practical-audit')));
-    await tester.tap(find.byKey(const ValueKey('city-check-practical-audit')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-practical-audit')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('هر دو اختلاف را درست محاسبه کردی'), findsOneWidget);
@@ -607,7 +613,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-adjustment-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-tax-adjustment-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده عملیاتی ۱۴۰۵-۰۲۲ | شرکت نمونه سپهر'), findsOneWidget);
@@ -615,7 +621,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('city-tax-exempt-deduction')), '۱۰۰۰');
     await tester.enterText(find.byKey(const ValueKey('city-tax-taxable-income')), '۵۱۰۰');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-adjustments')));
-    await tester.tap(find.byKey(const ValueKey('city-check-tax-adjustments')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-tax-adjustments')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('درست است. ۵۰۰ تعدیل افزایشی'), findsOneWidget);
@@ -639,7 +645,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-forensic-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-forensic-audit-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده تحلیلی ۱۴۰۵-۰۲۳ | شرکت داده‌پرداز آفتاب'), findsOneWidget);
@@ -648,7 +654,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('city-forensic-personal-expense')), '۴۰۰');
     await tester.enterText(find.byKey(const ValueKey('city-forensic-taxable-income')), '۲۷۰۰');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-forensic-audit')));
-    await tester.tap(find.byKey(const ValueKey('city-check-forensic-audit')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-forensic-audit')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('تحلیل درست است. واریزی توضیح‌نداده‌شده صفر'), findsOneWidget);
@@ -672,7 +678,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-complex-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-complex-audit-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده تخصصی ۱۴۰۵-۰۲۴ | شرکت بازرگانی سپیدار'), findsOneWidget);
@@ -686,25 +692,25 @@ void main() {
     const related = 'احراز واقعیت خدمت و متعارف بودن مبلغ؛ عدم رد صرفاً به علت وابستگی';
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-complex-invoice-action')));
-    await tester.tap(find.byKey(const ValueKey('city-complex-invoice-action')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-complex-invoice-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(invoice).last);
+    await _tapVisible(tester, find.text(invoice).last);
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-complex-related-action')));
-    await tester.tap(find.byKey(const ValueKey('city-complex-related-action')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-complex-related-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(related).last);
+    await _tapVisible(tester, find.text(related).last);
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-complex-expense-action')));
-    await tester.tap(find.byKey(const ValueKey('city-complex-expense-action')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-complex-expense-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(expense).last);
+    await _tapVisible(tester, find.text(expense).last);
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-complex-audit')));
-    await tester.tap(find.byKey(const ValueKey('city-check-complex-audit')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-complex-audit')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('تصمیم‌های رسیدگی صحیح است'), findsOneWidget);
@@ -728,22 +734,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-document-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-document-audit-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('پرونده اسنادی ۱۴۰۵-۰۲۵ | شرکت پخش باران'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       final key = ValueKey('city-doc-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -755,7 +761,7 @@ void main() {
       'در گزارش، فعالیت، مبلغ، اسناد مؤید و نحوه محاسبه را روشن و قابل پیگیری درج کن');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-document-audit')));
-    await tester.tap(find.byKey(const ValueKey('city-check-document-audit')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-document-audit')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('مدارک را کامل بررسی کردی'), findsOneWidget);
@@ -779,22 +785,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-objection-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-objection-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('جلسه رسیدگی به اعتراض | پرونده ۱۴۰۵-۰۲۶'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       final key = ValueKey('city-objection-doc-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -806,7 +812,7 @@ void main() {
       'در صورت پذیرش تعدیل ۱۲۰، درآمد تعدیل‌شده قطعی است؛ در صورت عدم پذیرش، فقط مابه‌التفاوت مورد اعتراض به هیأت ارجاع می‌شود');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-objection-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-objection-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-objection-case')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('اعتراض به‌موقع است'), findsOneWidget);
@@ -830,22 +836,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-board-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-tax-board-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('هیأت حل اختلاف مالیاتی | پرونده ۱۴۰۵-۰۲۷'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       final key = ValueKey('city-board-evidence-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -857,7 +863,7 @@ void main() {
       'پذیرش دفاع مؤدی نسبت به ۱۲۰ میلیون ریال و تأیید مستدل بخش ۶۰ میلیون ریالی باقیمانده، صرفاً بر پایه مدارک همین پرونده');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-board-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-tax-board-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-tax-board-case')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('تحلیل متوازن است'), findsOneWidget);
@@ -881,22 +887,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-council-review')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-council-review')));
     await tester.pumpAndSettle();
 
     expect(find.text('شورای عالی مالیاتی | پرونده ۱۴۰۵-۰۲۸'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       final key = ValueKey('city-council-evidence-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -908,7 +914,7 @@ void main() {
       'شورای عالی مالیاتی فقط رعایت قوانین، تشریفات و کامل بودن رسیدگی را بررسی می‌کند و وارد ماهیت و محاسبه مجدد مالیات نمی‌شود');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-council-review')));
-    await tester.tap(find.byKey(const ValueKey('city-check-council-review')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-council-review')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('مهلت، جهت شکایت و حدود نظارت'), findsOneWidget);
@@ -932,22 +938,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-exceptional-review')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-exceptional-review')));
     await tester.pumpAndSettle();
 
     expect(find.text('ماده ۲۵۱ مکرر | پرونده ۱۴۰۵-۰۲۹'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       final key = ValueKey('city-exceptional-evidence-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -959,7 +965,7 @@ void main() {
       'با توجه به قطعیت مالیات، نبود مرجع دیگر و اسناد کافی، پرونده برای تصمیم وزیر درباره ارجاع به هیأت سه‌نفره پیشنهاد شود؛ ارجاع حق خودکار مؤدی نیست');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-exceptional-review')));
-    await tester.tap(find.byKey(const ValueKey('city-check-exceptional-review')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-exceptional-review')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('قطعیت، نبود مرجع دیگر'), findsOneWidget);
@@ -982,22 +988,22 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-tax-crime-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-tax-crime-case')));
     await tester.pumpAndSettle();
 
     expect(find.text('تشخیص جرم مالیاتی | پرونده ۱۴۰۵-۰۳۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-crime-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
 
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
 
@@ -1009,7 +1015,7 @@ void main() {
       'اصل اسناد و زنجیره نگهداری حفظ شود؛ موضوع از مسیر حقوقی و مراجع صالح بررسی و در صورت احراز قرائن کافی، گزارش جرم طبق تبصره ۲ ماده ۲۷۴ از طریق سازمان امور مالیاتی و مراجع قانونی پیگیری شود؛ احراز مجرمیت با مرجع قضایی است.');
 
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-tax-crime-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-tax-crime-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-tax-crime-case')));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
@@ -1031,20 +1037,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-related-party-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-related-party-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی به اشخاص وابسته | پرونده ۱۴۰۵-۰۳۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-related-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-related-expense',
@@ -1056,7 +1062,7 @@ void main() {
     await choose('city-related-action',
       'رابطه وابستگی به‌تنهایی موجب رد هزینه یا اثبات تخلف نیست. قرارداد، انجام واقعی خدمت، اسناد پرداخت، تخصیص منصفانه هزینه مشترک، تحویل کالا و ثبت متقابل دو شرکت بررسی شود؛ تعدیل پیشنهادی شرکت مادر در این فرض ۲۴۰ میلیون ریال است (۱۵۰ + ۹۰)، مشروط به احراز داده‌ها و نبود اسناد تکمیلی.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-related-party-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-related-party-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-related-party-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل صحیح است'), findsOneWidget);
     expect(find.textContaining('۲۴۰ میلیون ریال'), findsWidgets);
@@ -1076,20 +1082,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-loss-company-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-loss-company-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی به شرکت زیان‌ده | پرونده ۱۴۰۵-۰۳۲'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-loss-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-loss-sales',
@@ -1103,7 +1109,7 @@ void main() {
     await choose('city-loss-conclusion',
       'زیان دفتری ۱٬۲۰۰ میلیون ریالی با تعدیلات مستند ۱٬۵۵۰ میلیون ریالی به درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال پیش از بررسی زیان سنواتی و سایر معافیت‌ها/اعتبارات می‌رسد. این نتیجه مشروط به صحت اسناد و عدم هم‌پوشانی اقلام است؛ زیان‌ده بودن یا مغایرت به‌تنهایی اثبات فرار مالیاتی نیست.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-loss-company-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-loss-company-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-loss-company-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۳۵۰ میلیون ریال'), findsWidgets);
@@ -1142,7 +1148,7 @@ void main() {
     expect(find.text('پیشرفته: ۱۵'), findsOneWidget);
     expect(find.text('نخبگانی: ۱۰'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('city-difficulty-filter-نخبگانی')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-difficulty-filter-نخبگانی')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-difficulty-open-petrochemical')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-difficulty-open-vat')), findsNothing);
@@ -1151,7 +1157,7 @@ void main() {
     expect(find.byKey(const ValueKey('city-open-vat-audit-case')), findsNothing);
     expect(find.byKey(const ValueKey('city-open-document-audit-case')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('city-difficulty-filter-همه')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-difficulty-filter-همه')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-open-vat-audit-case')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-document-audit-case')), findsOneWidget);
@@ -1159,7 +1165,7 @@ void main() {
     final advancedCase = find.byKey(const ValueKey('city-open-petrochemical-audit-case'));
     await tester.ensureVisible(advancedCase);
     await tester.pumpAndSettle();
-    await tester.tap(advancedCase);
+    await _tapVisible(tester, advancedCase);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
@@ -1179,20 +1185,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-invoice-network-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-invoice-network-case')));
     await tester.pumpAndSettle();
     expect(find.text('ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳'), findsOneWidget);
     for (var i = 0; i < 25; i++) {
       final key = ValueKey('city-network-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-network-chain',
@@ -1216,7 +1222,7 @@ void main() {
     await choose('city-network-conclusion',
       'مدارک فعلی برای احراز کامل نقش واسطه کافی نیست: تحویل مستقیم کالا از آریا به پارس ثبت شده، اما اسناد انبار/حمل تجارت‌گستر ارائه نشده و نشانی و مدیر تماس مشترک قرینه بررسی است. باید اصالت معامله، اختیار و نقش واقعی واسطه، تحویل، اصلاح/ابطال صورتحساب و جریان وجوه تکمیل شود؛ فعلاً نه معامله صوری و نه جرم قطعی اعلام نشود.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-invoice-network-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-invoice-network-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-invoice-network-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('قرینه تحقیق'), findsWidgets);
@@ -1250,20 +1256,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-vat-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-vat-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات بر ارزش افزوده | پرونده ۱۴۰۵-۰۳۴'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-vat-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-vat-sales',
@@ -1275,7 +1281,7 @@ void main() {
     await choose('city-vat-conclusion',
       'اظهارنامه پیشنهادی: مالیات فروش پس از برگشت ۸۱۰؛ اعتبار خرید قابل پذیرش ۵۴۰؛ خالص بدهی دوره ۲۷۰ میلیون ریال. اعتبار مربوط به فعالیت معاف و صورتحساب فاقد احراز، تا زمان احراز شرایط ماده ۸ پذیرفته نمی‌شود؛ اعتبار ماشین‌آلات خط تولید طبق تبصره ۴ ماده ۸ حتی با فعالیت همزمان معاف و مشمول قابل کسر/تهاتر/استرداد است. این جمع‌بندی مشروط به صحت مدارک و عدم ثبت تکراری است.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-vat-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-vat-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-vat-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۲۷۰ میلیون ریال'), findsWidgets);
@@ -1295,20 +1301,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-payroll-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵'), findsOneWidget);
     for (var i = 0; i < 18; i++) {
       final key = ValueKey('city-payroll-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-payroll-base',
@@ -1338,7 +1344,7 @@ void main() {
     await choose('city-payroll-numeric-reconciliation',
       'تطبیق عددی (همه مبالغ میلیون ریال): دفتر و فهرست حقوق ناخالص ۶٬۳۰۰ است؛ پرداخت خالص بانکی ۵٬۸۵۰ به‌علاوه مالیات کسرشده ۴۵۰ دقیقاً ۶٬۳۰۰ می‌شود. حق بیمه سهم کارفرما ۱٬۲۰۰ جدا از حقوق ناخالص است. علاوه بر آن، پاداش ۲۴۰ به کارمند از تنخواه پرداخت و با مجوز و رسید دریافت تأیید شده اما در فهرست حقوق نیامده؛ این مبلغ با احراز ماهیت پاداش، به پرداخت‌های حقوق اضافه و آثار مالیاتی آن با معافیت‌ها و نرخ‌های سال مربوط محاسبه شود. بازپرداخت مأموریت ۹۰ دارای اسناد سفر و ارتباط شغلی است و با احراز شرایط بند ۶ ماده ۹۱ حقوق نیست. مساعده ۱۵۰ در حساب دریافتنی کارکنان ثبت و قابل تسویه است؛ تا وقتی ماهیت وام/مساعده واقعی مستند است، آن را حقوق تلقی نکن. حق‌الزحمه پیمانکار مستقل ۱۲۰ با قرارداد، خروجی و تحویل خدمت مستند شده و صرف پرداخت به شخص حقیقی، آن را حقوق نمی‌کند؛ ماهیت رابطه و تکالیف مستقل مالیاتی جداگانه بررسی شود. جمع خروجی‌های بانکی و تنخواه در این تطبیق ۸٬۱۰۰ = ۵٬۸۵۰ + ۴۵۰ + ۱٬۲۰۰ + ۲۴۰ + ۹۰ + ۱۵۰ + ۱۲۰ است؛ از جمع دوباره مالیات کسرشده یا بیمه کارفرما در پایه حقوق خودداری کن. این ارقام صرفاً سناریوی آموزشی‌اند و نرخ/معافیت سالانه باید جداگانه احراز شود.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-payroll-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-payroll-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۵۵۹ میلیون ریال'), findsWidgets);
@@ -1367,20 +1373,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-contractor-tax-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-contractor-tax-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات تکلیفی و پیمانکاری | پرونده ۱۴۰۵-۰۳۶'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-contractor-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-contractor-classification',
@@ -1390,7 +1396,7 @@ void main() {
     await choose('city-contractor-compliance',
       'برای شرکت پیمانکار: قرارداد، صورت‌وضعیت تأییدشده، صورت‌حساب، تحویل کار، پرداخت‌ها و ثبت درآمد/هزینه را تطبیق بده و مالیات عملکرد را در چارچوب مواد ۱۰۵ و ۱۱۰ بررسی کن؛ کسر ۵٪ بر مبنای ماده ۱۰۴ سابق را مطالبه نکن. مالیات بر ارزش افزوده را مستقل از مالیات عملکرد بررسی کن: مأخذ و زمان تعلق را با ماده ۵ و نرخ را با ماده ۷ و مقررات دوره مربوط تطبیق بده؛ معافیت فقط با احراز انطباق خدمت با ماده ۹ اعمال می‌شود و صرف عنوان پیمانکاری معافیت ایجاد نمی‌کند. برای پرداخت شخص حقیقی در این سناریو، چون ماهیت پرداخت درآمد حقوق موضوع قانون مالیات‌های مستقیم فرض شده، خدمت مشمول جزء ۴ بند «ب» ماده ۹ قانون ارزش افزوده از مالیات و عوارض معاف است؛ این معافیت را به کل قرارداد شرکت تعمیم نده. در قرارداد شرکت تأمین نیروی انسانی نیز فقط بخش حقوق و دستمزد، با تأیید میزان آن توسط سازمان بیمه‌گر، طبق تبصره همان جزء معاف است. برای حق‌الزحمه شخص حقیقی: هنگام پرداخت کسر، فهرست مشخصات و مبلغ را تهیه و مالیات را حداکثر تا پایان ماه بعد پرداخت کن؛ در صورت عدم کسر/پرداخت، مسئولیت پرداخت و جرایم طبق تبصره ۱ ماده ۸۶ متوجه پرداخت‌کننده است.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-contractor-tax-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-contractor-tax-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-contractor-tax-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('۱۰۰ میلیون ریال'), findsWidgets);
@@ -1410,20 +1416,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-rental-tax-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-rental-tax-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات اجاره املاک | پرونده ۱۴۰۵-۰۳۷'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-rental-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-rental-base',
@@ -1435,7 +1441,7 @@ void main() {
     await choose('city-rental-conclusion',
       'اجاره ماهانه ۲٬۰۰۰ میلیون ریال؛ کسر قانونی ۲۵٪؛ درآمد مشمول ماهانه ۱٬۵۰۰ میلیون ریال؛ مالیات ماهانه با نرخ ۲۵٪ برای موجر حقوقی ۳۷۵ میلیون ریال. جمع سالانه ۴٬۵۰۰ میلیون ریال. پرداخت و ارائه رسید در مهلت تبصره ۹ ماده ۵۳ تا پایان ماه بعد کنترل شود.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-rental-tax-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-rental-tax-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-rental-tax-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۴٬۵۰۰ میلیون ریال'), findsWidgets);
@@ -1455,20 +1461,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-vat-chain-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-vat-chain-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی زنجیره معاملات و اعتبار VAT | پرونده ۱۴۰۵-۰۳۸'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-vat-chain-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-vat-chain-credit',
@@ -1480,7 +1486,7 @@ void main() {
     await choose('city-vat-chain-net',
       'مالیات و عوارض خروجی پس از برگشت مستند ۲۰۰ میلیون ریالی برابر ۲٬۲۰۰ میلیون ریال است. پس از کسر اعتبار خرید قابل قبول ۱٬۲۰۰ میلیون ریالی، مانده این محاسبه ۱٬۰۰۰ میلیون ریال خواهد بود؛ مشروط به احراز تمام شرایط اعتبار و نبود تعدیلات دیگر.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-vat-chain-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-vat-chain-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-vat-chain-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۱٬۰۰۰ میلیون ریال'), findsWidgets);
@@ -1500,20 +1506,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-shell-company-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-shell-company-case')));
     await tester.pumpAndSettle();
     expect(find.text('کشف معاملات غیرواقعی و شرکت صوری | پرونده ۱۴۰۵-۰۳۹'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-shell-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-shell-reality',
@@ -1525,7 +1531,7 @@ void main() {
     await choose('city-shell-referral',
       'ارجاع کیفری فقط در صورت انطباق رفتار احرازشده با یکی از عناوین ماده ۲۷۴ و وجود ادله کافی انجام می‌شود. گزارش باید رفتار، شخص منتسب‌الیه، اسناد اصیل، رابطه سببیت و مستند قانونی را روشن کند؛ مسئولیت شخص حقوقی مانع مسئولیت شخص حقیقی مرتکب نیست (ماده ۲۷۵).');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-shell-company-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-shell-company-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-shell-company-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۲۷۴'), findsWidgets);
@@ -1544,20 +1550,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-government-contract-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-government-contract-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی جامع قرارداد پیمانکاری دولتی | پرونده ۱۴۰۵-۰۴۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-government-contract-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-government-contract-timing',
@@ -1571,7 +1577,7 @@ void main() {
     await choose('city-government-contract-tax',
       'مالیات عملکرد شرکت پیمانکار را جدا از مالیات و عوارض ارزش افزوده بررسی کن: درآمد و هزینه واقعی، صورت‌وضعیت‌های تأییدشده، درآمد تحقق‌یافته، پیش‌دریافت‌ها، کسور و دفاتر را تطبیق بده. صرف عنوان پیمانکاری مجوز کسر ۵٪ بر مبنای ماده ۱۰۴ سابق نیست؛ ماده ۱۰۴ حذف شده و هیچ نرخ یا کسور تکلیفی دیگری بدون احراز حکم خاص و ماهیت پرداخت اعمال نمی‌شود.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-government-contract-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-government-contract-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-government-contract-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('تبصره ۳ ماده ۴'), findsWidgets);
@@ -1591,20 +1597,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-import-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-import-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی واردات، گمرک و اعتبار مالیاتی | پرونده ۱۴۰۵-۰۴۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-import-audit-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-import-customs-base',
@@ -1618,7 +1624,7 @@ void main() {
     await choose('city-import-tax-treatment',
       'سه موضوع مستقل است: حقوق ورودی و ارزش گمرکی برای مأخذ واردات؛ مالیات و عوارض پرداختی در گمرک برای اعتبار مالیاتی با رعایت شرایط؛ و درآمد/هزینه و بهای تمام‌شده در مالیات عملکرد. نرخ مالیات و عوارض را از سند معتبر همان تاریخ و نوع کالا استخراج کن و نرخ ثابت فرضی به همه کالاها تعمیم نده.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-import-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-import-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-import-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('ماده ۶'), findsWidgets);
@@ -1638,20 +1644,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-manufacturing-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-manufacturing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی جامع شرکت تولیدی و صنعتی | پرونده ۱۴۰۵-۰۴۲'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-manufacturing-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-manufacturing-material',
@@ -1665,7 +1671,7 @@ void main() {
     await choose('city-manufacturing-sales',
       'فروش خالص دفاتر ۵٬۰۰۰ میلیون ریال است. صورتحساب‌های الکترونیکی ۴٬۸۵۰ و برگشت مستند ۱۵۰، فروش خالص سامانه‌ای ۴٬۷۰۰ را نشان می‌دهد؛ اختلاف ۳۰۰ میلیون ریالی نیازمند تطبیق تاریخ شناسایی، صورتحساب اصلاحی/ابطالی، ارسال امانی، خروج انبار و ثبت دفاتر است و به‌تنهایی اثبات کتمان فروش نیست.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('۴٬۰۰۰ میلیون ریال'), findsWidgets);
@@ -1684,20 +1690,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-knowledge-based-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-knowledge-based-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان | پرونده ۱۴۰۵-۰۴۳'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-knowledge-based-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-kb-certificate',
@@ -1711,7 +1717,7 @@ void main() {
     await choose('city-kb-tax-benefit',
       'مبنای بررسی، بند «الف» ماده ۳ قانون حمایت از شرکت‌ها و مؤسسات دانش‌بنیان، مقررات اجرایی و مصوبات معتبر شورای راهبری در سال عملکرد است. مدت پانزده‌ساله، نوع محصول، سطح/نوع تأیید، حدود و شرایط مصوبه و تاریخ اعتبار را احراز کن؛ برای محصولات نوع ۲ یا پرونده‌های دارای نصاب و سقف ویژه، محدودیت‌های مصوبه و هزینه تحقیق‌وتوسعه تأییدشده را کنترل کن و حکم یک سال را به سال دیگر تعمیم نده.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-knowledge-based-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-knowledge-based-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-knowledge-based-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۱۵٬۰۰۰ میلیون ریال'), findsWidgets);
@@ -1730,20 +1736,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-contractor-progress-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-contractor-progress-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های پیمانکاری و صورت‌وضعیت‌ها | پرونده ۱۴۰۵-۰۴۴'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-contractor-progress-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-cp-contract',
@@ -1757,7 +1763,7 @@ void main() {
     await choose('city-cp-income',
       'درآمد پیمان را با مبنای تحقق و اسناد کارکرد، نه صرفاً وصول نقدی یا کل مبلغ قرارداد، بررسی کن. هزینه‌های مستقیم و سربار قابل انتساب، صورت‌وضعیت‌ها، تعدیلات، کار در جریان و تعهدات را مستند کن. هزینه قابل قبول باید شرایط مواد ۱۴۷ و ۱۴۸ را داشته باشد؛ درآمد مشمول مالیات شخص حقوقی طبق ماده ۱۰۵ و پس از تعدیلات قانونی تعیین می‌شود. کسور بیمه/قراردادی یا سپرده‌ها را بدون بررسی ماهیت و اسناد، مالیات تکلیفی فرض نکن.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-contractor-progress-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-contractor-progress-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-contractor-progress-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('۱۸٬۰۰۰ - ۱٬۸۰۰ - ۹۰۰ - ۳۰۰ = ۱۵٬۰۰۰'), findsWidgets);
@@ -1776,20 +1782,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-leasing-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-leasing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی | پرونده ۱۴۰۵-۰۶۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-leasing-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-leasing-principal', 'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰ میلیون ریال است. قرارداد، بهای نقدی دارایی، مبلغ تأمین مالی، پیش‌پرداخت، جدول اقساط و دریافت‌های بانکی را تطبیق بده. بازپرداخت اصل را از درآمد سود و کارمزد جدا کن؛ کل قسط وصولی را بدون تفکیک، درآمد شرکت تلقی نکن.');
@@ -1798,7 +1804,7 @@ void main() {
     await choose('city-leasing-asset', 'دارایی تملک‌شده بابت عدم ایفای تعهد به ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال است. اسناد انتقال مالکیت، ارزیابی، هزینه‌های تملک، استهلاک، قیمت فروش، صورتحساب و وصول وجه را بررسی کن. عایدی فروش را از تسویه اصل بدهی و درآمد اجاره تفکیک کن.');
     await choose('city-leasing-vat', 'نوع قرارداد و مجوز شرکت را احراز کن. طبق جزء ۱۲ بند «ب» ماده ۹ قانون مالیات بر ارزش افزوده، صرفاً سود تسهیلات اعطایی شرکت واسپاری (لیزینگ) دارای مجوز فعالیت از بانک مرکزی به مشتریان (مصرف‌کنندگان) معاف است؛ تبصره همان جزء نیز مقرر می‌کند دارایی‌ها و اموال مورد واگذاری موضوع قرارداد لیزینگ با مشتریان، مشمول این فعالیت نیستند. بنابراین سود تسهیلات، اصل دارایی، کارمزد مستقل، خدمات جانبی و فروش دارایی تملک‌شده را با ماهیت واقعی قرارداد تفکیک کن و معافیت را به شرکت فاقد مجوز یا هر خدمت جانبی تعمیم نده. صورتحساب‌های الکترونیکی، شناسه قرارداد، اقساط و اصلاحیه/ابطال را نیز کنترل کن.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-leasing-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-leasing-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-leasing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('اصل اقساط، سود و کارمزد'), findsOneWidget);
@@ -1817,20 +1823,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-bank-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-bank-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری | پرونده ۱۴۰۵-۰۴۵'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-bank-audit-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-bank-income',
@@ -1844,7 +1850,7 @@ void main() {
     await choose('city-bank-tax',
       'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-bank-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-bank-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-bank-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('مازاد قابل بررسی طبق بند ۲۳ ماده ۱۴۸: ۳۰۰'), findsWidgets);
@@ -1863,20 +1869,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-insurance-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-insurance-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های بیمه | پرونده ۱۴۰۵-۰۴۶'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-insurance-audit-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-insurance-premium',
@@ -1890,7 +1896,7 @@ void main() {
     await choose('city-insurance-tax',
       'ماده ۱۰۹ را با تفکیک دقیق اقلام قانونی بازسازی کن. اقلام افزاینده عبارت‌اند از: ذخایر فنی پایان سال مالی قبل؛ حق بیمه مستقیم پس از کسر برگشتی‌ها و تخفیف‌ها؛ حق بیمه اتکایی قبولی پس از کسر برگشتی‌ها؛ کارمزد و مشارکت در سود معاملات اتکایی واگذاری؛ بهره سپرده‌های بیمه اتکایی نزد بیمه‌گر واگذارکننده؛ سهم بیمه‌گران اتکایی بابت خسارت‌های پرداختی مقرر در ماده؛ و سایر درآمدها. اقلام کاهنده عبارت‌اند از: هزینه تمبر قراردادهای بیمه؛ هزینه پزشکی بیمه‌های زندگی؛ کارمزد پرداختی معاملات بیمه مستقیم؛ حق بیمه اتکایی واگذاری؛ سهم صندوق تأمین خسارت‌های بدنی؛ مبالغ پرداختی بابت بازخرید، سرمایه و مستمری بیمه زندگی و خسارت بیمه‌های غیرزندگی؛ سهم مشارکت بیمه‌گذاران در منافع؛ کارمزدها و سهم مشارکت بیمه‌گران در سود معاملات اتکایی قبولی؛ بهره سپرده‌های بیمه اتکایی واگذاری؛ ذخایر فنی پایان سال مالی؛ و سایر هزینه‌ها و استهلاک قابل قبول. در این سناریو، با فرض صحت و عدم هم‌پوشانی اقلام، مجموع افزاینده‌ها ۲۶٬۶۰۰ و مجموع کاهنده‌ها ۱۷٬۰۵۰ و مانده محاسباتی ۹٬۵۵۰ میلیون ریال است. مبلغ ۲٬۰۰۰ میلیون ریال سایر هزینه‌ها و استهلاک در جمع کاهنده‌ها منظور شده است؛ آن را دوباره کسر نکن. مالیات نهایی را بدون کنترل اسناد، ذخایر و مقررات دوره اعلام نکن.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-insurance-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-insurance-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-insurance-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('مانده ۹٬۵۵۰ میلیون ریال'), findsWidgets);
@@ -1909,20 +1915,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-listed-company-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-listed-company-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی | پرونده ۱۴۰۵-۰۴۷'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-listed-company-audit-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await _tapVisible(tester, find.text(option).last);
       await tester.pumpAndSettle();
     }
     await choose('city-listed-acceptance',
@@ -1936,7 +1942,7 @@ void main() {
     await choose('city-listed-reconcile',
       'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-listed-company-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-listed-company-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-listed-company-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('۵۰٬۰۰۰'), findsWidgets);
@@ -1961,20 +1967,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-logistics-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-logistics-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-logistics-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-logistics-revenue', 'درآمد حمل داخلی و بین‌المللی');
@@ -1983,7 +1989,7 @@ void main() {
     await choose('city-logistics-subcontract', 'پرداخت به رانندگان');
     await choose('city-logistics-reconcile', 'اطلاعات بارنامه و صورت‌وضعیت');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-logistics-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-logistics-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-logistics-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2003,20 +2009,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-pharma-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-pharma-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی | پرونده ۱۴۰۵-۰۵۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-pharma-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-pharma-sales', 'فروش ناخالص دارو');
@@ -2025,7 +2031,7 @@ void main() {
     await choose('city-pharma-marketing', 'هزینه تبلیغات و بازاریابی');
     await choose('city-pharma-distribution', 'فروش به شرکت‌های پخش');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-pharma-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-pharma-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-pharma-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2045,20 +2051,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-construction-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-construction-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان | پرونده ۱۴۰۵-۰۵۲'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-construction-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-construction-sales', 'پیش‌فروش و فروش قطعی');
@@ -2067,7 +2073,7 @@ void main() {
     await choose('city-construction-vat', 'انتقال قطعی اموال غیرمنقول');
     await choose('city-construction-transfer', 'ماده ۷۷ قانون مالیات‌های مستقیم');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-construction-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-construction-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-construction-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2087,20 +2093,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-export-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-export-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی | پرونده ۱۴۰۵-۰۵۳'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-export-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-export-goods', 'صادرات را با پروانه سبز گمرکی');
@@ -2109,7 +2115,7 @@ void main() {
     await choose('city-export-currency', 'درآمد صادرات و سود تسعیر ارز');
     await choose('city-export-import', 'برای واردات، پروفرما');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-export-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-export-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-export-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2129,20 +2135,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-digital-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-digital-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت فناوری و کسب‌وکار دیجیتال | پرونده ۱۴۰۵-۰۵۴'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-digital-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-digital-revenue', 'درآمد را به تفکیک اشتراک');
@@ -2151,7 +2157,7 @@ void main() {
     await choose('city-digital-costs', 'هزینه تبلیغات، زیرساخت ابری');
     await choose('city-digital-invoices', 'صورتحساب‌های اشتراک و فروش خدمت');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-digital-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-digital-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-digital-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2171,20 +2177,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-telecom-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-telecom-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی اپراتور ارتباطات و اینترنت | پرونده ۱۴۰۵-۰۵۵'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-telecom-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-telecom-revenue', 'درآمد اشتراک اینترنت و تلفن');
@@ -2193,7 +2199,7 @@ void main() {
     await choose('city-telecom-costs', 'هزینه پهنای باند، اجاره دکل');
     await choose('city-telecom-invoices', 'صورتحساب‌های اشتراک و فروش خدمت');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-telecom-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-telecom-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-telecom-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2213,20 +2219,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-healthcare-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-healthcare-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی بیمارستان و مراکز تشخیصی | پرونده ۱۴۰۵-۰۵۶'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-healthcare-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-healthcare-revenue', 'درآمد بستری، ویزیت، جراحی');
@@ -2235,7 +2241,7 @@ void main() {
     await choose('city-healthcare-costs', 'هزینه دارو و ملزومات، تجهیزات مصرفی');
     await choose('city-healthcare-invoices', 'صورتحساب بیمار، بیمه‌گر');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-healthcare-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-healthcare-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-healthcare-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2255,20 +2261,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-holding-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-holding-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی هلدینگ سرمایه‌گذاری | پرونده ۱۴۰۵-۰۵۷'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-holding-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-holding-dividend', 'سود سهام و سهم‌الشرکه دریافتی را با مصوبه مجمع');
@@ -2277,7 +2283,7 @@ void main() {
     await choose('city-holding-income', 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت');
     await choose('city-holding-compliance', 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-holding-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-holding-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-holding-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2297,20 +2303,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-international-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-international-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی | پرونده ۱۴۰۵-۰۵۸'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-international-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-international-fx', 'مانده اول دوره و پایان دوره حساب‌های ارزی');
@@ -2319,7 +2325,7 @@ void main() {
     await choose('city-international-imports', 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی');
     await choose('city-international-system', 'درآمد صادرات، سود تسعیر ارز و سایر درآمدها');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-international-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-international-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-international-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2339,20 +2345,20 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-long-term-contract-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-long-term-contract-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی | پرونده ۱۴۰۵-۰۵۹'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-long-term-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key, String optionPart) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await _tapVisible(tester, find.textContaining(optionPart).last);
       await tester.pumpAndSettle();
     }
     await choose('city-long-term-progress', 'صورت‌وضعیت‌های موقت و قطعی را با کارکرد واقعی');
@@ -2361,7 +2367,7 @@ void main() {
     await choose('city-long-term-adjustment', 'تعدیل، تغییر مقادیر، دستورکار جدید');
     await choose('city-long-term-vat', 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-long-term-contract-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-long-term-contract-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-long-term-contract-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2378,20 +2384,20 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(MaterialApp(home: RaqtivaTaxEconomyCityPage(preferences: preferences)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی | پرونده ۱۴۰۵-۰۶۱'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       final key = ValueKey('city-petrochemical-document-$i');
       await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
+      await _tapVisible(tester, find.byKey(key));
       await tester.pumpAndSettle();
     }
     Future<void> choose(String key,String part) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await _tapVisible(tester, find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(part).last);
+      await _tapVisible(tester, find.textContaining(part).last);
       await tester.pumpAndSettle();
     }
     await choose('city-petrochemical-decision-0','خوراک دریافتی، بهای خرید');
@@ -2400,7 +2406,7 @@ void main() {
     await choose('city-petrochemical-decision-3','فروش ارزی، تاریخ شناسایی درآمد');
     await choose('city-petrochemical-decision-4','هزینه تعمیرات اساسی، تعویض قطعات عمده');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-petrochemical-audit-case')));
-    await tester.tap(find.byKey(const ValueKey('city-check-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-check-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
@@ -2419,10 +2425,10 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-leasing-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-leasing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('شرکت‌های لیزینگ'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-leasing-audit-case-panel')), findsNothing);
@@ -2445,7 +2451,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('شروع‌شده: 0 از ۴۱'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
 
@@ -2475,12 +2481,12 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
 
     final document = find.byKey(const ValueKey('city-petrochemical-document-0'));
     expect(tester.widget<CheckboxListTile>(document).value, isFalse);
-    await tester.tap(document);
+    await _tapVisible(tester, document);
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(document).value, isTrue);
 
@@ -2490,7 +2496,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
 
     final resumedDocument =
@@ -2512,16 +2518,16 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
 
     final decision = find.byKey(const ValueKey('city-petrochemical-decision-0'));
     await tester.ensureVisible(decision);
-    await tester.tap(decision);
+    await _tapVisible(tester, decision);
     await tester.pumpAndSettle();
     final correctChoice = find.textContaining('خوراک دریافتی، بهای خرید');
     expect(correctChoice, findsOneWidget);
-    await tester.tap(correctChoice);
+    await _tapVisible(tester, correctChoice);
     await tester.pumpAndSettle();
     expect(tester.widget<DropdownButtonFormField<String>>(decision).initialValue,
         contains('خوراک دریافتی'));
@@ -2532,7 +2538,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
 
     final resumedDecision =
@@ -2571,7 +2577,7 @@ void main() {
     expect(find.byKey(const ValueKey('city-case-report-archive')), findsOneWidget);
     expect(find.text('آرشیو گزارش‌های پرونده‌ها'), findsOneWidget);
     expect(find.textContaining('گزارش مستقل 2 پرونده'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(
+    await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey(
@@ -2625,7 +2631,7 @@ void main() {
     expect(find.text('گزارش محرمانه حساب ۴۲'), findsNothing);
     expect(find.text('گزارش حساب ۷۷'), findsNothing);
     expect(find.text('گزارش مهمان'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey(
+    await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('گزارش محرمانه حساب ۴۲'), findsOneWidget);
@@ -2660,11 +2666,11 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(
+    await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('گزارش بازیابی‌شده از ابر'), findsOneWidget);
@@ -2705,7 +2711,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
 
     expect(uploadedRevision, 7);
@@ -2753,14 +2759,14 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
     expect(find.text('تعارض پیشرفت بازی'), findsOneWidget);
-    await tester.tap(find.text('نسخه ابری'));
+    await _tapVisible(tester, find.text('نسخه ابری'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(
+    await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('گزارش نسخه ابری'), findsOneWidget);
@@ -2816,15 +2822,15 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
 
     expect(fetchCount, 2);
     expect(find.text('تعارض نسخه ابری'), findsOneWidget);
-    await tester.tap(find.text('نسخه تازه ابری'));
+    await _tapVisible(tester, find.text('نسخه تازه ابری'));
     await tester.pumpAndSettle();
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(
+    await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('گزارش نسخه تازه سرور'), findsOneWidget);
@@ -2858,7 +2864,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
