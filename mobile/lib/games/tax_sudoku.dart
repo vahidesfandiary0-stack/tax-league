@@ -50,7 +50,7 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
 
   void next() {
     if (level == 2) { Navigator.of(context).pop(); return; }
-    setState(() { level++; reset(); });
+    setState(() { level++; mistakes = 0; reset(); });
   }
 
   @override
