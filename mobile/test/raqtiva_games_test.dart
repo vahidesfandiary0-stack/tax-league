@@ -1222,6 +1222,8 @@ void main() {
     expect(find.textContaining('۱۲۹ میلیون ریال'), findsWidgets);
     expect(find.textContaining('۸٬۱۰۰ میلیون ریال'), findsWidgets);
     expect(find.textContaining('پاداش تأییدشده خارج از فهرست ۲۴۰'), findsWidgets);
+    expect(find.textContaining('حساب جاری مدیر و سهامدار'), findsWidgets);
+    expect(find.textContaining('مبلغ ۳۰۰ نیز در این سناریو هنوز فاقد توضیح قطعی است'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
