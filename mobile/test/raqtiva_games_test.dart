@@ -52,7 +52,8 @@ void main() {
       of: find.text('درست یا نادرست'),
       matching: find.byType(InkWell),
     ).first;
-    await tester.ensureVisible(card);
+    await tester.scrollUntilVisible(find.text('درست یا نادرست'), 260);
+    await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(find.text('گزاره 1 از 10'), findsOneWidget);
@@ -83,7 +84,8 @@ void main() {
       of: find.text('حراج دانش'),
       matching: find.byType(InkWell),
     ).first;
-    await tester.ensureVisible(card);
+    await tester.scrollUntilVisible(find.text('حراج دانش'), 260);
+    await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(find.text('اعتبار: 1000'), findsOneWidget);
@@ -333,8 +335,13 @@ void main() {
     expect(find.text('دوره رسیدگی 4'), findsOneWidget);
     expect(find.text('شاخص عملکرد اداره: 69'), findsOneWidget);
     expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('آموزش تکالیف و راهنمایی مؤدیان'),
+      260,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('واحد آموزش و پاسخگویی'), findsOneWidget);
-    expect(find.textContaining('آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
+    expect(find.textContaining('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
