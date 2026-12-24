@@ -112,7 +112,7 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
             const Icon(Icons.emoji_events_rounded, size: 52, color: Color(0xFFFFD98A)),
             const Text('آفرین! جدول مفاهیم مالیاتی کامل شد.',
               textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w900)),
-            FilledButton(onPressed: next, child: Text(level == 2 ? 'پایان بازی' : 'مرحله بعد')),
+            FilledButton(key: const ValueKey('sudoku-next-stage'), onPressed: next, child: Text(level == 2 ? 'پایان بازی' : 'مرحله بعد')),
           ] else FilledButton.icon(onPressed: check,
             icon: const Icon(Icons.fact_check_outlined), label: const Text('بررسی جدول')),
           TextButton(onPressed: () => setState(() { mistakes=0; reset(); }),
