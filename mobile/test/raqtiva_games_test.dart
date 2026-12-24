@@ -2734,4 +2734,41 @@ void main() {
   });
 
 
+
+  testWidgets('tax audit cloud outage leaves local progress available offline',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1_user_42': jsonEncode({
+        'turn': 2,
+        'resolvedCases': 1,
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش محفوظ آفلاین',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+        fetchCloudProgress: () async => throw Exception('offline'),
+        saveCloudProgress: (revision, payload) async =>
+            <String, dynamic>{'revision': revision + 1},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    expect(find.textContaining('گزارش محفوظ آفلاین'), findsOneWidget);
+    expect(find.textContaining('همگام‌سازی انجام نشد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
