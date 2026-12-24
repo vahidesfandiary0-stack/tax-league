@@ -414,6 +414,10 @@ class _RaqtivaTaxEconomyCityPageState
   String? _bankIncome, _bankFees, _bankReserve, _bankRelated, _bankTax;
   String? bankAuditFeedback;
   bool leasingAuditCaseOpen = false, leasingAuditSolved = false;
+  bool petrochemicalAuditOpen = false, petrochemicalAuditSolved = false;
+  final Set<String> _reviewedPetrochemicalDocs = <String>{};
+  String? _petroFeedstock, _petroYield, _petroExport, _petroFx, _petroRepairs;
+  String? petrochemicalAuditFeedback;
   final Set<String> _reviewedLeasingDocs = <String>{};
   String? _leasingPrincipal, _leasingInterest, _leasingSettlement, _leasingAsset, _leasingVat;
   String? leasingAuditFeedback;
@@ -3583,6 +3587,122 @@ class _RaqtivaTaxEconomyCityPageState
             onPressed: () => setState(() => leasingAuditCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
+        ]),
+      ),
+    );
+  }
+
+
+  void _openPetrochemicalAuditCase() {
+    setState(() {
+      petrochemicalAuditOpen = true; petrochemicalAuditSolved = false;
+      leasingAuditCaseOpen = false; bankAuditCaseOpen = false;
+      insuranceAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedPetrochemicalDocs.clear();
+      _petroFeedstock = null; _petroYield = null; _petroExport = null;
+      _petroFx = null; _petroRepairs = null; petrochemicalAuditFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkPetrochemicalAuditCase() async {
+    const feedstock = 'خوراک دریافتی، بهای خرید، موجودی اول و پایان دوره، حواله‌های مصرف و برگشت خوراک را با اسناد تحویل و تراز مقداری تطبیق بده. خرید خوراک را با مصرف واقعی و موجودی پایان دوره یکی نگیر؛ کسری یا اختلاف باید مستند و از ضایعات عادی، افت فرایندی و مغایرت توضیح‌نداده تفکیک شود.';
+    const yieldValue = 'نسبت تولید محصول اصلی، محصولات جانبی، گازهای همراه، ضایعات و فلرینگ را با ظرفیت، گزارش تولید، آزمایشگاه، باسکول و فروش تطبیق بده. تمام اختلاف بازده را خودکار فروش کتمان‌شده یا ضایعات قابل قبول تلقی نکن؛ علت فنی، استاندارد فرایند، مقدار قابل بازیافت و اسناد امحا/فروش را بررسی کن.';
+    const exportValue = 'برای هر محصول صادراتی، ماهیت دقیق کالا و کد/شرح آن را با فهرست مصوب مواد خام و کالاهای واسطه‌ای نیمه‌خام موضوع ماده ۱۴۱ و مقررات همان دوره تطبیق بده. نرخ صفر را به کل صادرات پتروشیمی تعمیم نده؛ نوع محصول، سهم مشمول حکم، اسناد گمرکی، بازگشت ارز و شروط قانونی را جداگانه احراز کن.';
+    const fx = 'فروش ارزی، تاریخ شناسایی درآمد، نرخ تسعیر، دریافت‌های بانکی، مانده مطالبات ارزی و سود یا زیان تسعیر را به تفکیک هر معامله تطبیق بده. درآمد صادراتی و سود تسعیر را در دفاتر و سامانه مؤدیان طبق تکلیف قابل اعمال ثبت کن؛ هزینه زیان تسعیر و درآمد ارزی را صرفاً به دلیل نبود صورتحساب الکترونیکی نادیده نگیر و مدارک و مسیر اعلام قانونی را بررسی کن.';
+    const repairs = 'هزینه تعمیرات اساسی، تعویض قطعات عمده و توقف تولید را از مخارج ایجاد یا افزایش ظرفیت و منافع آتی دارایی تفکیک کن. قرارداد، صورت‌وضعیت، گزارش فنی، عمر مفید، بهره‌برداری و سیاست حسابداری را بررسی کن؛ عنوان تعمیرات یا ثبت حسابداری به‌تنهایی تعیین‌کننده پذیرش هزینه نیست و مواد ۱۴۷، ۱۴۸ و ۱۴۹ باید با ماهیت مخارج تطبیق داده شوند.';
+    final correct = _reviewedPetrochemicalDocs.length == 6 &&
+      _petroFeedstock == feedstock && _petroYield == yieldValue &&
+      _petroExport == exportValue && _petroFx == fx && _petroRepairs == repairs;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت پتروشیمی و پالایشگاهی | پرونده ۱۴۰۵-۰۶۱',
+      'مؤدی: شرکت پتروشیمی پارس‌آور؛ دوره فرضی ۱۴۰۵؛ ارقام پرونده فرضی‌اند.',
+      'محورها: تراز خوراک و موجودی، بازده تولید و محصولات جانبی، طبقه‌بندی صادرات طبق ماده ۱۴۱، درآمد و تسعیر ارز، تعمیرات اساسی و مخارج سرمایه‌ای.',
+      'مبنای آموزشی: مواد ۱۰۵، ۱۴۱، ۱۴۷، ۱۴۸ و ۱۴۹ قانون مالیات‌های مستقیم؛ ماده ۹ قانون مالیات بر ارزش افزوده؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+      'فهرست ماده ۱۴۱ و وضعیت محصول در دوره مربوط باید احراز شود؛ حکم صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام با سایر اقلام صادراتی یکسان نیست.',
+      'معافیت ارزش افزوده یا نرخ هر محصول و خدمت باید بر اساس ماهیت دقیق عرضه و حکم معتبر همان دوره بررسی شود؛ عنوان پتروشیمی به‌تنهایی معافیت ایجاد نمی‌کند.',
+      'گزارش نهایی باید مغایرت‌های مقداری و ریالی را با اسناد فنی، گمرکی، بانکی، حسابداری و صورتحساب الکترونیکی مستند کند.',
+    ].join('\\n');
+    setState(() {
+      petrochemicalAuditSolved = correct;
+      petrochemicalAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ تراز خوراک، بازده تولید، صادرات، ارز و تعمیرات را تفکیک کردی. گزارش ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل کن؛ صادرات پتروشیمی را یکپارچه مشمول نرخ صفر فرض نکن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _petrochemicalAuditCasePanel() {
+    const docs = [
+      ('قرارداد خوراک و اسناد تحویل', 'قرارداد خرید خوراک، صورتحساب، حواله تحویل، باسکول، کیفیت و برگشت خوراک.'),
+      ('تراز موجودی و مصرف مواد', 'موجودی اول و پایان دوره، مصرف واقعی، انتقال بین واحدها و مغایرت مقداری.'),
+      ('گزارش تولید و محصولات جانبی', 'ظرفیت، گزارش تولید، بازده، آزمایشگاه، ضایعات، فلرینگ و فروش محصولات فرعی.'),
+      ('پرونده صادرات و گمرک', 'شرح و کد محصول، اظهارنامه، پروانه صادراتی، فهرست ماده ۱۴۱ و اسناد بازگشت ارز.'),
+      ('دفاتر ارزی و گردش بانکی', 'قرارداد ارزی، تاریخ شناسایی، نرخ تسعیر، وصول ارز، مطالبات و سود/زیان تسعیر.'),
+      ('اسناد تعمیرات و سرمایه‌ای', 'گزارش فنی، توقف تولید، قطعات، صورت‌وضعیت پیمانکار، افزایش ظرفیت و دارایی ثابت.'),
+    ];
+    const options = [
+      ['خوراک دریافتی، بهای خرید، موجودی اول و پایان دوره، حواله‌های مصرف و برگشت خوراک را با اسناد تحویل و تراز مقداری تطبیق بده. خرید خوراک را با مصرف واقعی و موجودی پایان دوره یکی نگیر؛ کسری یا اختلاف باید مستند و از ضایعات عادی، افت فرایندی و مغایرت توضیح‌نداده تفکیک شود.','کل خوراک خریداری‌شده بدون توجه به موجودی پایان دوره، هزینه قطعی همان سال است.','هر اختلاف مقداری خوراک را بدون بررسی فنی، فروش کتمان‌شده قطعی تلقی کن.'],
+      ['نسبت تولید محصول اصلی، محصولات جانبی، گازهای همراه، ضایعات و فلرینگ را با ظرفیت، گزارش تولید، آزمایشگاه، باسکول و فروش تطبیق بده. تمام اختلاف بازده را خودکار فروش کتمان‌شده یا ضایعات قابل قبول تلقی نکن؛ علت فنی، استاندارد فرایند، مقدار قابل بازیافت و اسناد امحا/فروش را بررسی کن.','تمام اختلاف بازده تولید، بدون بررسی فنی، ضایعات قابل قبول است.','فقط محصول اصلی بررسی شود و محصولات جانبی و فلرینگ از رسیدگی خارج باشند.'],
+      ['برای هر محصول صادراتی، ماهیت دقیق کالا و کد/شرح آن را با فهرست مصوب مواد خام و کالاهای واسطه‌ای نیمه‌خام موضوع ماده ۱۴۱ و مقررات همان دوره تطبیق بده. نرخ صفر را به کل صادرات پتروشیمی تعمیم نده؛ نوع محصول، سهم مشمول حکم، اسناد گمرکی، بازگشت ارز و شروط قانونی را جداگانه احراز کن.','تمام صادرات شرکت پتروشیمی بدون توجه به نوع محصول، مشمول نرخ صفر ماده ۱۴۱ است.','تمام صادرات مواد خام و نیمه‌خام از هر نوع، صددرصد مشمول نرخ صفر است.'],
+      ['فروش ارزی، تاریخ شناسایی درآمد، نرخ تسعیر، دریافت‌های بانکی، مانده مطالبات ارزی و سود یا زیان تسعیر را به تفکیک هر معامله تطبیق بده. درآمد صادراتی و سود تسعیر را در دفاتر و سامانه مؤدیان طبق تکلیف قابل اعمال ثبت کن؛ هزینه زیان تسعیر و درآمد ارزی را صرفاً به دلیل نبود صورتحساب الکترونیکی نادیده نگیر و مدارک و مسیر اعلام قانونی را بررسی کن.','درآمد ارزی فقط هنگام ورود وجه به بانک شناسایی می‌شود و مانده مطالبات اهمیتی ندارد.','سود و زیان تسعیر ارز در هر شرایطی از رسیدگی مالیاتی خارج است.'],
+      ['هزینه تعمیرات اساسی، تعویض قطعات عمده و توقف تولید را از مخارج ایجاد یا افزایش ظرفیت و منافع آتی دارایی تفکیک کن. قرارداد، صورت‌وضعیت، گزارش فنی، عمر مفید، بهره‌برداری و سیاست حسابداری را بررسی کن؛ عنوان تعمیرات یا ثبت حسابداری به‌تنهایی تعیین‌کننده پذیرش هزینه نیست و مواد ۱۴۷، ۱۴۸ و ۱۴۹ باید با ماهیت مخارج تطبیق داده شوند.','تمام مخارج تعمیرات اساسی صرفاً به دلیل ثبت در حساب هزینه، قابل قبول مالیاتی است.','تمام تعمیرات و نگهداری بدون توجه به ماهیت، باید به بهای تمام‌شده دارایی اضافه شود.'],
+    ];
+    final selected = [_petroFeedstock, _petroYield, _petroExport, _petroFx, _petroRepairs];
+    final setters = [
+      (String? v) => setState(() => _petroFeedstock = v),
+      (String? v) => setState(() => _petroYield = v),
+      (String? v) => setState(() => _petroExport = v),
+      (String? v) => setState(() => _petroFx = v),
+      (String? v) => setState(() => _petroRepairs = v),
+    ];
+    const labels = ['۱. تراز خوراک و موجودی مواد','۲. بازده تولید و محصولات جانبی','۳. طبقه‌بندی صادرات طبق ماده ۱۴۱','۴. درآمد ارزی و تسعیر ارز','۵. تعمیرات اساسی یا مخارج سرمایه‌ای'];
+    return Card(
+      key: const ValueKey('city-petrochemical-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی | پرونده ۱۴۰۵-۰۶۱',style: TextStyle(color: gold,fontWeight: FontWeight.w900,fontSize: 15)),
+          const Text('شرکت پتروشیمی پارس‌آور؛ تراز خوراک، بازده تولید، محصولات جانبی، صادرات، ارز و تعمیرات اساسی را بررسی کن.',style: TextStyle(fontSize: 11,height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن',style: TextStyle(color: gold,fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-petrochemical-document-' + e.key.toString()),
+            value: _reviewedPetrochemicalDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() { if (v == true) { _reviewedPetrochemicalDocs.add(e.value.$1); } else { _reviewedPetrochemicalDocs.remove(e.value.$1); } }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1,style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2,style: const TextStyle(fontSize: 11,height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز',style: TextStyle(color: gold,fontWeight: FontWeight.w900)),
+          ...List.generate(5,(i) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('city-petrochemical-decision-$i'),value: selected[i],isExpanded: true,
+              decoration: InputDecoration(labelText: labels[i]),
+              items: options[i].map((v) => DropdownMenuItem(value: v,child: Text(v,maxLines: 6,overflow: TextOverflow.ellipsis))).toList(),
+              onChanged: setters[i],
+            ),
+          )),
+          FilledButton.icon(key: const ValueKey('city-check-petrochemical-audit-case'),onPressed: _checkPetrochemicalAuditCase,icon: const Icon(Icons.fact_check_rounded),label: const Text('ارزیابی رسیدگی و ذخیره گزارش')),
+          if (petrochemicalAuditFeedback != null) Padding(padding: const EdgeInsets.only(top: 8),child: Text(petrochemicalAuditFeedback!,key: const ValueKey('city-petrochemical-feedback'),style: const TextStyle(color: gold,fontWeight: FontWeight.w800))),
+          if (petrochemicalAuditSolved) const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',style: TextStyle(color: gold,fontSize: 11)),
+          TextButton(onPressed: () => setState(() => petrochemicalAuditOpen = false),child: const Text('بازگشت به اداره')),
         ]),
       ),
     );
@@ -7056,6 +7176,8 @@ class _RaqtivaTaxEconomyCityPageState
               _knowledgeBasedAuditCasePanel()
             else if (contractorProgressAuditOpen)
               _contractorProgressAuditPanel()
+            else if (petrochemicalAuditOpen)
+              _petrochemicalAuditCasePanel()
             else if (leasingAuditCaseOpen)
               _leasingAuditCasePanel()
             else if (bankAuditCaseOpen)
@@ -7174,6 +7296,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openInsuranceAuditCase,
                 icon: const Icon(Icons.health_and_safety_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های بیمه'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-petrochemical-audit-case'),
+                onPressed: _openPetrochemicalAuditCase,
+                icon: const Icon(Icons.factory_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
