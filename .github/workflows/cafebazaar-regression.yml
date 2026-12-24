@@ -60,9 +60,11 @@ jobs:
           source = path.read_text(encoding="utf-8")
           old = "import 'bazaar_poolakey_stub.dart';"
           new = "import 'bazaar_poolakey_native.dart';"
-          if old not in source:
-              raise SystemExit("Expected billing bridge import was not found")
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          if old in source:
+              source = source.replace(old, new, 1)
+          elif new not in source:
+              raise SystemExit("No recognized CafeBazaar billing bridge import was found")
+          path.write_text(source, encoding="utf-8")
           PY
       - name: Resolve Poolakey and Flutter dependencies
         working-directory: mobile
