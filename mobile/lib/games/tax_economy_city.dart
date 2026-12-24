@@ -47,6 +47,35 @@ class _RaqtivaTaxEconomyCityPageState
     return 'raqtiva_city_progress_v1';
   }
 
+  Map<String, Map<String, dynamic>> _decodeCaseProgress(Object? raw) {
+    final restored = <String, Map<String, dynamic>>{};
+    if (raw is! Map) return restored;
+    for (final entry in raw.entries) {
+      final value = entry.value;
+      if (value is! Map) continue;
+      try {
+        final item = Map<String, dynamic>.from(value);
+        final answers = item['decisionAnswers'];
+        if (answers is Map) {
+          item['decisionAnswers'] = Map<String, dynamic>.from(answers);
+        } else {
+          item.remove('decisionAnswers');
+        }
+        final reviewed = item['reviewedDocuments'];
+        if (reviewed is List) {
+          item['reviewedDocuments'] = reviewed.whereType<String>().toList();
+        } else {
+          item.remove('reviewedDocuments');
+        }
+        if (item['report'] is! String) item.remove('report');
+        restored[entry.key.toString()] = item;
+      } catch (_) {
+        // Skip only the malformed case; preserve other saved case reports.
+      }
+    }
+    return restored;
+  }
+
   int get _startedCaseCount =>
       _caseProgress.values.where((item) => item['started'] == true).length;
 
@@ -705,15 +734,9 @@ class _RaqtivaTaxEconomyCityPageState
         resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
         eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
         lastAuditReport = data['lastAuditReport'] as String?;
-        final savedCases = data['caseProgress'];
-        if (savedCases is Map) {
-          _caseProgress
-            ..clear()
-            ..addAll(savedCases.map((key, value) => MapEntry(
-              key.toString(),
-              Map<String, dynamic>.from(value as Map),
-            )));
-        }
+        _caseProgress
+          ..clear()
+          ..addAll(_decodeCaseProgress(data['caseProgress']));
         builtDistricts
           ..clear()
           ..addAll(((data['units'] ?? data['builtDistricts']) as List? ?? const [])
@@ -727,8 +750,9 @@ class _RaqtivaTaxEconomyCityPageState
         buildings = builtDistricts.length;
         _clampStats();
       }
-    } catch (_) {
-      // A damaged or unavailable local save must never block the game.
+    } catch (error) {
+      // Keep the game playable and leave a diagnostic without logging user data.
+      debugPrint('Tax audit progress restore failed: ${error.runtimeType}');
     } finally {
       if (mounted) setState(() => _restoring = false);
     }
@@ -775,13 +799,9 @@ class _RaqtivaTaxEconomyCityPageState
     resolvedCases = (data['resolvedCases'] as num?)?.toInt() ?? 0;
     eventsResolved = (data['eventsResolved'] as num?)?.toInt() ?? 0;
     lastAuditReport = data['lastAuditReport'] as String?;
-    final savedCases = data['caseProgress'];
-    _caseProgress.clear();
-    if (savedCases is Map) {
-      _caseProgress.addAll(savedCases.map((key, value) => MapEntry(
-        key.toString(), Map<String, dynamic>.from(value as Map),
-      )));
-    }
+    _caseProgress
+      ..clear()
+      ..addAll(_decodeCaseProgress(data['caseProgress']));
     builtDistricts
       ..clear()
       ..addAll(((data['units'] ?? data['builtDistricts']) as List? ?? const [])
