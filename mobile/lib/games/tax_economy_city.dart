@@ -54,6 +54,7 @@ class _RaqtivaTaxEconomyCityPageState
       'city-open-manufacturing-audit-case',
     };
     const intermediate = {
+      'city-open-tax-board-case',
       'city-open-pharma-audit-case',
       'city-open-digital-audit-case',
       'city-open-knowledge-based-audit-case',
@@ -67,9 +68,15 @@ class _RaqtivaTaxEconomyCityPageState
       'city-open-tax-adjustment-case',
       'city-open-practical-audit-case',
     };
+    const foundational = {
+      'city-open-document-audit-case',
+      'city-open-audit-worksheet',
+      'city-open-audit-workflow',
+    };
     if (elite.contains(key)) return 'نخبگانی';
     if (advanced.contains(key)) return 'پیشرفته';
     if (intermediate.contains(key)) return 'متوسط';
+    if (foundational.contains(key)) return 'مقدماتی';
     return 'مقدماتی';
   }
 
