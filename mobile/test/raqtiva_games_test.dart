@@ -1,9 +1,3 @@
-Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-}
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -12,6 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
+
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 
 class _SimulatedApiConflict implements Exception {
   const _SimulatedApiConflict();
