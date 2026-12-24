@@ -35,9 +35,11 @@ class RaqtivaGamesPage extends StatefulWidget {
     super.key,
     required this.loadQuestions,
     required this.submitAnswer,
+    this.accountId,
   });
   final Future<dynamic> Function() loadQuestions;
   final Future<dynamic> Function(String questionId, int optionId) submitAnswer;
+  final String? accountId;
 
   @override
   State<RaqtivaGamesPage> createState() => _RaqtivaGamesPageState();
@@ -244,7 +246,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       ));
     } else if (game == 9) {
       Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const RaqtivaTaxEconomyCityPage(),
+        builder: (_) => RaqtivaTaxEconomyCityPage(accountId: widget.accountId),
       ));
     }
   }
