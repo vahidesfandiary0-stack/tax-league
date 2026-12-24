@@ -52,7 +52,11 @@ void main() {
       of: find.text('درست یا نادرست'),
       matching: find.byType(InkWell),
     ).first;
-    await tester.scrollUntilVisible(find.text('درست یا نادرست'), 260);
+    await tester.scrollUntilVisible(
+      find.text('درست یا نادرست'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
@@ -84,7 +88,11 @@ void main() {
       of: find.text('حراج دانش'),
       matching: find.byType(InkWell),
     ).first;
-    await tester.scrollUntilVisible(find.text('حراج دانش'), 260);
+    await tester.scrollUntilVisible(
+      find.text('حراج دانش'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
