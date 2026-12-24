@@ -41,7 +41,7 @@ class _RaqtivaTaxEconomyCityPageState
 
   String get _progressStorageKey {
     final id = widget.accountId?.trim();
-    if (id != null && RegExp(r'^\d+.hasMatch(id)) {
+    if (id != null && RegExp(r'^\d+$').hasMatch(id)) {
       return 'raqtiva_city_progress_v1_user_$id';
     }
     return 'raqtiva_city_progress_v1';
