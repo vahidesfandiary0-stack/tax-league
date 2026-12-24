@@ -41,8 +41,15 @@ class _RaqtivaTaxEconomyCityPageState
 
   String get _progressStorageKey {
     final id = widget.accountId?.trim();
-    if (id != null && RegExp(r'^\\d+
+    if (id != null && RegExp(r'^\\d+$').hasMatch(id)) {
+      return 'raqtiva_city_progress_v1_user_$id';
+    }
+    return 'raqtiva_city_progress_v1';
+  }
+
+  int get _startedCaseCount =>
       _caseProgress.values.where((item) => item['started'] == true).length;
+
   int get _completedCaseCount =>
       _caseProgress.values.where((item) => item['completed'] == true).length;
 
