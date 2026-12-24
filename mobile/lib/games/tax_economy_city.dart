@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool healthcareAuditOpen = false;
+  bool healthcareAuditSolved = false;
+  final Set<String> _reviewedHealthcareDocs = <String>{};
+  String? _healthcareRevenue, _healthcareVat, _healthcareDoctors, _healthcareCosts, _healthcareInvoices;
+  String? healthcareAuditFeedback;
   bool telecomAuditOpen = false;
   bool telecomAuditSolved = false;
   final Set<String> _reviewedTelecomDocs = <String>{};
@@ -1327,6 +1332,68 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openHealthcareAuditCase() {
+    setState(() {
+      healthcareAuditOpen = true; healthcareAuditSolved = false;
+      telecomAuditOpen = false; telecomAuditSolved = false;
+      digitalAuditOpen = false; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedHealthcareDocs.clear();
+      _healthcareRevenue = null; _healthcareVat = null;
+      _healthcareDoctors = null; _healthcareCosts = null; _healthcareInvoices = null;
+      healthcareAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkHealthcareAuditCase() async {
+    const revenue = 'درآمد بستری، ویزیت، جراحی، آزمایشگاه، تصویربرداری، توانبخشی، خدمات پرستاری و خدمات حمایتی را به تفکیک مرکز و نوع خدمت استخراج کن. سهم بیمه پایه و تکمیلی، پرداخت بیمار، فرانشیز، کسورات، برگشت و مطالبات معوق را جداگانه با اسناد پذیرش و قرارداد تطبیق بده؛ مبلغ صورتحساب با وجه وصول‌شده یکسان فرض نشود.';
+    const vat = 'خدمات درمانی، تشخیصی و پیشگیری، توانبخشی و حمایتی موضوع جزء ۱ بند ب ماده ۹ قانون مالیات بر ارزش افزوده معاف‌اند. معافیت را به خدمت واجد شرایط محدود کن؛ فروش کالا، دارو و تجهیزات، اجاره، پارکینگ، اقامت یا خدمات جانبی را بدون بررسی حکم مستقل، خودکار معاف یا مشمول اعلام نکن. تفکیک درآمد و اسناد هر جریان ضروری است.';
+    const doctors = 'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.';
+    const costs = 'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.';
+    const invoices = 'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.';
+    const correct = _reviewedHealthcareDocs.length == 6 &&
+      _healthcareRevenue == revenue && _healthcareVat == vat &&
+      _healthcareDoctors == doctors && _healthcareCosts == costs &&
+      _healthcareInvoices == invoices;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی بیمارستان و مرکز تشخیصی | پرونده ۱۴۰۵-۰۵۶',
+      'مؤدی: گروه درمانی مهرآسا؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'بستری و جراحی ۳۸٬۰۰۰؛ تشخیص و آزمایشگاه ۱۶٬۰۰۰؛ توانبخشی و خدمات حمایتی ۷٬۰۰۰.',
+      'مطالبات بیمه‌ای وصول‌نشده ۹٬۰۰۰؛ کسورات بیمه ۲٬۲۰۰؛ استرداد و اصلاح صورتحساب ۶۰۰.',
+      'فروش دارو و ملزومات ۴٬۵۰۰؛ اجاره و خدمات جانبی ۱٬۸۰۰؛ سهم پزشکان و کادر درمان ۱۸٬۰۰۰.',
+      'هزینه دارو و ملزومات ۸٬۰۰۰؛ تجهیزات و استهلاک ۵٬۰۰۰؛ خدمات برون‌سپاری ۲٬۵۰۰؛ حقوق و دستمزد ۹٬۰۰۰.',
+      'مبنای قانونی: جزء ۱ بند ب ماده ۹ قانون مالیات بر ارزش افزوده؛ مواد ۸۲ تا ۸۶ و ۱۰۵ و مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم حسب مورد؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+      'ارقام فرضی‌اند؛ تشخیص معافیت، مالیات حقوق، هزینه قابل قبول و تکالیف صورتحساب منوط به ماهیت رابطه و مستندات دوره است.',
+    ].join('\\n');
+    setState(() {
+      healthcareAuditSolved = correct;
+      healthcareAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openTelecomAuditCase() {
     setState(() {
       telecomAuditOpen = true; telecomAuditSolved = false;
@@ -1726,6 +1793,122 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  Widget _healthcareAuditCasePanel() {
+    const docs = [
+      ('پرونده پذیرش و صورتحساب بیماران', 'نوع خدمت، کد خدمت، تعرفه، تاریخ، اصلاح و ابطال.'),
+      ('قراردادها و صورت‌حساب بیمه‌گران', 'سهم بیمه پایه و تکمیلی، کسورات، فرانشیز و مطالبات.'),
+      ('مجوزها و تفکیک مراکز و خدمات', 'بیمارستان، درمانگاه، آزمایشگاه، تصویربرداری و توانبخشی.'),
+      ('قرارداد و پرداخت پزشکان', 'استخدام، همکاری مستقل، شیفت، حق‌الزحمه و سهم تعرفه.'),
+      ('اسناد خرید، انبار و تجهیزات', 'دارو، ملزومات، مصرف، موجودی، دستگاه و استهلاک.'),
+      ('دفاتر، صورتحساب‌ها و گردش بانکی', 'درآمدهای تفکیکی، پرداخت‌ها، حقوق و هزینه‌های مشترک.'),
+    ];
+    const revenueOptions = [
+      'درآمد بستری، ویزیت، جراحی، آزمایشگاه، تصویربرداری، توانبخشی، خدمات پرستاری و خدمات حمایتی را به تفکیک مرکز و نوع خدمت استخراج کن. سهم بیمه پایه و تکمیلی، پرداخت بیمار، فرانشیز، کسورات، برگشت و مطالبات معوق را جداگانه با اسناد پذیرش و قرارداد تطبیق بده؛ مبلغ صورتحساب با وجه وصول‌شده یکسان فرض نشود.',
+      'کل مبلغ واریزی بیمه‌ها و بیماران بدون توجه به دوره خدمت یا کسورات، درآمد همان روز است.',
+      'مطالبات بیمه‌ای تا زمان وصول وجه هیچ‌گاه در رسیدگی مالیاتی قابل بررسی نیست.',
+    ];
+    const vatOptions = [
+      'خدمات درمانی، تشخیصی و پیشگیری، توانبخشی و حمایتی موضوع جزء ۱ بند ب ماده ۹ قانون مالیات بر ارزش افزوده معاف‌اند. معافیت را به خدمت واجد شرایط محدود کن؛ فروش کالا، دارو و تجهیزات، اجاره، پارکینگ، اقامت یا خدمات جانبی را بدون بررسی حکم مستقل، خودکار معاف یا مشمول اعلام نکن. تفکیک درآمد و اسناد هر جریان ضروری است.',
+      'تمام درآمدهای بیمارستان اعم از درمان، فروش کالا و اجاره، به دلیل داشتن مجوز درمانی معاف است.',
+      'هیچ خدمت تشخیصی یا توانبخشی از معافیت ارزش افزوده برخوردار نیست.',
+    ];
+    const doctorOptions = [
+      'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.',
+      'تمام پرداختی به پزشکان بدون توجه به رابطه کاری، مشمول مالیات حقوق است.',
+      'هر پرداخت به پزشک با قرارداد مستقل، به‌طور قطعی از تکالیف مالیاتی حقوق خارج است.',
+    ];
+    const costsOptions = [
+      'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.',
+      'تمام هزینه‌های ثبت‌شده در دفاتر حتی بدون ارتباط با فعالیت و سند، قابل قبول است.',
+      'هزینه‌های مربوط به خدمات معاف، بدون توجه به ضوابط قانونی، همیشه قابل کسر از درآمد مشمول است.',
+    ];
+    const invoiceOptions = [
+      'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.',
+      'ثبت اطلاعات در پرونده پزشکی به‌تنهایی در تمام موارد جایگزین صورتحساب مالیاتی است.',
+      'تمام مراکز درمانی صرفاً به دلیل ارائه خدمات معاف، از تکالیف سامانه مؤدیان معاف هستند.',
+    ];
+    return Card(
+      key: const ValueKey('city-healthcare-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی بیمارستان و مراکز تشخیصی | پرونده ۱۴۰۵-۰۵۶',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('خدمات درمانی، بیمه‌ها، پزشکان، دارو، تجهیزات و هزینه‌های مشترک را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-healthcare-document-' + e.key.toString()),
+            value: _reviewedHealthcareDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedHealthcareDocs.add(e.value.$1); }
+              else { _reviewedHealthcareDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-healthcare-revenue'), value: _healthcareRevenue, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. تفکیک درآمد و مطالبات بیمه‌ای'),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _healthcareRevenue = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-healthcare-vat'), value: _healthcareVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. معافیت ارزش افزوده خدمات درمانی'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _healthcareVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-healthcare-doctors'), value: _healthcareDoctors, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. قرارداد پزشکان و مالیات حقوق'),
+            items: doctorOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _healthcareDoctors = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-healthcare-costs'), value: _healthcareCosts, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک تجهیزات'),
+            items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _healthcareCosts = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-healthcare-invoices'), value: _healthcareInvoices, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
+            items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _healthcareInvoices = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-healthcare-audit-case'),
+            onPressed: _checkHealthcareAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (healthcareAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(healthcareAuditFeedback!, key: const ValueKey('city-healthcare-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (healthcareAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => healthcareAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _telecomAuditCasePanel() {
     const docs = [
@@ -6156,6 +6339,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (healthcareAuditOpen)
+              _healthcareAuditCasePanel()
             else if (telecomAuditOpen)
               _telecomAuditCasePanel()
             else if (digitalAuditOpen)
@@ -6220,6 +6405,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
                 label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-healthcare-audit-case'),
+                onPressed: _openHealthcareAuditCase,
+                icon: const Icon(Icons.local_hospital_rounded),
+                label: const Text('رسیدگی مالیاتی بیمارستان‌ها و مراکز تشخیصی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
