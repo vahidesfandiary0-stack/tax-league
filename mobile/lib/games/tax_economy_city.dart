@@ -3841,7 +3841,7 @@ class _RaqtivaTaxEconomyCityPageState
         const Divider(),
         const Text('مدارک پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
         ...docs.asMap().entries.map((e) => CheckboxListTile(
-          key: ValueKey('city-exceptional-evidence-\${e.key}'),
+          key: ValueKey('city-exceptional-evidence-${e.key}'),
           value: _reviewedExceptionalDocuments.contains(e.value.$1),
           onChanged: (v) => setState(() { if (v == true) { _reviewedExceptionalDocuments.add(e.value.$1); } else { _reviewedExceptionalDocuments.remove(e.value.$1); } }),
           controlAffinity: ListTileControlAffinity.leading,
@@ -3969,7 +3969,7 @@ class _RaqtivaTaxEconomyCityPageState
         const Divider(),
         const Text('مدارک را پیش از تصمیم بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
         ...docs.asMap().entries.map((entry) => CheckboxListTile(
-          key: ValueKey('city-council-evidence-\${entry.key}'),
+          key: ValueKey('city-council-evidence-${entry.key}'),
           value: _reviewedCouncilDocuments.contains(entry.value.$1),
           onChanged: (value) => setState(() {
             if (value == true) { _reviewedCouncilDocuments.add(entry.value.$1); }
@@ -4108,7 +4108,7 @@ class _RaqtivaTaxEconomyCityPageState
         const Divider(),
         const Text('مدارک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
         ...docs.asMap().entries.map((entry) => CheckboxListTile(
-          key: ValueKey('city-board-evidence-\${entry.key}'),
+          key: ValueKey('city-board-evidence-${entry.key}'),
           value: _reviewedBoardEvidence.contains(entry.value.$1),
           onChanged: (value) => setState(() {
             if (value == true) { _reviewedBoardEvidence.add(entry.value.$1); }
@@ -4247,7 +4247,7 @@ class _RaqtivaTaxEconomyCityPageState
         ...docs.asMap().entries.map((entry) => Card(
           color: const Color(0x182F8F68),
           child: CheckboxListTile(
-            key: ValueKey('city-objection-doc-\${entry.key}'),
+            key: ValueKey('city-objection-doc-${entry.key}'),
             value: _reviewedObjectionDocuments.contains(entry.value.$1),
             onChanged: (value) => setState(() {
               if (value == true) { _reviewedObjectionDocuments.add(entry.value.$1); }
@@ -4382,7 +4382,7 @@ class _RaqtivaTaxEconomyCityPageState
         ...docs.asMap().entries.map((entry) => Card(
           color: const Color(0x182F8F68),
           child: CheckboxListTile(
-            key: ValueKey('city-doc-\${entry.key}'),
+            key: ValueKey('city-doc-${entry.key}'),
             value: _reviewedAuditDocuments.contains(entry.value.$1),
             onChanged: (value) => setState(() {
               if (value == true) { _reviewedAuditDocuments.add(entry.value.$1); }
