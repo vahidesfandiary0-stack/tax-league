@@ -1218,6 +1218,8 @@ void main() {
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۵۵۹ میلیون ریال'), findsWidgets);
     expect(find.textContaining('۱۲۹ میلیون ریال'), findsWidgets);
+    expect(find.textContaining('۸٬۱۰۰ میلیون ریال'), findsWidgets);
+    expect(find.textContaining('پاداش تأییدشده خارج از فهرست ۲۴۰'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
