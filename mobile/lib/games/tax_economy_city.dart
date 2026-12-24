@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool manufacturingAuditCaseOpen = false;
+  bool manufacturingAuditCaseSolved = false;
+  final Set<String> _reviewedManufacturingDocs = <String>{};
+  String? _manufacturingMaterial, _manufacturingCost, _manufacturingInventory, _manufacturingScrap, _manufacturingSales;
+  String? manufacturingAuditFeedback;
   bool importAuditCaseOpen = false;
   bool importAuditCaseSolved = false;
   final Set<String> _reviewedImportAuditDocs = <String>{};
@@ -1111,6 +1116,170 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openManufacturingAuditCase() {
+    setState(() {
+      manufacturingAuditCaseOpen = true; manufacturingAuditCaseSolved = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedManufacturingDocs.clear();
+      _manufacturingMaterial = null; _manufacturingCost = null;
+      _manufacturingInventory = null; _manufacturingScrap = null;
+      _manufacturingSales = null; manufacturingAuditFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkManufacturingAuditCase() async {
+    const material = 'مصرف مواد اولیه = موجودی اول دوره ۵۰۰ + خرید ۳٬۰۰۰ − موجودی پایان دوره ۷۰۰ = ۲٬۸۰۰ میلیون ریال. خرید به‌تنهایی مصرف تولید نیست؛ موجودی اول و پایان دوره و برگشت خرید نیز باید کنترل شود.';
+    const cost = 'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید دوره ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.';
+    const inventory = 'بهای تمام‌شده کالای فروش‌رفته = موجودی کالای ساخته‌شده اول دوره ۹۰۰ + بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ − موجودی پایان دوره ۱٬۱۰۰ = ۳٬۸۰۰ میلیون ریال. تولید تکمیل‌شده را با گزارش تولید، رسید انبار محصول و شمارش موجودی تطبیق بده.';
+    const scrap = 'ضایعات عادی و غیرعادی را از هم تفکیک کن؛ مقدار، علت، نرخ ضایعات استاندارد، فروش ضایعات و وصول وجه باید مستند باشد. ارزش ضایعات را بدون تعیین رویه حسابداری و جلوگیری از دوباره‌شماری، خودکار از بهای ساخت کسر یا به‌عنوان فروش مستقل اضافه نکن.';
+    const sales = 'فروش خالص دفاتر ۵٬۰۰۰ میلیون ریال است. صورتحساب‌های الکترونیکی ۴٬۸۵۰ و برگشت مستند ۱۵۰، فروش خالص سامانه‌ای ۴٬۷۰۰ را نشان می‌دهد؛ اختلاف ۳۰۰ میلیون ریالی نیازمند تطبیق تاریخ شناسایی، صورتحساب اصلاحی/ابطالی، ارسال امانی، خروج انبار و ثبت دفاتر است و به‌تنهایی اثبات کتمان فروش نیست.';
+    final correct = _reviewedManufacturingDocs.length == 6 &&
+      _manufacturingMaterial == material && _manufacturingCost == cost &&
+      _manufacturingInventory == inventory && _manufacturingScrap == scrap &&
+      _manufacturingSales == sales;
+    final report = [
+      'گزارش آموزشی رسیدگی شرکت تولیدی و صنعتی | پرونده ۱۴۰۵-۰۴۲',
+      'مؤدی: شرکت تولیدی پارس قطعه؛ تمام مبالغ فرضی و به میلیون ریال است.',
+      'مواد اولیه مصرف‌شده: ۵۰۰ + ۳٬۰۰۰ − ۷۰۰ = ۲٬۸۰۰.',
+      'هزینه تولید دوره: مواد مستقیم ۲٬۸۰۰ + دستمزد مستقیم ۸۰۰ + سربار ۶۰۰ = ۴٬۲۰۰.',
+      'بهای ساخت کالای تکمیل‌شده: ۳۰۰ + ۴٬۲۰۰ − ۵۰۰ = ۴٬۰۰۰.',
+      'بهای تمام‌شده کالای فروش‌رفته: ۹۰۰ + ۴٬۰۰۰ − ۱٬۱۰۰ = ۳٬۸۰۰.',
+      'کنترل تولید: گزارش مصرف مواد، حواله انبار، کارکرد ماشین‌آلات، دستمزد، ساعات کار، ظرفیت عادی، سربار جذب‌شده، کالای در جریان ساخت و محصول تکمیل‌شده.',
+      'کنترل ضایعات: تفکیک عادی/غیرعادی، گزارش مقدار و علت، فروش ضایعات و وصول وجه؛ از کسر یا شناسایی دوباره ارزش ضایعات جلوگیری شود.',
+      'کنترل فروش: فروش خالص دفاتر ۵٬۰۰۰ در برابر فروش خالص سامانه‌ای ۴٬۷۰۰؛ اختلاف ۳۰۰ نیازمند بررسی و مستندسازی است.',
+      'مبنای آموزشی: مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم درباره هزینه‌های قابل قبول و بهای تمام‌شده؛ ماده ۲۳۷ درباره مستند و موجه بودن برگ تشخیص.',
+      'تذکر: تخصیص سربار، ظرفیت عادی و نحوه برخورد با ضایعات باید بر پایه مدارک واقعی و رویه قابل اتکای مؤدی بررسی شود؛ این محاسبات جایگزین رسیدگی به اسناد نیست.',
+    ].join('\\n');
+    setState(() {
+      manufacturingAuditCaseSolved = correct;
+      manufacturingAuditFeedback = correct
+        ? 'تحلیل درست است. مصرف مواد، بهای ساخت، موجودی، ضایعات و فروش را جداگانه تطبیق دادی. گزارش ذخیره شد.'
+        : 'مراحل بهای ساخت و بهای تمام‌شده را دوباره بررسی کن و همه اسناد را علامت بزن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _manufacturingAuditCasePanel() {
+    const docs = [
+      ('کاردکس مواد اولیه و خریدها', 'موجودی اول ۵۰۰، خرید ۳٬۰۰۰ و موجودی پایان ۷۰۰ میلیون ریال؛ خرید، برگشت، حواله مصرف و شمارش انبار را تطبیق بده.'),
+      ('حواله مصرف و گزارش تولید', 'مصرف مواد مستقیم، مقدار تولید، ضریب مصرف استاندارد و ضایعات هر خط تولید را بررسی کن.'),
+      ('لیست حقوق و دستمزد', 'دستمزد مستقیم ۸۰۰ میلیون ریال را با حضور و غیاب، کارکرد خطوط، لیست بیمه و تخصیص مراکز هزینه تطبیق بده.'),
+      ('دفتر سربار و ظرفیت تولید', 'سربار ۶۰۰ میلیون ریال شامل انرژی، تعمیرات، استهلاک و هزینه‌های کارخانه؛ مبنای جذب و ظرفیت عادی را بررسی کن.'),
+      ('کاردکس کالای در جریان ساخت و محصول', 'WIP اول ۳۰۰ و پایان ۵۰۰؛ محصول ساخته‌شده اول ۹۰۰ و پایان ۱٬۱۰۰ میلیون ریال را با رسید انبار و شمارش تطبیق بده.'),
+      ('صورتحساب فروش و اسناد ضایعات', 'فروش خالص دفاتر ۵٬۰۰۰ در برابر فروش سامانه‌ای خالص ۴٬۷۰۰؛ برگشت ۱۵۰، ارسال امانی و فروش ضایعات را بررسی کن.'),
+    ];
+    const materialOptions = [
+      'مصرف مواد اولیه = موجودی اول دوره ۵۰۰ + خرید ۳٬۰۰۰ − موجودی پایان دوره ۷۰۰ = ۲٬۸۰۰ میلیون ریال. خرید به‌تنهایی مصرف تولید نیست؛ موجودی اول و پایان دوره و برگشت خرید نیز باید کنترل شود.',
+      'مصرف مواد اولیه برابر کل خرید دوره یعنی ۳٬۰۰۰ میلیون ریال است و موجودی اول و پایان دوره اثری ندارد.',
+      'مصرف مواد اولیه برابر خرید به‌علاوه موجودی پایان دوره است؛ موجودی اول دوره کسر می‌شود.',
+    ];
+    const costOptions = [
+      'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.',
+      'بهای ساخت کالای تکمیل‌شده فقط برابر هزینه تولید دوره یعنی ۴٬۲۰۰ میلیون ریال است و WIP اثری ندارد.',
+      'WIP پایان دوره به هزینه تولید اضافه و WIP اول دوره از آن کسر می‌شود.',
+    ];
+    const inventoryOptions = [
+      'بهای تمام‌شده کالای فروش‌رفته = موجودی کالای ساخته‌شده اول دوره ۹۰۰ + بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ − موجودی پایان دوره ۱٬۱۰۰ = ۳٬۸۰۰ میلیون ریال. تولید تکمیل‌شده را با گزارش تولید، رسید انبار محصول و شمارش موجودی تطبیق بده.',
+      'بهای تمام‌شده کالای فروش‌رفته برابر بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ است و موجودی محصول اثری ندارد.',
+      'موجودی پایان دوره به بهای تمام‌شده کالای فروش‌رفته اضافه می‌شود.',
+    ];
+    const scrapOptions = [
+      'ضایعات عادی و غیرعادی را از هم تفکیک کن؛ مقدار، علت، نرخ ضایعات استاندارد، فروش ضایعات و وصول وجه باید مستند باشد. ارزش ضایعات را بدون تعیین رویه حسابداری و جلوگیری از دوباره‌شماری، خودکار از بهای ساخت کسر یا به‌عنوان فروش مستقل اضافه نکن.',
+      'تمام ضایعات بدون توجه به علت و استاندارد تولید، خودکار هزینه قابل قبول و بدون نیاز به سند است.',
+      'هرگونه ضایعات نشانه فروش کتمان‌شده است و باید کل بهای تولید رد شود.',
+    ];
+    const salesOptions = [
+      'فروش خالص دفاتر ۵٬۰۰۰ میلیون ریال است. صورتحساب‌های الکترونیکی ۴٬۸۵۰ و برگشت مستند ۱۵۰، فروش خالص سامانه‌ای ۴٬۷۰۰ را نشان می‌دهد؛ اختلاف ۳۰۰ میلیون ریالی نیازمند تطبیق تاریخ شناسایی، صورتحساب اصلاحی/ابطالی، ارسال امانی، خروج انبار و ثبت دفاتر است و به‌تنهایی اثبات کتمان فروش نیست.',
+      'اختلاف ۳۰۰ میلیون ریالی بدون بررسی اسناد، قطعاً فروش کتمان‌شده و مشمول مطالبه مالیات است.',
+      'صرف ثبت فروش در دفاتر کافی است و تطبیق صورتحساب‌ها و خروج انبار ضرورتی ندارد.',
+    ];
+    return Card(
+      key: const ValueKey('city-manufacturing-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی جامع شرکت تولیدی و صنعتی | پرونده ۱۴۰۵-۰۴۲',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('از مواد اولیه تا محصول فروش‌رفته را بازسازی کن؛ خرید، مصرف، تولید، موجودی و فروش را یکی فرض نکن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-manufacturing-document-${e.key}'),
+            value: _reviewedManufacturingDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedManufacturingDocs.add(e.value.$1); }
+              else { _reviewedManufacturingDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-manufacturing-material'), value: _manufacturingMaterial, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
+            items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _manufacturingMaterial = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-manufacturing-cost'), value: _manufacturingCost, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
+            items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _manufacturingCost = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-manufacturing-inventory'), value: _manufacturingInventory, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
+            items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _manufacturingInventory = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-manufacturing-scrap'), value: _manufacturingScrap, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
+            items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _manufacturingScrap = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-manufacturing-sales'), value: _manufacturingSales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _manufacturingSales = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-manufacturing-audit-case'),
+            onPressed: _checkManufacturingAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('تحلیل تولید و تنظیم گزارش رسیدگی')),
+          if (manufacturingAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(manufacturingAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (manufacturingAuditCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => manufacturingAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openImportAuditCase() {
     setState(() {
@@ -4087,12 +4256,21 @@ class _RaqtivaTaxEconomyCityPageState
             else if (caseOpen) _casePanel()
             else if (importAuditCaseOpen)
               _importAuditCasePanel()
+            else if (manufacturingAuditCaseOpen)
+              _manufacturingAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-manufacturing-audit-case'),
+                onPressed: _openManufacturingAuditCase,
+                icon: const Icon(Icons.factory_rounded),
+                label: const Text('رسیدگی جامع شرکت‌های تولیدی و صنعتی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
