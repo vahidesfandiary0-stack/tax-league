@@ -1081,8 +1081,10 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
 
   Future<void> logout() async {
     await api.clearToken();
+    await api.clearAccountId();
     if (!mounted) return;
     setState(() {
+      accountId = null;
       stats = null;
       board = [];
       provincialBoard = [];
