@@ -326,7 +326,12 @@ void main() {
     expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
     await completeStage(<int>[0, 1, 2, 3]);
     final secondNextStage = find.byKey(const ValueKey('article-next-stage'));
-    await tester.ensureVisible(secondNextStage);
+    await tester.scrollUntilVisible(
+      secondNextStage,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(secondNextStage);
     await tester.pumpAndSettle();
     expect(find.text('ماده ۳۵ قانون مالیات بر ارزش افزوده'), findsOneWidget);
@@ -467,7 +472,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مرحله اول: انتخاب پرونده'), findsNothing);
-    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-turn')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('city-turn'))).data,
+        'دوره رسیدگی 1');
     expect(tester.takeException(), isNull);
   });
 
