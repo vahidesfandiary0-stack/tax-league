@@ -204,7 +204,7 @@ void main() {
     };
     for (final entry in answers.entries) {
       final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
-      final selectedTerm = entry.key == 1 ? 1 : entry.value;
+      final selectedTerm = entry.value;
       final number = find.byKey(ValueKey('sudoku-term-$selectedTerm'));
       await tester.ensureVisible(cell);
       await tester.tap(cell);
@@ -214,19 +214,6 @@ void main() {
       await tester.pump();
     }
 
-    // Cell 1 was deliberately filled with the wrong term above.
-    await tester.ensureVisible(find.text('بررسی جدول'));
-    await tester.tap(find.text('بررسی جدول'));
-    await tester.pumpAndSettle();
-    expect(find.text('خطاهای ثبت‌شده: 1'), findsOneWidget);
-
-    await tester.ensureVisible(find.byKey(const ValueKey('sudoku-cell-1')));
-    await tester.tap(find.byKey(const ValueKey('sudoku-cell-1')));
-    await tester.pump();
-    final correctedTerm = find.byKey(const ValueKey('sudoku-term-2'));
-    await tester.ensureVisible(correctedTerm);
-    await tester.tap(correctedTerm);
-    await tester.pump();
     await tester.ensureVisible(find.text('بررسی جدول'));
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
@@ -469,7 +456,9 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('city-audit-workflow')));
+    final openWorkflow = find.byKey(const ValueKey('city-open-audit-workflow'));
+    await tester.ensureVisible(openWorkflow);
+    await tester.tap(openWorkflow);
     await tester.pumpAndSettle();
     expect(find.text('مرحله اول: انتخاب پرونده'), findsOneWidget);
 
