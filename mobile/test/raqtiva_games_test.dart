@@ -2685,6 +2685,7 @@ void main() {
     await tester.pumpAndSettle();
     await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
 
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-petrochemical-audit-case')));
@@ -2782,6 +2783,8 @@ void main() {
     await _tapVisible(tester, find.text('نسخه ابری'));
     await tester.pumpAndSettle();
 
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-payroll-audit-case')));
@@ -2885,6 +2888,7 @@ void main() {
     await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
 
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     expect(find.textContaining('گزارش محفوظ آفلاین'), findsOneWidget);
     expect(find.textContaining('همگام‌سازی انجام نشد'), findsOneWidget);
