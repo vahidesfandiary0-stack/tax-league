@@ -285,6 +285,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
