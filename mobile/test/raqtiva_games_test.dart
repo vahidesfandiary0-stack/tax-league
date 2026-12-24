@@ -2881,4 +2881,35 @@ void main() {
   });
 
 
+  testWidgets('tax audit archive keeps valid reports when another saved case is malformed',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1': jsonEncode({
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش سالمی که باید حفظ شود',
+            'decisionAnswers': ['داده نامعتبر'],
+            'reviewedDocuments': 'نوع نامعتبر',
+          },
+          'city-open-payroll-audit-case': 'داده خراب پرونده دوم',
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    await _tapVisible(tester, find.byKey(const ValueKey(
+        'city-case-report-city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش سالمی که باید حفظ شود'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
