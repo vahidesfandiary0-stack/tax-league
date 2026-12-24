@@ -174,10 +174,9 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         answerExplanation = result['explanation']?.toString();
         answerSource = result['source_reference']?.toString();
         if (correct) {
+          score++;
           if (gameIndex == 4) {
             auctionWallet += auctionBid * 2;
-          } else {
-            score++;
           }
         } else {
           mistakes++;
@@ -471,7 +470,13 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
             if (gameIndex == 4) Text('اعتبار: $auctionWallet'),
           ],
         ),
-        if (gameIndex == 4 && !answered) ...[
+        if (gameIndex == 4 && auctionWallet < 100 && !answered)
+          FilledButton(
+            key: const ValueKey('auction-finish'),
+            onPressed: () => setState(() => finished = true),
+            child: const Text('اعتبار کافی نیست؛ پایان حراج'),
+          ),
+        if (gameIndex == 4 && !answered && auctionWallet >= 100) ...[
           const SizedBox(height: 10),
           const Text('مبلغ پیشنهادی برای این سؤال', style: TextStyle(fontWeight: FontWeight.w900)),
           Wrap(spacing: 8, children: [100, 200, 300].map((amount) => ChoiceChip(
