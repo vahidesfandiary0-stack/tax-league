@@ -1793,4 +1793,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Import export audit reconciles customs VAT export refund and Article 141',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-import-export-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی واردکننده و صادرکننده | پرونده ۱۴۰۵-۰۴۹'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-import-export-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    final keys = ['city-importBase','city-importInventory','city-exportVat','city-exportDocs','city-exportIncome'];
+    final answers = ["ارزش گمرکی کالای وارداتی ۸٬۰۰۰ و حقوق ورودی ۱٬۶۰۰ میلیون ریال است؛ مأخذ مالیات و عوارض واردات طبق ماده ۶ قانون مالیات بر ارزش افزوده، مجموع این دو یعنی ۹٬۶۰۰ میلیون ریال است. مبلغ مالیات پرداختی را فقط از پروانه گمرکی و رسید پرداخت قطعی احراز کن؛ مالیات و عوارض جزء حقوق ورودی محسوب نمی‌شود.","کالای وارداتی پس از ترخیص به انبار منتقل شده؛ مقدار واردات، رسید انبار، حواله مصرف/فروش، موجودی پایان دوره و بهای تمام‌شده را تطبیق بده. مالیات پرداختی قابل اعتبار را با حقوق ورودی و سایر بهای مستقیم تحصیل کالا مخلوط نکن؛ اعتبار مالیاتی تابع شرایط قانونی و اسناد پرداخت است.","صادرات کالای غیرنفتی ۱۰٬۰۰۰ میلیون ریال و صادرات ماده خام/واسطه‌ای نیمه‌خامِ فرضاً مندرج در فهرست ماده ۱۴۱ برابر ۲٬۰۰۰ میلیون ریال است. طبق ماده ۱۰ قانون مالیات بر ارزش افزوده، صادرات با پروانه سبز گمرکی یا برگ خروجی معاف است و مالیات خرید نهاده‌ها اصولاً مسترد می‌شود؛ اما تبصره ۲ ماده ۱۰ استرداد مالیات خرید صادرات مواد خام و مواد اولیه تولید مندرج در فهرست ماده ۱۴۱ را ممنوع کرده است. طبقه‌بندی کالا را با فهرست قانونی تطبیق بده.","برای صادرات کالا، پروانه سبز گمرکی یا برگ خروجی، اسناد حمل و اظهارنامه صادراتی را با صورتحساب الکترونیکی الگوی صادرات و دفاتر تطبیق بده. صادرات خدمات و برخی خدمات با ارز حاصل و واردشده نیز شرایط خاص بند الف و تبصره ۳ ماده ۱۰ را دارند؛ این حکم را بدون احراز شرایط به هر دریافت ارزی تعمیم نده. درآمدهای صادراتی و سود تسعیرِ فاقد امکان صدور صورتحساب باید طبق تبصره ۷ ماده ۵ قانون پایانه‌های فروشگاهی در سامانه مؤدیان ثبت شوند.","درآمد صادرات غیرنفتی ۱۰٬۰۰۰ و درآمد صادرات مواد خام/واسطه‌ای نیمه‌خامِ مندرج در فهرست ۲٬۰۰۰ میلیون ریال فرض شده است. ماده ۱۴۱ قانون مالیات‌های مستقیم، ۱۰۰٪ درآمد صادرات خدمات و کالاهای غیرنفتی و ۲۰٪ درآمد صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام را با نرخ صفر مشمول می‌کند. ابتدا نوع کالا و قرارگرفتن آن در فهرست مصوب را احراز کن؛ این نرخ صفر را با معافیت ارزش افزوده ماده ۱۰ یکی ندان. مدارک رفع تعهد/بازگشت ارز را به‌عنوان کنترل مستقل و با مقررات و بخشنامه‌های لازم‌الاجرا در سال مربوط بررسی کن."];
+    for (var i = 0; i < keys.length; i++) {
+      await tester.ensureVisible(find.byKey(ValueKey(keys[i])));
+      await tester.tap(find.byKey(ValueKey(keys[i])));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(answers[i]).last);
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-import-export-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-import-export-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
