@@ -1882,4 +1882,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Export audit checks Article 141 and VAT refund restrictions',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-export-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی | پرونده ۱۴۰۵-۰۵۳'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-export-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-export-goods', 'صادرات را با پروانه سبز گمرکی');
+    await choose('city-export-rate', 'ماده ۱۴۱ قانون مالیات‌های مستقیم');
+    await choose('city-export-vat', 'طبق ماده ۱۰ قانون مالیات بر ارزش افزوده');
+    await choose('city-export-currency', 'درآمد صادرات و سود تسعیر ارز');
+    await choose('city-export-import', 'برای واردات، پروفرما');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-export-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-export-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
