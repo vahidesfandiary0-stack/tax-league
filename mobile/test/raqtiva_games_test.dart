@@ -7,13 +7,18 @@ import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
 
-Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  if (finder.evaluate().isNotEmpty) {
+Future<void> _ensureFinderVisible(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    // ListView children are lazy: scroll until an off-screen child is built.
+    await tester.scrollUntilVisible(finder, 300);
+  } else {
     await tester.ensureVisible(finder);
-    // Allow any zero-distance/short scroll and route transition to finish
-    // without waiting for unrelated indeterminate progress animations.
-    await tester.pump(const Duration(milliseconds: 250));
   }
+  await tester.pump(const Duration(milliseconds: 250));
+}
+
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await _ensureFinderVisible(tester, finder);
   await tester.tap(finder);
 }
 
@@ -2581,8 +2586,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await _ensureFinderVisible(tester, find.byKey(const ValueKey('city-case-report-archive')));
     expect(find.byKey(const ValueKey('city-case-report-archive')), findsOneWidget);
     expect(find.text('آرشیو گزارش‌های پرونده‌ها'), findsOneWidget);
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 2 پرونده'));
     expect(find.textContaining('گزارش مستقل 2 پرونده'), findsOneWidget);
     await _tapVisible(tester, find.byKey(const ValueKey(
         'city-case-report-city-open-petrochemical-audit-case')));
@@ -2634,6 +2641,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     expect(find.text('گزارش محرمانه حساب ۴۲'), findsNothing);
     expect(find.text('گزارش حساب ۷۷'), findsNothing);
