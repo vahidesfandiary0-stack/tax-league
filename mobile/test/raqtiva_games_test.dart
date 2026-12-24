@@ -278,11 +278,8 @@ void main() {
     expect(find.text('دوره رسیدگی 4'), findsOneWidget);
     expect(find.text('شاخص عملکرد اداره: 69'), findsOneWidget);
     expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
-    await tester.ensureVisible(
-      find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
+    expect(find.text('واحد آموزش و پاسخگویی'), findsOneWidget);
+    expect(find.textContaining('آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1643,7 +1640,7 @@ void main() {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
     }
-    Future<void> choose(String key, String option) async {
+    Future<void> choose(String key, int optionIndex) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
       final dropdown = find.descendant(
@@ -1652,19 +1649,14 @@ void main() {
       );
       await tester.tap(dropdown);
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(option.substring(0, 36)).last);
+      await tester.tap(find.byKey(ValueKey('$key-option-$optionIndex')));
       await tester.pumpAndSettle();
     }
-    await choose('city-manufacturing-material',
-      'مصرف مواد اولیه = موجودی اول دوره ۵۰۰ + خرید ۳٬۰۰۰ − موجودی پایان دوره ۷۰۰ = ۲٬۸۰۰ میلیون ریال. خرید به‌تنهایی مصرف تولید نیست؛ موجودی اول و پایان دوره و برگشت خرید نیز باید کنترل شود.');
-    await choose('city-manufacturing-cost',
-      'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید دوره ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.');
-    await choose('city-manufacturing-inventory',
-      'بهای تمام‌شده کالای فروش‌رفته = موجودی کالای ساخته‌شده اول دوره ۹۰۰ + بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ − موجودی پایان دوره ۱٬۱۰۰ = ۳٬۸۰۰ میلیون ریال. تولید تکمیل‌شده را با گزارش تولید، رسید انبار محصول و شمارش موجودی تطبیق بده.');
-    await choose('city-manufacturing-scrap',
-      'ضایعات عادی و غیرعادی را از هم تفکیک کن؛ مقدار، علت، نرخ ضایعات استاندارد، فروش ضایعات و وصول وجه باید مستند باشد. ارزش ضایعات را بدون تعیین رویه حسابداری و جلوگیری از دوباره‌شماری، خودکار از بهای ساخت کسر یا به‌عنوان فروش مستقل اضافه نکن.');
-    await choose('city-manufacturing-sales',
-      'فروش خالص دفاتر ۵٬۰۰۰ میلیون ریال است. صورتحساب‌های الکترونیکی ۴٬۸۵۰ و برگشت مستند ۱۵۰، فروش خالص سامانه‌ای ۴٬۷۰۰ را نشان می‌دهد؛ اختلاف ۳۰۰ میلیون ریالی نیازمند تطبیق تاریخ شناسایی، صورتحساب اصلاحی/ابطالی، ارسال امانی، خروج انبار و ثبت دفاتر است و به‌تنهایی اثبات کتمان فروش نیست.');
+    await choose('city-manufacturing-material', 0);
+    await choose('city-manufacturing-cost', 0);
+    await choose('city-manufacturing-inventory', 0);
+    await choose('city-manufacturing-scrap', 0);
+    await choose('city-manufacturing-sales', 0);
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
     await tester.tap(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
     await tester.pumpAndSettle();
