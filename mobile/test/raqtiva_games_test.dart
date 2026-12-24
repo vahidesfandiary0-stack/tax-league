@@ -2395,4 +2395,36 @@ void main() {
   });
 
 
+  testWidgets('tax audit case start progress persists independently by case',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('شروع‌شده: ۰ از ۴۱'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('شروع‌شده: ۱ از ۴۱'), findsOneWidget);
+    expect(find.textContaining('تکمیل‌شده: ۰ از ۴۱'), findsOneWidget);
+    expect(find.textContaining('در حال انجام'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
