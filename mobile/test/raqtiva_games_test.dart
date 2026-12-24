@@ -2642,11 +2642,6 @@ void main() {
     await tester.pumpAndSettle();
 
     await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
-    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
-    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
-    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
-    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
-    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     expect(find.text('گزارش محرمانه حساب ۴۲'), findsNothing);
     expect(find.text('گزارش حساب ۷۷'), findsNothing);
@@ -2688,6 +2683,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tapVisible(tester, find.byTooltip('همگام‌سازی پیشرفت با حساب'));
     await tester.pumpAndSettle();
+    await _ensureFinderVisible(tester, find.textContaining('گزارش مستقل 1 پرونده'));
 
     expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
     await _tapVisible(tester, find.byKey(const ValueKey(
