@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool insuranceAuditCaseOpen = false;
+  bool insuranceAuditSolved = false;
+  final Set<String> _reviewedInsuranceAuditDocs = <String>{};
+  String? _insPremium, _insReinsurance, _insClaims, _insReserve, _insTax;
+  String? insuranceAuditFeedback;
   bool bankAuditCaseOpen = false;
   bool bankAuditSolved = false;
   final Set<String> _reviewedBankAuditDocs = <String>{};
@@ -1131,6 +1136,168 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openInsuranceAuditCase() {
+    setState(() {
+      insuranceAuditCaseOpen = true; insuranceAuditSolved = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedInsuranceAuditDocs.clear();
+      _insPremium = null; _insReinsurance = null; _insClaims = null;
+      _insReserve = null; _insTax = null;
+      insuranceAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkInsuranceAuditCase() async {
+    const premium = 'حق بیمه مستقیم دریافتی ۲۰٬۰۰۰ میلیون ریال است؛ برگشتی و تخفیف ۱٬۰۰۰، بنابراین مبلغ خالص ۱۹٬۰۰۰ است. آن را با بیمه‌نامه‌ها، الحاقیه‌ها، وصول بانکی، ابطال و برگشت حق بیمه و تفکیک رشته‌ها تطبیق بده. حق بیمه به‌تنهایی با وجه نقد بانک یا ذخیره فنی یکی نیست؛ اقلام و زمان شناسایی را مطابق ماده ۱۰۹ و مقررات شورای عالی بیمه احراز کن.';
+    const reinsurance = 'حق بیمه اتکایی قبولی وصولی ۲٬۰۰۰ پس از کسر برگشتی ۱۰۰، خالص ۱٬۹۰۰ است. حق بیمه اتکایی واگذاری ۳٬۰۰۰، کارمزد و مشارکت سود اتکایی واگذاری ۳۰۰، بهره سپرده اتکایی نزد بیمه‌گر واگذارکننده ۱۰۰ و بهره سپرده‌های اتکایی واگذاری ۵۰ میلیون ریال است. قراردادهای اتکایی، سهم هر طرف، دوره پوشش، تسویه و اسناد بانکی را تطبیق بده؛ قبولی و واگذاری را با هم تهاتر یا دوباره‌شماری نکن.';
+    const claims = 'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.';
+    const reserve = 'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.';
+    const tax = 'ماده ۱۰۹ را به‌صورت جدول اقلام افزاینده و کاهنده بازسازی کن: ذخایر فنی ابتدای سال، حق بیمه مستقیم خالص، اتکایی قبولی خالص، درآمدهای اتکایی و سایر درآمدها؛ سپس هزینه‌های مقرر از جمله تمبر، پزشکی بیمه زندگی، کارمزد مستقیم، حق بیمه اتکایی واگذاری، سهم صندوق، خسارت‌های پرداختی، مشارکت منافع و ذخایر فنی پایان سال را کسر کن. در این مثال، با فرض صحت تمام اقلام و عدم هم‌پوشانی، مجموع افزاینده‌ها ۲۳٬۸۰۰ و مجموع کاهنده‌ها ۱۶٬۰۵۰ و مانده محاسباتی ۷٬۷۵۰ میلیون ریال است؛ سایر هزینه‌ها و استهلاک قابل قبول نیز با اسناد و شرایط قانونی جداگانه بررسی می‌شوند. مالیات نهایی را بدون کنترل تمام اقلام و مقررات دوره اعلام نکن.';
+    const correct = _reviewedInsuranceAuditDocs.length === 6 &&
+      _insPremium === premium && _insReinsurance === reinsurance &&
+      _insClaims === claims && _insReserve === reserve && _insTax === tax;
+    const report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت بیمه | پرونده ۱۴۰۵-۰۴۶',
+      'مؤدی: بیمه نمونه ایرانی؛ عملکرد فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
+      'حق بیمه مستقیم: ۲۰٬۰۰۰؛ برگشتی و تخفیف: ۱٬۰۰۰؛ خالص: ۱۹٬۰۰۰.',
+      'حق بیمه اتکایی قبولی: ۲٬۰۰۰؛ برگشتی: ۱۰۰؛ خالص: ۱٬۹۰۰؛ حق بیمه اتکایی واگذاری: ۳٬۰۰۰.',
+      'ذخایر فنی ابتدای سال: ۴٬۰۰۰؛ پایان سال: ۵٬۰۰۰؛ نوع و محاسبه ذخایر تابع تبصره ۱ ماده ۱۰۹ و آیین‌نامه مربوط است.',
+      'خسارت‌های پرداختی: ۵٬۰۰۰؛ سهم بیمه‌گران اتکایی از خسارت: ۸۰۰؛ سهم صندوق شخص ثالث: ۴۰۰؛ مشارکت بیمه‌گذاران در منافع: ۳۰۰.',
+      'محاسبه آموزشی اقلام اصلی ماده ۱۰۹: مجموع افزاینده‌ها ۲۳٬۸۰۰؛ مجموع کاهنده‌ها ۱۶٬۰۵۰؛ مانده ۷٬۷۵۰ میلیون ریال؛ سایر هزینه‌ها و استهلاک قابل قبول جداگانه بررسی شود.',
+      'مبنای قانونی: ماده ۱۰۹ و تبصره‌های آن قانون مالیات‌های مستقیم؛ ماده ۶۱ قانون تأسیس بیمه مرکزی ایران و بیمه‌گری؛ مقررات شورای عالی بیمه.',
+      'تذکر: این محاسبه آموزشی و مشروط به عدم هم‌پوشانی اقلام است؛ مالیات قطعی یا تأیید ذخایر فنی نیست.',
+    ].join('\\n');
+    setState(() {
+      insuranceAuditSolved = correct;
+      insuranceAuditFeedback = correct
+        ? 'تحلیل درست است. ساختار ویژه ماده ۱۰۹، حق بیمه، اتکایی، خسارت و ذخایر را به‌درستی تفکیک کردی. گزارش ذخیره شد.'
+        : 'پرونده را دوباره بررسی کن؛ در ماده ۱۰۹، اقلام افزاینده و کاهنده و ذخایر ابتدای و پایان سال نقش متفاوتی دارند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _insuranceAuditCasePanel() {
+    const docs = [
+      ('بیمه‌نامه‌ها و دفتر حق بیمه مستقیم', 'حق بیمه دریافتی ۲۰٬۰۰۰؛ برگشتی و تخفیف ۱٬۰۰۰؛ تفکیک رشته و بیمه‌نامه.'),
+      ('قراردادهای اتکایی قبولی و واگذاری', 'قبولی ۲٬۰۰۰؛ برگشتی ۱۰۰؛ واگذاری ۳٬۰۰۰؛ کارمزد و مشارکت سود ۳۰۰ میلیون ریال.'),
+      ('پرونده خسارت و اسناد پرداخت', 'خسارت پرداختی ۵٬۰۰۰؛ سهم اتکایی ۸۰۰؛ مستندات ارزیابی، پرداخت و بازیافت.'),
+      ('محاسبات اکچوئری و ذخایر فنی', 'ذخیره ابتدای سال ۴٬۰۰۰؛ پایان سال ۵٬۰۰۰؛ روش محاسبه هر رشته و تأییدات.'),
+      ('دفتر درآمدهای سرمایه‌گذاری و کارمزد', 'بهره سپرده‌ها، کارمزدها، سایر درآمدها و درآمدهای اتکایی.'),
+      ('دفاتر کل، صورت‌های مالی و اظهارنامه', 'هزینه تمبر، پزشکی بیمه زندگی، کارمزد مستقیم، سهم صندوق، مشارکت منافع و سایر هزینه‌ها.'),
+    ];
+    const premiumOptions = [
+      'حق بیمه مستقیم دریافتی ۲۰٬۰۰۰ میلیون ریال است؛ برگشتی و تخفیف ۱٬۰۰۰، بنابراین مبلغ خالص ۱۹٬۰۰۰ است. آن را با بیمه‌نامه‌ها، الحاقیه‌ها، وصول بانکی، ابطال و برگشت حق بیمه و تفکیک رشته‌ها تطبیق بده. حق بیمه به‌تنهایی با وجه نقد بانک یا ذخیره فنی یکی نیست؛ اقلام و زمان شناسایی را مطابق ماده ۱۰۹ و مقررات شورای عالی بیمه احراز کن.',
+      'تمام حق بیمه صادره بدون کسر برگشتی و تخفیف و بدون توجه به وصول، یک قلم یکسان است.',
+      'حق بیمه فقط در زمان پرداخت خسارت درآمد محسوب می‌شود.',
+    ];
+    const reOptions = [
+      'حق بیمه اتکایی قبولی وصولی ۲٬۰۰۰ پس از کسر برگشتی ۱۰۰، خالص ۱٬۹۰۰ است. حق بیمه اتکایی واگذاری ۳٬۰۰۰، کارمزد و مشارکت سود اتکایی واگذاری ۳۰۰، بهره سپرده اتکایی نزد بیمه‌گر واگذارکننده ۱۰۰ و بهره سپرده‌های اتکایی واگذاری ۵۰ میلیون ریال است. قراردادهای اتکایی، سهم هر طرف، دوره پوشش، تسویه و اسناد بانکی را تطبیق بده؛ قبولی و واگذاری را با هم تهاتر یا دوباره‌شماری نکن.',
+      'حق بیمه اتکایی قبولی و واگذاری همیشه باید با هم جمع شوند و هیچ‌یک برگشت یا کسر ندارد.',
+      'تمام اقلام اتکایی فقط هزینه‌اند و هیچ درآمدی از اتکایی ایجاد نمی‌شود.',
+    ];
+    const claimsOptions = [
+      'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.',
+      'هر خسارت اعلامی حتی بدون ارزیابی یا پرداخت، در تمام موارد معادل خسارت پرداختی است.',
+      'سهم بیمه‌گر اتکایی از خسارت، درآمد بیمه‌گذار محسوب می‌شود.',
+    ];
+    const reserveOptions = [
+      'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.',
+      'ذخایر فنی ابتدا و پایان سال هر دو در هر شرایطی به درآمد اضافه می‌شوند.',
+      'هر ذخیره‌ای که در صورت مالی ثبت شود، بدون بررسی آیین‌نامه قابل قبول است.',
+    ];
+    const taxOptions = [
+      'ماده ۱۰۹ را به‌صورت جدول اقلام افزاینده و کاهنده بازسازی کن: ذخایر فنی ابتدای سال، حق بیمه مستقیم خالص، اتکایی قبولی خالص، درآمدهای اتکایی و سایر درآمدها؛ سپس هزینه‌های مقرر از جمله تمبر، پزشکی بیمه زندگی، کارمزد مستقیم، حق بیمه اتکایی واگذاری، سهم صندوق، خسارت‌های پرداختی، مشارکت منافع و ذخایر فنی پایان سال را کسر کن. در این مثال، با فرض صحت تمام اقلام و عدم هم‌پوشانی، مجموع افزاینده‌ها ۲۳٬۸۰۰ و مجموع کاهنده‌ها ۱۶٬۰۵۰ و مانده محاسباتی ۷٬۷۵۰ میلیون ریال است؛ سایر هزینه‌ها و استهلاک قابل قبول نیز با اسناد و شرایط قانونی جداگانه بررسی می‌شوند. مالیات نهایی را بدون کنترل تمام اقلام و مقررات دوره اعلام نکن.',
+      'مالیات شرکت بیمه را فقط با اعمال نرخ عمومی روی کل حق بیمه ناخالص محاسبه کن.',
+      'هر هزینه یا ذخیره‌ای که مدیریت بیمه اعلام کند، بدون سند از درآمد کسر می‌شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-insurance-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های بیمه | پرونده ۱۴۰۵-۰۴۶',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('ساختار اختصاصی ماده ۱۰۹ را با بیمه‌نامه، خسارت، اتکایی و ذخایر فنی تطبیق بده.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-insurance-audit-document-' + e.key.toString()),
+            value: _reviewedInsuranceAuditDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedInsuranceAuditDocs.add(e.value.$1); }
+              else { _reviewedInsuranceAuditDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-insurance-premium'), value: _insPremium, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) حق بیمه مستقیم و برگشتی‌ها', border: OutlineInputBorder()),
+            items: premiumOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _insPremium = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-insurance-reinsurance'), value: _insReinsurance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) بیمه اتکایی قبولی و واگذاری', border: OutlineInputBorder()),
+            items: reOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _insReinsurance = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-insurance-claims'), value: _insClaims, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) خسارت پرداختی و سهم اتکایی', border: OutlineInputBorder()),
+            items: claimsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _insClaims = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-insurance-reserve'), value: _insReserve, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) ذخایر فنی ابتدای و پایان سال', border: OutlineInputBorder()),
+            items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _insReserve = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-insurance-tax'), value: _insTax, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) بازسازی درآمد مشمول مالیات طبق ماده ۱۰۹', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _insTax = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-insurance-audit-case'),
+            onPressed: _checkInsuranceAuditCase,
+            icon: const Icon(Icons.health_and_safety_rounded),
+            label: const Text('تحلیل پرونده بیمه و تنظیم گزارش رسیدگی')),
+          if (insuranceAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(insuranceAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (insuranceAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => insuranceAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openBankAuditCase() {
     setState(() {
@@ -4763,12 +4930,21 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (insuranceAuditCaseOpen)
+              _insuranceAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-insurance-audit-case'),
+                onPressed: _openInsuranceAuditCase,
+                icon: const Icon(Icons.health_and_safety_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های بیمه'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
