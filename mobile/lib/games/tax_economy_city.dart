@@ -833,6 +833,9 @@ class _RaqtivaTaxEconomyCityPageState
           );
         }
       } else if (hasCloud && !hasLocal) {
+        if (jsonEncode(_progressPayload()) != jsonEncode(localSnapshot)) {
+          throw StateError('پیشرفت دستگاه هنگام دریافت نسخه ابری تغییر کرد؛ دوباره تلاش کن.');
+        }
         await _applyCloudProgress(cloud);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
