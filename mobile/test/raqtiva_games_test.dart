@@ -2062,4 +2062,104 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('speed challenge times out, advances and finishes cleanly',
+      (tester) async {
+    final question = <String, dynamic>{
+      'id': 'speed-timeout',
+      'prompt': 'پرسش زمان‌دار',
+      'options': <dynamic>[
+        <String, dynamic>{'id': 1, 'text': 'گزینه یک'},
+        <String, dynamic>{'id': 2, 'text': 'گزینه دو'},
+      ],
+    };
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[question],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('نبرد سرعتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pump();
+    expect(find.text('زمان: 12 ثانیه'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 12));
+    expect(find.text('زمان: 0 ثانیه'), findsOneWidget);
+    expect(find.text('ادامه'), findsOneWidget);
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پایان بازی'), findsOneWidget);
+    expect(find.text('تعداد خطا: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('escape challenge ends after two incorrect answers',
+      (tester) async {
+    final questions = <dynamic>[
+      <String, dynamic>{
+        'id': 'escape-one',
+        'prompt': 'مرحله اول',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 1, 'text': 'پاسخ اول'},
+        ],
+      },
+      <String, dynamic>{
+        'id': 'escape-two',
+        'prompt': 'مرحله دوم',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 2, 'text': 'پاسخ دوم'},
+        ],
+      },
+      <String, dynamic>{
+        'id': 'escape-three',
+        'prompt': 'مرحله سوم نباید نمایش داده شود',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 3, 'text': 'پاسخ سوم'},
+        ],
+      },
+    ];
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => questions,
+        submitAnswer: (questionId, optionId) async => <String, dynamic>{
+          'is_correct': false,
+          'correct_option_id': 99,
+          'explanation': 'پاسخ صحیح را بررسی کن',
+          'source_reference': 'ماده آزمایشی',
+        },
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('فرار از تله مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('پاسخ اول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+    expect(find.text('مرحله دوم'), findsOneWidget);
+
+    await tester.tap(find.text('پاسخ دوم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پایان بازی'), findsOneWidget);
+    expect(find.text('تعداد خطا: 2'), findsOneWidget);
+    expect(find.text('مرحله سوم نباید نمایش داده شود'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
