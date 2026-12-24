@@ -64,6 +64,10 @@ class LeagueApi {
   Future<void> saveToken(String value) =>
       storage.write(key: 'api_token', value: value);
   Future<void> clearToken() => storage.delete(key: 'api_token');
+  Future<String?> get accountId => storage.read(key: 'api_user_id');
+  Future<void> saveAccountId(String value) =>
+      storage.write(key: 'api_user_id', value: value);
+  Future<void> clearAccountId() => storage.delete(key: 'api_user_id');
 
   static String encodePendingAnswers(Map<int, int> answers) => jsonEncode(
         answers.map((questionId, optionId) =>
@@ -829,6 +833,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
   bool displayNameLoaded = false;
   String? cityName;
   String? cityMessage;
+  String? accountId;
 
   Timer? showcasePoller;
 
@@ -994,6 +999,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
       }
       final data = await api.publicPost('auth/verify-otp/', payload);
       await api.saveToken(data['token'].toString());
+      final verifiedUser = data['user'];
+      if (verifiedUser is Map && verifiedUser['id'] != null) {
+        accountId = verifiedUser['id'].toString();
+        await api.saveAccountId(accountId!);
+      }
       otpResendTimer?.cancel();
       if (mounted) {
         setState(() {
@@ -1246,6 +1256,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
           if (response is Map) {
             nameProfile = Map<String, dynamic>.from(response);
             nameProfileLoaded = true;
+            final profileId = nameProfile['id'];
+            if (profileId != null) {
+              accountId = profileId.toString();
+              await api.saveAccountId(accountId!);
+            }
           }
         } catch (_) {}
         List<dynamic> cityRows = [];
@@ -3003,6 +3018,7 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => RaqtivaGamesPage(
+                    accountId: accountId,
                     loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
                     submitAnswer: (questionId, optionId) => api.requestPost(
                       'questions/games/quiz/$questionId/answer/',
