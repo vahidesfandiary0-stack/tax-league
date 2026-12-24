@@ -1480,4 +1480,50 @@ void main() {
   });
 
 
+  testWidgets('Manufacturing audit rebuilds material consumption, production cost, inventory and sales reconciliation',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-manufacturing-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی جامع شرکت تولیدی و صنعتی | پرونده ۱۴۰۵-۰۴۲'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-manufacturing-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-manufacturing-material',
+      'مصرف مواد اولیه = موجودی اول دوره ۵۰۰ + خرید ۳٬۰۰۰ − موجودی پایان دوره ۷۰۰ = ۲٬۸۰۰ میلیون ریال. خرید به‌تنهایی مصرف تولید نیست؛ موجودی اول و پایان دوره و برگشت خرید نیز باید کنترل شود.');
+    await choose('city-manufacturing-cost',
+      'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.');
+    await choose('city-manufacturing-inventory',
+      'بهای تمام‌شده کالای فروش‌رفته = موجودی کالای ساخته‌شده اول دوره ۹۰۰ + بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ − موجودی پایان دوره ۱٬۱۰۰ = ۳٬۸۰۰ میلیون ریال. تولید تکمیل‌شده را با گزارش تولید، رسید انبار محصول و شمارش موجودی تطبیق بده.');
+    await choose('city-manufacturing-scrap',
+      'ضایعات عادی و غیرعادی را از هم تفکیک کن؛ مقدار، علت، نرخ ضایعات استاندارد، فروش ضایعات و وصول وجه باید مستند باشد. ارزش ضایعات را بدون تعیین رویه حسابداری و جلوگیری از دوباره‌شماری، خودکار از بهای ساخت کسر یا به‌عنوان فروش مستقل اضافه نکن.');
+    await choose('city-manufacturing-sales',
+      'فروش خالص دفاتر ۵٬۰۰۰ میلیون ریال است. صورتحساب‌های الکترونیکی ۴٬۸۵۰ و برگشت مستند ۱۵۰، فروش خالص سامانه‌ای ۴٬۷۰۰ را نشان می‌دهد؛ اختلاف ۳۰۰ میلیون ریالی نیازمند تطبیق تاریخ شناسایی، صورتحساب اصلاحی/ابطالی، ارسال امانی، خروج انبار و ثبت دفاتر است و به‌تنهایی اثبات کتمان فروش نیست.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-manufacturing-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('۴٬۰۰۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
