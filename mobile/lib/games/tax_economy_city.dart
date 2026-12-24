@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool knowledgeBasedAuditCaseOpen = false;
+  bool knowledgeBasedAuditCaseSolved = false;
+  final Set<String> _reviewedKnowledgeBasedDocs = <String>{};
+  String? _kbCertificate, _kbRevenueSplit, _kbExpenses, _kbRAndD, _kbTaxBenefit;
+  String? knowledgeBasedAuditFeedback;
   bool manufacturingAuditCaseOpen = false;
   bool manufacturingAuditCaseSolved = false;
   final Set<String> _reviewedManufacturingDocs = <String>{};
@@ -1116,6 +1121,167 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openKnowledgeBasedAuditCase() {
+    setState(() {
+      knowledgeBasedAuditCaseOpen = true; knowledgeBasedAuditCaseSolved = false;
+      manufacturingAuditCaseOpen = false; importAuditCaseOpen = false;
+      governmentContractCaseOpen = false; shellCompanyCaseOpen = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedKnowledgeBasedDocs.clear();
+      _kbCertificate = null; _kbRevenueSplit = null; _kbExpenses = null;
+      _kbRAndD = null; _kbTaxBenefit = null;
+      knowledgeBasedAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkKnowledgeBasedAuditCase() async {
+    const certificate = 'گواهی دانش‌بنیان به‌تنهایی تمام درآمد شرکت را معاف نمی‌کند. اعتبار گواهی، نوع شرکت و محصول/خدمت تأییدشده، تاریخ شروع و پایان تأیید و فهرست ابلاغی برای سال عملکرد را جداگانه احراز کن؛ فروش پیش از تاریخ تأیید یا محصول خارج از فهرست را خودکار مشمول حمایت فرض نکن.';
+    const revenue = 'درآمدها را تفکیک کن: محصول الفِ تأییدشده پس از تاریخ تأیید ۶٬۰۰۰؛ همان محصول پیش از تأیید ۱٬۰۰۰؛ محصول بِ تأییدنشده ۳٬۰۰۰؛ خدمات مشاوره عادی ۲٬۰۰۰؛ فروش مجدد تجهیزات ۱٬۰۰۰ و قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ میلیون ریال. فقط درآمدهای واجد شرایط و تأییدشده در چارچوب مقررات مربوط بررسی می‌شوند؛ کل فروش شرکت معاف نیست.';
+    const expenses = 'هزینه‌های مستقیم هر فعالیت را به همان فعالیت منتسب کن و سربار مشترک را با مبنای منطقی، مستند و یکنواخت تخصیص بده. هزینه‌های مربوط به درآمد معاف و مشمول را مخلوط نکن؛ حقوق، مواد، پیمانکار، استهلاک و هزینه‌های مشترک باید با دفاتر و اسناد پشتیبان تطبیق داده شوند.';
+    const rnd = 'قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ و هزینه‌های مستند ۱٬۲۰۰ میلیون ریالی را جداگانه بررسی کن: موضوع، خروجی فنی، طرف قرارداد، پرداخت، ثبت حسابداری و تأیید مرجع ذی‌صلاح لازم است. معافیت درآمد ناشی از فعالیت واجد شرایط و اعتبار مالیاتی تحقیق‌وتوسعه موضوع بند «ب» ماده ۱۱ قانون جهش تولید دانش‌بنیان دو سازوکار متفاوت‌اند؛ اعتبار را خودکار و بدون تأیید و شرایط قانونی منظور نکن.';
+    const benefit = 'مبنای بررسی، بند «الف» ماده ۳ قانون حمایت از شرکت‌ها و مؤسسات دانش‌بنیان، مقررات اجرایی و مصوبات معتبر شورای راهبری در سال عملکرد است. مدت پانزده‌ساله، نوع محصول، سطح/نوع تأیید، حدود و شرایط مصوبه و تاریخ اعتبار را احراز کن؛ برای محصولات نوع ۲ یا پرونده‌های دارای نصاب و سقف ویژه، محدودیت‌های مصوبه و هزینه تحقیق‌وتوسعه تأییدشده را کنترل کن و حکم یک سال را به سال دیگر تعمیم نده.';
+    final correct = _reviewedKnowledgeBasedDocs.length == 6 &&
+      _kbCertificate == certificate && _kbRevenueSplit == revenue &&
+      _kbExpenses == expenses && _kbRAndD == rnd && _kbTaxBenefit == benefit;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت دانش‌بنیان | پرونده ۱۴۰۵-۰۴۳',
+      'مؤدی: شرکت فناوری سپهر؛ دوره فرضی: عملکرد ۱۴۰۵؛ تمام مبالغ میلیون ریال است.',
+      'درآمدهای ثبت‌شده: محصول الف پس از تأیید ۶٬۰۰۰؛ محصول الف پیش از تأیید ۱٬۰۰۰؛ محصول ب تأییدنشده ۳٬۰۰۰؛ مشاوره عادی ۲٬۰۰۰؛ فروش مجدد تجهیزات ۱٬۰۰۰؛ قرارداد تحقیق‌وتوسعه ۲٬۰۰۰.',
+      'جمع درآمدهای نمونه ۱۵٬۰۰۰ میلیون ریال است؛ این جمع به معنی معافیت کل درآمد نیست. دامنه حمایت باید برای هر محصول/خدمت، تاریخ و فعالیت با مستندات و تأییدیه سال عملکرد تعیین شود.',
+      'هزینه‌ها: هزینه مستقیم محصول تأییدشده ۴٬۲۰۰؛ هزینه مستقیم سایر فعالیت‌ها ۱٬۰۰۰؛ سربار مشترک ۱٬۵۰۰؛ هزینه تحقیق‌وتوسعه مستند ادعایی ۱٬۲۰۰. تخصیص هزینه و ارتباط آن با درآمدها باید بررسی شود.',
+      'کنترل گواهی: اعتبار و تاریخ تأیید شرکت و محصول، نوع/سطح محصول، فهرست سالانه و ابلاغ به سازمان امور مالیاتی.',
+      'کنترل درآمد: قرارداد، صورتحساب الکترونیکی، تحویل محصول/خدمت، گردش بانکی و تفکیک فعالیت واجد شرایط از فروش عادی و فروش مجدد.',
+      'کنترل هزینه و R&D: اسناد هزینه مستقیم و مشترک، قرارداد تحقیق‌وتوسعه، خروجی فنی، پرداخت و تأیید مرجع ذی‌صلاح.',
+      'مبانی آموزشی: بند «الف» ماده ۳ قانون حمایت از شرکت‌ها و مؤسسات دانش‌بنیان؛ ماده ۱۰۵ قانون مالیات‌های مستقیم؛ بند «ب» ماده ۱۱ قانون جهش تولید دانش‌بنیان و مقررات اجرایی و مصوبات معتبر سال عملکرد.',
+      'تذکر: این پرونده حکم قطعی معافیت صادر نمی‌کند؛ ضوابط، مصوبات و حدود حمایت باید برای همان سال عملکرد و همان نوع محصول/خدمت احراز شود.',
+    ].join('\n');
+    setState(() {
+      knowledgeBasedAuditCaseSolved = correct;
+      knowledgeBasedAuditFeedback = correct
+        ? 'درست است. گواهی، درآمد واجد شرایط، تخصیص هزینه و اعتبار تحقیق‌وتوسعه را از هم تفکیک کردی. گزارش ذخیره شد.'
+        : 'پرونده را دوباره بررسی کن؛ داشتن عنوان دانش‌بنیان به معنی معافیت تمام درآمدها نیست.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _knowledgeBasedAuditCasePanel() {
+    const docs = [
+      ('گواهی دانش‌بنیان و فهرست محصولات', 'نوع شرکت، محصول/خدمت تأییدشده، سطح فناوری، تاریخ اعتبار و فهرست ابلاغی برای سال عملکرد را بررسی کن.'),
+      ('قراردادها و صورتحساب‌های فروش', 'محصول الف پس از تأیید ۶٬۰۰۰، پیش از تأیید ۱٬۰۰۰، محصول ب ۳٬۰۰۰، مشاوره ۲٬۰۰۰، فروش مجدد ۱٬۰۰۰ و قرارداد R&D مبلغ ۲٬۰۰۰ میلیون ریال.'),
+      ('اسناد تحویل و گردش بانکی', 'تحویل محصول، صورت‌جلسه پذیرش، خدمات انجام‌شده، دریافت وجه، برگشت از فروش و ثبت درآمد را با صورتحساب‌ها تطبیق بده.'),
+      ('دفاتر هزینه و مراکز هزینه', 'هزینه مستقیم محصول تأییدشده ۴٬۲۰۰، سایر فعالیت‌ها ۱٬۰۰۰ و سربار مشترک ۱٬۵۰۰ میلیون ریال؛ مبنای تخصیص را کنترل کن.'),
+      ('قرارداد و مستندات تحقیق‌وتوسعه', 'قرارداد R&D، شرح پروژه، خروجی فنی، گزارش پیشرفت و هزینه مستند ادعایی ۱٬۲۰۰ میلیون ریال را بررسی کن.'),
+      ('اظهارنامه و مکاتبات مراجع ذی‌صلاح', 'اظهارنامه عملکرد، درخواست حمایت، تأییدیه‌های سالانه، مکاتبات دبیرخانه شورا و سوابق اعمال اعتبار مالیاتی را تطبیق بده.'),
+    ];
+    const certificateOptions = [
+      'گواهی دانش‌بنیان به‌تنهایی تمام درآمد شرکت را معاف نمی‌کند. اعتبار گواهی، نوع شرکت و محصول/خدمت تأییدشده، تاریخ شروع و پایان تأیید و فهرست ابلاغی برای سال عملکرد را جداگانه احراز کن؛ فروش پیش از تاریخ تأیید یا محصول خارج از فهرست را خودکار مشمول حمایت فرض نکن.',
+      'به محض دریافت گواهی، تمام درآمدهای گذشته و آینده شرکت بدون محدودیت معاف می‌شود.',
+      'قرار گرفتن شرکت در پارک علم و فناوری به‌تنهایی برای معافیت همه درآمدها کافی است.',
+    ];
+    const revenueOptions = [
+      'درآمدها را تفکیک کن: محصول الفِ تأییدشده پس از تاریخ تأیید ۶٬۰۰۰؛ همان محصول پیش از تأیید ۱٬۰۰۰؛ محصول بِ تأییدنشده ۳٬۰۰۰؛ خدمات مشاوره عادی ۲٬۰۰۰؛ فروش مجدد تجهیزات ۱٬۰۰۰ و قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ میلیون ریال. فقط درآمدهای واجد شرایط و تأییدشده در چارچوب مقررات مربوط بررسی می‌شوند؛ کل فروش شرکت معاف نیست.',
+      'تمام ۱۵٬۰۰۰ میلیون ریال درآمد شرکت صرفاً به دلیل داشتن گواهی دانش‌بنیان معاف است.',
+      'فقط نام شرکت و موضوع اساسنامه ملاک است و نوع محصول، تاریخ تأیید و ماهیت قرارداد اهمیت ندارد.',
+    ];
+    const expenseOptions = [
+      'هزینه‌های مستقیم هر فعالیت را به همان فعالیت منتسب کن و سربار مشترک را با مبنای منطقی، مستند و یکنواخت تخصیص بده. هزینه‌های مربوط به درآمد معاف و مشمول را مخلوط نکن؛ حقوق، مواد، پیمانکار، استهلاک و هزینه‌های مشترک باید با دفاتر و اسناد پشتیبان تطبیق داده شوند.',
+      'تمام هزینه‌های شرکت را بدون تفکیک فعالیت، از درآمد مشمول مالیات کسر کن.',
+      'هیچ‌یک از هزینه‌های مشترک یا مستقیم نیاز به سند و مبنای تخصیص ندارد.',
+    ];
+    const rndOptions = [
+      'قرارداد تحقیق‌وتوسعه ۲٬۰۰۰ و هزینه‌های مستند ۱٬۲۰۰ میلیون ریالی را جداگانه بررسی کن: موضوع، خروجی فنی، طرف قرارداد، پرداخت، ثبت حسابداری و تأیید مرجع ذی‌صلاح لازم است. معافیت درآمد ناشی از فعالیت واجد شرایط و اعتبار مالیاتی تحقیق‌وتوسعه موضوع بند «ب» ماده ۱۱ قانون جهش تولید دانش‌بنیان دو سازوکار متفاوت‌اند؛ اعتبار را خودکار و بدون تأیید و شرایط قانونی منظور نکن.',
+      'هر هزینه‌ای که عنوان تحقیق‌وتوسعه داشته باشد، بدون قرارداد و تأیید، اعتبار مالیاتی قطعی ایجاد می‌کند.',
+      'اعتبار مالیاتی تحقیق‌وتوسعه همان معافیت ماده ۳ است و نیازی به بررسی جداگانه ندارد.',
+    ];
+    const benefitOptions = [
+      'مبنای بررسی، بند «الف» ماده ۳ قانون حمایت از شرکت‌ها و مؤسسات دانش‌بنیان، مقررات اجرایی و مصوبات معتبر شورای راهبری در سال عملکرد است. مدت پانزده‌ساله، نوع محصول، سطح/نوع تأیید، حدود و شرایط مصوبه و تاریخ اعتبار را احراز کن؛ برای محصولات نوع ۲ یا پرونده‌های دارای نصاب و سقف ویژه، محدودیت‌های مصوبه و هزینه تحقیق‌وتوسعه تأییدشده را کنترل کن و حکم یک سال را به سال دیگر تعمیم نده.',
+      'معافیت پانزده‌ساله به معنی معافیت همه درآمدها و همه فعالیت‌های شرکت از هر نوع مالیات است.',
+      'مقررات و مصوبات سال عملکرد اهمیتی ندارد و فقط متن گواهی اولیه ملاک است.',
+    ];
+    return Card(
+      key: const ValueKey('city-knowledge-based-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان | پرونده ۱۴۰۵-۰۴۳',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('عنوان دانش‌بنیان را با معافیت تمام درآمدها یکی نگیر؛ محصول، تاریخ تأیید، نوع درآمد و هزینه‌های هر فعالیت را جداگانه رسیدگی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-knowledge-based-document-' + e.key.toString()),
+            value: _reviewedKnowledgeBasedDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedKnowledgeBasedDocs.add(e.value.$1); }
+              else { _reviewedKnowledgeBasedDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-kb-certificate'), value: _kbCertificate, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) اعتبار گواهی و دامنه تأیید', border: OutlineInputBorder()),
+            items: certificateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _kbCertificate = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-kb-revenue-split'), value: _kbRevenueSplit, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) تفکیک درآمدهای مشمول حمایت', border: OutlineInputBorder()),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _kbRevenueSplit = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-kb-expenses'), value: _kbExpenses, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) تخصیص هزینه‌های مستقیم و مشترک', border: OutlineInputBorder()),
+            items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _kbExpenses = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-kb-r-and-d'), value: _kbRAndD, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) بررسی قرارداد و اعتبار تحقیق‌وتوسعه', border: OutlineInputBorder()),
+            items: rndOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _kbRAndD = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-kb-tax-benefit'), value: _kbTaxBenefit, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) اعمال صحیح حمایت مالیاتی', border: OutlineInputBorder()),
+            items: benefitOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _kbTaxBenefit = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-knowledge-based-audit-case'),
+            onPressed: _checkKnowledgeBasedAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('تحلیل حمایت‌ها و تنظیم گزارش رسیدگی')),
+          if (knowledgeBasedAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(knowledgeBasedAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (knowledgeBasedAuditCaseSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => knowledgeBasedAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openManufacturingAuditCase() {
     setState(() {
@@ -4258,12 +4424,21 @@ class _RaqtivaTaxEconomyCityPageState
               _importAuditCasePanel()
             else if (manufacturingAuditCaseOpen)
               _manufacturingAuditCasePanel()
+            else if (knowledgeBasedAuditCaseOpen)
+              _knowledgeBasedAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-knowledge-based-audit-case'),
+                onPressed: _openKnowledgeBasedAuditCase,
+                icon: const Icon(Icons.biotech_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
