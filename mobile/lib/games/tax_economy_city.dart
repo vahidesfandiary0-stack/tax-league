@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool holdingAuditOpen = false;
+  bool holdingAuditSolved = false;
+  final Set<String> _reviewedHoldingDocs = <String>{};
+  String? _holdingDividend, _holdingLoans, _holdingBalances, _holdingIncome, _holdingCompliance;
+  String? holdingAuditFeedback;
   bool healthcareAuditOpen = false;
   bool healthcareAuditSolved = false;
   final Set<String> _reviewedHealthcareDocs = <String>{};
@@ -1333,6 +1338,69 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openHoldingAuditCase() {
+    setState(() {
+      holdingAuditOpen = true; holdingAuditSolved = false;
+      healthcareAuditOpen = false; healthcareAuditSolved = false;
+      telecomAuditOpen = false; telecomAuditSolved = false;
+      digitalAuditOpen = false; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedHoldingDocs.clear();
+      _holdingDividend = null; _holdingLoans = null; _holdingBalances = null;
+      _holdingIncome = null; _holdingCompliance = null;
+      holdingAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkHoldingAuditCase() async {
+    const dividend = 'سود سهام و سهم‌الشرکه دریافتی را با مصوبه مجمع، صورت‌جلسه تقسیم سود، دفاتر شرکت سرمایه‌پذیر، تاریخ تصویب و پرداخت و گردش بانکی تطبیق بده. طبق تبصره ۴ ماده ۱۰۵ قانون مالیات‌های مستقیم، سود سهام یا سهم‌الشرکه دریافتی از شرکت‌های سرمایه‌پذیر مشمول مالیات دیگری نیست؛ ماهیت دریافتی را از سود سپرده، کارمزد، درآمد خدمات و سایر عناوین جدا کن.';
+    const loans = 'قرارداد تسهیلات، اصل و مانده بدهی، نرخ و مبنای محاسبه سود، سررسید، پرداخت و دریافت واقعی، تضمین‌ها و توان بازپرداخت را بررسی کن. دریافت وام را درآمد عملیاتی تلقی نکن؛ سود و کارمزد را با ماهیت واقعی و اسناد دو طرف تحلیل کن. صرف رابطه گروهی یا نبود بهره، به‌تنهایی نتیجه مالیاتی قطعی ایجاد نمی‌کند و باید حکم قانونی و واقعیت معامله احراز شود.';
+    const balances = 'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.';
+    const income = 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.';
+    const compliance = 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.';
+    const correct = _reviewedHoldingDocs.length == 6 &&
+      _holdingDividend == dividend && _holdingLoans == loans &&
+      _holdingBalances == balances && _holdingIncome == income &&
+      _holdingCompliance == compliance;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی هلدینگ سرمایه‌گذاری | پرونده ۱۴۰۵-۰۵۷',
+      'مؤدی: شرکت مادر سرمایه‌گذاری آریا؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'سود سهام مصوب دریافتی از شرکت‌های سرمایه‌پذیر ۱۸٬۰۰۰؛ سود سپرده بانکی ۲٬۴۰۰؛ درآمد خدمات مدیریت ۳٬۶۰۰.',
+      'تسهیلات پرداختی به شرکت‌های گروه ۲۵٬۰۰۰؛ اصل تسهیلات دریافتی ۸٬۰۰۰؛ سود و کارمزد دریافتنی ثبت‌شده ۱٬۲۰۰.',
+      'مانده دریافتنی از شرکت‌های تابعه ۷٬۵۰۰؛ مانده پرداختنی ۵٬۹۰۰؛ تهاتر ثبت‌شده ۱٬۰۰۰.',
+      'فروش دارایی سرمایه‌ای ۴٬۰۰۰؛ هزینه ستاد و مدیریت گروه ۲٬۸۰۰.',
+      'مبنای حقوقی: ماده ۱۰۵ و تبصره ۴ آن، ماده ۱۴۷ و ۱۴۸ و ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم حسب مورد.',
+      'سود سهام دریافتی از شرکت سرمایه‌پذیر طبق تبصره ۴ ماده ۱۰۵ مشمول مالیات دیگری نیست؛ سایر درآمدها باید مستقل بررسی شوند. ارقام فرضی و نتیجه منوط به اسناد و مقررات دوره است.',
+    ].join('\\n');
+    setState(() {
+      holdingAuditSolved = correct;
+      holdingAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ سود سهام را از سایر درآمدها جدا کردی و حساب‌های گروه را با اسناد دو طرف سنجیدی.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ سود سهام را با سود سپرده و خدمات مدیریت اشتباه نگیر.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openHealthcareAuditCase() {
     setState(() {
       healthcareAuditOpen = true; healthcareAuditSolved = false;
@@ -1794,6 +1862,122 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  Widget _holdingAuditCasePanel() {
+    const docs = [
+      ('ساختار مالکیت و صورت‌های مالی گروه', 'سهامداری شرکت مادر، درصد مالکیت، شرکت‌های تابعه و صورت‌های مالی مستقل.'),
+      ('مصوبات مجامع و اسناد سود سهام', 'مصوبه تقسیم سود، سود مصوب، تاریخ پرداخت و دفاتر شرکت سرمایه‌پذیر.'),
+      ('قراردادها و گردش تسهیلات گروه', 'اصل تسهیلات، سود و کارمزد، سررسید، تضمین و پرداخت‌های بانکی.'),
+      ('تأییدیه حساب‌های فی‌مابین', 'مانده دوطرفه، تهاتر، پرداخت به نمایندگی و اختلاف سنواتی.'),
+      ('قراردادهای خدمات و درآمد سرمایه‌گذاری', 'خدمات مدیریت، اجاره، کارمزد ضمانت، سپرده و فروش دارایی.'),
+      ('دفاتر، اظهارنامه و اطلاعات معاملاتی', 'دفاتر کل، اظهارنامه عملکرد، اسناد سامانه و داده‌های ماده ۱۶۹ مکرر.'),
+    ];
+    const dividendOptions = [
+      'سود سهام و سهم‌الشرکه دریافتی را با مصوبه مجمع، صورت‌جلسه تقسیم سود، دفاتر شرکت سرمایه‌پذیر، تاریخ تصویب و پرداخت و گردش بانکی تطبیق بده. طبق تبصره ۴ ماده ۱۰۵ قانون مالیات‌های مستقیم، سود سهام یا سهم‌الشرکه دریافتی از شرکت‌های سرمایه‌پذیر مشمول مالیات دیگری نیست؛ ماهیت دریافتی را از سود سپرده، کارمزد، درآمد خدمات و سایر عناوین جدا کن.',
+      'تمام وجوه دریافتی از شرکت‌های تابعه، صرف‌نظر از عنوان و مستندات، سود سهام معاف است.',
+      'سود سهام دریافتی هلدینگ در همه حالات دوباره با نرخ ماده ۱۰۵ مشمول مالیات می‌شود.',
+    ];
+    const loanOptions = [
+      'قرارداد تسهیلات، اصل و مانده بدهی، نرخ و مبنای محاسبه سود، سررسید، پرداخت و دریافت واقعی، تضمین‌ها و توان بازپرداخت را بررسی کن. دریافت وام را درآمد عملیاتی تلقی نکن؛ سود و کارمزد را با ماهیت واقعی و اسناد دو طرف تحلیل کن. صرف رابطه گروهی یا نبود بهره، به‌تنهایی نتیجه مالیاتی قطعی ایجاد نمی‌کند و باید حکم قانونی و واقعیت معامله احراز شود.',
+      'اصل هر وام دریافتی شرکت مادر، درآمد مشمول مالیات همان سال است.',
+      'تسهیلات بین شرکت‌های گروه در تمام شرایط از بررسی مالیاتی معاف است.',
+    ];
+    const balanceOptions = [
+      'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.',
+      'هر اختلاف در مانده دو شرکت، بدون رسیدگی تکمیلی، فروش کتمان‌شده قطعی است.',
+      'مانده‌های فی‌مابین را می‌توان بدون تأییدیه و سند، حذف یا تهاتر کرد.',
+    ];
+    const incomeOptions = [
+      'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.',
+      'تمام درآمدهای هلدینگ به دلیل ماهیت سرمایه‌گذاری، از مالیات عملکرد معاف است.',
+      'فقط درآمد حاصل از فروش کالا در شرکت مادر باید در اظهارنامه عملکرد درج شود.',
+    ];
+    const complianceOptions = [
+      'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.',
+      'ماده ۱۶۹ مکرر فقط ناظر به اطلاعات اشخاص حقیقی است و شرکت‌ها را شامل نمی‌شود.',
+      'صورت‌های مالی تلفیقی، بدون نیاز به اسناد شرکت‌های تابعه، تمام تکالیف مالیاتی را انجام‌شده تلقی می‌کند.',
+    ];
+    return Card(
+      key: const ValueKey('city-holding-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی هلدینگ سرمایه‌گذاری | پرونده ۱۴۰۵-۰۵۷',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت مادر سرمایه‌گذاری آریا؛ سود سهام، تسهیلات، حساب‌های فی‌مابین و درآمدهای سرمایه‌گذاری را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-holding-document-' + e.key.toString()),
+            value: _reviewedHoldingDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedHoldingDocs.add(e.value.$1); }
+              else { _reviewedHoldingDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-holding-dividend'), value: _holdingDividend, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. سود سهام و سهم‌الشرکه دریافتی'),
+            items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _holdingDividend = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-holding-loans'), value: _holdingLoans, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. تسهیلات و سود بین‌شرکتی'),
+            items: loanOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _holdingLoans = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-holding-balances'), value: _holdingBalances, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. حساب‌های فی‌مابین و تهاتر'),
+            items: balanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _holdingBalances = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-holding-income'), value: _holdingIncome, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. طبقه‌بندی سایر درآمدها'),
+            items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _holdingIncome = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-holding-compliance'), value: _holdingCompliance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. اطلاعات و تکالیف ماده ۱۶۹ مکرر'),
+            items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _holdingCompliance = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-holding-audit-case'),
+            onPressed: _checkHoldingAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (holdingAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(holdingAuditFeedback!, key: const ValueKey('city-holding-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (holdingAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => holdingAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _healthcareAuditCasePanel() {
     const docs = [
@@ -6339,6 +6523,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (holdingAuditOpen)
+              _holdingAuditCasePanel()
             else if (healthcareAuditOpen)
               _healthcareAuditCasePanel()
             else if (telecomAuditOpen)
@@ -6405,6 +6591,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
                 label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-holding-audit-case'),
+                onPressed: _openHoldingAuditCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت مادر و هلدینگ سرمایه‌گذاری'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
