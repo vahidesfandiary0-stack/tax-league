@@ -213,6 +213,22 @@ void main() {
       await tester.pump();
     }
 
+    // Record a wrong completed board, then correct it before unlocking level 2.
+    await tester.ensureVisible(find.byKey(const ValueKey('sudoku-cell-1')));
+    await tester.tap(find.byKey(const ValueKey('sudoku-cell-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('sudoku-term-1')));
+    await tester.pump();
+    await tester.ensureVisible(find.text('بررسی جدول'));
+    await tester.tap(find.text('بررسی جدول'));
+    await tester.pumpAndSettle();
+    expect(find.text('خطاهای ثبت‌شده: 1'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('sudoku-cell-1')));
+    await tester.tap(find.byKey(const ValueKey('sudoku-cell-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('sudoku-term-2')));
+    await tester.pump();
     await tester.ensureVisible(find.text('بررسی جدول'));
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
@@ -221,6 +237,7 @@ void main() {
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
+    expect(find.text('خطاهای ثبت‌شده: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('matter challenge only loads questions with legal sources',
