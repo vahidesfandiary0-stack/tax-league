@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool bankAuditCaseOpen = false;
+  bool bankAuditSolved = false;
+  final Set<String> _reviewedBankAuditDocs = <String>{};
+  String? _bankIncome, _bankFees, _bankReserve, _bankRelated, _bankTax;
+  String? bankAuditFeedback;
   bool contractorProgressAuditOpen = false;
   bool contractorProgressAuditSolved = false;
   final Set<String> _reviewedContractorProgressDocs = <String>{};
@@ -1126,6 +1131,167 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openBankAuditCase() {
+    setState(() {
+      bankAuditCaseOpen = true; bankAuditSolved = false;
+      contractorProgressAuditOpen = false; knowledgeBasedAuditCaseOpen = false;
+      manufacturingAuditCaseOpen = false; importAuditCaseOpen = false;
+      governmentContractCaseOpen = false; shellCompanyCaseOpen = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
+      _reviewedBankAuditDocs.clear();
+      _bankIncome = null; _bankFees = null; _bankReserve = null;
+      _bankRelated = null; _bankTax = null;
+      bankAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkBankAuditCase() async {
+    const income = 'مانده تسهیلات ۵۰٬۰۰۰ میلیون ریال است. سود قراردادی شناسایی‌شده ۵٬۰۰۰، وصول‌شده ۳٬۸۰۰ و مانده ۱٬۲۰۰ میلیون ریال است. قرارداد، برنامه اقساط، وضعیت سررسید، امهال، وثایق، وصول بعدی و رویه شناسایی درآمد را بررسی کن؛ صرف عدم وصول، به‌تنهایی مجوز حذف خودکار درآمد یا اثبات وصول آن نیست. تفاوت سود تحقق‌یافته، سود معوق و سود مشکوک‌الوصول را با مستندات و ضوابط قابل اعمال دوره تطبیق بده.';
+    const fees = 'درآمد کارمزدی ثبت‌شده ۷۰۰ میلیون ریال است. کارمزد افتتاح، تعهد، ضمانت‌نامه، خدمات پرداخت و سایر خدمات را بر اساس قرارداد، تعرفه و زمان ارائه خدمت تفکیک کن؛ کارمزد دریافت‌شده بابت خدمت آتی را بدون بررسی تعهدات و مبنای شناسایی، تماماً درآمد قطعی دوره فرض نکن. وجه التزام مطالبه‌شده ۳۰۰ و وصول‌شده ۱۰۰ میلیون ریال است؛ مانده ۲۰۰ را با قرارداد، تحقق شرط، محاسبه و قابلیت مطالبه مستند کن.';
+    const reserve = 'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.';
+    const related = 'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.';
+    const tax = 'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.';
+    const correct = _reviewedBankAuditDocs.length === 6 &&
+      _bankIncome === income && _bankFees === fees && _bankReserve === reserve &&
+      _bankRelated === related && _bankTax === tax;
+    const report = [
+      'گزارش آموزشی رسیدگی بانک و مؤسسه اعتباری | پرونده ۱۴۰۵-۰۴۵',
+      'مؤدی: بانک نمونه آریا؛ دوره فرضی: عملکرد ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'مانده تسهیلات: ۵۰٬۰۰۰؛ سود شناسایی‌شده: ۵٬۰۰۰؛ وصول سود: ۳٬۸۰۰؛ مانده سود: ۱٬۲۰۰.',
+      'درآمد کارمزدی: ۷۰۰؛ وجه التزام مطالبه‌شده: ۳۰۰؛ وصول وجه التزام: ۱۰۰؛ مانده مطالبه‌شده: ۲۰۰.',
+      'ذخیره حسابداری مطالبات مشکوک‌الوصول: ۱٬۵۰۰؛ مانده ذخیره قبلی: ۹۰۰؛ مطالبات لاوصول اثبات‌شده: ۱٬۲۰۰؛ مازاد قابل بررسی طبق بند ۲۳ ماده ۱۴۸: ۳۰۰.',
+      'تسهیلات اشخاص مرتبط: ۸٬۰۰۰؛ بررسی شرایط اعتباری، نرخ، وثایق، مصوبات، تضاد منافع و جریان وجوه لازم است.',
+      'مبنای قانونی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ بند ۱۸ و بند ۲۳ ماده ۱۴۸.',
+      'تذکر: این ارقام فرض آموزشی‌اند. شناسایی سود تسهیلات، وجه التزام، درآمد کارمزد و ذخایر باید با قرارداد، رویه حسابداری معتبر، ضوابط ناظر و مقررات مالیاتی لازم‌الاجرا در دوره رسیدگی تطبیق داده شود.',
+      'نتیجه پرونده، محاسبه قطعی مالیات یا تأیید خودکار ذخایر بانکی نیست.',
+    ].join('\\n');
+    setState(() {
+      bankAuditSolved = correct;
+      bankAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد. درآمد، کارمزد، مطالبات، ذخیره و تسهیلات مرتبط را از هم تفکیک کردی. گزارش ذخیره شد.'
+        : 'هنوز همه ابعاد پرونده درست تحلیل نشده‌اند؛ به‌ویژه ذخیره حسابداری را با هزینه قابل قبول مالیاتی یکسان نگیر.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _bankAuditCasePanel() {
+    const docs = [
+      ('قراردادهای تسهیلات و برنامه اقساط', 'مانده اصل ۵۰٬۰۰۰؛ سود شناسایی‌شده ۵٬۰۰۰؛ وصول ۳٬۸۰۰؛ مانده ۱٬۲۰۰ میلیون ریال.'),
+      ('گزارش مطالبات غیرجاری و امهال', 'طبقه‌بندی سررسیدگذشته، معوق و مشکوک‌الوصول؛ تاریخ سررسید، تمدید، امهال، وثایق و وصول بعدی.'),
+      ('دفتر درآمد کارمزد و وجه التزام', 'کارمزد ۷۰۰؛ وجه التزام مطالبه‌شده ۳۰۰ و وصول‌شده ۱۰۰ میلیون ریال؛ قرارداد و مبنای مطالبه.'),
+      ('محاسبات ذخیره و پرونده مطالبات لاوصول', 'ذخیره حسابداری ۱٬۵۰۰؛ مانده ذخیره قبلی ۹۰۰؛ مطالبات اثبات‌شده ۱٬۲۰۰ میلیون ریال.'),
+      ('پرونده تسهیلات اشخاص مرتبط', 'مانده ۸٬۰۰۰ میلیون ریال؛ مصوبات، ذی‌نفع واحد، وثایق، نرخ، جریان وجوه و بازپرداخت.'),
+      ('دفاتر، صورت‌های مالی و اظهارنامه', 'دفاتر کل و معین، گردش بانکی، هزینه سود پرداختی، صورت‌های مالی و اظهارنامه عملکرد.'),
+    ];
+    const incomeOptions = [
+      'مانده تسهیلات ۵۰٬۰۰۰ میلیون ریال است. سود قراردادی شناسایی‌شده ۵٬۰۰۰، وصول‌شده ۳٬۸۰۰ و مانده ۱٬۲۰۰ میلیون ریال است. قرارداد، برنامه اقساط، وضعیت سررسید، امهال، وثایق، وصول بعدی و رویه شناسایی درآمد را بررسی کن؛ صرف عدم وصول، به‌تنهایی مجوز حذف خودکار درآمد یا اثبات وصول آن نیست. تفاوت سود تحقق‌یافته، سود معوق و سود مشکوک‌الوصول را با مستندات و ضوابط قابل اعمال دوره تطبیق بده.',
+      'هر سود وصول‌نشده را بدون توجه به قرارداد و ضوابط حسابداری از درآمد حذف کن.',
+      'کل مانده اصل تسهیلات را درآمد همان سال در نظر بگیر.',
+    ];
+    const feeOptions = [
+      'درآمد کارمزدی ثبت‌شده ۷۰۰ میلیون ریال است. کارمزد افتتاح، تعهد، ضمانت‌نامه، خدمات پرداخت و سایر خدمات را بر اساس قرارداد، تعرفه و زمان ارائه خدمت تفکیک کن؛ کارمزد دریافت‌شده بابت خدمت آتی را بدون بررسی تعهدات و مبنای شناسایی، تماماً درآمد قطعی دوره فرض نکن. وجه التزام مطالبه‌شده ۳۰۰ و وصول‌شده ۱۰۰ میلیون ریال است؛ مانده ۲۰۰ را با قرارداد، تحقق شرط، محاسبه و قابلیت مطالبه مستند کن.',
+      'تمام مبالغ کارمزد و وجه التزام بدون بررسی قرارداد و زمان ارائه خدمت، درآمد قطعی و وصول‌شده محسوب می‌شوند.',
+      'وجه التزام و کارمزد در هیچ شرایطی درآمد بانک نیستند.',
+    ];
+    const reserveOptions = [
+      'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.',
+      'کل ذخیره ۱٬۵۰۰ میلیون ریالی ثبت‌شده در دفاتر، بدون هیچ شرطی هزینه قابل قبول مالیاتی است.',
+      'هیچ‌یک از مطالبات لاوصول حتی در صورت اثبات و مازاد بر ذخیره، قابل بررسی مالیاتی نیست.',
+    ];
+    const relatedOptions = [
+      'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.',
+      'هر تسهیلات به شخص مرتبط، بدون بررسی اسناد و شرایط، معامله صوری و درآمد کتمان‌شده است.',
+      'تسهیلات اشخاص مرتبط از دامنه رسیدگی مالیاتی خارج است.',
+    ];
+    const taxOptions = [
+      'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.',
+      'تمام ذخایر و هزینه‌های ثبت‌شده بانک بدون بررسی اسناد و مقررات، قابل قبول مالیاتی هستند.',
+      'درآمد مشمول مالیات بانک فقط از جمع مانده اصل تسهیلات به دست می‌آید.',
+    ];
+    return Card(
+      key: const ValueKey('city-bank-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری | پرونده ۱۴۰۵-۰۴۵',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('سود تسهیلات، درآمد کارمزد، وجه التزام، ذخیره مطالبات و تسهیلات اشخاص مرتبط را تحلیل کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-bank-audit-document-' + e.key.toString()),
+            value: _reviewedBankAuditDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedBankAuditDocs.add(e.value.$1); }
+              else { _reviewedBankAuditDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-bank-income'), value: _bankIncome, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) سود تسهیلات و مطالبات معوق', border: OutlineInputBorder()),
+            items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _bankIncome = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-bank-fees'), value: _bankFees, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) درآمد کارمزد و وجه التزام', border: OutlineInputBorder()),
+            items: feeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _bankFees = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-bank-reserve'), value: _bankReserve, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) ذخیره مطالبات مشکوک‌الوصول', border: OutlineInputBorder()),
+            items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _bankReserve = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-bank-related'), value: _bankRelated, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) تسهیلات اشخاص مرتبط', border: OutlineInputBorder()),
+            items: relatedOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _bankRelated = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-bank-tax'), value: _bankTax, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) تطبیق دفاتر و تعیین درآمد مشمول مالیات', border: OutlineInputBorder()),
+            items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _bankTax = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-bank-audit-case'),
+            onPressed: _checkBankAuditCase,
+            icon: const Icon(Icons.account_balance_rounded),
+            label: const Text('تحلیل پرونده بانکی و تنظیم گزارش رسیدگی')),
+          if (bankAuditFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(bankAuditFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (bankAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => bankAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openContractorProgressAudit() {
     setState(() {
@@ -4595,12 +4761,21 @@ class _RaqtivaTaxEconomyCityPageState
               _knowledgeBasedAuditCasePanel()
             else if (contractorProgressAuditOpen)
               _contractorProgressAuditPanel()
+            else if (bankAuditCaseOpen)
+              _bankAuditCasePanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-bank-audit-case'),
+                onPressed: _openBankAuditCase,
+                icon: const Icon(Icons.account_balance_rounded),
+                label: const Text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
