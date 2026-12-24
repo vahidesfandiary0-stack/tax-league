@@ -223,14 +223,20 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('sudoku-cell-1')));
     await tester.tap(find.byKey(const ValueKey('sudoku-cell-1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('sudoku-term-2')));
+    final correctedTerm = find.byKey(const ValueKey('sudoku-term-2'));
+    await tester.ensureVisible(correctedTerm);
+    await tester.tap(correctedTerm);
     await tester.pump();
     await tester.ensureVisible(find.text('بررسی جدول'));
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
 
     expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
-    await tester.ensureVisible(find.text('مرحله بعد'));
+    await tester.scrollUntilVisible(
+      find.text('مرحله بعد'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
@@ -333,7 +339,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
     await completeStage(<int>[0, 1, 2, 3]);
-    await tester.ensureVisible(find.text('مرحله بعد'));
+    await tester.scrollUntilVisible(
+      find.text('مرحله بعد'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.text('ماده ۳۵ قانون مالیات بر ارزش افزوده'), findsOneWidget);
