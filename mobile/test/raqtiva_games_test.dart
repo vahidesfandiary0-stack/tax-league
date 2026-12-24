@@ -2162,4 +2162,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('escape challenge finishes safely when fewer than five stages exist',
+      (tester) async {
+    final question = <String, dynamic>{
+      'id': 'escape-short',
+      'prompt': 'تنها مرحله موجود',
+      'options': <dynamic>[
+        <String, dynamic>{'id': 1, 'text': 'پاسخ درست'},
+      ],
+    };
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[question],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('فرار از تله مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.text('سؤال 1 از 1'), findsOneWidget);
+    await tester.tap(find.text('پاسخ درست'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پایان بازی'), findsOneWidget);
+    expect(find.text('پاسخ صحیح: 1'), findsOneWidget);
+    expect(find.text('تعداد خطا: 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
