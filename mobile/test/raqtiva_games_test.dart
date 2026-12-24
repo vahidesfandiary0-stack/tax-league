@@ -2408,7 +2408,7 @@ void main() {
       home: RaqtivaTaxEconomyCityPage(preferences: preferences),
     ));
     await tester.pumpAndSettle();
-    expect(find.textContaining('شروع‌شده: ۰ از ۴۱'), findsOneWidget);
+    expect(find.textContaining('شروع‌شده: 0 از ۴۱'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
@@ -2421,8 +2421,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('شروع‌شده: ۱ از ۴۱'), findsOneWidget);
-    expect(find.textContaining('تکمیل‌شده: ۰ از ۴۱'), findsOneWidget);
+    expect(find.textContaining('شروع‌شده: 1 از ۴۱'), findsOneWidget);
+    expect(find.textContaining('تکمیل‌شده: 0 از ۴۱'), findsOneWidget);
     expect(find.textContaining('در حال انجام'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
