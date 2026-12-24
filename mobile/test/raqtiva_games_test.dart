@@ -2509,4 +2509,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax audit report archive restores reports independently per case',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1': jsonEncode({
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش آزمون پرونده پتروشیمی؛ نتیجه رسیدگی مستقل.',
+          },
+          'city-open-payroll-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش آزمون پرونده حقوق؛ نتیجه رسیدگی مستقل.',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-case-report-archive')), findsOneWidget);
+    expect(find.text('آرشیو گزارش‌های پرونده‌ها'), findsOneWidget);
+    expect(find.textContaining('گزارش مستقل 2 پرونده'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey(
+        'city-case-report-city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey(
+        'city-case-report-content-city-open-petrochemical-audit-case')),
+        findsOneWidget);
+    expect(find.textContaining('گزارش آزمون پرونده پتروشیمی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
