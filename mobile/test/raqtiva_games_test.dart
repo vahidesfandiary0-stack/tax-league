@@ -2008,4 +2008,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Healthcare audit separates exempt care and ancillary services',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-healthcare-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی بیمارستان و مراکز تشخیصی | پرونده ۱۴۰۵-۰۵۶'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-healthcare-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-healthcare-revenue', 'درآمد بستری، ویزیت، جراحی');
+    await choose('city-healthcare-vat', 'خدمات درمانی، تشخیصی و پیشگیری');
+    await choose('city-healthcare-doctors', 'قرارداد پزشک را از نظر رابطه استخدامی');
+    await choose('city-healthcare-costs', 'هزینه دارو و ملزومات، تجهیزات مصرفی');
+    await choose('city-healthcare-invoices', 'صورتحساب بیمار، بیمه‌گر');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-healthcare-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-healthcare-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
