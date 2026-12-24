@@ -804,7 +804,12 @@ class _RaqtivaTaxEconomyCityPageState
     if (fetch == null || save == null || _syncingCloud) return;
     setState(() => _syncingCloud = true);
     try {
+      // Snapshot before the network request. Never overwrite newer local work
+      // that may be completed while the request or conflict dialog is open.
+      final localSnapshot = jsonDecode(jsonEncode(_progressPayload()))
+          as Map<String, dynamic>;
       final response = await fetch();
+      if (!mounted) return;
       if (response is! Map || response['payload'] is! Map) {
         throw const FormatException('پاسخ پیشرفت ابری معتبر نیست.');
       }
@@ -814,11 +819,13 @@ class _RaqtivaTaxEconomyCityPageState
         throw const FormatException('نسخه پیشرفت ابری معتبر نیست.');
       }
       _cloudRevision = revision;
-      final local = _progressPayload();
-      final hasLocal = _hasMeaningfulProgress(local);
+      final hasLocal = _hasMeaningfulProgress(localSnapshot);
       final hasCloud = _hasMeaningfulProgress(cloud);
       if (!hasCloud && hasLocal) {
-        final saved = await save(_cloudRevision, local);
+        if (jsonEncode(_progressPayload()) != jsonEncode(localSnapshot)) {
+          throw StateError('پیشرفت دستگاه هنگام همگام‌سازی تغییر کرد؛ دوباره تلاش کن.');
+        }
+        final saved = await save(_cloudRevision, localSnapshot);
         _cloudRevision = (saved['revision'] as num).toInt();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -833,7 +840,7 @@ class _RaqtivaTaxEconomyCityPageState
           );
         }
       } else if (hasCloud && hasLocal) {
-        if (jsonEncode(local) == jsonEncode(cloud)) {
+        if (jsonEncode(localSnapshot) == jsonEncode(cloud)) {
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('پیشرفت دستگاه و حساب ابری یکسان است.')),
           );
@@ -857,8 +864,12 @@ class _RaqtivaTaxEconomyCityPageState
               ],
             ),
           );
+          if (!mounted) return;
+          if (jsonEncode(_progressPayload()) != jsonEncode(localSnapshot)) {
+            throw StateError('پیشرفت دستگاه هنگام انتخاب نسخه تغییر کرد؛ دوباره همگام‌سازی کن.');
+          }
           if (choice == true) {
-            final saved = await save(_cloudRevision, local);
+            final saved = await save(_cloudRevision, localSnapshot);
             _cloudRevision = (saved['revision'] as num).toInt();
           } else if (choice == false) {
             await _applyCloudProgress(cloud);
