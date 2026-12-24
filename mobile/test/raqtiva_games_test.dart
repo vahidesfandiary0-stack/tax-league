@@ -2464,4 +2464,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax audit decision answers persist independently when resuming',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+
+    final decision = find.byKey(const ValueKey('city-petrochemical-decision-0'));
+    await tester.ensureVisible(decision);
+    await tester.tap(decision);
+    await tester.pumpAndSettle();
+    final correctChoice = find.textContaining('خوراک دریافتی، بهای خرید');
+    expect(correctChoice, findsOneWidget);
+    await tester.tap(correctChoice);
+    await tester.pumpAndSettle();
+    expect(tester.widget<DropdownButtonFormField<String>>(decision).initialValue,
+        contains('خوراک دریافتی'));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+
+    final resumedDecision =
+        find.byKey(const ValueKey('city-petrochemical-decision-0'));
+    expect(
+      tester.widget<DropdownButtonFormField<String>>(resumedDecision).initialValue,
+      contains('خوراک دریافتی'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
