@@ -204,7 +204,8 @@ void main() {
     };
     for (final entry in answers.entries) {
       final cell = find.byKey(ValueKey('sudoku-cell-${entry.key}'));
-      final number = find.byKey(ValueKey('sudoku-term-${entry.value}'));
+      final selectedTerm = entry.key == 1 ? 1 : entry.value;
+      final number = find.byKey(ValueKey('sudoku-term-$selectedTerm'));
       await tester.ensureVisible(cell);
       await tester.tap(cell);
       await tester.pump();
