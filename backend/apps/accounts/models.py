@@ -85,3 +85,18 @@ class OTPChallenge(models.Model):
     @property
     def is_valid(self):
         return self.consumed_at is None and self.expires_at > timezone.now() and self.attempts < 5
+
+
+class TaxAuditProgress(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="tax_audit_progress",
+    )
+    payload = models.JSONField(default=dict)
+    revision = models.PositiveBigIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "پیشرفت بازی رسیدگی مالیاتی"
+        verbose_name_plural = "پیشرفت بازی رسیدگی مالیاتی"
