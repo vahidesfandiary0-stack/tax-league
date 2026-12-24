@@ -331,7 +331,7 @@ class _RaqtivaTaxEconomyCityPageState
   bool payrollAuditCaseOpen = false;
   bool payrollAuditCaseSolved = false;
   final Set<String> _reviewedPayrollDocuments = <String>{};
-  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion, _payrollExemptions;
+  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion, _payrollExemptions, _payrollOtherExemptions;
   String? payrollAuditFeedback;
   bool contractorTaxCaseOpen = false;
   bool contractorTaxCaseSolved = false;
@@ -4961,7 +4961,7 @@ class _RaqtivaTaxEconomyCityPageState
       auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
       _reviewedPayrollDocuments.clear();
       _payrollBase = null; _payrollTax = null; _payrollDuty = null;
-      _payrollConclusion = null; _payrollExemptions = null; payrollAuditFeedback = null; feedback = null;
+      _payrollConclusion = null; _payrollExemptions = null; _payrollOtherExemptions = null; payrollAuditFeedback = null; feedback = null;
     });
   }
 
@@ -4970,13 +4970,16 @@ class _RaqtivaTaxEconomyCityPageState
     const tax = 'فرض آموزشی معافیت سالانه ماده ۸۴ برابر ۳٬۶۰۰ میلیون ریال است؛ پس از کسر آن از پایه ۸٬۱۹۰، مبلغ مشمول ۴٬۵۹۰ میلیون ریال و در محدوده تا هفت برابر معافیت با نرخ ۱۰٪، مالیات ۴۵۹ میلیون ریال است. نرخ ۲۰٪ فقط نسبت به مازاد بر هفت برابر سقف معافیت اعمال می‌شود.';
     const duty = 'کارفرمای اصلی ۴۵۹ میلیون ریال را هنگام پرداخت/تخصیص کسر و تا پایان ماه بعد همراه فهرست حقوق ارسال می‌کند. پرداخت‌کننده مستقل بابت حق‌الزحمه ۱٬۰۰۰ میلیون ریالی، با رعایت معافیت‌های قانونی مربوط به حقوق به‌جز معافیت ماده ۸۴، ۱۰٪ یعنی ۱۰۰ میلیون ریال کسر و تا پایان ماه بعد فهرست و وجه را ایصال می‌کند.';
     const exemptions = 'هزینه سفر و فوق‌العاده مأموریتِ مستند و مربوط به شغل طبق بند ۶ ماده ۹۱ معاف است؛ مسکن واگذاری در محل کارگاه یا کارخانه برای استفاده کارگران و خانه سازمانی ارزان‌قیمت خارج از محل کارگاه که مورد استفاده کارگران باشد طبق بند ۸ معاف است. کمک‌هزینه نقدی بدون احراز مأموریت و اسناد آن، صرفاً با عنوان مأموریت معاف نمی‌شود.';
+    const otherExemptions = 'بند ۵ ماده ۹۱: حقوق بازنشستگی، وظیفه، مستمری، پایان خدمت، خسارت اخراج، بازخرید خدمت، حق سنوات و حقوق مرخصی استفاده‌نشده معاف‌اند؛ بند ۹: وجوه بیمه بابت جبران خسارت بدنی، معالجه و موارد مشابه معاف است؛ بند ۱۱: خانه سازمانی واگذارشده به مأموران کشوری با مجوز قانونی یا طبق آیین‌نامه خاص معاف است. این موارد را نباید به هر دریافتی بیمه‌ای یا هر خانه سازمانی تعمیم داد؛ معافیت دریافتی شخص و قابل‌قبول بودن هزینه کارفرما طبق ماده ۱۴۸ مستقل بررسی می‌شوند.';
     const conclusion = 'مالیات صحیح سناریو ۵۵۹ میلیون ریال است: ۴۵۹ توسط کارفرمای اصلی پس از ارزش‌گذاری مزایای غیرنقدی طبق ماده ۸۳ و اعمال دو معافیت جداگانه بندهای ۱۰ و ۱۳ ماده ۹۱، و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. با توجه به کسر واقعی ۳۳۰ توسط کارفرمای اصلی و ۱۰۰ توسط پرداخت‌کننده مستقل، جمع کسرشده ۴۳۰ و کسری مالیات حقوق ۱۲۹ میلیون ریال است. هزینه مأموریت مستند و مرتبط با شغل طبق بند ۶ ماده ۹۱ و مسکن کارگران با شرایط بند ۸، جداگانه معاف‌اند؛ کمک‌هزینه نقدی فاقد اسناد مأموریت صرفاً با تغییر عنوان معاف نمی‌شود. فهرست و پرداخت باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.';
     final correct = _reviewedPayrollDocuments.length == 6 &&
       _payrollBase == base && _payrollTax == tax &&
       _payrollDuty == duty && _payrollConclusion == conclusion &&
-      _payrollExemptions == exemptions;
+      _payrollExemptions == exemptions &&
+      _payrollOtherExemptions == otherExemptions;
     final report = [
       'گزارش آموزشی رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵ | شرکت راهبرد صنعت',
+      'کنترل سایر معافیت‌های ماده ۹۱: بند ۵ شامل حقوق بازنشستگی، وظیفه، مستمری، پایان خدمت، خسارت اخراج، بازخرید خدمت، حق سنوات و حقوق مرخصی استفاده‌نشده است؛ بند ۹ وجوه بیمه بابت جبران خسارت بدنی و معالجه و موارد مشابه را معاف می‌کند؛ بند ۱۱ ناظر به خانه سازمانی مأموران کشوری با مجوز قانونی یا آیین‌نامه خاص است. این موارد به هر دریافتی بیمه‌ای یا هر خانه سازمانی قابل تسری نیستند. معافیت دریافتی شخص و قابل‌قبول بودن هزینه کارفرما طبق ماده ۱۴۸ مستقل بررسی می‌شوند.',
       'پایه نقدی پس از معافیت عیدی: ۶٬۹۰۰ میلیون ریال. ارزش مسکن مبله: (۶٬۳۰۰ ÷ ۱۲) × ۲۵٪ × ۱۲ = ۱٬۵۷۵؛ ارزش خودروی اختصاصی بدون راننده: (۶٬۳۰۰ ÷ ۱۲) × ۵٪ × ۱۲ = ۳۱۵؛ جمع مزایای غیرنقدی ۱٬۸۹۰ میلیون ریال.',
       'معافیت سالانه ماده ۸۴ در این تمرین ۳٬۶۰۰ میلیون ریال فرض شده است؛ این عدد نرخ/سقف رسمی سال ۱۴۰۵ نیست و باید با قانون بودجه سال مربوط جایگزین شود. برای ارزش‌گذاری، حقوق و مزایای نقدی مستمر ماهانه ۵۲۵ میلیون ریال فرض شده است؛ مسکن مبله ۲۵٪ و خودروی بدون راننده ۵٪ این مبنا طبق تبصره ماده ۸۳ تقویم شده‌اند.',
       'معافیت پاداش پایان سال: یک‌دوازدهم سقف ماده ۸۴ یعنی ۳۰۰ میلیون ریال طبق بند ۱۰ ماده ۹۱. معافیت مزایای غیرنقدی: دو‌دوازدهم سقف ماده ۸۴ یعنی ۶۰۰ میلیون ریال طبق بند ۱۳ ماده ۹۱؛ این دو سقف مستقل‌اند.',
@@ -5031,6 +5034,11 @@ class _RaqtivaTaxEconomyCityPageState
       'هر پرداخت نقدی با عنوان مأموریت، حتی بدون سفر یا اسناد، معاف است و همه منازل سازمانی برای هر کارمندی معاف‌اند.',
       'هزینه سفر و مسکن همیشه مزایای مشمول مالیات‌اند و هیچ‌یک در ماده ۹۱ معاف نشده‌اند.',
     ];
+    const otherExemptionOptions = [
+      otherExemptions,
+      'تمامی پرداخت‌های بیمه‌ای، همه انواع سنوات و هر خانه سازمانی برای هر کارمندی بدون شرط معاف‌اند.',
+      'هیچ‌یک از حقوق بازنشستگی، خسارت بدنی بیمه‌ای یا خانه سازمانی مأموران کشوری در ماده ۹۱ معاف نشده‌اند.',
+    ];
     return Card(
       key: const ValueKey('city-payroll-audit-case'),
       child: Padding(
@@ -5077,6 +5085,12 @@ class _RaqtivaTaxEconomyCityPageState
             decoration: const InputDecoration(labelText: '۵) احراز معافیت مأموریت و مسکن کارگران', border: OutlineInputBorder()),
             items: exemptionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _payrollExemptions = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-other-exemptions'), isExpanded: true,
+            decoration: const InputDecoration(labelText: '۶) طبقه‌بندی سایر معافیت‌های ماده ۹۱', border: OutlineInputBorder()),
+            items: otherExemptionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollOtherExemptions = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-conclusion'), value: _payrollConclusion, isExpanded: true,
