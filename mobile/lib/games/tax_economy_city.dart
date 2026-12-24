@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool internationalAuditOpen = false;
+  bool internationalAuditSolved = false;
+  final Set<String> _reviewedInternationalDocs = <String>{};
+  String? _internationalFx, _internationalRevenue, _internationalExpenses, _internationalImports, _internationalSystem;
+  String? internationalAuditFeedback;
   bool holdingAuditOpen = false;
   bool holdingAuditSolved = false;
   final Set<String> _reviewedHoldingDocs = <String>{};
@@ -1338,6 +1343,185 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  void _openInternationalAuditCase() {
+    setState(() {
+      internationalAuditOpen = true; internationalAuditSolved = false;
+      holdingAuditOpen = false; holdingAuditSolved = false;
+      healthcareAuditOpen = false; healthcareAuditSolved = false;
+      telecomAuditOpen = false; telecomAuditSolved = false;
+      digitalAuditOpen = false; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedInternationalDocs.clear();
+      _internationalFx = null; _internationalRevenue = null; _internationalExpenses = null;
+      _internationalImports = null; _internationalSystem = null;
+      internationalAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkInternationalAuditCase() async {
+    const fx = 'مانده اول دوره و پایان دوره حساب‌های ارزی، نرخ ثبت اولیه، نرخ تسعیر پایان دوره، نرخ تسویه واقعی، اسناد بانکی و روش یکنواخت حسابداری را تطبیق بده. زیان تسعیر ارز طبق بند ۲۴ ماده ۱۴۸ در صورت رعایت اصول متداول حسابداری و اتخاذ روش یکنواخت طی سال‌ها می‌تواند هزینه قابل قبول باشد؛ سود تسعیر نیز باید جداگانه از اصل وجوه و جریان نقدی تحلیل شود.';
+    const revenue = 'درآمد صادرات کالا و خدمات را با قرارداد، اظهارنامه گمرکی، پروانه صادراتی، بارنامه، صورتحساب، وصول ارز و ثبت سامانه مؤدیان تطبیق بده. درآمد صادراتی که امکان صدور صورتحساب الکترونیکی مطابق ماده ۵ ندارد، طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی باید در سامانه مؤدیان ثبت شود؛ عدم امکان صدور صورتحساب، مجوز حذف درآمد از دفاتر نیست.';
+    const expenses = 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.';
+    const imports = 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.';
+    const system = 'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.';
+    const correct = _reviewedInternationalDocs.length == 6 &&
+      _internationalFx == fx && _internationalRevenue == revenue &&
+      _internationalExpenses == expenses && _internationalImports == imports &&
+      _internationalSystem == system;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت بین‌المللی | پرونده ۱۴۰۵-۰۵۸',
+      'مؤدی: شرکت تجارت جهانی پارس؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'صادرات کالا و خدمات ۳۲٬۰۰۰؛ واردات مواد اولیه و خدمات ۱۸٬۰۰۰؛ مانده مطالبات ارزی ۷٬۵۰۰.',
+      'مانده بدهی ارزی ۵٬۲۰۰؛ سود تسعیر شناسایی‌شده ۱٬۴۰۰؛ زیان تسعیر شناسایی‌شده ۹۰۰.',
+      'هزینه حمل و بیمه بین‌المللی ۲٬۲۰۰؛ خدمات فنی خارجی ۱٬۶۰۰؛ حقوق ورودی ۳٬۰۰۰؛ مالیات بر ارزش افزوده واردات ۱٬۸۰۰.',
+      'مبنای حقوقی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی و سامانه مؤدیان؛ قانون مالیات بر ارزش افزوده و مقررات گمرکی حسب مورد.',
+      'زیان تسعیر صرفاً با رعایت بند ۲۴ ماده ۱۴۸ و روش یکنواخت قابل بررسی است؛ درآمد صادراتی و سود تسعیر فاقد امکان صدور صورتحساب متعارف نیز باید در سامانه مؤدیان ثبت شوند.',
+      'ارقام فرضی‌اند؛ نرخ تسعیر، شمول مالیات، اعتبار مالیات واردات و تکالیف ارزی تابع تاریخ معامله، مقررات لازم‌الاجرا و اسناد پرونده است.',
+    ].join('\\n');
+    setState(() {
+      internationalAuditSolved = correct;
+      internationalAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ تسعیر، درآمد صادراتی و واردات را از یکدیگر تفکیک کردی و تکالیف سامانه‌ای را بررسی کردی.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ ثبت درآمد ارزی و پذیرش زیان تسعیر دو موضوع مستقل‌اند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _internationalAuditCasePanel() {
+    const docs = [
+      ('قراردادهای خارجی و اسناد فروش', 'قرارداد صادرات، سفارش، فاکتور، شرایط تحویل و مشخصات طرف خارجی.'),
+      ('اظهارنامه و اسناد حمل صادرات', 'اظهارنامه گمرکی، پروانه صادراتی، بارنامه، بیمه و رسید تحویل.'),
+      ('دفاتر و صورت‌حساب‌های ارزی', 'مانده اول و پایان دوره، نرخ ثبت، نرخ تسعیر و روش حسابداری یکنواخت.'),
+      ('اسناد بانکی و تعهدات ارزی', 'وصول ارز، حواله‌ها، پرداخت خارجی، مانده مطالبات و بدهی‌ها.'),
+      ('ثبت سفارش و اسناد واردات', 'پروفرما، اظهارنامه واردات، قبض انبار، حقوق ورودی و مالیات پرداختی.'),
+      ('کارپوشه تجاری و صورتحساب‌ها', 'ثبت درآمد صادرات و سود تسعیر، اعلام هزینه فاقد صورتحساب و الگوی صورتحساب.'),
+    ];
+    const fxOptions = [
+      'مانده اول دوره و پایان دوره حساب‌های ارزی، نرخ ثبت اولیه، نرخ تسعیر پایان دوره، نرخ تسویه واقعی، اسناد بانکی و روش یکنواخت حسابداری را تطبیق بده. زیان تسعیر ارز طبق بند ۲۴ ماده ۱۴۸ در صورت رعایت اصول متداول حسابداری و اتخاذ روش یکنواخت طی سال‌ها می‌تواند هزینه قابل قبول باشد؛ سود تسعیر نیز باید جداگانه از اصل وجوه و جریان نقدی تحلیل شود.',
+      'تمام زیان‌های تسعیر بدون توجه به روش حسابداری و مدارک، هزینه قابل قبول قطعی هستند.',
+      'تسعیر ارز فقط در زمان وصول وجه قابل بررسی است و مانده پایان دوره اهمیتی ندارد.',
+    ];
+    const revenueOptions = [
+      'درآمد صادرات کالا و خدمات را با قرارداد، اظهارنامه گمرکی، پروانه صادراتی، بارنامه، صورتحساب، وصول ارز و ثبت سامانه مؤدیان تطبیق بده. درآمد صادراتی که امکان صدور صورتحساب الکترونیکی مطابق ماده ۵ ندارد، طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی باید در سامانه مؤدیان ثبت شود؛ عدم امکان صدور صورتحساب، مجوز حذف درآمد از دفاتر نیست.',
+      'درآمد صادراتی تا زمان ورود ارز به کشور، اصولاً درآمد محسوب نمی‌شود و نیازی به ثبت ندارد.',
+      'اگر برای صادرات صورتحساب الکترونیکی صادر نشود، درآمد صادراتی از تکالیف سامانه مؤدیان خارج است.',
+    ];
+    const expenseOptions = [
+      'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.',
+      'هر پرداخت ارزی ثبت‌شده در دفاتر بدون قرارداد یا مدرک، هزینه قابل قبول است.',
+      'هزینه واردات و خدمات خارجی از رسیدگی مالیاتی و ضوابط صورتحساب معاف است.',
+    ];
+    const importOptions = [
+      'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.',
+      'حقوق ورودی و مالیات بر ارزش افزوده واردات یک قلم هستند و باید در دفاتر ادغام شوند.',
+      'هر مبلغ پرداختی به گمرک بدون توجه به نوع سند، اعتبار مالیات بر ارزش افزوده محسوب می‌شود.',
+    ];
+    const systemOptions = [
+      'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.',
+      'الگوی فروش ارز صرافی‌ها برای تمام فروش‌های ارزی شرکت‌های بازرگانی قابل استفاده است.',
+      'سود تسعیر ارز چون صورتحساب ندارد، نیازی به ثبت در سامانه مؤدیان ندارد.',
+    ];
+    return Card(
+      key: const ValueKey('city-international-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی | پرونده ۱۴۰۵-۰۵۸',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت تجارت جهانی پارس؛ صادرات، واردات، تسعیر ارز و اسناد پرداخت خارجی را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-international-document-' + e.key.toString()),
+            value: _reviewedInternationalDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedInternationalDocs.add(e.value.$1); }
+              else { _reviewedInternationalDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-international-fx'), value: _internationalFx, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. سود و زیان تسعیر ارز'),
+            items: fxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _internationalFx = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-international-revenue'), value: _internationalRevenue, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. درآمد صادراتی و وصول ارز'),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _internationalRevenue = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-international-expenses'), value: _internationalExpenses, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. هزینه‌های ارزی و اسناد قابل قبول'),
+            items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _internationalExpenses = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-international-imports'), value: _internationalImports, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. واردات و اعتبار مالیات بر ارزش افزوده'),
+            items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _internationalImports = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-international-system'), value: _internationalSystem, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان و صورتحساب ارزی'),
+            items: systemOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _internationalSystem = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-international-audit-case'),
+            onPressed: _checkInternationalAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (internationalAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(internationalAuditFeedback!, key: const ValueKey('city-international-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (internationalAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => internationalAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openHoldingAuditCase() {
     setState(() {
@@ -6523,6 +6707,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (internationalAuditOpen)
+              _internationalAuditCasePanel()
             else if (holdingAuditOpen)
               _holdingAuditCasePanel()
             else if (healthcareAuditOpen)
@@ -6591,6 +6777,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
                 label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-international-audit-case'),
+                onPressed: _openInternationalAuditCase,
+                icon: const Icon(Icons.public_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
