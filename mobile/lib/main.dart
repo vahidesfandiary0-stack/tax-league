@@ -297,6 +297,20 @@ class LeagueApi {
     return decode(response);
   }
 
+  Future<dynamic> requestPut(String path, Map<String, dynamic> body) async {
+    final t = await token;
+    if (t == null || t.isEmpty) throw Exception('ابتدا وارد حساب شوید.');
+    final response = await http
+        .put(Uri.parse(baseUrl + '/api/v1/' + path),
+            headers: {
+              'Authorization': 'Token ' + t,
+              'Content-Type': 'application/json'
+            },
+            body: jsonEncode(body))
+        .timeout(const Duration(seconds: 20));
+    return decode(response);
+  }
+
   Future<dynamic> uploadPaymentReceipt({
     required String orderId,
     required String filename,
@@ -3019,6 +3033,11 @@ class _LeagueHomePageState extends State<LeagueHomePage> {
                 MaterialPageRoute<void>(
                   builder: (_) => RaqtivaGamesPage(
                     accountId: accountId,
+                    fetchTaxAuditProgress: () => api.request('auth/games/tax-audit-progress/'),
+                    saveTaxAuditProgress: (revision, payload) => api.requestPut(
+                      'auth/games/tax-audit-progress/',
+                      {'revision': revision, 'payload': payload},
+                    ),
                     loadQuestions: () => api.request('questions/games/quiz/?limit=10'),
                     submitAnswer: (questionId, optionId) => api.requestPost(
                       'questions/games/quiz/$questionId/answer/',
