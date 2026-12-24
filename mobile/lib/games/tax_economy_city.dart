@@ -3431,6 +3431,18 @@ class _RaqtivaTaxEconomyCityPageState
       bankAuditCaseOpen = false; bankAuditSolved = false;
       insuranceAuditCaseOpen = false; insuranceAuditSolved = false;
       contractorProgressAuditOpen = false; knowledgeBasedAuditCaseOpen = false;
+      manufacturingAuditCaseOpen = false; importAuditCaseOpen = false;
+      governmentContractCaseOpen = false; shellCompanyCaseOpen = false;
+      vatChainCaseOpen = false; rentalTaxCaseOpen = false;
+      contractorTaxCaseOpen = false; payrollAuditCaseOpen = false;
+      vatAuditCaseOpen = false; invoiceNetworkCaseOpen = false;
+      lossCompanyCaseOpen = false; relatedPartyCaseOpen = false;
+      taxCrimeCaseOpen = false; exceptionalReviewOpen = false;
+      councilReviewOpen = false; taxBoardCaseOpen = false;
+      objectionCaseOpen = false; documentAuditOpen = false;
+      complexAuditCaseOpen = false; forensicAuditCaseOpen = false;
+      taxAdjustmentCaseOpen = false; practicalCaseOpen = false;
+      auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
       _reviewedLeasingDocs.clear();
       _leasingPrincipal = null; _leasingInterest = null; _leasingSettlement = null;
       _leasingAsset = null; _leasingVat = null; leasingAuditFeedback = null;
@@ -3475,13 +3487,6 @@ class _RaqtivaTaxEconomyCityPageState
       ('پرونده تسویه زودهنگام', 'مانده اصل ۸٬۰۰۰؛ سود تا تسویه ۴۵۰؛ تخفیف/وجه تسویه ۱۵۰ میلیون ریال.'),
       ('اسناد تملک و فروش دارایی', 'ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال؛ انتقال مالکیت و هزینه‌ها.'),
       ('صورتحساب‌ها، اظهارنامه و دفاتر', 'شناسه قرارداد، صورتحساب اقساط، اصلاحیه/ابطال، مالیات ارزش افزوده و هزینه تأمین مالی.'),
-    ];
-    const options = [
-      ('city-leasing-principal', '۱. تفکیک اصل اقساط از درآمد', 'principal'),
-      ('city-leasing-interest', '۲. سود، کارمزد و مطالبات معوق', 'interest'),
-      ('city-leasing-settlement', '۳. تسویه زودهنگام', 'settlement'),
-      ('city-leasing-asset', '۴. تملک و فروش دارایی', 'asset'),
-      ('city-leasing-vat', '۵. ارزش افزوده و صورتحساب', 'vat'),
     ];
     const principalOptions = [
       'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰ میلیون ریال است. قرارداد، بهای نقدی دارایی، مبلغ تأمین مالی، پیش‌پرداخت، جدول اقساط و دریافت‌های بانکی را تطبیق بده. بازپرداخت اصل را از درآمد سود و کارمزد جدا کن؛ کل قسط وصولی را بدون تفکیک، درآمد شرکت تلقی نکن.',
