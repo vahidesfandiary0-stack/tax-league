@@ -1585,7 +1585,7 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
-  void _openLogisticsAuditCase() {
+  Widget _logisticsAuditCasePanel() {
     const docs = [
       ('قراردادهای حمل و الحاقیه‌ها', 'نرخ حمل، مسیر، مسئولیت طرفین، شرایط تحویل و تعدیلات.'),
       ('بارنامه‌ها و صورت‌وضعیت‌های حمل', 'شماره بارنامه، مبدأ و مقصد، وزن، کرایه و ابطال/اصلاح.'),
