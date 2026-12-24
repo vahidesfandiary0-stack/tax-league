@@ -277,6 +277,12 @@ void main() {
 
     expect(find.text('دوره رسیدگی 4'), findsOneWidget);
     expect(find.text('شاخص عملکرد اداره: 69'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
     expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -314,6 +320,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('چالش‌های مدیریتی حل‌شده: 1'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('چالش‌های مدیریتی حل‌شده: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -545,6 +557,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-audit-worksheet')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('city-saved-audit-report')),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
     expect(find.textContaining('فروش ثبت‌شده با اطلاعات اظهارنامه اختلاف دارد.'), findsOneWidget);
     expect(find.textContaining('ماده ۱۹ قانون پایانه‌های فروشگاهی'), findsOneWidget);
