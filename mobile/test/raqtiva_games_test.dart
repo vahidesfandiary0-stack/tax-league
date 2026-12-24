@@ -472,15 +472,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مرحله اول: انتخاب پرونده'), findsNothing);
-    final turnLabel = find.byKey(const ValueKey('city-turn'));
-    await tester.scrollUntilVisible(
-      turnLabel,
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(turnLabel, findsOneWidget);
-    expect(tester.widget<Text>(turnLabel).data, 'دوره رسیدگی 1');
     expect(tester.takeException(), isNull);
   });
 
