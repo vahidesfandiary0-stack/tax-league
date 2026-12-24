@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool constructionAuditOpen = false;
+  bool constructionAuditSolved = false;
+  final Set<String> _reviewedConstructionDocs = <String>{};
+  String? _constructionSales, _constructionCost, _constructionPartner, _constructionVat, _constructionTransfer;
+  String? constructionAuditFeedback;
   bool pharmaAuditOpen = false;
   bool pharmaAuditSolved = false;
   final Set<String> _reviewedPharmaDocs = <String>{};
@@ -1303,6 +1308,64 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openConstructionAuditCase() {
+    setState(() {
+      constructionAuditOpen = true; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedConstructionDocs.clear();
+      _constructionSales = null; _constructionCost = null;
+      _constructionPartner = null; _constructionVat = null;
+      _constructionTransfer = null; constructionAuditFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkConstructionAuditCase() async {
+    const sales = 'پیش‌فروش و فروش قطعی را بر اساس قرارداد، الحاقیه، تاریخ تحقق، صورت‌حساب‌ها، دریافت‌ها و تحویل واحد تطبیق بده. پیش‌دریافت به‌تنهایی و بدون بررسی شرایط قرارداد و مقررات، معادل درآمد قطعی یا فروش پنهان نیست؛ واحدهای فروخته‌شده، فسخ‌شده و مانده تعهدات جداگانه ردیابی شوند.';
+    const cost = 'بهای تمام‌شده هر پروژه را با زمین، مصالح، دستمزد، پیمانکاران، هزینه‌های مستقیم و سهم مستند سربار تطبیق بده. هزینه‌های مشترک بین پروژه‌ها بر مبنای منطقی و ثابت تخصیص یابد؛ هزینه فاقد سند، شخصی یا مربوط به پروژه دیگر خودکار قابل قبول نیست. موجودی کار در جریان ساخت و واحدهای تکمیل‌شده با صورت‌وضعیت و گزارش پیشرفت تطبیق داده شوند.';
+    const partner = 'در مشارکت در ساخت، سهم مالک زمین و سازنده، آورده هر طرف، تعهدات ساخت، واحدهای تخصیصی، قدرالسهم و زمان انتقال را از قرارداد و الحاقیه‌ها استخراج کن. صرف عنوان مشارکت یا تقسیم واحدها، ماهیت مالیاتی و زمان شناسایی درآمد را تعیین نمی‌کند؛ واقعیت اقتصادی، مالکیت، تعهدات و اسناد انتقال ملاک بررسی است.';
+    const vat = 'انتقال قطعی اموال غیرمنقول در چارچوب بند مربوط ماده ۹ قانون مالیات بر ارزش افزوده از معافیت برخوردار است؛ اما خدمات مستقل ساختمانی، پیمانکاری، مدیریت پروژه و مصالح فروخته‌شده جداگانه و با توجه به ماهیت معامله بررسی می‌شوند. معافیت انتقال ملک را به تمام اجزای قرارداد تعمیم نده و اعتبار مالیات خرید را نیز خودکار فرض نکن.';
+    const transfer = 'ماده ۷۷ قانون مالیات‌های مستقیم درآمد اشخاص حقیقی و حقوقی ناشی از ساخت و فروش ساختمان را حسب مورد تابع مقررات مالیات بر درآمد می‌داند. تبصره ۱ آن برای اولین نقل‌وانتقال ساختمان‌های مشمول، مالیات علی‌الحساب ۱۰ درصد ارزش معاملاتی مقرر کرده که مالیات قطعی پس از رسیدگی تعیین می‌شود؛ شمول تبصره‌ها، استثناها، پایان‌کار و شهر محل پروژه را احراز کن. مالیات نقل‌وانتقال قطعی ماده ۵۹ را با مالیات عملکرد ماده ۷۷ یکی نگیر.';
+    final correct = _reviewedConstructionDocs.length == 6 &&
+      _constructionSales == sales && _constructionCost == cost &&
+      _constructionPartner == partner && _constructionVat == vat &&
+      _constructionTransfer == transfer;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت ساختمانی و انبوه‌ساز | پرونده ۱۴۰۵-۰۵۲',
+      'مؤدی: شرکت عمران و انبوه‌سازی آفتاب؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'فروش و پیش‌فروش ثبت‌شده ۴۸٬۰۰۰؛ پیش‌دریافت‌های مرتبط ۱۲٬۰۰۰؛ برگشت و فسخ قرارداد ۲٬۰۰۰.',
+      'هزینه زمین و آماده‌سازی ۸٬۰۰۰؛ مصالح ۱۵٬۰۰۰؛ پیمانکاران ۹٬۰۰۰؛ دستمزد و سربار مستند ۵٬۰۰۰.',
+      'قرارداد مشارکت در ساخت: سهم مالک ۴۰٪ و سازنده ۶۰٪؛ تخصیص واحدها و تعهدات باید از قرارداد و اسناد انتقال احراز شود.',
+      'ماده ۷۷ و تبصره ۱، ماده ۵۹ قانون مالیات‌های مستقیم و بند مربوط ماده ۹ قانون مالیات بر ارزش افزوده با تفکیک موضوع و شرایط اعمال بررسی شوند.',
+      'ارقام آموزشی‌اند؛ مالیات قطعی بدون بررسی قرارداد، وضعیت پایان‌کار، ارزش معاملاتی و مقررات دوره قابل محاسبه نیست.',
+    ].join('\\n');
+    setState(() {
+      constructionAuditSolved = correct;
+      constructionAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openPharmaAuditCase() {
     setState(() {
       pharmaAuditOpen = true; pharmaAuditSolved = false;
@@ -1469,6 +1532,122 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+
+  Widget _constructionAuditCasePanel() {
+    const docs = [
+      ('پروانه ساخت، پایان‌کار و پرونده شهرداری', 'پروانه، اصلاحیه‌ها، گزارش پیشرفت، پایان‌کار و مشخصات شهر محل پروژه.'),
+      ('قراردادهای پیش‌فروش و اسناد دریافت', 'قرارداد، الحاقیه، فسخ، صورت‌حساب، دریافت بانکی و تحویل واحد.'),
+      ('دفتر پروژه و بهای تمام‌شده', 'زمین، مصالح، دستمزد، سربار، کار در جریان ساخت و واحد تکمیل‌شده.'),
+      ('قراردادهای پیمانکاری و صورت‌وضعیت', 'متره، صورت‌وضعیت تأییدشده، تعدیل، کسورات و پرداخت پیمانکار.'),
+      ('قرارداد مشارکت در ساخت و تخصیص واحد', 'آورده طرفین، سهم مالک و سازنده، تعهدات و اسناد انتقال.'),
+      ('اسناد نقل‌وانتقال و اظهارنامه‌ها', 'ارزش معاملاتی، دفترخانه، مالیات ماده ۵۹، ماده ۷۷ و اظهارنامه عملکرد.'),
+    ];
+    const salesOptions = [
+      'پیش‌فروش و فروش قطعی را بر اساس قرارداد، الحاقیه، تاریخ تحقق، صورت‌حساب‌ها، دریافت‌ها و تحویل واحد تطبیق بده. پیش‌دریافت به‌تنهایی و بدون بررسی شرایط قرارداد و مقررات، معادل درآمد قطعی یا فروش پنهان نیست؛ واحدهای فروخته‌شده، فسخ‌شده و مانده تعهدات جداگانه ردیابی شوند.',
+      'تمام مبالغ پیش‌دریافت‌شده بدون بررسی قرارداد، در همان روز الزاماً درآمد قطعی است.',
+      'فقط وجوه واریزی بانکی فروش محسوب می‌شود و قراردادهای قطعی و مطالبات اهمیتی ندارند.',
+    ];
+    const costOptions = [
+      'بهای تمام‌شده هر پروژه را با زمین، مصالح، دستمزد، پیمانکاران، هزینه‌های مستقیم و سهم مستند سربار تطبیق بده. هزینه‌های مشترک بین پروژه‌ها بر مبنای منطقی و ثابت تخصیص یابد؛ هزینه فاقد سند، شخصی یا مربوط به پروژه دیگر خودکار قابل قبول نیست. موجودی کار در جریان ساخت و واحدهای تکمیل‌شده با صورت‌وضعیت و گزارش پیشرفت تطبیق داده شوند.',
+      'تمام هزینه‌های ثبت‌شده در حساب پروژه بدون سند و ارتباط با پروژه قابل قبول است.',
+      'کل هزینه‌های چند پروژه را می‌توان بدون مبنای تخصیص به پروژه پرفروش منتقل کرد.',
+    ];
+    const partnerOptions = [
+      'در مشارکت در ساخت، سهم مالک زمین و سازنده، آورده هر طرف، تعهدات ساخت، واحدهای تخصیصی، قدرالسهم و زمان انتقال را از قرارداد و الحاقیه‌ها استخراج کن. صرف عنوان مشارکت یا تقسیم واحدها، ماهیت مالیاتی و زمان شناسایی درآمد را تعیین نمی‌کند؛ واقعیت اقتصادی، مالکیت، تعهدات و اسناد انتقال ملاک بررسی است.',
+      'در هر مشارکت، تمام درآمد ساخت متعلق به سازنده است و سهم مالک زمین نادیده گرفته می‌شود.',
+      'تقسیم واحدها به‌تنهایی برای تعیین قطعی درآمد و مالیات هر طرف کافی است.',
+    ];
+    const vatOptions = [
+      'انتقال قطعی اموال غیرمنقول در چارچوب بند مربوط ماده ۹ قانون مالیات بر ارزش افزوده از معافیت برخوردار است؛ اما خدمات مستقل ساختمانی، پیمانکاری، مدیریت پروژه و مصالح فروخته‌شده جداگانه و با توجه به ماهیت معامله بررسی می‌شوند. معافیت انتقال ملک را به تمام اجزای قرارداد تعمیم نده و اعتبار مالیات خرید را نیز خودکار فرض نکن.',
+      'تمام خدمات پیمانکاری، مدیریت پروژه و فروش مصالح صرفاً به دلیل ارتباط با ساختمان معاف است.',
+      'انتقال قطعی ملک در همه حالات مشمول نرخ عمومی ارزش افزوده است.',
+    ];
+    const transferOptions = [
+      'ماده ۷۷ قانون مالیات‌های مستقیم درآمد اشخاص حقیقی و حقوقی ناشی از ساخت و فروش ساختمان را حسب مورد تابع مقررات مالیات بر درآمد می‌داند. تبصره ۱ آن برای اولین نقل‌وانتقال ساختمان‌های مشمول، مالیات علی‌الحساب ۱۰ درصد ارزش معاملاتی مقرر کرده که مالیات قطعی پس از رسیدگی تعیین می‌شود؛ شمول تبصره‌ها، استثناها، پایان‌کار و شهر محل پروژه را احراز کن. مالیات نقل‌وانتقال قطعی ماده ۵۹ را با مالیات عملکرد ماده ۷۷ یکی نگیر.',
+      'نرخ ۱۰ درصد تبصره ۱ ماده ۷۷، مالیات قطعی عملکرد تمام شرکت‌ها و همه نقل‌وانتقال‌هاست.',
+      'با پرداخت مالیات ماده ۵۹، مالیات عملکرد ناشی از ساخت و فروش همیشه منتفی می‌شود.',
+    ];
+    return Card(
+      key: const ValueKey('city-construction-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان | پرونده ۱۴۰۵-۰۵۲',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('پیش‌فروش، مشارکت در ساخت، بهای تمام‌شده، پیمانکاران و نقل‌وانتقال را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-construction-document-' + e.key.toString()),
+            value: _reviewedConstructionDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedConstructionDocs.add(e.value.$1); }
+              else { _reviewedConstructionDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-construction-sales'), value: _constructionSales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. پیش‌فروش و تحقق درآمد'),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _constructionSales = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-construction-cost'), value: _constructionCost, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. بهای تمام‌شده پروژه'),
+            items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _constructionCost = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-construction-partner'), value: _constructionPartner, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. مشارکت در ساخت'),
+            items: partnerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _constructionPartner = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-construction-vat'), value: _constructionVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. ارزش افزوده معاملات ملکی'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _constructionVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-construction-transfer'), value: _constructionTransfer, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. مواد ۵۹ و ۷۷'),
+            items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _constructionTransfer = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-construction-audit-case'),
+            onPressed: _checkConstructionAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (constructionAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(constructionAuditFeedback!, key: const ValueKey('city-construction-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (constructionAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => constructionAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _pharmaAuditCasePanel() {
     const docs = [
@@ -5439,6 +5618,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (constructionAuditOpen)
+              _constructionAuditCasePanel()
             else if (pharmaAuditOpen)
               _pharmaAuditCasePanel()
             else if (logisticsAuditOpen)
@@ -5467,6 +5648,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openPharmaAuditCase,
                 icon: const Icon(Icons.medical_services_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-construction-audit-case'),
+                onPressed: _openConstructionAuditCase,
+                icon: const Icon(Icons.apartment_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
