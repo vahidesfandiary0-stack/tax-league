@@ -125,3 +125,6 @@ def test_tax_audit_progress_rejects_unauthenticated_and_invalid_payload():
     assert client.put(
         url, {"revision": 1, "payload": {"large": "x" * 270000}}, format="json"
     ).status_code == 413
+    assert client.put(
+        url, {"revision": True, "payload": {}}, format="json"
+    ).status_code == 400
