@@ -2546,4 +2546,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax audit progress is isolated by authenticated account',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1_user_42': jsonEncode({
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش محرمانه حساب ۴۲',
+          },
+        },
+      }),
+      'raqtiva_city_progress_v1_user_77': jsonEncode({
+        'caseProgress': {
+          'city-open-payroll-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش حساب ۷۷',
+          },
+        },
+      }),
+      'raqtiva_city_progress_v1': jsonEncode({
+        'caseProgress': {
+          'city-open-international-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش مهمان',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    expect(find.text('گزارش محرمانه حساب ۴۲'), findsNothing);
+    expect(find.text('گزارش حساب ۷۷'), findsNothing);
+    expect(find.text('گزارش مهمان'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey(
+        'city-case-report-city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش محرمانه حساب ۴۲'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
