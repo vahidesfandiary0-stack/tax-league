@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool exportAuditOpen = false;
+  bool exportAuditSolved = false;
+  final Set<String> _reviewedExportDocs = <String>{};
+  String? _exportGoods, _exportRate, _exportVat, _exportCurrency, _exportImport;
+  String? exportAuditFeedback;
   bool constructionAuditOpen = false;
   bool constructionAuditSolved = false;
   final Set<String> _reviewedConstructionDocs = <String>{};
@@ -1309,6 +1314,63 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openExportAuditCase() {
+    setState(() {
+      exportAuditOpen = true; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedExportDocs.clear();
+      _exportGoods = null; _exportRate = null; _exportVat = null;
+      _exportCurrency = null; _exportImport = null;
+      exportAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkExportAuditCase() async {
+    const goods = 'صادرات را با پروانه سبز گمرکی/گواهی خروج، اظهارنامه، بارنامه، اسناد حمل، قرارداد، صورتحساب الکترونیکی صادرات و وصول وجه تطبیق بده. صادرات عبوری، صادرات قطعی و برگشت کالا را از هم جدا کن و شماره کوتاژ و مقدار و ارزش کالا را بین اسناد تطبیق بده.';
+    const rate = 'ماده ۱۴۱ قانون مالیات‌های مستقیم، ۱۰۰ درصد درآمد صادرات خدمات، کالاهای غیرنفتی و محصولات بخش کشاورزی را با نرخ صفر مشمول می‌کند؛ برای صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام، حکم ۲۰ درصد درآمد با نرخ صفر است. ماهیت کالا و قرار گرفتن آن در فهرست مصوب را احراز کن؛ نرخ صفر به معنی معافیت از تکالیف اظهار و ارائه اسناد نیست و درآمد کتمان‌شده را پوشش نمی‌دهد.';
+    const vat = 'طبق ماده ۱۰ قانون مالیات بر ارزش افزوده، صادرات کالا با پروانه سبز گمرکی یا برگ خروج و صادرات خدمات با مدارک مقرر قانونی از مالیات و عوارض معاف است و مالیات و عوارض خرید نهاده‌های مربوط مسترد می‌شود. با این حال تبصره ۲ ماده ۱۰ استرداد مالیات و عوارض خرید برای صادرات مواد خام و مواد اولیه تولیدِ مذکور در فهرست ماده ۱۴۱ را ممنوع کرده است؛ بنابراین نوع کالا و فهرست قانونی را کنترل کن.';
+    const currency = 'درآمد صادرات و سود تسعیر ارز که امکان صدور صورتحساب الکترونیکی موضوع ماده ۵ قانون پایانه‌های فروشگاهی را ندارند نیز باید در سامانه مؤدیان ثبت شوند. رفع تعهد ارزی، بازگشت ارز و مهلت‌ها را بر اساس مقررات ارزی و بخشنامه‌های لازم‌الاجرا در تاریخ معامله و اسناد بانک مرکزی بررسی کن؛ صرف اختلاف زمان یا نرخ تسعیر، بدون بررسی مبنا و دوره، دلیل کتمان فروش نیست.';
+    const imports = 'برای واردات، پروفرما، ثبت سفارش، اظهارنامه و پروانه ترخیص، قبض انبار، اسناد پرداخت حقوق ورودی و مالیات ارزش افزوده، حمل و انتقال به انبار و ثبت خرید را تطبیق بده. مالیات ارزش افزوده واردات فقط با احراز پرداخت واقعی، هویت واردکننده، فعالیت مشمول و شرایط قانونی اعتبار مالیاتی قابل بررسی است؛ حقوق ورودی و هزینه‌های مستقیم خرید را از مالیات قابل استرداد تفکیک کن.';
+    final correct = _reviewedExportDocs.length == 6 &&
+      _exportGoods == goods && _exportRate == rate && _exportVat == vat &&
+      _exportCurrency == currency && _exportImport == imports;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت صادراتی و وارداتی | پرونده ۱۴۰۵-۰۵۳',
+      'مؤدی: شرکت بازرگانی بین‌الملل سپهر؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'صادرات کالای غیرنفتی ۲۴٬۰۰۰؛ صادرات مواد خام و واسطه‌ای نیمه‌خام ۶٬۰۰۰؛ خدمات صادراتی ۳٬۰۰۰.',
+      'واردات مواد اولیه ۱۲٬۰۰۰؛ حقوق ورودی ۲٬۴۰۰؛ مالیات ارزش افزوده پرداخت‌شده گمرکی ۱٬۴۴۰.',
+      'وصول ارزی ثبت‌شده ۲۸٬۰۰۰؛ مانده مطالبات ارزی و تسویه‌نشده ۵٬۰۰۰؛ اختلاف تسعیر ثبت‌شده ۷۰۰.',
+      'مواد ۱۴۱ قانون مالیات‌های مستقیم و ۱۰ قانون مالیات بر ارزش افزوده با احراز فهرست کالا، اسناد خروج، شرایط صادرات خدمات و ممنوعیت استرداد نهاده‌های مشمول تبصره ۲ بررسی شوند.',
+      'ارقام فرضی‌اند؛ تعیین نرخ صفر، استرداد اعتبار و وضعیت تعهد ارزی منوط به اسناد و مقررات لازم‌الاجرا در دوره مربوط است.',
+    ].join('\\n');
+    setState(() {
+      exportAuditSolved = correct;
+      exportAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openConstructionAuditCase() {
     setState(() {
       constructionAuditOpen = true; constructionAuditSolved = false;
@@ -1533,6 +1595,122 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  Widget _exportAuditCasePanel() {
+    const docs = [
+      ('قرارداد فروش خارجی و سفارش خریدار', 'قرارداد، اینکوترمز، مشخصات خریدار، مقدار، قیمت و شرایط تحویل.'),
+      ('اظهارنامه و پروانه سبز گمرکی', 'کوتاژ، پروانه صادراتی، برگ خروج، وزن و ارزش اظهارشده.'),
+      ('بارنامه و اسناد حمل و بیمه', 'بارنامه، قبض باسکول، گواهی مبدأ، بیمه و رسید تحویل.'),
+      ('صورتحساب الکترونیکی صادرات', 'الگوی صادرات، شناسه کالا/خدمت، شماره کوتاژ و اطلاعات صورتحساب.'),
+      ('اسناد ارزی و بانکی', 'وصول ارز، حواله، تعهد ارزی، تسویه و مبنای تسعیر.'),
+      ('اسناد واردات و ترخیص', 'ثبت سفارش، پروفرما، اظهارنامه واردات، ترخیص، حقوق ورودی و VAT پرداختی.'),
+    ];
+    const goodsOptions = [
+      'صادرات را با پروانه سبز گمرکی/گواهی خروج، اظهارنامه، بارنامه، اسناد حمل، قرارداد، صورتحساب الکترونیکی صادرات و وصول وجه تطبیق بده. صادرات عبوری، صادرات قطعی و برگشت کالا را از هم جدا کن و شماره کوتاژ و مقدار و ارزش کالا را بین اسناد تطبیق بده.',
+      'صرف صدور فاکتور خارجی برای احراز صادرات قطعی و برخورداری از آثار مالیاتی کافی است.',
+      'هرگونه خروج کالا از انبار، بدون پروانه یا گواهی خروج گمرکی، صادرات قطعی محسوب می‌شود.',
+    ];
+    const rateOptions = [
+      'ماده ۱۴۱ قانون مالیات‌های مستقیم، ۱۰۰ درصد درآمد صادرات خدمات، کالاهای غیرنفتی و محصولات بخش کشاورزی را با نرخ صفر مشمول می‌کند؛ برای صادرات مواد خام و کالاهای واسطه‌ای نیمه‌خام، حکم ۲۰ درصد درآمد با نرخ صفر است. ماهیت کالا و قرار گرفتن آن در فهرست مصوب را احراز کن؛ نرخ صفر به معنی معافیت از تکالیف اظهار و ارائه اسناد نیست و درآمد کتمان‌شده را پوشش نمی‌دهد.',
+      'تمام صادرات کالا و خدمات بدون توجه به ماهیت کالا و فهرست مصوب، صددرصد نرخ صفر دارد.',
+      'نرخ صفر ماده ۱۴۱ فقط به مبلغ ارز وصول‌شده تعلق می‌گیرد و اسناد اظهارنامه اهمیتی ندارد.',
+    ];
+    const vatOptions = [
+      'طبق ماده ۱۰ قانون مالیات بر ارزش افزوده، صادرات کالا با پروانه سبز گمرکی یا برگ خروج و صادرات خدمات با مدارک مقرر قانونی از مالیات و عوارض معاف است و مالیات و عوارض خرید نهاده‌های مربوط مسترد می‌شود. با این حال تبصره ۲ ماده ۱۰ استرداد مالیات و عوارض خرید برای صادرات مواد خام و مواد اولیه تولیدِ مذکور در فهرست ماده ۱۴۱ را ممنوع کرده است؛ بنابراین نوع کالا و فهرست قانونی را کنترل کن.',
+      'مالیات خرید تمام مواد خام صادراتی بدون استثنا قابل استرداد است.',
+      'صادرات کالا و خدمات هیچ‌گاه امکان استرداد مالیات خرید را ندارد.',
+    ];
+    const currencyOptions = [
+      'درآمد صادرات و سود تسعیر ارز که امکان صدور صورتحساب الکترونیکی موضوع ماده ۵ قانون پایانه‌های فروشگاهی را ندارند نیز باید در سامانه مؤدیان ثبت شوند. رفع تعهد ارزی، بازگشت ارز و مهلت‌ها را بر اساس مقررات ارزی و بخشنامه‌های لازم‌الاجرا در تاریخ معامله و اسناد بانک مرکزی بررسی کن؛ صرف اختلاف زمان یا نرخ تسعیر، بدون بررسی مبنا و دوره، دلیل کتمان فروش نیست.',
+      'درآمد صادرات و سود تسعیر ارز از ثبت در سامانه مؤدیان معاف است.',
+      'هر اختلاف نرخ ارز، بدون بررسی اسناد و دوره، درآمد کتمان‌شده محسوب می‌شود.',
+    ];
+    const importOptions = [
+      'برای واردات، پروفرما، ثبت سفارش، اظهارنامه و پروانه ترخیص، قبض انبار، اسناد پرداخت حقوق ورودی و مالیات ارزش افزوده، حمل و انتقال به انبار و ثبت خرید را تطبیق بده. مالیات ارزش افزوده واردات فقط با احراز پرداخت واقعی، هویت واردکننده، فعالیت مشمول و شرایط قانونی اعتبار مالیاتی قابل بررسی است؛ حقوق ورودی و هزینه‌های مستقیم خرید را از مالیات قابل استرداد تفکیک کن.',
+      'ثبت سفارش یا پروفرما به‌تنهایی اثبات پرداخت مالیات ارزش افزوده واردات و ایجاد اعتبار قطعی است.',
+      'حقوق ورودی گمرکی و مالیات ارزش افزوده واردات یک قلم هستند و باید در دفاتر ادغام شوند.',
+    ];
+    return Card(
+      key: const ValueKey('city-export-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی | پرونده ۱۴۰۵-۰۵۳',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('صادرات قطعی، نرخ صفر، استرداد VAT، تعهد ارزی و اعتبار واردات را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-export-document-' + e.key.toString()),
+            value: _reviewedExportDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedExportDocs.add(e.value.$1); }
+              else { _reviewedExportDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-export-goods'), value: _exportGoods, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. احراز صادرات کالا'),
+            items: goodsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _exportGoods = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-export-rate'), value: _exportRate, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. نرخ صفر ماده ۱۴۱'),
+            items: rateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _exportRate = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-export-vat'), value: _exportVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. استرداد مالیات ارزش افزوده'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _exportVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-export-currency'), value: _exportCurrency, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. تعهد ارزی و ثبت درآمد صادرات'),
+            items: currencyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _exportCurrency = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-export-import'), value: _exportImport, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. اعتبار مالیاتی واردات'),
+            items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _exportImport = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-export-audit-case'),
+            onPressed: _checkExportAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (exportAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(exportAuditFeedback!, key: const ValueKey('city-export-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (exportAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => exportAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _constructionAuditCasePanel() {
     const docs = [
@@ -5618,6 +5796,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (exportAuditOpen)
+              _exportAuditCasePanel()
             else if (constructionAuditOpen)
               _constructionAuditCasePanel()
             else if (pharmaAuditOpen)
@@ -5655,6 +5835,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openConstructionAuditCase,
                 icon: const Icon(Icons.apartment_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-export-audit-case'),
+                onPressed: _openExportAuditCase,
+                icon: const Icon(Icons.public_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
