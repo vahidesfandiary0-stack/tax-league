@@ -309,6 +309,41 @@ void main() {
   });
 
 
+  testWidgets('article builder advances through verified legal stages', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
+
+    Future<void> completeStage(List<int> order) async {
+      for (final index in order) {
+        final piece = find.byKey(ValueKey('article-piece-$index'));
+        final slot = find.byKey(ValueKey('article-slot-$index'));
+        await tester.ensureVisible(piece);
+        await tester.tap(piece);
+        await tester.pump();
+        await tester.ensureVisible(slot);
+        await tester.tap(slot);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('پازل کامل شد! ماده را درست ساختی.'), findsOneWidget);
+    }
+
+    await completeStage(<int>[0, 1, 2]);
+    await tester.tap(find.text('مرحله بعد'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
+    await completeStage(<int>[0, 1, 2, 3]);
+    await tester.tap(find.text('مرحله بعد'));
+    await tester.pumpAndSettle();
+    expect(find.text('ماده ۳۵ قانون مالیات بر ارزش افزوده'), findsOneWidget);
+    await completeStage(<int>[0, 1, 2]);
+    expect(find.textContaining('مستند: قانون مالیات بر ارزش افزوده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax block puzzle opens and displays an eight by eight board',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
