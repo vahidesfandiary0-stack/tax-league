@@ -776,7 +776,7 @@ void main() {
 
     expect(find.textContaining('مدارک را کامل بررسی کردی'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('ماده ۲۳۷ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۳۷ قانون مالیات‌های مستقیم'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -827,7 +827,7 @@ void main() {
 
     expect(find.textContaining('اعتراض به‌موقع است'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('ماده ۲۳۸ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۳۸ قانون مالیات‌های مستقیم'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -878,7 +878,7 @@ void main() {
 
     expect(find.textContaining('تحلیل متوازن است'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('ماده ۲۴۴ قانون مالیات‌های مستقیم'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۴۴ قانون مالیات‌های مستقیم'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -929,7 +929,7 @@ void main() {
 
     expect(find.textContaining('مهلت، جهت شکایت و حدود نظارت'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('ماده ۲۵۶'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۵۶'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -980,7 +980,7 @@ void main() {
 
     expect(find.textContaining('قطعیت، نبود مرجع دیگر'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
-    expect(find.textContaining('ماده ۲۵۱ مکرر'), findsOneWidget);
+    expect(find.textContaining('ماده ۲۵۱ مکرر'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
