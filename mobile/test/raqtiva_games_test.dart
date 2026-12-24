@@ -219,12 +219,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مرحله بعد'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('مرحله بعد'));
+    final nextStage = find.byKey(const ValueKey('article-next-stage'));
+    await tester.ensureVisible(nextStage);
+    await tester.tap(nextStage);
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
     expect(find.text('خطاهای ثبت‌شده: 0'), findsOneWidget);
@@ -322,7 +319,9 @@ void main() {
     }
 
     await completeStage(<int>[0, 1, 2]);
-    await tester.tap(find.text('مرحله بعد'));
+    final nextStage = find.byKey(const ValueKey('article-next-stage'));
+    await tester.ensureVisible(nextStage);
+    await tester.tap(nextStage);
     await tester.pumpAndSettle();
     expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
     await completeStage(<int>[0, 1, 2, 3]);
