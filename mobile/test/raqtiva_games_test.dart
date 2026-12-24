@@ -2092,4 +2092,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('International audit checks FX losses and export reporting',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-international-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی | پرونده ۱۴۰۵-۰۵۸'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-international-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-international-fx', 'مانده اول دوره و پایان دوره حساب‌های ارزی');
+    await choose('city-international-revenue', 'درآمد صادرات کالا و خدمات را با قرارداد');
+    await choose('city-international-expenses', 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه');
+    await choose('city-international-imports', 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی');
+    await choose('city-international-system', 'درآمد صادرات، سود تسعیر ارز و سایر درآمدها');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-international-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-international-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
