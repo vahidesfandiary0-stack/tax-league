@@ -1618,4 +1618,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Bank audit reviews loan income, fees, doubtful debt reserve and related parties',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-bank-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری | پرونده ۱۴۰۵-۰۴۵'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-bank-audit-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-bank-income',
+      'مانده تسهیلات ۵۰٬۰۰۰ میلیون ریال است. سود قراردادی شناسایی‌شده ۵٬۰۰۰، وصول‌شده ۳٬۸۰۰ و مانده ۱٬۲۰۰ میلیون ریال است. قرارداد، برنامه اقساط، وضعیت سررسید، امهال، وثایق، وصول بعدی و رویه شناسایی درآمد را بررسی کن؛ صرف عدم وصول، به‌تنهایی مجوز حذف خودکار درآمد یا اثبات وصول آن نیست. تفاوت سود تحقق‌یافته، سود معوق و سود مشکوک‌الوصول را با مستندات و ضوابط قابل اعمال دوره تطبیق بده.');
+    await choose('city-bank-fees',
+      'درآمد کارمزدی ثبت‌شده ۷۰۰ میلیون ریال است. کارمزد افتتاح، تعهد، ضمانت‌نامه، خدمات پرداخت و سایر خدمات را بر اساس قرارداد، تعرفه و زمان ارائه خدمت تفکیک کن؛ کارمزد دریافت‌شده بابت خدمت آتی را بدون بررسی تعهدات و مبنای شناسایی، تماماً درآمد قطعی دوره فرض نکن. وجه التزام مطالبه‌شده ۳۰۰ و وصول‌شده ۱۰۰ میلیون ریال است؛ مانده ۲۰۰ را با قرارداد، تحقق شرط، محاسبه و قابلیت مطالبه مستند کن.');
+    await choose('city-bank-reserve',
+      'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.');
+    await choose('city-bank-related',
+      'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.');
+    await choose('city-bank-tax',
+      'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-bank-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-bank-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('مازاد قابل بررسی طبق بند ۲۳ ماده ۱۴۸: ۳۰۰'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
