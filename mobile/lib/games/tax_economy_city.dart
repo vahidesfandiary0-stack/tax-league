@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool pharmaAuditOpen = false;
+  bool pharmaAuditSolved = false;
+  final Set<String> _reviewedPharmaDocs = <String>{};
+  String? _pharmaSales, _pharmaVat, _pharmaInventory, _pharmaMarketing, _pharmaDistribution;
+  String? pharmaAuditFeedback;
   bool logisticsAuditOpen = false;
   bool logisticsAuditSolved = false;
   final Set<String> _reviewedLogisticsDocs = <String>{};
@@ -1297,6 +1302,61 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openPharmaAuditCase() {
+    setState(() {
+      pharmaAuditOpen = true; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedPharmaDocs.clear();
+      _pharmaSales = null; _pharmaVat = null; _pharmaInventory = null;
+      _pharmaMarketing = null; _pharmaDistribution = null;
+      pharmaAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkPharmaAuditCase() async {
+    const sales = 'فروش ناخالص دارو و اقلام درمانی ۱۸٬۰۰۰، برگشت از فروش ۸۰۰ و تخفیفات مستند ۴۰۰ میلیون ریال است؛ فروش خالص محاسباتی ۱۶٬۸۰۰ میلیون ریال می‌شود. برگشت و تخفیف را با صورتحساب ارجاعی/اصلاحی، شناسه صورتحساب اصلی، رسید انبار و تسویه مشتری تطبیق بده.';
+    const vat = 'بند ۱۵ ماده ۹ قانون مالیات بر ارزش افزوده، انواع دارو و واکسن انسانی و دامی، لوازم مصرفی درمانی و لوازم توانبخشی را معاف می‌کند. انطباق دقیق کالا با عنوان قانونی و شناسه کالا/خدمت را احراز کن؛ تجهیزات پزشکی را صرفاً به دلیل نام یا مصرف درمانی خودکار مشمول این بند ندان. معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست؛ اعتبار خرید و هزینه‌های مشترک را طبق مواد ۸ و ۹ تفکیک کن.';
+    const inventory = 'موجودی اول دوره ۲٬۰۰۰، خرید ۹٬۰۰۰، موجودی پایان دوره سالم ۲٬۵۰۰ و کالای منقضی/امحاءشده ۵۰۰ میلیون ریال است. گردش مقداری و ریالی، بچ/سری ساخت، تاریخ انقضا، صورتجلسه امحاء، مجوزهای لازم، برگشت به تأمین‌کننده و پوشش بیمه را بررسی کن. کالای منقضی‌شده صرف ثبت حسابداری خودکار هزینه قابل قبول نیست و نباید در بهای تمام‌شده و ضایعات دوباره منظور شود.';
+    const marketing = 'هزینه تبلیغات و بازاریابی ۶۰۰ میلیون ریال است. قرارداد رسانه/نماینده، محتوای تبلیغ، مجوزهای لازم، گزارش انتشار، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت مؤسسه را کنترل کن. تبلیغات محصول دارویی یا پزشکی علاوه بر مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم باید با محدودیت‌ها و مجوزهای تخصصی تبلیغات سلامت سنجیده شود؛ صرف پرداخت وجه دلیل پذیرش هزینه نیست.';
+    const distribution = 'فروش به شرکت‌های پخش ۱۲٬۰۰۰ میلیون ریال و مانده مطالبات پایان دوره ۱٬۵۰۰ میلیون ریال است. فاکتور، حواله خروج، رسید انبار پخش، سری ساخت، برگشت از پخش، تخفیف حجمی، پورسانت و وصول بانکی را تطبیق بده. اختلاف سامانه‌ای به‌تنهایی اثبات فروش پنهان یا معامله صوری نیست.';
+    final correct = _reviewedPharmaDocs.length == 6 &&
+      _pharmaSales == sales && _pharmaVat == vat &&
+      _pharmaInventory == inventory && _pharmaMarketing == marketing &&
+      _pharmaDistribution == distribution;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت دارویی و پخش تجهیزات پزشکی | پرونده ۱۴۰۵-۰۵۱',
+      'مؤدی: شرکت دارویی و پخش درمان‌گستر؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'فروش ناخالص ۱۸٬۰۰۰؛ برگشت ۸۰۰؛ تخفیف ۴۰۰؛ فروش خالص محاسباتی ۱۶٬۸۰۰.',
+      'خرید ۹٬۰۰۰؛ موجودی اول دوره ۲٬۰۰۰؛ موجودی پایان دوره سالم ۲٬۵۰۰؛ کالای منقضی/امحاءشده ۵۰۰.',
+      'تبلیغات و بازاریابی ۶۰۰؛ فروش به شرکت‌های پخش ۱۲٬۰۰۰؛ مطالبات پایان دوره ۱٬۵۰۰.',
+      'بند ۱۵ ماده ۹ قانون مالیات بر ارزش افزوده شامل انواع دارو و واکسن، لوازم مصرفی درمانی و لوازم توانبخشی است؛ تشخیص دامنه معافیت بر اساس ماهیت و شناسه دقیق کالا انجام شود.',
+      'هزینه‌ها و امحاء کالا با مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم، اسناد مثبته و جلوگیری از دوباره‌شماری بررسی شود.',
+      'این گزارش آموزشی است و جایگزین بررسی اسناد واقعی و مقررات تخصصی سلامت و مالیات نیست.',
+    ].join('\\n');
+    setState(() {
+      pharmaAuditSolved = correct;
+      pharmaAuditFeedback = correct ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.' : 'شش مدرک و پنج محور تصمیم‌گیری را با دقت بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openLogisticsAuditCase() {
     setState(() {
       logisticsAuditOpen = true; logisticsAuditSolved = false;
@@ -1409,7 +1469,123 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
-  Widget _logisticsAuditCasePanel() {
+
+  Widget _pharmaAuditCasePanel() {
+    const docs = [
+      ('مجوزها و فهرست شناسه کالا/خدمت', 'مجوز تولید/واردات، شناسه دقیق دارو، واکسن و اقلام درمانی.'),
+      ('صورتحساب فروش و اسناد برگشت', 'صورتحساب اصلی، اصلاحی/برگشت، تخفیف و تسویه مشتری.'),
+      ('کاردکس و اسناد انقضا و امحاء', 'بچ و سری ساخت، تاریخ انقضا، صورتجلسه و مجوز امحاء.'),
+      ('قراردادها و اسناد تبلیغات', 'قرارداد رسانه، مجوز تبلیغ، محتوای منتشرشده و پرداخت.'),
+      ('قرارداد و اسناد شرکت‌های پخش', 'حواله خروج، رسید انبار، برگشت از پخش و مطالبات.'),
+      ('دفاتر، بانک و اظهارنامه ارزش افزوده', 'ثبت درآمد و هزینه، پرداخت‌ها و تفکیک فعالیت‌های معاف/مشمول.'),
+    ];
+    const salesOptions = [
+      'فروش ناخالص دارو و اقلام درمانی ۱۸٬۰۰۰، برگشت از فروش ۸۰۰ و تخفیفات مستند ۴۰۰ میلیون ریال است؛ فروش خالص محاسباتی ۱۶٬۸۰۰ میلیون ریال می‌شود. برگشت و تخفیف را با صورتحساب ارجاعی/اصلاحی، شناسه صورتحساب اصلی، رسید انبار و تسویه مشتری تطبیق بده.',
+      'تمام تخفیفات و برگشت‌ها بدون صورتحساب یا رسید انبار از فروش کسر می‌شوند.',
+      'فقط مبلغ وصول‌شده بانکی فروش محسوب می‌شود و مطالبات ثبت‌شده نادیده گرفته می‌شود.',
+    ];
+    const vatOptions = [
+      'بند ۱۵ ماده ۹ قانون مالیات بر ارزش افزوده، انواع دارو و واکسن انسانی و دامی، لوازم مصرفی درمانی و لوازم توانبخشی را معاف می‌کند. انطباق دقیق کالا با عنوان قانونی و شناسه کالا/خدمت را احراز کن؛ تجهیزات پزشکی را صرفاً به دلیل نام یا مصرف درمانی خودکار مشمول این بند ندان. معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست؛ اعتبار خرید و هزینه‌های مشترک را طبق مواد ۸ و ۹ تفکیک کن.',
+      'تمام تجهیزات پزشکی، خدمات تبلیغاتی و هر کالای فروخته‌شده توسط شرکت دارویی معاف است.',
+      'دارو و واکسن انسانی و دامی همواره مشمول نرخ عمومی ارزش افزوده هستند.',
+    ];
+    const inventoryOptions = [
+      'موجودی اول دوره ۲٬۰۰۰، خرید ۹٬۰۰۰، موجودی پایان دوره سالم ۲٬۵۰۰ و کالای منقضی/امحاءشده ۵۰۰ میلیون ریال است. گردش مقداری و ریالی، بچ/سری ساخت، تاریخ انقضا، صورتجلسه امحاء، مجوزهای لازم، برگشت به تأمین‌کننده و پوشش بیمه را بررسی کن. کالای منقضی‌شده صرف ثبت حسابداری خودکار هزینه قابل قبول نیست و نباید در بهای تمام‌شده و ضایعات دوباره منظور شود.',
+      'تمام کالای منقضی‌شده بدون صورتجلسه یا مدرک خودکار هزینه قابل قبول است.',
+      'کالای منقضی‌شده باید هم در بهای تمام‌شده و هم جداگانه به‌عنوان هزینه امحاء ثبت شود.',
+    ];
+    const marketingOptions = [
+      'هزینه تبلیغات و بازاریابی ۶۰۰ میلیون ریال است. قرارداد رسانه/نماینده، محتوای تبلیغ، مجوزهای لازم، گزارش انتشار، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت مؤسسه را کنترل کن. تبلیغات محصول دارویی یا پزشکی علاوه بر مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم باید با محدودیت‌ها و مجوزهای تخصصی تبلیغات سلامت سنجیده شود؛ صرف پرداخت وجه دلیل پذیرش هزینه نیست.',
+      'تمام هزینه تبلیغات، حتی بدون قرارداد، مجوز، مدرک انتشار یا صورتحساب، قابل قبول است.',
+      'هزینه تبلیغات دارویی در هیچ شرایطی قابل قبول مالیاتی نیست.',
+    ];
+    const distributionOptions = [
+      'فروش به شرکت‌های پخش ۱۲٬۰۰۰ میلیون ریال و مانده مطالبات پایان دوره ۱٬۵۰۰ میلیون ریال است. فاکتور، حواله خروج، رسید انبار پخش، سری ساخت، برگشت از پخش، تخفیف حجمی، پورسانت و وصول بانکی را تطبیق بده. اختلاف سامانه‌ای به‌تنهایی اثبات فروش پنهان یا معامله صوری نیست.',
+      'ثبت فروش در دفتر شرکت تولیدکننده برای اثبات تحویل به پخش و وصول وجه کافی است.',
+      'هر اختلاف در موجودی شرکت پخش به‌طور قطعی درآمد کتمان‌شده تولیدکننده است.',
+    ];
+    return Card(
+      key: const ValueKey('city-pharma-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی | پرونده ۱۴۰۵-۰۵۱',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('فروش و برگشت، معافیت اقلام درمانی، انقضای موجودی، تبلیغات و زنجیره پخش را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-pharma-document-' + e.key.toString()),
+            value: _reviewedPharmaDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedPharmaDocs.add(e.value.$1); }
+              else { _reviewedPharmaDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-pharma-sales'), value: _pharmaSales, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. فروش، برگشت و تخفیف'),
+            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _pharmaSales = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-pharma-vat'), value: _pharmaVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. دامنه معافیت ارزش افزوده'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _pharmaVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-pharma-inventory'), value: _pharmaInventory, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. کالای منقضی و امحاءشده'),
+            items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _pharmaInventory = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-pharma-marketing'), value: _pharmaMarketing, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. تبلیغات و بازاریابی'),
+            items: marketingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _pharmaMarketing = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-pharma-distribution'), value: _pharmaDistribution, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. زنجیره پخش و مطالبات'),
+            items: distributionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _pharmaDistribution = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-pharma-audit-case'),
+            onPressed: _checkPharmaAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (pharmaAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(pharmaAuditFeedback!, key: const ValueKey('city-pharma-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (pharmaAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => pharmaAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _openLogisticsAuditCase() {
     const docs = [
       ('قراردادهای حمل و الحاقیه‌ها', 'نرخ حمل، مسیر، مسئولیت طرفین، شرایط تحویل و تعدیلات.'),
       ('بارنامه‌ها و صورت‌وضعیت‌های حمل', 'شماره بارنامه، مبدأ و مقصد، وزن، کرایه و ابطال/اصلاح.'),
@@ -5263,6 +5439,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (pharmaAuditOpen)
+              _pharmaAuditCasePanel()
             else if (logisticsAuditOpen)
               _logisticsAuditCasePanel()
             else if (insuranceAuditCaseOpen)
@@ -5282,6 +5460,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openLogisticsAuditCase,
                 icon: const Icon(Icons.local_shipping_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-pharma-audit-case'),
+                onPressed: _openPharmaAuditCase,
+                icon: const Icon(Icons.medical_services_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
