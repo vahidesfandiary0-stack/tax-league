@@ -1076,6 +1076,33 @@ void main() {
   });
 
 
+  testWidgets('tax audit library allows opening an advanced case without completing earlier cases',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-free-case-selection-note')), findsOneWidget);
+    expect(find.textContaining('هیچ پرونده‌ای به تکمیل پرونده قبلی قفل نیست'), findsOneWidget);
+
+    final advancedCase = find.byKey(const ValueKey('city-open-petrochemical-audit-case'));
+    await tester.ensureVisible(advancedCase);
+    await tester.pumpAndSettle();
+    await tester.tap(advancedCase);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-open-audit-workflow')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Invoice network case traces documents payments and avoids premature guilt',
       (tester) async {
     tester.view.physicalSize = const Size(900, 6000);
