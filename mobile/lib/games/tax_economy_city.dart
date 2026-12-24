@@ -23,6 +23,60 @@ class _RaqtivaTaxEconomyCityPageState
   static const gold = Color(0xFFFFD98A);
   static const navy = Color(0xFF17263A);
   String _selectedCaseDifficulty = 'همه';
+  String _difficultyForCase(String key) {
+    const elite = {
+      'city-open-petrochemical-audit-case',
+      'city-open-international-audit-case',
+      'city-open-listed-company-audit-case',
+      'city-open-insurance-audit-case',
+      'city-open-bank-audit-case',
+      'city-open-holding-audit-case',
+      'city-open-leasing-audit-case',
+      'city-open-exceptional-review',
+      'city-open-council-review',
+      'city-open-tax-crime-case',
+    };
+    const advanced = {
+      'city-open-logistics-audit-case',
+      'city-open-construction-audit-case',
+      'city-open-export-audit-case',
+      'city-open-telecom-audit-case',
+      'city-open-long-term-contract-audit-case',
+      'city-open-healthcare-audit-case',
+      'city-open-shell-company-case',
+      'city-open-vat-chain-case',
+      'city-open-invoice-network-case',
+      'city-open-loss-company-case',
+      'city-open-related-party-case',
+      'city-open-complex-audit-case',
+      'city-open-forensic-audit-case',
+      'city-open-import-audit-case',
+      'city-open-manufacturing-audit-case',
+    };
+    const intermediate = {
+      'city-open-pharma-audit-case',
+      'city-open-digital-audit-case',
+      'city-open-knowledge-based-audit-case',
+      'city-open-contractor-progress-audit-case',
+      'city-open-government-contract-case',
+      'city-open-rental-tax-case',
+      'city-open-contractor-tax-case',
+      'city-open-payroll-audit-case',
+      'city-open-vat-audit-case',
+      'city-open-objection-case',
+      'city-open-tax-adjustment-case',
+      'city-open-practical-audit-case',
+    };
+    if (elite.contains(key)) return 'نخبگانی';
+    if (advanced.contains(key)) return 'پیشرفته';
+    if (intermediate.contains(key)) return 'متوسط';
+    return 'مقدماتی';
+  }
+
+  bool _caseIsVisible(String key) =>
+      _selectedCaseDifficulty == 'همه' ||
+      _difficultyForCase(key) == _selectedCaseDifficulty;
+
 
   static const _cases = <_CityCase>[
     _CityCase(
@@ -7485,7 +7539,7 @@ class _RaqtivaTaxEconomyCityPageState
                 ),
               ),
               const SizedBox(height: 10),
-              const Text('نمونه پرونده‌های پیشنهادی بر اساس دشواری', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+              const Text('فیلتر سطح دشواری برای فهرست کامل پرونده‌ها', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -7589,140 +7643,160 @@ class _RaqtivaTaxEconomyCityPageState
               Text('پرونده‌های تخصصی صنایع و کسب‌وکارها', key: const ValueKey('city-category-industry'),
                 style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-logistics-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-logistics-audit-case'),
                 onPressed: _openLogisticsAuditCase,
                 icon: const Icon(Icons.local_shipping_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-pharma-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-pharma-audit-case'),
                 onPressed: _openPharmaAuditCase,
                 icon: const Icon(Icons.medical_services_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-construction-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-construction-audit-case'),
                 onPressed: _openConstructionAuditCase,
                 icon: const Icon(Icons.apartment_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-export-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-export-audit-case'),
                 onPressed: _openExportAuditCase,
                 icon: const Icon(Icons.public_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-digital-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-digital-audit-case'),
                 onPressed: _openDigitalAuditCase,
                 icon: const Icon(Icons.devices_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های فناوری و کسب‌وکار دیجیتال'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-telecom-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-telecom-audit-case'),
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
                 label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-long-term-contract-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-long-term-contract-audit-case'),
                 onPressed: _openLongTermContractAuditCase,
                 icon: const Icon(Icons.engineering_rounded),
                 label: const Text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-international-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-international-audit-case'),
                 onPressed: _openInternationalAuditCase,
                 icon: const Icon(Icons.public_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-holding-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-holding-audit-case'),
                 onPressed: _openHoldingAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت مادر و هلدینگ سرمایه‌گذاری'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-healthcare-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-healthcare-audit-case'),
                 onPressed: _openHealthcareAuditCase,
                 icon: const Icon(Icons.local_hospital_rounded),
                 label: const Text('رسیدگی مالیاتی بیمارستان‌ها و مراکز تشخیصی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-listed-company-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-listed-company-audit-case'),
                 onPressed: _openListedCompanyAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-insurance-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-insurance-audit-case'),
                 onPressed: _openInsuranceAuditCase,
                 icon: const Icon(Icons.health_and_safety_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های بیمه'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-petrochemical-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-petrochemical-audit-case'),
                 onPressed: _openPetrochemicalAuditCase,
                 icon: const Icon(Icons.factory_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-leasing-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-leasing-audit-case'),
                 onPressed: _openLeasingAuditCase,
                 icon: const Icon(Icons.payments_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-bank-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-bank-audit-case'),
                 onPressed: _openBankAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
                 label: const Text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-contractor-progress-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-contractor-progress-audit-case'),
                 onPressed: _openContractorProgressAudit,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('رسیدگی پیمانکاری و صورت‌وضعیت‌ها'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-knowledge-based-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-knowledge-based-audit-case'),
                 onPressed: _openKnowledgeBasedAuditCase,
                 icon: const Icon(Icons.biotech_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-manufacturing-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-manufacturing-audit-case'),
                 onPressed: _openManufacturingAuditCase,
                 icon: const Icon(Icons.factory_rounded),
                 label: const Text('رسیدگی جامع شرکت‌های تولیدی و صنعتی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-import-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-import-audit-case'),
                 onPressed: _openImportAuditCase,
                 icon: const Icon(Icons.local_shipping_rounded),
                 label: const Text('رسیدگی واردات، گمرک و اعتبار مالیاتی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-government-contract-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-government-contract-case'),
                 onPressed: _openGovernmentContractCase,
                 icon: const Icon(Icons.account_balance_rounded),
@@ -7733,14 +7807,16 @@ class _RaqtivaTaxEconomyCityPageState
               Text('تحلیل ریسک، معاملات و زنجیره اسناد', key: const ValueKey('city-category-risk'),
                 style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-shell-company-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-shell-company-case'),
                 onPressed: _openShellCompanyCase,
                 icon: const Icon(Icons.manage_search_rounded),
                 label: const Text('کشف معاملات غیرواقعی و شرکت‌های صوری'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-vat-chain-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-vat-chain-case'),
                 onPressed: _openVatChainCase,
                 icon: const Icon(Icons.receipt_long_rounded),
@@ -7751,49 +7827,56 @@ class _RaqtivaTaxEconomyCityPageState
               Text('موضوعات تخصصی مالیاتی و تکالیف مؤدیان', key: const ValueKey('city-category-tax-topics'),
                 style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-rental-tax-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-rental-tax-case'),
                 onPressed: _openRentalTaxCase,
                 icon: const Icon(Icons.home_work_rounded),
                 label: const Text('رسیدگی به مالیات اجاره املاک و تکالیف مستأجر'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-contractor-tax-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-contractor-tax-case'),
                 onPressed: _openContractorTaxCase,
                 icon: const Icon(Icons.gavel_rounded),
                 label: const Text('رسیدگی به مالیات تکلیفی و قراردادهای پیمانکاری'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-payroll-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-payroll-audit-case'),
                 onPressed: _openPayrollAuditCase,
                 icon: const Icon(Icons.payments_rounded),
                 label: const Text('رسیدگی به مالیات حقوق و تکالیف کارفرما'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-vat-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-vat-audit-case'),
                 onPressed: _openVatAuditCase,
                 icon: const Icon(Icons.receipt_long_rounded),
                 label: const Text('رسیدگی به مالیات بر ارزش افزوده و اعتبار خرید'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-invoice-network-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-invoice-network-case'),
                 onPressed: _openInvoiceNetworkCase,
                 icon: const Icon(Icons.account_tree_rounded),
                 label: const Text('ردیابی زنجیره معاملات و شرکت‌های کاغذی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-loss-company-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-loss-company-case'),
                 onPressed: _openLossCompanyCase,
                 icon: const Icon(Icons.query_stats_rounded),
                 label: const Text('رسیدگی به شرکت زیان‌ده و گردش مالی بالا'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-related-party-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-related-party-case'),
                 onPressed: _openRelatedPartyCase,
                 icon: const Icon(Icons.account_tree_rounded),
@@ -7804,35 +7887,40 @@ class _RaqtivaTaxEconomyCityPageState
               Text('اعتراض، اختلاف و ضمانت اجرا', key: const ValueKey('city-category-disputes'),
                 style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-tax-crime-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-tax-crime-case'),
                 onPressed: _openTaxCrimeCase,
                 icon: const Icon(Icons.gavel_rounded),
                 label: const Text('پرونده ظن جرم مالیاتی؛ مواد ۲۷۴ تا ۲۷۷'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-exceptional-review'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-exceptional-review'),
                 onPressed: _openExceptionalReview,
                 icon: const Icon(Icons.balance_rounded),
                 label: const Text('درخواست ماده ۲۵۱ مکرر؛ مالیات غیرعادلانه'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-council-review'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-council-review'),
                 onPressed: _openCouncilReview,
                 icon: const Icon(Icons.policy_rounded),
                 label: const Text('شکایت از رأی قطعی؛ شورای عالی مالیاتی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-tax-board-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-tax-board-case'),
                 onPressed: _openTaxBoardCase,
                 icon: const Icon(Icons.account_balance_rounded),
                 label: const Text('هیأت حل اختلاف؛ جلسه سه‌جانبه'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-objection-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-objection-case'),
                 onPressed: _openObjectionCase,
                 icon: const Icon(Icons.gavel_rounded),
@@ -7843,49 +7931,56 @@ class _RaqtivaTaxEconomyCityPageState
               Text('مبانی رسیدگی و مهارت‌های پایه', key: const ValueKey('city-category-foundations'),
                 style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-document-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-document-audit-case'),
                 onPressed: _openDocumentAuditCase,
                 icon: const Icon(Icons.folder_open_rounded),
                 label: const Text('پرونده اسنادی و تنظیم گزارش ممیزی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-complex-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-complex-audit-case'),
                 onPressed: _openComplexAuditCase,
                 icon: const Icon(Icons.policy_rounded),
                 label: const Text('پرونده تخصصی تطبیق و معاملات وابسته'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-forensic-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-forensic-audit-case'),
                 onPressed: _openForensicAuditCase,
                 icon: const Icon(Icons.manage_search_rounded),
                 label: const Text('کشف مغایرت از روی اسناد و گردش حساب'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-tax-adjustment-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-tax-adjustment-case'),
                 onPressed: _openTaxAdjustmentCase,
                 icon: const Icon(Icons.account_balance_rounded),
                 label: const Text('محاسبه درآمد مشمول مالیات'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-practical-audit-case'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-practical-audit-case'),
                 onPressed: _openPracticalAuditCase,
                 icon: const Icon(Icons.analytics_rounded),
                 label: const Text('رسیدگی عملی به پرونده نمونه'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-audit-worksheet'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-audit-worksheet'),
                 onPressed: _openAuditWorksheet,
                 icon: const Icon(Icons.assignment_rounded),
                 label: const Text('تکمیل برگه کار رسیدگی'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              if (_caseIsVisible('city-open-audit-workflow'))
+                OutlinedButton.icon(
                 key: const ValueKey('city-open-audit-workflow'),
                 onPressed: _openAuditWorkflow,
                 icon: const Icon(Icons.fact_check_rounded),
