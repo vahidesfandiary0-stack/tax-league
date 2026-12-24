@@ -50,6 +50,45 @@ class _RaqtivaTaxEconomyCityPageState
     _persistProgress();
   }
 
+  bool _isCaseDocumentReviewed(Set<String> localSet, String documentId) {
+    final saved = _activeCaseKey == null
+        ? null
+        : _caseProgress[_activeCaseKey!]?['reviewedDocuments'];
+    return localSet.contains(documentId) ||
+        (saved is List && saved.contains(documentId));
+  }
+
+  void _setCaseDocumentReviewed(
+      Set<String> localSet, String documentId, bool? checked) {
+    setState(() {
+      if (checked == true) {
+        localSet.add(documentId);
+      } else {
+        localSet.remove(documentId);
+      }
+      final key = _activeCaseKey;
+      if (key != null) {
+        final current = _caseProgress[key] ?? <String, dynamic>{};
+        final saved = <String>{
+          if (current['reviewedDocuments'] is List)
+            ...(current['reviewedDocuments'] as List).whereType<String>(),
+        };
+        if (checked == true) {
+          saved.add(documentId);
+        } else {
+          saved.remove(documentId);
+        }
+        _caseProgress[key] = <String, dynamic>{
+          ...current,
+          'started': true,
+          'completed': current['completed'] == true,
+          'reviewedDocuments': saved.toList()..sort(),
+        };
+      }
+    });
+    _persistProgress();
+  }
+
   void _recordActiveCaseCompletion(String report) {
     final key = _activeCaseKey;
     if (key == null) return;
@@ -969,11 +1008,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-crime-document-${e.key}'),
-            value: _reviewedCrimeDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedCrimeDocuments.add(e.value.$1); }
-              else { _reviewedCrimeDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedCrimeDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedCrimeDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -1109,11 +1145,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-related-document-${e.key}'),
-            value: _reviewedRelatedPartyDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedRelatedPartyDocuments.add(e.value.$1); }
-              else { _reviewedRelatedPartyDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedRelatedPartyDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedRelatedPartyDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -1266,11 +1299,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('سیزده مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-shell-document-${e.key}'),
-            value: _reviewedShellDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedShellDocs.add(e.value.$1); }
-              else { _reviewedShellDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedShellDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedShellDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -1415,11 +1445,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-listed-company-audit-document-' + e.key.toString()),
-            value: _reviewedListedCompanyDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedListedCompanyDocs.add(e.value.$1); }
-              else { _reviewedListedCompanyDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedListedCompanyDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedListedCompanyDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -1600,11 +1627,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-long-term-document-' + e.key.toString()),
-            value: _reviewedLongTermDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedLongTermDocs.add(e.value.$1); }
-              else { _reviewedLongTermDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedLongTermDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedLongTermDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -1782,11 +1806,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-international-document-' + e.key.toString()),
-            value: _reviewedInternationalDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedInternationalDocs.add(e.value.$1); }
-              else { _reviewedInternationalDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedInternationalDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedInternationalDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -2458,11 +2479,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-holding-document-' + e.key.toString()),
-            value: _reviewedHoldingDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedHoldingDocs.add(e.value.$1); }
-              else { _reviewedHoldingDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedHoldingDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedHoldingDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -2573,11 +2591,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-healthcare-document-' + e.key.toString()),
-            value: _reviewedHealthcareDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedHealthcareDocs.add(e.value.$1); }
-              else { _reviewedHealthcareDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedHealthcareDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedHealthcareDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -2688,11 +2703,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-telecom-document-' + e.key.toString()),
-            value: _reviewedTelecomDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedTelecomDocs.add(e.value.$1); }
-              else { _reviewedTelecomDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedTelecomDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedTelecomDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -2803,11 +2815,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-digital-document-' + e.key.toString()),
-            value: _reviewedDigitalDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedDigitalDocs.add(e.value.$1); }
-              else { _reviewedDigitalDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedDigitalDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedDigitalDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -2918,11 +2927,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-export-document-' + e.key.toString()),
-            value: _reviewedExportDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedExportDocs.add(e.value.$1); }
-              else { _reviewedExportDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedExportDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedExportDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3033,11 +3039,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-construction-document-' + e.key.toString()),
-            value: _reviewedConstructionDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedConstructionDocs.add(e.value.$1); }
-              else { _reviewedConstructionDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedConstructionDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedConstructionDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3148,11 +3151,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-pharma-document-' + e.key.toString()),
-            value: _reviewedPharmaDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedPharmaDocs.add(e.value.$1); }
-              else { _reviewedPharmaDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedPharmaDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedPharmaDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3263,11 +3263,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-logistics-document-' + e.key.toString()),
-            value: _reviewedLogisticsDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedLogisticsDocs.add(e.value.$1); }
-              else { _reviewedLogisticsDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedLogisticsDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedLogisticsDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3378,11 +3375,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-insurance-audit-document-' + e.key.toString()),
-            value: _reviewedInsuranceAuditDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedInsuranceAuditDocs.add(e.value.$1); }
-              else { _reviewedInsuranceAuditDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedInsuranceAuditDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedInsuranceAuditDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3543,11 +3537,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-bank-audit-document-' + e.key.toString()),
-            value: _reviewedBankAuditDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedBankAuditDocs.add(e.value.$1); }
-              else { _reviewedBankAuditDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedBankAuditDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedBankAuditDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3709,11 +3700,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-leasing-document-' + e.key.toString()),
-            value: _reviewedLeasingDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedLeasingDocs.add(e.value.$1); }
-              else { _reviewedLeasingDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedLeasingDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedLeasingDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -3872,8 +3860,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن',style: TextStyle(color: gold,fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-petrochemical-document-' + e.key.toString()),
-            value: _reviewedPetrochemicalDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() { if (v == true) { _reviewedPetrochemicalDocs.add(e.value.$1); } else { _reviewedPetrochemicalDocs.remove(e.value.$1); } }),
+            value: _isCaseDocumentReviewed(_reviewedPetrochemicalDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedPetrochemicalDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1,style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2,style: const TextStyle(fontSize: 11,height: 1.5)),
@@ -4003,11 +3991,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-contractor-progress-document-' + e.key.toString()),
-            value: _reviewedContractorProgressDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedContractorProgressDocs.add(e.value.$1); }
-              else { _reviewedContractorProgressDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedContractorProgressDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedContractorProgressDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4168,11 +4153,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-knowledge-based-document-' + e.key.toString()),
-            value: _reviewedKnowledgeBasedDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedKnowledgeBasedDocs.add(e.value.$1); }
-              else { _reviewedKnowledgeBasedDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedKnowledgeBasedDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedKnowledgeBasedDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4336,11 +4318,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-manufacturing-document-${e.key}'),
-            value: _reviewedManufacturingDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedManufacturingDocs.add(e.value.$1); }
-              else { _reviewedManufacturingDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedManufacturingDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedManufacturingDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4501,11 +4480,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-import-audit-document-${e.key}'),
-            value: _reviewedImportAuditDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedImportAuditDocs.add(e.value.$1); }
-              else { _reviewedImportAuditDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedImportAuditDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedImportAuditDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4668,11 +4644,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-government-contract-document-${e.key}'),
-            value: _reviewedGovernmentContractDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedGovernmentContractDocs.add(e.value.$1); }
-              else { _reviewedGovernmentContractDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedGovernmentContractDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedGovernmentContractDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4824,11 +4797,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-vat-chain-document-${e.key}'),
-            value: _reviewedVatChainDocs.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedVatChainDocs.add(e.value.$1); }
-              else { _reviewedVatChainDocs.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedVatChainDocs, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedVatChainDocs, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -4973,11 +4943,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-rental-document-${e.key}'),
-            value: _reviewedRentalDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedRentalDocuments.add(e.value.$1); }
-              else { _reviewedRentalDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedRentalDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedRentalDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -5114,11 +5081,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-contractor-document-${e.key}'),
-            value: _reviewedContractorDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedContractorDocuments.add(e.value.$1); }
-              else { _reviewedContractorDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedContractorDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedContractorDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -5339,11 +5303,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('هجده مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-payroll-document-${e.key}'),
-            value: _reviewedPayrollDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedPayrollDocuments.add(e.value.$1); }
-              else { _reviewedPayrollDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedPayrollDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedPayrollDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -5541,11 +5502,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-vat-document-${e.key}'),
-            value: _reviewedVatDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedVatDocuments.add(e.value.$1); }
-              else { _reviewedVatDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedVatDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedVatDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -5719,11 +5677,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('بیست‌وپنج مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-network-document-${e.key}'),
-            value: _reviewedInvoiceNetworkDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedInvoiceNetworkDocuments.add(e.value.$1); }
-              else { _reviewedInvoiceNetworkDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedInvoiceNetworkDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedInvoiceNetworkDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -5932,11 +5887,8 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-loss-document-${e.key}'),
-            value: _reviewedLossCompanyDocuments.contains(e.value.$1),
-            onChanged: (v) => setState(() {
-              if (v == true) { _reviewedLossCompanyDocuments.add(e.value.$1); }
-              else { _reviewedLossCompanyDocuments.remove(e.value.$1); }
-            }),
+            value: _isCaseDocumentReviewed(_reviewedLossCompanyDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedLossCompanyDocuments, e.value.$1, v),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
@@ -6065,8 +6017,8 @@ class _RaqtivaTaxEconomyCityPageState
         const Text('مدارک پرونده', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
         ...docs.asMap().entries.map((e) => CheckboxListTile(
           key: ValueKey('city-exceptional-evidence-\${e.key}'),
-          value: _reviewedExceptionalDocuments.contains(e.value.$1),
-          onChanged: (v) => setState(() { if (v == true) { _reviewedExceptionalDocuments.add(e.value.$1); } else { _reviewedExceptionalDocuments.remove(e.value.$1); } }),
+          value: _isCaseDocumentReviewed(_reviewedExceptionalDocuments, e.value.$1),
+            onChanged: (v) => _setCaseDocumentReviewed(_reviewedExceptionalDocuments, e.value.$1, v),
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
           subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
