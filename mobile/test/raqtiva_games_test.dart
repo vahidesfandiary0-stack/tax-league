@@ -1840,4 +1840,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Construction audit separates Article 59 and 77 liabilities',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-construction-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان | پرونده ۱۴۰۵-۰۵۲'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-construction-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-construction-sales', 'پیش‌فروش و فروش قطعی');
+    await choose('city-construction-cost', 'بهای تمام‌شده هر پروژه');
+    await choose('city-construction-partner', 'در مشارکت در ساخت');
+    await choose('city-construction-vat', 'انتقال قطعی اموال غیرمنقول');
+    await choose('city-construction-transfer', 'ماده ۷۷ قانون مالیات‌های مستقیم');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-construction-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-construction-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
