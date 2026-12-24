@@ -331,7 +331,7 @@ class _RaqtivaTaxEconomyCityPageState
   bool payrollAuditCaseOpen = false;
   bool payrollAuditCaseSolved = false;
   final Set<String> _reviewedPayrollDocuments = <String>{};
-  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion;
+  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion, _payrollExemptions;
   String? payrollAuditFeedback;
   bool contractorTaxCaseOpen = false;
   bool contractorTaxCaseSolved = false;
@@ -4961,7 +4961,7 @@ class _RaqtivaTaxEconomyCityPageState
       auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
       _reviewedPayrollDocuments.clear();
       _payrollBase = null; _payrollTax = null; _payrollDuty = null;
-      _payrollConclusion = null; payrollAuditFeedback = null; feedback = null;
+      _payrollConclusion = null; _payrollExemptions = null; payrollAuditFeedback = null; feedback = null;
     });
   }
 
@@ -4972,7 +4972,8 @@ class _RaqtivaTaxEconomyCityPageState
     const conclusion = 'مالیات صحیح سناریو ۵۵۹ میلیون ریال است: ۴۵۹ توسط کارفرمای اصلی پس از ارزش‌گذاری مزایای غیرنقدی طبق ماده ۸۳ و اعمال دو معافیت جداگانه بندهای ۱۰ و ۱۳ ماده ۹۱، و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. با توجه به کسر واقعی ۳۳۰ توسط کارفرمای اصلی و ۱۰۰ توسط پرداخت‌کننده مستقل، جمع کسرشده ۴۳۰ و کسری مالیات حقوق ۱۲۹ میلیون ریال است. هزینه مأموریت مستند و مرتبط با شغل طبق بند ۶ ماده ۹۱ و مسکن کارگران با شرایط بند ۸، جداگانه معاف‌اند؛ کمک‌هزینه نقدی فاقد اسناد مأموریت صرفاً با تغییر عنوان معاف نمی‌شود. فهرست و پرداخت باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.';
     final correct = _reviewedPayrollDocuments.length == 6 &&
       _payrollBase == base && _payrollTax == tax &&
-      _payrollDuty == duty && _payrollConclusion == conclusion;
+      _payrollDuty == duty && _payrollConclusion == conclusion &&
+      _payrollExemptions == exemptionOptions[0];
     final report = [
       'گزارش آموزشی رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵ | شرکت راهبرد صنعت',
       'پایه نقدی پس از معافیت عیدی: ۶٬۹۰۰ میلیون ریال. ارزش مسکن مبله: (۶٬۳۰۰ ÷ ۱۲) × ۲۵٪ × ۱۲ = ۱٬۵۷۵؛ ارزش خودروی اختصاصی بدون راننده: (۶٬۳۰۰ ÷ ۱۲) × ۵٪ × ۱۲ = ۳۱۵؛ جمع مزایای غیرنقدی ۱٬۸۹۰ میلیون ریال.',
@@ -5074,7 +5075,7 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-payroll-exemptions'), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) احراز معافیت مأموریت و مسکن کارگران', border: OutlineInputBorder()),
             items: exemptionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) => setState(() => _payrollConclusion = v)),
+            onChanged: (v) => setState(() => _payrollExemptions = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-conclusion'), value: _payrollConclusion, isExpanded: true,
