@@ -249,6 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
@@ -309,6 +310,7 @@ void main() {
       await tester.tap(openTarget);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
     }
@@ -316,6 +318,7 @@ void main() {
     expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
     expect(find.textContaining('رویداد ویژه:'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
     await tester.pumpAndSettle();
 
@@ -352,11 +355,13 @@ void main() {
       await tester.tap(openTarget);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       if (i == 2) {
         expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
         await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
       }
@@ -373,6 +378,7 @@ void main() {
     expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
     expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
@@ -414,6 +420,7 @@ void main() {
     expect(find.text('کتمان درآمد در رسیدگی تکمیلی'), findsOneWidget);
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
@@ -462,9 +469,10 @@ void main() {
     expect(find.text('دسترسی به دفاتر و اسناد شرکت'), findsOneWidget);
     expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('رد خودکار تمام دفاتر'), findsNothing);
+    expect(find.textContaining('نمی‌توان قاعده «رد خودکار تمام دفاتر» استخراج کرد'), findsOneWidget);
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
     await openAtTurn(13);
@@ -1640,7 +1648,12 @@ void main() {
     }
     Future<void> choose(String key, String option) async {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      final dropdown = find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(DropdownButton<String>),
+      );
+      await tester.tap(dropdown);
       await tester.pumpAndSettle();
       await tester.tap(find.text(option).last);
       await tester.pumpAndSettle();
