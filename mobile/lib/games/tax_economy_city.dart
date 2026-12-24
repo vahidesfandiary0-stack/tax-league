@@ -2408,31 +2408,31 @@ class _RaqtivaTaxEconomyCityPageState
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-material'), value: _manufacturingMaterial, isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
-            items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            items: materialOptions.asMap().entries.map((e) => DropdownMenuItem<String>(key: ValueKey('city-manufacturing-material-option-${e.key}'), value: e.value, child: Text(e.value, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _manufacturingMaterial = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-cost'), value: _manufacturingCost, isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
-            items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            items: costOptions.asMap().entries.map((e) => DropdownMenuItem<String>(key: ValueKey('city-manufacturing-cost-option-${e.key}'), value: e.value, child: Text(e.value, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _manufacturingCost = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-inventory'), value: _manufacturingInventory, isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
-            items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            items: inventoryOptions.asMap().entries.map((e) => DropdownMenuItem<String>(key: ValueKey('city-manufacturing-inventory-option-${e.key}'), value: e.value, child: Text(e.value, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _manufacturingInventory = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-scrap'), value: _manufacturingScrap, isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
-            items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            items: scrapOptions.asMap().entries.map((e) => DropdownMenuItem<String>(key: ValueKey('city-manufacturing-scrap-option-${e.key}'), value: e.value, child: Text(e.value, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _manufacturingScrap = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-sales'), value: _manufacturingSales, isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
-            items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            items: salesOptions.asMap().entries.map((e) => DropdownMenuItem<String>(key: ValueKey('city-manufacturing-sales-option-${e.key}'), value: e.value, child: Text(e.value, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _manufacturingSales = v)),
           const SizedBox(height: 12),
           FilledButton.icon(
