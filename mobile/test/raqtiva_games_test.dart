@@ -2431,6 +2431,8 @@ void main() {
     await _tapVisible(tester, find.byKey(const ValueKey('city-open-leasing-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('شرکت‌های لیزینگ'), findsOneWidget);
+    await _tapVisible(tester, find.text('بازگشت به اداره'));
+    await tester.pumpAndSettle();
     await _tapVisible(tester, find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
