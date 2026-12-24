@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from .models import TaxAuditProgress
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -253,4 +254,58 @@ class VerifyOTPView(APIView):
                 "phone_number": user.phone_number,
                 "display_name": user.display_name,
             },
+        })
+
+
+class TaxAuditProgressView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        progress, _ = TaxAuditProgress.objects.get_or_create(user=request.user)
+        return Response({
+            "payload": progress.payload,
+            "revision": progress.revision,
+            "updated_at": progress.updated_at,
+        })
+
+    def put(self, request):
+        payload = request.data.get("payload")
+        expected_revision = request.data.get("revision")
+        if not isinstance(payload, dict):
+            return Response(
+                {"detail": "ساختار پیشرفت بازی معتبر نیست."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(str(payload).encode("utf-8")) > 262144:
+            return Response(
+                {"detail": "حجم اطلاعات پیشرفت بیش از حد مجاز است."},
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+        if not isinstance(expected_revision, int) or expected_revision < 0:
+            return Response(
+                {"detail": "نسخه همگام‌سازی معتبر نیست."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            progress, _ = TaxAuditProgress.objects.select_for_update().get_or_create(
+                user=request.user
+            )
+            if expected_revision != progress.revision:
+                return Response(
+                    {
+                        "detail": "نسخه پیشرفت روی سرور تغییر کرده است؛ ابتدا اطلاعات تازه را دریافت کن.",
+                        "payload": progress.payload,
+                        "revision": progress.revision,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            progress.payload = payload
+            progress.revision += 1
+            progress.save(update_fields=["payload", "revision", "updated_at"])
+
+        return Response({
+            "payload": progress.payload,
+            "revision": progress.revision,
+            "updated_at": progress.updated_at,
         })
