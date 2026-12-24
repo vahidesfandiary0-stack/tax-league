@@ -10,7 +10,9 @@ import 'package:tax_league/games/tax_economy_city.dart';
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isNotEmpty) {
     await tester.ensureVisible(finder);
-    await tester.pump();
+    // Allow any zero-distance/short scroll and route transition to finish
+    // without waiting for unrelated indeterminate progress animations.
+    await tester.pump(const Duration(milliseconds: 250));
   }
   await tester.tap(finder);
 }
