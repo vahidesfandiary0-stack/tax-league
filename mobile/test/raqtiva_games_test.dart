@@ -1664,4 +1664,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Insurance audit reconstructs taxable income under Article 109',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-insurance-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های بیمه | پرونده ۱۴۰۵-۰۴۶'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-insurance-audit-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-insurance-premium',
+      'حق بیمه مستقیم دریافتی ۲۰٬۰۰۰ میلیون ریال است؛ برگشتی و تخفیف ۱٬۰۰۰، بنابراین مبلغ خالص ۱۹٬۰۰۰ است. آن را با بیمه‌نامه‌ها، الحاقیه‌ها، وصول بانکی، ابطال و برگشت حق بیمه و تفکیک رشته‌ها تطبیق بده. حق بیمه به‌تنهایی با وجه نقد بانک یا ذخیره فنی یکی نیست؛ اقلام و زمان شناسایی را مطابق ماده ۱۰۹ و مقررات شورای عالی بیمه احراز کن.');
+    await choose('city-insurance-reinsurance',
+      'حق بیمه اتکایی قبولی وصولی ۲٬۰۰۰ پس از کسر برگشتی ۱۰۰، خالص ۱٬۹۰۰ است. حق بیمه اتکایی واگذاری ۳٬۰۰۰، کارمزد و مشارکت سود اتکایی واگذاری ۳۰۰، بهره سپرده اتکایی نزد بیمه‌گر واگذارکننده ۱۰۰ و بهره سپرده‌های اتکایی واگذاری ۵۰ میلیون ریال است. قراردادهای اتکایی، سهم هر طرف، دوره پوشش، تسویه و اسناد بانکی را تطبیق بده؛ قبولی و واگذاری را با هم تهاتر یا دوباره‌شماری نکن.');
+    await choose('city-insurance-claims',
+      'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.');
+    await choose('city-insurance-reserve',
+      'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.');
+    await choose('city-insurance-tax',
+      'ماده ۱۰۹ را به‌صورت جدول اقلام افزاینده و کاهنده بازسازی کن: ذخایر فنی ابتدای سال، حق بیمه مستقیم خالص، اتکایی قبولی خالص، درآمدهای اتکایی و سایر درآمدها؛ سپس هزینه‌های مقرر از جمله تمبر، پزشکی بیمه زندگی، کارمزد مستقیم، حق بیمه اتکایی واگذاری، سهم صندوق، خسارت‌های پرداختی، مشارکت منافع و ذخایر فنی پایان سال را کسر کن. در این مثال، با فرض صحت تمام اقلام و عدم هم‌پوشانی، مجموع افزاینده‌ها ۲۳٬۸۰۰ و مجموع کاهنده‌ها ۱۶٬۰۵۰ و مانده محاسباتی ۷٬۷۵۰ میلیون ریال است؛ سایر هزینه‌ها و استهلاک قابل قبول نیز با اسناد و شرایط قانونی جداگانه بررسی می‌شوند. مالیات نهایی را بدون کنترل تمام اقلام و مقررات دوره اعلام نکن.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-insurance-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-insurance-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('مانده ۷٬۷۵۰ میلیون ریال'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
