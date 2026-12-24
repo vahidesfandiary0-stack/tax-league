@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool logisticsAuditOpen = false;
+  bool logisticsAuditSolved = false;
+  final Set<String> _reviewedLogisticsDocs = <String>{};
+  String? _logisticsRevenue, _logisticsVat, _logisticsCosts, _logisticsSubcontract, _logisticsReconcile;
+  String? logisticsAuditFeedback;
   bool listedCompanyAuditOpen = false;
   bool listedCompanyAuditSolved = false;
   final Set<String> _reviewedListedCompanyDocs = <String>{};
@@ -1291,6 +1296,63 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
+
+  void _openLogisticsAuditCase() {
+    setState(() {
+      logisticsAuditOpen = true; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedLogisticsDocs.clear();
+      _logisticsRevenue = null; _logisticsVat = null; _logisticsCosts = null;
+      _logisticsSubcontract = null; _logisticsReconcile = null;
+      logisticsAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkLogisticsAuditCase() async {
+    const revenue = 'درآمد حمل داخلی و بین‌المللی را از روی بارنامه، قرارداد، مسیر، وزن/تناژ، نرخ حمل، صورت‌وضعیت و وصول بانکی تفکیک کن. جمع درآمد ثبت‌شده ۱۵٬۰۰۰ میلیون ریال است؛ اختلاف ۴۵۰ میلیون ریالی بارنامه‌ها با دفتر فروش را موردی ردیابی کن و تا تعیین علت، آن را درآمد قطعی کتمان‌شده یا خطای قطعی فرض نکن.';
+    const vat = 'جزء ۱۳ بند «ب» ماده ۹ قانون مالیات بر ارزش افزوده، خدمات حمل‌ونقل بار و مسافر درون‌شهری و برون‌شهری و بین‌المللی جاده‌ای، ریلی و دریایی را معاف می‌کند. قانون تفسیر مصوب ۱۴۰۴/۰۲/۰۳ تصریح کرده صدور بارنامه توسط شرکت‌ها و مؤسسات حمل‌ونقل نیز مشمول همین معافیت است. نوع خدمت و ماهیت واقعی دریافتی را احراز کن؛ خدمات مستقل جانبی را خودکار حمل‌ونقل معاف تلقی نکن.';
+    const costs = 'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.';
+    const subcontract = 'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.';
+    const reconcile = 'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.';
+    const correct = _reviewedLogisticsDocs.length === 6 &&
+      _logisticsRevenue === revenue && _logisticsVat === vat &&
+      _logisticsCosts === costs && _logisticsSubcontract === subcontract &&
+      _logisticsReconcile === reconcile;
+    const report = [
+      'گزارش آموزشی رسیدگی مالیاتی حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
+      'مؤدی: شرکت حمل‌ونقل و لجستیک راه‌گستر؛ دوره فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
+      'درآمد حمل داخلی و بین‌المللی: ۱۵٬۰۰۰؛ مغایرت اولیه بارنامه با دفتر فروش: ۴۵۰.',
+      'هزینه سوخت: ۲٬۴۰۰؛ تعمیر و نگهداری: ۹۰۰؛ اجاره ناوگان: ۱٬۲۰۰؛ پرداخت به حمل‌کنندگان فرعی: ۳٬۶۰۰.',
+      'خدمات حمل‌ونقل موضوع جزء ۱۳ بند «ب» ماده ۹ قانون مالیات بر ارزش افزوده معاف است؛ تفسیر مصوب ۱۴۰۴/۰۲/۰۳ صدور بارنامه شرکت‌ها و مؤسسات حمل‌ونقل را نیز مشمول معافیت دانسته است.',
+      'هزینه‌ها باید با مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم، اسناد مثبته، ارتباط با فعالیت و دوره مالی تطبیق داده شوند.',
+      'مبنای تطبیق: بارنامه، صورتحساب الکترونیکی، قرارداد، صورت‌وضعیت، اسناد تحویل، گردش بانکی و اطلاعات ناوگان.',
+      'نتیجه: مغایرت ۴۵۰ میلیون ریالی صرفاً نشانه نیاز به رسیدگی است و تا تکمیل ردیابی، درآمد کتمان‌شده یا تخلف قطعی محسوب نمی‌شود.',
+      'این گزارش آموزشی است و جایگزین بررسی پرونده واقعی، مقررات جاری و مستندات مؤدی نیست.',
+    ].join('\\n');
+    setState(() {
+      logisticsAuditSolved = correct;
+      logisticsAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'مدارک و پنج محور تصمیم‌گیری را کامل و مستند بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openInsuranceAuditCase() {
     setState(() {
       insuranceAuditCaseOpen = true; insuranceAuditSolved = false;
@@ -1344,6 +1406,122 @@ class _RaqtivaTaxEconomyCityPageState
       if (correct) lastAuditReport = report;
     });
     if (correct) await _persistProgress();
+  }
+
+
+  Widget _logisticsAuditCasePanel() {
+    const docs = [
+      ('قراردادهای حمل و الحاقیه‌ها', 'نرخ حمل، مسیر، مسئولیت طرفین، شرایط تحویل و تعدیلات.'),
+      ('بارنامه‌ها و صورت‌وضعیت‌های حمل', 'شماره بارنامه، مبدأ و مقصد، وزن، کرایه و ابطال/اصلاح.'),
+      ('صورتحساب‌های الکترونیکی و کارپوشه', 'تطبیق فروش خدمات، شناسه مالیاتی و دوره ثبت.'),
+      ('اسناد ناوگان، سوخت و تعمیرات', 'مالکیت یا اجاره، کارت سوخت، پیمایش، تعمیرگاه و قطعات.'),
+      ('قرارداد و اسناد حمل‌کنندگان فرعی', 'هویت پیمانکار، بارنامه، تحویل کالا و تسویه بانکی.'),
+      ('دفاتر، بانک و گزارش تحویل کالا', 'درآمد، هزینه، گردش بانکی، باسکول و رسید تحویل.'),
+    ];
+    const revenueOptions = [
+      'درآمد حمل داخلی و بین‌المللی را از روی بارنامه، قرارداد، مسیر، وزن/تناژ، نرخ حمل، صورت‌وضعیت و وصول بانکی تفکیک کن. جمع درآمد ثبت‌شده ۱۵٬۰۰۰ میلیون ریال است؛ اختلاف ۴۵۰ میلیون ریالی بارنامه‌ها با دفتر فروش را موردی ردیابی کن و تا تعیین علت، آن را درآمد قطعی کتمان‌شده یا خطای قطعی فرض نکن.',
+      'تمام مبلغ بارنامه‌ها بدون بررسی ابطال، برگشت یا دوره شناسایی، درآمد قطعی همان دوره است.',
+      'فقط وجوه واریزی بانک درآمد محسوب می‌شود و بارنامه‌ها ارزش رسیدگی ندارند.',
+    ];
+    const vatOptions = [
+      'جزء ۱۳ بند «ب» ماده ۹ قانون مالیات بر ارزش افزوده، خدمات حمل‌ونقل بار و مسافر درون‌شهری و برون‌شهری و بین‌المللی جاده‌ای، ریلی و دریایی را معاف می‌کند. قانون تفسیر مصوب ۱۴۰۴/۰۲/۰۳ تصریح کرده صدور بارنامه توسط شرکت‌ها و مؤسسات حمل‌ونقل نیز مشمول همین معافیت است. نوع خدمت و ماهیت واقعی دریافتی را احراز کن؛ خدمات مستقل جانبی را خودکار حمل‌ونقل معاف تلقی نکن.',
+      'تمام خدمات شرکت لجستیکی، از انبارداری تا مشاوره، بدون توجه به ماهیت از معافیت حمل‌ونقل برخوردارند.',
+      'صدور بارنامه همیشه مشمول نرخ عمومی مالیات بر ارزش افزوده است.',
+    ];
+    const costOptions = [
+      'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.',
+      'تمام هزینه‌های ثبت‌شده ناوگان بدون سند و بدون بررسی ارتباط با درآمد قابل قبول‌اند.',
+      'هزینه سوخت و تعمیرات هیچ‌گاه برای شرکت حمل‌ونقل قابل قبول نیست.',
+    ];
+    const subcontractOptions = [
+      'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.',
+      'هر پرداخت به راننده یا پیمانکار فرعی مشمول کسر قطعی پنج درصد مالیات تکلیفی است.',
+      'فقط قرارداد کتبی کافی است و نیازی به بارنامه یا اثبات تحویل نیست.',
+    ];
+    const reconcileOptions = [
+      'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.',
+      'هر مغایرت بارنامه با صورتحساب، بدون بررسی اسناد، اثبات کتمان درآمد است.',
+      'اطلاعات بارنامه و صورت‌وضعیت حمل در رسیدگی مالیاتی قابل استفاده نیست.',
+    ];
+    return Card(
+      key: const ValueKey('city-logistics-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('بارنامه، درآمد حمل، معافیت ارزش افزوده، ناوگان ملکی و استیجاری و پیمانکاران فرعی را تطبیق بده.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-logistics-document-' + e.key.toString()),
+            value: _reviewedLogisticsDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedLogisticsDocs.add(e.value.$1); }
+              else { _reviewedLogisticsDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-logistics-revenue'), value: _logisticsRevenue,
+            isExpanded: true, decoration: const InputDecoration(labelText: '۱. تشخیص و تطبیق درآمد حمل'),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _logisticsRevenue = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-logistics-vat'), value: _logisticsVat,
+            isExpanded: true, decoration: const InputDecoration(labelText: '۲. معافیت خدمات حمل‌ونقل'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _logisticsVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-logistics-costs'), value: _logisticsCosts,
+            isExpanded: true, decoration: const InputDecoration(labelText: '۳. هزینه‌های ناوگان'),
+            items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _logisticsCosts = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-logistics-subcontract'), value: _logisticsSubcontract,
+            isExpanded: true, decoration: const InputDecoration(labelText: '۴. حمل‌کنندگان فرعی'),
+            items: subcontractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _logisticsSubcontract = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-logistics-reconcile'), value: _logisticsReconcile,
+            isExpanded: true, decoration: const InputDecoration(labelText: '۵. تطبیق داده‌ها و مغایرت‌ها'),
+            items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _logisticsReconcile = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-logistics-audit-case'),
+            onPressed: _checkLogisticsAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (logisticsAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(logisticsAuditFeedback!, key: const ValueKey('city-logistics-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (logisticsAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => logisticsAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
   }
 
   Widget _insuranceAuditCasePanel() {
@@ -5085,6 +5263,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (logisticsAuditOpen)
+              _logisticsAuditCasePanel()
             else if (insuranceAuditCaseOpen)
               _insuranceAuditCasePanel()
             else if (listedCompanyAuditOpen)
@@ -5095,6 +5275,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-logistics-audit-case'),
+                onPressed: _openLogisticsAuditCase,
+                icon: const Icon(Icons.local_shipping_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
