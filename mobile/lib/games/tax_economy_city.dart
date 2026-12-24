@@ -3596,6 +3596,12 @@ class _RaqtivaTaxEconomyCityPageState
   void _openPetrochemicalAuditCase() {
     setState(() {
       petrochemicalAuditOpen = true; petrochemicalAuditSolved = false;
+      longTermContractAuditOpen = false; internationalAuditOpen = false;
+      holdingAuditOpen = false; healthcareAuditOpen = false;
+      telecomAuditOpen = false; digitalAuditOpen = false;
+      exportAuditOpen = false; constructionAuditOpen = false;
+      pharmaAuditOpen = false; logisticsAuditOpen = false;
+      listedCompanyAuditOpen = false;
       leasingAuditCaseOpen = false; bankAuditCaseOpen = false;
       insuranceAuditCaseOpen = false; contractorProgressAuditOpen = false;
       knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
