@@ -1102,12 +1102,17 @@ void main() {
     expect(find.byKey(const ValueKey('city-difficulty-filter-متوسط')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-difficulty-filter-پیشرفته')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-difficulty-filter-نخبگانی')), findsOneWidget);
+    expect(find.text('مقدماتی: ۳'), findsOneWidget);
+    expect(find.text('متوسط: ۱۳'), findsOneWidget);
+    expect(find.text('پیشرفته: ۱۵'), findsOneWidget);
+    expect(find.text('نخبگانی: ۱۰'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('city-difficulty-filter-نخبگانی')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('city-difficulty-open-petrochemical')), findsOneWidget);
     expect(find.byKey(const ValueKey('city-difficulty-open-vat')), findsNothing);
     expect(find.byKey(const ValueKey('city-open-petrochemical-audit-case')), findsOneWidget);
+    expect(find.textContaining('پتروشیمی و پالایشگاهی  •  نخبگانی'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-open-vat-audit-case')), findsNothing);
     expect(find.byKey(const ValueKey('city-open-document-audit-case')), findsNothing);
 
