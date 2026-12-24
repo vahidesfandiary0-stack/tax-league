@@ -8,8 +8,10 @@ import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
+  if (finder.evaluate().isNotEmpty) {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+  }
   await tester.tap(finder);
 }
 
