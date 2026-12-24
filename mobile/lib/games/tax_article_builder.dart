@@ -252,7 +252,9 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
                     style: const TextStyle(fontSize: 12, color: Color(0xFFD2B477), height: 1.7)),
                 ]),
               )),
-              FilledButton.icon(onPressed: nextLevel,
+              FilledButton.icon(
+                key: const ValueKey('article-next-stage'),
+                onPressed: nextLevel,
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: Text(level == stages.length - 1 ? 'پایان بازی' : 'مرحله بعد')),
             ] else ...[
