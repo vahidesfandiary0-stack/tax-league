@@ -447,6 +447,30 @@ void main() {
   });
 
 
+  testWidgets('restarting the tax administration simulator closes active workflows', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-audit-workflow')));
+    await tester.pumpAndSettle();
+    expect(find.text('مرحله اول: انتخاب پرونده'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('شروع دوباره اداره'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مرحله اول: انتخاب پرونده'), findsNothing);
+    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('city triggers a strategic event after three tax cases', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
