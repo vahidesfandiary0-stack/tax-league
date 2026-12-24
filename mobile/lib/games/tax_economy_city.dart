@@ -7463,6 +7463,27 @@ class _RaqtivaTaxEconomyCityPageState
                 key: ValueKey('city-free-case-selection-note'),
                 style: TextStyle(fontSize: 11, height: 1.8, color: Colors.white70)),
               const SizedBox(height: 10),
+              Container(
+                key: const ValueKey('city-suggested-learning-path'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: gold.withValues(alpha: 0.35)),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('مسیر پیشنهادی یادگیری', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+                    SizedBox(height: 5),
+                    Text('۱) مبانی و اسناد رسیدگی  ←  ۲) مالیات‌های حقوق، ارزش افزوده و قراردادها  ←  ۳) تحلیل ریسک و معاملات  ←  ۴) پرونده‌های تخصصی صنایع  ←  ۵) اختلافات و دادرسی',
+                      style: TextStyle(fontSize: 11, height: 1.9, color: Colors.white70)),
+                    Text('این ترتیب صرفاً پیشنهاد آموزشی است؛ برای ورود به هیچ پرونده‌ای پیش‌نیاز اجباری وجود ندارد.',
+                      style: TextStyle(fontSize: 10, height: 1.8, color: Colors.white60)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
@@ -7470,6 +7491,10 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('دریافت پرونده جدید'),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text('پرونده‌های تخصصی صنایع و کسب‌وکارها', key: const ValueKey('city-category-industry'),
+                style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 key: const ValueKey('city-open-logistics-audit-case'),
                 onPressed: _openLogisticsAuditCase,
@@ -7610,6 +7635,10 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('رسیدگی جامع قراردادهای پیمانکاری دولتی'),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text('تحلیل ریسک، معاملات و زنجیره اسناد', key: const ValueKey('city-category-risk'),
+                style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 key: const ValueKey('city-open-shell-company-case'),
                 onPressed: _openShellCompanyCase,
@@ -7624,6 +7653,10 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('رسیدگی زنجیره معاملات و اعتبار مالیات بر ارزش افزوده'),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text('موضوعات تخصصی مالیاتی و تکالیف مؤدیان', key: const ValueKey('city-category-tax-topics'),
+                style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 key: const ValueKey('city-open-rental-tax-case'),
                 onPressed: _openRentalTaxCase,
@@ -7673,6 +7706,10 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('رسیدگی به اشخاص وابسته و معاملات درون‌گروهی'),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text('اعتراض، اختلاف و ضمانت اجرا', key: const ValueKey('city-category-disputes'),
+                style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 key: const ValueKey('city-open-tax-crime-case'),
                 onPressed: _openTaxCrimeCase,
@@ -7708,6 +7745,10 @@ class _RaqtivaTaxEconomyCityPageState
                 label: const Text('جلسه رسیدگی به اعتراض مؤدی'),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text('مبانی رسیدگی و مهارت‌های پایه', key: const ValueKey('city-category-foundations'),
+                style: const TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 key: const ValueKey('city-open-document-audit-case'),
                 onPressed: _openDocumentAuditCase,
