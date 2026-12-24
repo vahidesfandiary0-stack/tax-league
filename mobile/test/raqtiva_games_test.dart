@@ -98,6 +98,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('knowledge auction can end when the wallet cannot cover the minimum bid', (tester) async {
+    final question = <String, dynamic>{
+      'id': 'auction-loss',
+      'prompt': 'کدام گزینه درست است؟',
+      'options': <dynamic>[
+        <String, dynamic>{'id': 1, 'text': 'گزینه درست'},
+        <String, dynamic>{'id': 2, 'text': 'گزینه نادرست'},
+      ],
+    };
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => List<dynamic>.filled(5, question),
+        submitAnswer: (questionId, optionId) async => <String, dynamic>{
+          'is_correct': false,
+          'correct_option_id': 1,
+          'explanation': 'پاسخ آزمایشی نادرست',
+          'source_reference': 'ماده آزمایشی',
+        },
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('حراج دانش'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    for (final bid in <int>[300, 300, 300, 100]) {
+      await tester.tap(find.text('$bid').last);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('auction-place-bid')));
+      await tester.pump();
+      await tester.tap(find.text('گزینه نادرست'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ادامه'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('اعتبار: 0'), findsOneWidget);
+    expect(find.byKey(const ValueKey('auction-finish')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('auction-finish')));
+    await tester.pumpAndSettle();
+    expect(find.text('پایان بازی'), findsOneWidget);
+    expect(find.text('اعتبار باقی‌مانده: 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax sudoku opens from the games hub and shows its first level',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
