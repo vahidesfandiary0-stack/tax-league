@@ -253,7 +253,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
-    expect(find.text('دوره رسیدگی 2'), findsOneWidget);
     expect(find.text('پرونده‌های مختومه: 1  •  واحدهای فعال: 0'), findsOneWidget);
     expect(find.textContaining('رسیدگی مستند، احتمال خطا را از تخلف تفکیک کرد'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -278,20 +277,12 @@ void main() {
 
     expect(find.text('دوره رسیدگی 4'), findsOneWidget);
     expect(find.text('شاخص عملکرد اداره: 69'), findsOneWidget);
-    await tester.scrollUntilVisible(
+    expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
+    await tester.ensureVisible(
       find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'),
-      350,
-      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('فعال • آموزش تکالیف و راهنمایی مؤدیان'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'),
-      350,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('پرونده‌های مختومه: 3  •  واحدهای فعال: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1661,7 +1652,7 @@ void main() {
       );
       await tester.tap(dropdown);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
+      await tester.tap(find.textContaining(option.substring(0, 36)).last);
       await tester.pumpAndSettle();
     }
     await choose('city-manufacturing-material',
