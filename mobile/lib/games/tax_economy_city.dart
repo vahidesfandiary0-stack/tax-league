@@ -7547,6 +7547,17 @@ class _RaqtivaTaxEconomyCityPageState
               ),
               const SizedBox(height: 10),
               const Text('فیلتر سطح دشواری برای فهرست کامل پرونده‌ها', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 5),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: const [
+                  Chip(label: Text('مقدماتی: ۳')),
+                  Chip(label: Text('متوسط: ۱۳')),
+                  Chip(label: Text('پیشرفته: ۱۵')),
+                  Chip(label: Text('نخبگانی: ۱۰')),
+                ],
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -7655,7 +7666,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-logistics-audit-case'),
                 onPressed: _openLogisticsAuditCase,
                 icon: const Icon(Icons.local_shipping_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک'),
+                label: Text('رسیدگی مالیاتی شرکت‌های حمل‌ونقل و لجستیک  •  ${_difficultyForCase('city-open-logistics-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-pharma-audit-case'))
@@ -7663,7 +7674,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-pharma-audit-case'),
                 onPressed: _openPharmaAuditCase,
                 icon: const Icon(Icons.medical_services_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های دارویی و پخش تجهیزات پزشکی  •  ${_difficultyForCase('city-open-pharma-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-construction-audit-case'))
@@ -7671,7 +7682,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-construction-audit-case'),
                 onPressed: _openConstructionAuditCase,
                 icon: const Icon(Icons.apartment_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان'),
+                label: Text('رسیدگی مالیاتی شرکت‌های ساختمانی و انبوه‌سازان  •  ${_difficultyForCase('city-open-construction-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-export-audit-case'))
@@ -7679,7 +7690,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-export-audit-case'),
                 onPressed: _openExportAuditCase,
                 icon: const Icon(Icons.public_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی  •  ${_difficultyForCase('city-open-export-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-digital-audit-case'))
@@ -7687,7 +7698,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-digital-audit-case'),
                 onPressed: _openDigitalAuditCase,
                 icon: const Icon(Icons.devices_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های فناوری و کسب‌وکار دیجیتال'),
+                label: Text('رسیدگی مالیاتی شرکت‌های فناوری و کسب‌وکار دیجیتال  •  ${_difficultyForCase('city-open-digital-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-telecom-audit-case'))
@@ -7695,7 +7706,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-telecom-audit-case'),
                 onPressed: _openTelecomAuditCase,
                 icon: const Icon(Icons.cell_tower_rounded),
-                label: const Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت'),
+                label: Text('رسیدگی مالیاتی اپراتورهای ارتباطات و اینترنت  •  ${_difficultyForCase('city-open-telecom-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-long-term-contract-audit-case'))
@@ -7703,7 +7714,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-long-term-contract-audit-case'),
                 onPressed: _openLongTermContractAuditCase,
                 icon: const Icon(Icons.engineering_rounded),
-                label: const Text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی'),
+                label: Text('رسیدگی مالیاتی پیمان‌های چندساله و پروژه‌های عمرانی  •  ${_difficultyForCase('city-open-long-term-contract-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-international-audit-case'))
@@ -7711,7 +7722,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-international-audit-case'),
                 onPressed: _openInternationalAuditCase,
                 icon: const Icon(Icons.public_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های بین‌المللی و درآمد ارزی  •  ${_difficultyForCase('city-open-international-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-holding-audit-case'))
@@ -7719,7 +7730,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-holding-audit-case'),
                 onPressed: _openHoldingAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت مادر و هلدینگ سرمایه‌گذاری'),
+                label: Text('رسیدگی مالیاتی شرکت مادر و هلدینگ سرمایه‌گذاری  •  ${_difficultyForCase('city-open-holding-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-healthcare-audit-case'))
@@ -7727,7 +7738,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-healthcare-audit-case'),
                 onPressed: _openHealthcareAuditCase,
                 icon: const Icon(Icons.local_hospital_rounded),
-                label: const Text('رسیدگی مالیاتی بیمارستان‌ها و مراکز تشخیصی'),
+                label: Text('رسیدگی مالیاتی بیمارستان‌ها و مراکز تشخیصی  •  ${_difficultyForCase('city-open-healthcare-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-listed-company-audit-case'))
@@ -7735,7 +7746,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-listed-company-audit-case'),
                 onPressed: _openListedCompanyAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی  •  ${_difficultyForCase('city-open-listed-company-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-insurance-audit-case'))
@@ -7743,7 +7754,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-insurance-audit-case'),
                 onPressed: _openInsuranceAuditCase,
                 icon: const Icon(Icons.health_and_safety_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های بیمه'),
+                label: Text('رسیدگی مالیاتی شرکت‌های بیمه  •  ${_difficultyForCase('city-open-insurance-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-petrochemical-audit-case'))
@@ -7751,7 +7762,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-petrochemical-audit-case'),
                 onPressed: _openPetrochemicalAuditCase,
                 icon: const Icon(Icons.factory_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های پتروشیمی و پالایشگاهی  •  ${_difficultyForCase('city-open-petrochemical-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-leasing-audit-case'))
@@ -7759,7 +7770,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-leasing-audit-case'),
                 onPressed: _openLeasingAuditCase,
                 icon: const Icon(Icons.payments_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی'),
+                label: Text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی  •  ${_difficultyForCase('city-open-leasing-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-bank-audit-case'))
@@ -7767,7 +7778,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-bank-audit-case'),
                 onPressed: _openBankAuditCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری'),
+                label: Text('رسیدگی مالیاتی بانک‌ها و مؤسسات اعتباری  •  ${_difficultyForCase('city-open-bank-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-contractor-progress-audit-case'))
@@ -7775,7 +7786,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-contractor-progress-audit-case'),
                 onPressed: _openContractorProgressAudit,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
-                label: const Text('رسیدگی پیمانکاری و صورت‌وضعیت‌ها'),
+                label: Text('رسیدگی پیمانکاری و صورت‌وضعیت‌ها  •  ${_difficultyForCase('city-open-contractor-progress-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-knowledge-based-audit-case'))
@@ -7783,7 +7794,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-knowledge-based-audit-case'),
                 onPressed: _openKnowledgeBasedAuditCase,
                 icon: const Icon(Icons.biotech_rounded),
-                label: const Text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان'),
+                label: Text('رسیدگی مالیاتی شرکت‌های دانش‌بنیان  •  ${_difficultyForCase('city-open-knowledge-based-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-manufacturing-audit-case'))
@@ -7791,7 +7802,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-manufacturing-audit-case'),
                 onPressed: _openManufacturingAuditCase,
                 icon: const Icon(Icons.factory_rounded),
-                label: const Text('رسیدگی جامع شرکت‌های تولیدی و صنعتی'),
+                label: Text('رسیدگی جامع شرکت‌های تولیدی و صنعتی  •  ${_difficultyForCase('city-open-manufacturing-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-import-audit-case'))
@@ -7799,7 +7810,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-import-audit-case'),
                 onPressed: _openImportAuditCase,
                 icon: const Icon(Icons.local_shipping_rounded),
-                label: const Text('رسیدگی واردات، گمرک و اعتبار مالیاتی'),
+                label: Text('رسیدگی واردات، گمرک و اعتبار مالیاتی  •  ${_difficultyForCase('city-open-import-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-government-contract-case'))
@@ -7807,7 +7818,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-government-contract-case'),
                 onPressed: _openGovernmentContractCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('رسیدگی جامع قراردادهای پیمانکاری دولتی'),
+                label: Text('رسیدگی جامع قراردادهای پیمانکاری دولتی  •  ${_difficultyForCase('city-open-government-contract-case')}'),
               ),
               const SizedBox(height: 8),
               const SizedBox(height: 14),
@@ -7819,7 +7830,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-shell-company-case'),
                 onPressed: _openShellCompanyCase,
                 icon: const Icon(Icons.manage_search_rounded),
-                label: const Text('کشف معاملات غیرواقعی و شرکت‌های صوری'),
+                label: Text('کشف معاملات غیرواقعی و شرکت‌های صوری  •  ${_difficultyForCase('city-open-shell-company-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-vat-chain-case'))
@@ -7827,7 +7838,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-vat-chain-case'),
                 onPressed: _openVatChainCase,
                 icon: const Icon(Icons.receipt_long_rounded),
-                label: const Text('رسیدگی زنجیره معاملات و اعتبار مالیات بر ارزش افزوده'),
+                label: Text('رسیدگی زنجیره معاملات و اعتبار مالیات بر ارزش افزوده  •  ${_difficultyForCase('city-open-vat-chain-case')}'),
               ),
               const SizedBox(height: 8),
               const SizedBox(height: 14),
@@ -7839,7 +7850,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-rental-tax-case'),
                 onPressed: _openRentalTaxCase,
                 icon: const Icon(Icons.home_work_rounded),
-                label: const Text('رسیدگی به مالیات اجاره املاک و تکالیف مستأجر'),
+                label: Text('رسیدگی به مالیات اجاره املاک و تکالیف مستأجر  •  ${_difficultyForCase('city-open-rental-tax-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-contractor-tax-case'))
@@ -7847,7 +7858,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-contractor-tax-case'),
                 onPressed: _openContractorTaxCase,
                 icon: const Icon(Icons.gavel_rounded),
-                label: const Text('رسیدگی به مالیات تکلیفی و قراردادهای پیمانکاری'),
+                label: Text('رسیدگی به مالیات تکلیفی و قراردادهای پیمانکاری  •  ${_difficultyForCase('city-open-contractor-tax-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-payroll-audit-case'))
@@ -7855,7 +7866,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-payroll-audit-case'),
                 onPressed: _openPayrollAuditCase,
                 icon: const Icon(Icons.payments_rounded),
-                label: const Text('رسیدگی به مالیات حقوق و تکالیف کارفرما'),
+                label: Text('رسیدگی به مالیات حقوق و تکالیف کارفرما  •  ${_difficultyForCase('city-open-payroll-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-vat-audit-case'))
@@ -7863,7 +7874,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-vat-audit-case'),
                 onPressed: _openVatAuditCase,
                 icon: const Icon(Icons.receipt_long_rounded),
-                label: const Text('رسیدگی به مالیات بر ارزش افزوده و اعتبار خرید'),
+                label: Text('رسیدگی به مالیات بر ارزش افزوده و اعتبار خرید  •  ${_difficultyForCase('city-open-vat-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-invoice-network-case'))
@@ -7871,7 +7882,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-invoice-network-case'),
                 onPressed: _openInvoiceNetworkCase,
                 icon: const Icon(Icons.account_tree_rounded),
-                label: const Text('ردیابی زنجیره معاملات و شرکت‌های کاغذی'),
+                label: Text('ردیابی زنجیره معاملات و شرکت‌های کاغذی  •  ${_difficultyForCase('city-open-invoice-network-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-loss-company-case'))
@@ -7879,7 +7890,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-loss-company-case'),
                 onPressed: _openLossCompanyCase,
                 icon: const Icon(Icons.query_stats_rounded),
-                label: const Text('رسیدگی به شرکت زیان‌ده و گردش مالی بالا'),
+                label: Text('رسیدگی به شرکت زیان‌ده و گردش مالی بالا  •  ${_difficultyForCase('city-open-loss-company-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-related-party-case'))
@@ -7887,7 +7898,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-related-party-case'),
                 onPressed: _openRelatedPartyCase,
                 icon: const Icon(Icons.account_tree_rounded),
-                label: const Text('رسیدگی به اشخاص وابسته و معاملات درون‌گروهی'),
+                label: Text('رسیدگی به اشخاص وابسته و معاملات درون‌گروهی  •  ${_difficultyForCase('city-open-related-party-case')}'),
               ),
               const SizedBox(height: 8),
               const SizedBox(height: 14),
@@ -7899,7 +7910,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-tax-crime-case'),
                 onPressed: _openTaxCrimeCase,
                 icon: const Icon(Icons.gavel_rounded),
-                label: const Text('پرونده ظن جرم مالیاتی؛ مواد ۲۷۴ تا ۲۷۷'),
+                label: Text('پرونده ظن جرم مالیاتی؛ مواد ۲۷۴ تا ۲۷۷  •  ${_difficultyForCase('city-open-tax-crime-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-exceptional-review'))
@@ -7907,7 +7918,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-exceptional-review'),
                 onPressed: _openExceptionalReview,
                 icon: const Icon(Icons.balance_rounded),
-                label: const Text('درخواست ماده ۲۵۱ مکرر؛ مالیات غیرعادلانه'),
+                label: Text('درخواست ماده ۲۵۱ مکرر؛ مالیات غیرعادلانه  •  ${_difficultyForCase('city-open-exceptional-review')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-council-review'))
@@ -7915,7 +7926,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-council-review'),
                 onPressed: _openCouncilReview,
                 icon: const Icon(Icons.policy_rounded),
-                label: const Text('شکایت از رأی قطعی؛ شورای عالی مالیاتی'),
+                label: Text('شکایت از رأی قطعی؛ شورای عالی مالیاتی  •  ${_difficultyForCase('city-open-council-review')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-tax-board-case'))
@@ -7923,7 +7934,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-tax-board-case'),
                 onPressed: _openTaxBoardCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('هیأت حل اختلاف؛ جلسه سه‌جانبه'),
+                label: Text('هیأت حل اختلاف؛ جلسه سه‌جانبه  •  ${_difficultyForCase('city-open-tax-board-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-objection-case'))
@@ -7931,7 +7942,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-objection-case'),
                 onPressed: _openObjectionCase,
                 icon: const Icon(Icons.gavel_rounded),
-                label: const Text('جلسه رسیدگی به اعتراض مؤدی'),
+                label: Text('جلسه رسیدگی به اعتراض مؤدی  •  ${_difficultyForCase('city-open-objection-case')}'),
               ),
               const SizedBox(height: 8),
               const SizedBox(height: 14),
@@ -7943,7 +7954,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-document-audit-case'),
                 onPressed: _openDocumentAuditCase,
                 icon: const Icon(Icons.folder_open_rounded),
-                label: const Text('پرونده اسنادی و تنظیم گزارش ممیزی'),
+                label: Text('پرونده اسنادی و تنظیم گزارش ممیزی  •  ${_difficultyForCase('city-open-document-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-complex-audit-case'))
@@ -7951,7 +7962,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-complex-audit-case'),
                 onPressed: _openComplexAuditCase,
                 icon: const Icon(Icons.policy_rounded),
-                label: const Text('پرونده تخصصی تطبیق و معاملات وابسته'),
+                label: Text('پرونده تخصصی تطبیق و معاملات وابسته  •  ${_difficultyForCase('city-open-complex-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-forensic-audit-case'))
@@ -7959,7 +7970,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-forensic-audit-case'),
                 onPressed: _openForensicAuditCase,
                 icon: const Icon(Icons.manage_search_rounded),
-                label: const Text('کشف مغایرت از روی اسناد و گردش حساب'),
+                label: Text('کشف مغایرت از روی اسناد و گردش حساب  •  ${_difficultyForCase('city-open-forensic-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-tax-adjustment-case'))
@@ -7967,7 +7978,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-tax-adjustment-case'),
                 onPressed: _openTaxAdjustmentCase,
                 icon: const Icon(Icons.account_balance_rounded),
-                label: const Text('محاسبه درآمد مشمول مالیات'),
+                label: Text('محاسبه درآمد مشمول مالیات  •  ${_difficultyForCase('city-open-tax-adjustment-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-practical-audit-case'))
@@ -7975,7 +7986,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-practical-audit-case'),
                 onPressed: _openPracticalAuditCase,
                 icon: const Icon(Icons.analytics_rounded),
-                label: const Text('رسیدگی عملی به پرونده نمونه'),
+                label: Text('رسیدگی عملی به پرونده نمونه  •  ${_difficultyForCase('city-open-practical-audit-case')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-audit-worksheet'))
@@ -7983,7 +7994,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-audit-worksheet'),
                 onPressed: _openAuditWorksheet,
                 icon: const Icon(Icons.assignment_rounded),
-                label: const Text('تکمیل برگه کار رسیدگی'),
+                label: Text('تکمیل برگه کار رسیدگی  •  ${_difficultyForCase('city-open-audit-worksheet')}'),
               ),
               const SizedBox(height: 8),
               if (_caseIsVisible('city-open-audit-workflow'))
@@ -7991,7 +8002,7 @@ class _RaqtivaTaxEconomyCityPageState
                 key: const ValueKey('city-open-audit-workflow'),
                 onPressed: _openAuditWorkflow,
                 icon: const Icon(Icons.fact_check_rounded),
-                label: const Text('شروع مسیر جامع رسیدگی'),
+                label: Text('شروع مسیر جامع رسیدگی  •  ${_difficultyForCase('city-open-audit-workflow')}'),
               ),
             ]),
             const SizedBox(height: 12),
