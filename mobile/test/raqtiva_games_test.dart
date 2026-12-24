@@ -1794,6 +1794,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('تحلیل درست است'), findsOneWidget);
     expect(find.textContaining('۵۰٬۰۰۰'), findsWidgets);
+    expect(find.textContaining('۵۰۰٬۰۰۰'), findsWidgets);
+    expect(find.textContaining('۴٬۵۰۰٬۰۰۰'), findsWidgets);
+    expect(find.textContaining('۱٬۰۰۰٬۰۰۰'), findsWidgets);
+    expect(find.textContaining('۴٬۰۰۰٬۰۰۰'), findsWidgets);
+    expect(find.textContaining('حداقل ۲۵٪ سهام شناور آزاد'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
