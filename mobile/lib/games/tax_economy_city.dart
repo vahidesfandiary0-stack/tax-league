@@ -321,7 +321,7 @@ class _RaqtivaTaxEconomyCityPageState
   bool invoiceNetworkCaseOpen = false;
   bool invoiceNetworkCaseSolved = false;
   final Set<String> _reviewedInvoiceNetworkDocuments = <String>{};
-  String? _invoiceNetworkChain, _invoiceNetworkPayment, _invoiceNetworkConclusion;
+  String? _invoiceNetworkChain, _invoiceNetworkPayment, _invoiceNetworkConclusion, _invoiceNetworkInventory;
   String? invoiceNetworkFeedback;
   bool vatAuditCaseOpen = false;
   bool vatAuditCaseSolved = false;
@@ -5385,7 +5385,7 @@ class _RaqtivaTaxEconomyCityPageState
       auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
       _reviewedInvoiceNetworkDocuments.clear();
       _invoiceNetworkChain = null; _invoiceNetworkPayment = null;
-      _invoiceNetworkConclusion = null; invoiceNetworkFeedback = null;
+      _invoiceNetworkConclusion = null; _invoiceNetworkInventory = null; invoiceNetworkFeedback = null;
       feedback = null;
     });
   }
@@ -5394,15 +5394,18 @@ class _RaqtivaTaxEconomyCityPageState
     const chain = 'زنجیره ثبت‌شده: تولیدکننده آریا ← واسطه تجارت‌گستر ← خریدار پارس. شماره مالیاتی ۲۲ کاراکتری هر صورتحساب و شماره صورتحساب مرجع در اصلاحی/ابطالی را کنترل کن؛ صورتحساب ردشده خریدار را بدون سند ارجاعی، باطل فرض نکن.';
     const payment = 'از حساب پارس ۱٬۱۵۰ به تجارت‌گستر و از آنجا ۱٬۱۲۰ به آریا منتقل شده؛ اختلاف ۳۰ میلیون ریال باید از نظر کارمزد، بدهی، تهاتر یا گردش برگشتی مستند شود. پرداخت بانکی به‌تنهایی ماهیت معامله را ثابت نمی‌کند.';
     const conclusion = 'مدارک فعلی برای احراز کامل نقش واسطه کافی نیست: تحویل مستقیم کالا از آریا به پارس ثبت شده، اما اسناد انبار/حمل تجارت‌گستر ارائه نشده و نشانی و مدیر تماس مشترک قرینه بررسی است. باید اصالت معامله، اختیار و نقش واقعی واسطه، تحویل، اصلاح/ابطال صورتحساب و جریان وجوه تکمیل شود؛ فعلاً نه معامله صوری و نه جرم قطعی اعلام نشود.';
-    final correct = _reviewedInvoiceNetworkDocuments.length == 6 &&
+    const inventory = 'تطبیق معاملات وابسته و بهای تمام‌شده (مبالغ میلیون ریال): آریا ۱٬۱۲۰ به تجارت‌گستر و تجارت‌گستر ۱٬۱۵۰ به پارس صورتحساب کرده است؛ در ثبت‌های متقابل، خرید تجارت‌گستر ۱٬۱۵۰ و فروش آن ۱٬۱۵۰ درج شده، اما خرید ۳۰ میلیون ریالی خدمات حمل/کارمزد جداگانه با سند مستقل هنوز احراز نشده است. در انبار پارس، رسید ۱٬۱۵۰ ثبت شده ولی خروج ۱٬۰۵۰ و مانده ۱۰۰ با شمارش فیزیکی تطبیق دارد. تجارت‌گستر باید نقش واقعی خود را با خرید و فروش، مالکیت کالا/ریسک، انبار یا حمل، قیمت‌گذاری و خدمت مستقل مستند کند؛ اختلاف ۳۰ را بدون سند هزینه یا درآمد قطعی تلقی نکن. تطبیق دوطرفه مانده حساب‌ها، فاکتورهای هر دو شرکت، حواله‌های انبار، بارنامه، بهای خرید، موجودی اول و پایان دوره، برگشت و تعدیلات را انجام بده. اختلاف موجودی یا بهای تمام‌شده به‌تنهایی اثبات فروش پنهان یا معامله صوری نیست؛ اثر مالیاتی فقط پس از تعیین مالکیت، تحویل، دوره شناسایی و اسناد قابل قبول ارزیابی می‌شود. از یک فاکتور یا خرید در دو دفتر، هزینه یا اعتبار را دوباره‌پذیرش نکن.';
+    final correct = _reviewedInvoiceNetworkDocuments.length == 9 &&
       _invoiceNetworkChain == chain && _invoiceNetworkPayment == payment &&
-      _invoiceNetworkConclusion == conclusion;
+      _invoiceNetworkConclusion == conclusion &&
+      _invoiceNetworkInventory == inventory;
     final report = [
       'گزارش آموزشی ردیابی زنجیره معاملات | پرونده ۱۴۰۵-۰۳۳ | شبکه آریا، تجارت‌گستر و پارس',
       'زنجیره صورتحساب: آریا ← تجارت‌گستر ← پارس. شماره منحصر به فرد مالیاتی و ارجاع صورتحساب‌های اصلاحی/ابطالی باید برای هر حلقه جداگانه تطبیق شود.',
       'جریان وجوه: ۱٬۱۵۰ میلیون ریال از پارس به تجارت‌گستر و ۱٬۱۲۰ میلیون ریال از تجارت‌گستر به آریا؛ اختلاف ۳۰ میلیون ریال نیازمند مستندات ماهوی است.',
       'قرائن: تحویل مستقیم کالا از آریا به پارس، نبود اسناد حمل/انبار واسطه، نشانی و مدیر تماس مشترک. این موارد قرینه تحقیق‌اند نه اثبات مستقل معامله صوری.',
       'اقدام پیشنهادی: اخذ قراردادها، سفارش‌ها، اسناد حمل و انبار، تأییدیه طرفین، گردش کامل بانکی، وضعیت صورتحساب‌ها در کارپوشه و توضیح اختلاف وجوه؛ سپس ارزیابی نقش واقعی واسطه و آثار مالیاتی.',
+      'تطبیق معاملات وابسته و موجودی: خرید/فروش تجارت‌گستر هر کدام ۱٬۱۵۰ ثبت شده؛ اختلاف ۳۰ میلیون ریالی خدمت حمل/کارمزد هنوز سند مستقل ندارد. در پارس، رسید ۱٬۱۵۰، خروج ۱٬۰۵۰ و موجودی ۱۰۰ با شمارش فیزیکی تطبیق دارد. مالکیت کالا، ریسک، تحویل، نقش واسطه، مانده دوطرفه و بهای تمام‌شده باید با دفاتر و اسناد انبار بررسی شوند؛ مغایرت به‌تنهایی اثبات فروش پنهان نیست.',
       'نتیجه: با مدارک فعلی برای انتساب معامله صوری یا جرم کفایت وجود ندارد. رد صورتحساب توسط خریدار به‌تنهایی آن را باطل نمی‌کند و باید صورتحساب ارجاعی و وضعیت سامانه بررسی شود.',
       'مبنای آموزشی: بررسی دفاتر و اسناد مرتبط در چارچوب ماده ۲۲۹ قانون مالیات‌های مستقیم و کنترل صورتحساب‌های الکترونیکی طبق قانون پایانه‌های فروشگاهی و سامانه مؤدیان. این گزارش یافته حسابرسی و مسیر تکمیل رسیدگی را نشان می‌دهد و به‌تنهایی اعلام جرم یا انتساب مسئولیت کیفری نیست.',
     ].join('\n');
@@ -5424,6 +5427,9 @@ class _RaqtivaTaxEconomyCityPageState
       ('رسید انبار و بارنامه', 'پارس تحویل مستقیم ۱٬۱۵۰ میلیون ریال کالا از آریا را ثبت کرده؛ تجارت‌گستر سند انبار یا حمل مستقل ارائه نکرده است.'),
       ('گردش حساب بانکی', 'پارس ۱٬۱۵۰ به تجارت‌گستر و تجارت‌گستر ۱٬۱۲۰ به آریا پرداخته؛ اختلاف ۳۰ میلیون ریال توضیح مستند ندارد.'),
       ('قراردادها و مکاتبات', 'قرارداد واسطه‌گری و مکاتبات موجود است، اما شرح خدمت، مسئولیت حمل و مبنای کارمزد به‌طور کامل روشن نیست.'),
+      ('دفاتر معین و تأییدیه مانده حساب‌های متقابل', 'مانده حساب‌های دریافتنی و پرداختنی هر سه شرکت را در تاریخ واحد تطبیق بده؛ ثبت یک‌طرفه، تهاتر، تسویه و مانده باز را تفکیک کن.'),
+      ('کاردکس انبار و صورت‌جلسه شمارش فیزیکی', 'رسید و حواله خروج، برگشت، انتقال بین انبارها، موجودی اول و پایان دوره و شمارش فیزیکی را به تفکیک کالا تطبیق بده.'),
+      ('فاکتور خرید، هزینه حمل و محاسبه بهای تمام‌شده', 'فاکتورهای خرید و فروش، هزینه حمل/کارمزد، مالکیت و ریسک کالا و مبنای تخصیص بهای تمام‌شده را بررسی کن؛ یک قلم را دوباره‌شماری نکن.'),
     ];
     const chainOptions = [
       'زنجیره ثبت‌شده: تولیدکننده آریا ← واسطه تجارت‌گستر ← خریدار پارس. شماره مالیاتی ۲۲ کاراکتری هر صورتحساب و شماره صورتحساب مرجع در اصلاحی/ابطالی را کنترل کن؛ صورتحساب ردشده خریدار را بدون سند ارجاعی، باطل فرض نکن.',
@@ -5450,7 +5456,7 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شبکه آریا، تجارت‌گستر و پارس؛ سه شخصیت حقوقی، صورتحساب‌های زنجیره‌ای و جریان وجوهی که باید از روی اسناد تحلیل شود.',
             style: TextStyle(fontSize: 11, height: 1.8)),
           const Divider(),
-          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const Text('نه مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-network-document-${e.key}'),
             value: _reviewedInvoiceNetworkDocuments.contains(e.value.$1),
@@ -5480,6 +5486,16 @@ class _RaqtivaTaxEconomyCityPageState
             decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _invoiceNetworkConclusion = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-network-inventory'), isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) تطبیق معاملات وابسته، انبار و بهای تمام‌شده', border: OutlineInputBorder()),
+            items: [
+              inventory,
+              'اختلاف ۳۰ میلیون ریالی قطعاً هزینه قابل قبول است و بدون سند باید ثبت شود؛ موجودی پایان دوره نیز اهمیتی ندارد.',
+              'هر اختلاف در مانده شرکت‌های وابسته یا شمارش انبار، اثبات قطعی فروش پنهان و معامله صوری است.',
+            ].map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _invoiceNetworkInventory = v)),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-invoice-network-case'),
