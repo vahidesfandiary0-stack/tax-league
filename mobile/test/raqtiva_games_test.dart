@@ -1710,4 +1710,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Listed company audit separates Article 143 and 143 bis taxes',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 10000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-listed-company-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های بورسی و فرابورسی | پرونده ۱۴۰۵-۰۴۷'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-listed-company-audit-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-listed-acceptance',
+      'شرکت سهامی پذیرفته‌شده در بورس داخلی، در فرض پرونده، مشمول بخشودگی معادل ۱۰٪ از مالیات بر درآمد مربوط از سال پذیرش تا زمان حذف از فهرست است؛ اگر در پایان دوره مالی حداقل ۲۵٪ سهام شناور آزاد با تأیید سازمان داشته باشد، بخشودگی دو برابر می‌شود. برای بازار خارج از بورس، مبنا ۵٪ و با شرط شناوری ۲۵٪، دو برابر آن است. این حکم «کسر از مبلغ مالیات» است، نه کاهش نرخ مالیاتی شرکت؛ پذیرش، استمرار حضور و تأیید سهام شناور را مستند کن.');
+    await choose('city-listed-transfer',
+      'ارزش فروش سهام و حق تقدم منتقل‌شده در بورس/بازار خارج از بورس دارای مجوز ۱۰٬۰۰۰٬۰۰۰ میلیون ریال است. مالیات مقطوع ماده ۱۴۳ مکرر با نرخ نیم درصد ارزش فروش برابر ۵۰٬۰۰۰ میلیون ریال است. این مالیات از انتقال‌دهنده وصول می‌شود؛ کارگزار آن را هنگام انتقال وصول و واریز کرده و ظرف ده روز رسید و فهرست تعداد و مبلغ فروش را برای اداره مالیاتی ارسال می‌کند. آن را با مالیات بر درآمد شرکت ناشر یا مالیات نقل‌وانتقال سهام در شرکت‌های غیر بورسی خلط نکن.');
+    await choose('city-listed-capital',
+      'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.');
+    await choose('city-listed-dividend',
+      'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.');
+    await choose('city-listed-reconcile',
+      'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-listed-company-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-listed-company-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحلیل درست است'), findsOneWidget);
+    expect(find.textContaining('۵۰٬۰۰۰'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
 }
