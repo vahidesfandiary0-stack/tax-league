@@ -22,6 +22,7 @@ class _RaqtivaTaxEconomyCityPageState
     extends State<RaqtivaTaxEconomyCityPage> {
   static const gold = Color(0xFFFFD98A);
   static const navy = Color(0xFF17263A);
+  String _selectedCaseDifficulty = 'همه';
 
   static const _cases = <_CityCase>[
     _CityCase(
@@ -7483,6 +7484,99 @@ class _RaqtivaTaxEconomyCityPageState
                   ],
                 ),
               ),
+              const SizedBox(height: 10),
+              const Text('نمایش پرونده بر اساس دشواری', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: ['همه', 'مقدماتی', 'متوسط', 'پیشرفته', 'نخبگانی']
+                    .map((level) => ChoiceChip(
+                      key: ValueKey('city-difficulty-filter-$level'),
+                      label: Text(level),
+                      selected: _selectedCaseDifficulty == level,
+                      onSelected: (_) => setState(() => _selectedCaseDifficulty = level),
+                    )).toList(),
+              ),
+              const SizedBox(height: 8),
+              if (_selectedCaseDifficulty == 'مقدماتی' || _selectedCaseDifficulty == 'همه') ...[
+                const Text('مقدماتی · آشنایی با فرایند رسیدگی', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-audit-workflow'),
+                  onPressed: _openAuditWorkflow,
+                  icon: const Icon(Icons.fact_check_rounded),
+                  label: const Text('شروع مسیر جامع رسیدگی'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-audit-worksheet'),
+                  onPressed: _openAuditWorksheet,
+                  icon: const Icon(Icons.assignment_rounded),
+                  label: const Text('تکمیل برگه کار رسیدگی'),
+                ),
+              ],
+              if (_selectedCaseDifficulty == 'متوسط' || _selectedCaseDifficulty == 'همه') ...[
+                const Text('متوسط · موضوعات و تکالیف تخصصی', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-vat'),
+                  onPressed: _openVatAuditCase,
+                  icon: const Icon(Icons.receipt_long_rounded),
+                  label: const Text('مالیات بر ارزش افزوده و اعتبار خرید'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-payroll'),
+                  onPressed: _openPayrollAuditCase,
+                  icon: const Icon(Icons.payments_rounded),
+                  label: const Text('مالیات حقوق و تکالیف کارفرما'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-contractor'),
+                  onPressed: _openContractorTaxCase,
+                  icon: const Icon(Icons.engineering_rounded),
+                  label: const Text('مالیات تکلیفی و پیمانکاری'),
+                ),
+              ],
+              if (_selectedCaseDifficulty == 'پیشرفته' || _selectedCaseDifficulty == 'همه') ...[
+                const Text('پیشرفته · تحلیل اسناد و ریسک معاملات', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-invoice-network'),
+                  onPressed: _openInvoiceNetworkCase,
+                  icon: const Icon(Icons.account_tree_rounded),
+                  label: const Text('ردیابی زنجیره معاملات'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-shell-company'),
+                  onPressed: _openShellCompanyCase,
+                  icon: const Icon(Icons.manage_search_rounded),
+                  label: const Text('کشف معاملات غیرواقعی و شرکت‌های صوری'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-forensic'),
+                  onPressed: _openForensicAuditCase,
+                  icon: const Icon(Icons.search_rounded),
+                  label: const Text('کشف مغایرت از گردش حساب'),
+                ),
+              ],
+              if (_selectedCaseDifficulty == 'نخبگانی' || _selectedCaseDifficulty == 'همه') ...[
+                const Text('نخبگانی · پرونده‌های چندلایه و صنایع پیچیده', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-petrochemical'),
+                  onPressed: _openPetrochemicalAuditCase,
+                  icon: const Icon(Icons.factory_rounded),
+                  label: const Text('پتروشیمی و پالایشگاه'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-international'),
+                  onPressed: _openInternationalAuditCase,
+                  icon: const Icon(Icons.public_rounded),
+                  label: const Text('شرکت بین‌المللی و درآمد ارزی'),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('city-difficulty-open-listed'),
+                  onPressed: _openListedCompanyAuditCase,
+                  icon: const Icon(Icons.account_balance_rounded),
+                  label: const Text('شرکت بورسی و فرابورسی'),
+                ),
+              ],
               const SizedBox(height: 10),
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
