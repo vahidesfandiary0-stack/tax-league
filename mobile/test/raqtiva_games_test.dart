@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
+import 'package:tax_league/games/tax_blocks.dart';
 
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
@@ -2248,5 +2249,43 @@ void main() {
     expect(find.text('تعداد خطا: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+
+  testWidgets('tax block puzzle places a selected piece, scores it and resets cleanly',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaTaxBlocksPage()));
+    final piece = find.byKey(const ValueKey('tax-block-piece-0'));
+    await tester.ensureVisible(piece);
+    await tester.tap(piece);
+    await tester.pump();
+
+    final firstCell = find.byKey(const ValueKey('tax-block-cell-0-0'));
+    await tester.ensureVisible(firstCell);
+    await tester.tap(firstCell);
+    await tester.pumpAndSettle();
+
+    final score = tester.widget<Text>(
+      find.byKey(const ValueKey('tax-block-score')),
+    ).data!;
+    expect(int.parse(score.replaceAll(RegExp(r'[^0-9]'), '')), greaterThan(0));
+    expect(find.byIcon(Icons.receipt_long), findsWidgets);
+
+    final newGame = find.text('بازی جدید');
+    await tester.ensureVisible(newGame);
+    await tester.tap(newGame);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(
+      find.byKey(const ValueKey('tax-block-score')),
+    ).data, 'امتیاز: 0');
+    expect(find.byIcon(Icons.receipt_long), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 
 }
