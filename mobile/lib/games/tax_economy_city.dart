@@ -413,6 +413,10 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedBankAuditDocs = <String>{};
   String? _bankIncome, _bankFees, _bankReserve, _bankRelated, _bankTax;
   String? bankAuditFeedback;
+  bool leasingAuditCaseOpen = false, leasingAuditSolved = false;
+  final Set<String> _reviewedLeasingDocs = <String>{};
+  String? _leasingPrincipal, _leasingInterest, _leasingSettlement, _leasingAsset, _leasingVat;
+  String? leasingAuditFeedback;
   bool contractorProgressAuditOpen = false;
   bool contractorProgressAuditSolved = false;
   final Set<String> _reviewedContractorProgressDocs = <String>{};
@@ -3414,6 +3418,164 @@ class _RaqtivaTaxEconomyCityPageState
               style: TextStyle(color: gold, fontSize: 11)),
           TextButton(
             onPressed: () => setState(() => bankAuditCaseOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _openLeasingAuditCase() {
+    setState(() {
+      leasingAuditCaseOpen = true; leasingAuditSolved = false;
+      bankAuditCaseOpen = false; bankAuditSolved = false;
+      insuranceAuditCaseOpen = false; insuranceAuditSolved = false;
+      contractorProgressAuditOpen = false; knowledgeBasedAuditCaseOpen = false;
+      _reviewedLeasingDocs.clear();
+      _leasingPrincipal = null; _leasingInterest = null; _leasingSettlement = null;
+      _leasingAsset = null; _leasingVat = null; leasingAuditFeedback = null;
+      feedback = null;
+    });
+  }
+
+  Future<void> _checkLeasingAuditCase() async {
+    const principal = 'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰ میلیون ریال است. قرارداد، بهای نقدی دارایی، مبلغ تأمین مالی، پیش‌پرداخت، جدول اقساط و دریافت‌های بانکی را تطبیق بده. بازپرداخت اصل را از درآمد سود و کارمزد جدا کن؛ کل قسط وصولی را بدون تفکیک، درآمد شرکت تلقی نکن.';
+    const interest = 'درآمد سود و اجاره‌بهای تأمین مالی شناسایی‌شده ۳٬۶۰۰ و وصول‌شده ۳٬۱۰۰ میلیون ریال است. نرخ مؤثر، سررسید، دوره قرارداد، جدول اقساط، کارمزدهای مستقل و تعدیلات را بررسی کن. مانده وصول‌نشده را با وضعیت مطالبات، امهال و مبنای شناسایی درآمد تطبیق بده؛ عدم وصول به‌تنهایی حذف خودکار درآمد یا اثبات وصول نیست.';
+    const settlement = 'در تسویه زودهنگام، مانده اصل ۸٬۰۰۰، سود تحقق‌یافته تا تاریخ تسویه ۴۵۰ و تخفیف/وجه تسویه ۱۵۰ میلیون ریال است. تاریخ درخواست و پرداخت، فرمول قرارداد، مانده اصل، سود تا روز تسویه، تخفیف و اصلاح/ابطال صورتحساب را بررسی کن؛ سود آتی تحقق‌نیافته را بدون مبنای قراردادی و حسابداری درآمد قطعی دوره ندان.';
+    const asset = 'دارایی تملک‌شده بابت عدم ایفای تعهد به ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال است. اسناد انتقال مالکیت، ارزیابی، هزینه‌های تملک، استهلاک، قیمت فروش، صورتحساب و وصول وجه را بررسی کن. عایدی فروش را از تسویه اصل بدهی و درآمد اجاره تفکیک کن.';
+    const vat = 'نوع قرارداد را از حیث اجاره به شرط تملیک، اجاره عملیاتی، فروش اقساطی یا خدمت تأمین مالی احراز کن. اصل دارایی، سود/اجاره‌بها، کارمزد مستقل، خدمات جانبی و فروش دارایی تملک‌شده را جداگانه با ماده ۹ قانون مالیات بر ارزش افزوده و مقررات دوره تطبیق بده؛ عنوان لیزینگ به‌تنهایی موجب معافیت همه اجزای قرارداد نیست. صورتحساب‌های الکترونیکی، شناسه قرارداد، اقساط و اصلاحیه/ابطال را نیز کنترل کن.';
+    final correct = _reviewedLeasingDocs.length == 6 && _leasingPrincipal == principal &&
+      _leasingInterest == interest && _leasingSettlement == settlement &&
+      _leasingAsset == asset && _leasingVat == vat;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت لیزینگ | پرونده ۱۴۰۵-۰۶۰',
+      'مؤدی: شرکت تأمین مالی و لیزینگ آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰؛ سود/اجاره‌بهای تأمین مالی شناسایی‌شده ۳٬۶۰۰؛ وصولی ۳٬۱۰۰.',
+      'تسویه زودهنگام: مانده اصل ۸٬۰۰۰؛ سود تا تاریخ تسویه ۴۵۰؛ تخفیف/وجه تسویه ۱۵۰.',
+      'دارایی تملک‌شده: ارزش دفتری ۲٬۰۰۰؛ فروش بعدی ۲٬۳۵۰؛ تفاوت اولیه ۳۵۰ پیش از تعدیلات.',
+      'مبنای رسیدگی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ ماده ۹ قانون مالیات بر ارزش افزوده؛ قانون پایانه‌های فروشگاهی و سامانه مؤدیان.',
+      'اصل اقساط، سود و کارمزد، تسویه زودهنگام و فروش دارایی تملک‌شده جداگانه تحلیل شوند. معافیت ارزش افزوده فقط با انطباق دقیق خدمت و حکم قانونی قابل اعمال است.',
+      'ارقام فرضی‌اند؛ ماهیت قرارداد، استاندارد حسابداری، تاریخ معامله و مقررات معتبر دوره برای نتیجه نهایی ضروری است.',
+    ].join('\\n');
+    setState(() {
+      leasingAuditSolved = correct;
+      leasingAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ اصل، سود، تسویه زودهنگام و فروش دارایی را تفکیک کردی. گزارش ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل کن؛ اصل قسط را با سود و کارمزد یکی نگیر.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _leasingAuditCasePanel() {
+    const docs = [
+      ('قراردادهای لیزینگ و پیوست‌ها', 'نوع قرارداد، بهای نقدی دارایی، نرخ، مدت، پیش‌پرداخت و شروط فسخ.'),
+      ('جدول اقساط و دفتر تفصیلی', 'مانده اصل ۲۴٬۰۰۰؛ سود شناسایی‌شده ۳٬۶۰۰؛ وصولی ۳٬۱۰۰ میلیون ریال.'),
+      ('گردش بانکی و وصول اقساط', 'تفکیک اصل، سود، کارمزد، جرایم، برگشت و تاریخ واقعی وصول.'),
+      ('پرونده تسویه زودهنگام', 'مانده اصل ۸٬۰۰۰؛ سود تا تسویه ۴۵۰؛ تخفیف/وجه تسویه ۱۵۰ میلیون ریال.'),
+      ('اسناد تملک و فروش دارایی', 'ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال؛ انتقال مالکیت و هزینه‌ها.'),
+      ('صورتحساب‌ها، اظهارنامه و دفاتر', 'شناسه قرارداد، صورتحساب اقساط، اصلاحیه/ابطال، مالیات ارزش افزوده و هزینه تأمین مالی.'),
+    ];
+    const options = [
+      ('city-leasing-principal', '۱. تفکیک اصل اقساط از درآمد', 'principal'),
+      ('city-leasing-interest', '۲. سود، کارمزد و مطالبات معوق', 'interest'),
+      ('city-leasing-settlement', '۳. تسویه زودهنگام', 'settlement'),
+      ('city-leasing-asset', '۴. تملک و فروش دارایی', 'asset'),
+      ('city-leasing-vat', '۵. ارزش افزوده و صورتحساب', 'vat'),
+    ];
+    const principalOptions = [
+      'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰ میلیون ریال است. قرارداد، بهای نقدی دارایی، مبلغ تأمین مالی، پیش‌پرداخت، جدول اقساط و دریافت‌های بانکی را تطبیق بده. بازپرداخت اصل را از درآمد سود و کارمزد جدا کن؛ کل قسط وصولی را بدون تفکیک، درآمد شرکت تلقی نکن.',
+      'تمام اقساط وصولی، بدون تفکیک اصل و سود، درآمد شرکت لیزینگ است.',
+      'اصل قراردادها هیچ‌گاه در دفاتر یا رسیدگی مالیاتی بررسی نمی‌شوند.',
+    ];
+    const interestOptions = [
+      'درآمد سود و اجاره‌بهای تأمین مالی شناسایی‌شده ۳٬۶۰۰ و وصول‌شده ۳٬۱۰۰ میلیون ریال است. نرخ مؤثر، سررسید، دوره قرارداد، جدول اقساط، کارمزدهای مستقل و تعدیلات را بررسی کن. مانده وصول‌نشده را با وضعیت مطالبات، امهال و مبنای شناسایی درآمد تطبیق بده؛ عدم وصول به‌تنهایی حذف خودکار درآمد یا اثبات وصول نیست.',
+      'هر سود وصول‌نشده‌ای بدون توجه به قرارداد و مبنای شناسایی باید از درآمد حذف شود.',
+      'تمام مانده اصل قرارداد، درآمد سود همان سال محسوب می‌شود.',
+    ];
+    const settlementOptions = [
+      'در تسویه زودهنگام، مانده اصل ۸٬۰۰۰، سود تحقق‌یافته تا تاریخ تسویه ۴۵۰ و تخفیف/وجه تسویه ۱۵۰ میلیون ریال است. تاریخ درخواست و پرداخت، فرمول قرارداد، مانده اصل، سود تا روز تسویه، تخفیف و اصلاح/ابطال صورتحساب را بررسی کن؛ سود آتی تحقق‌نیافته را بدون مبنای قراردادی و حسابداری درآمد قطعی دوره ندان.',
+      'تمام سود آتی قرارداد حتی پس از تسویه زودهنگام، بدون تعدیل درآمد قطعی دوره است.',
+      'در تسویه زودهنگام، اصل بدهی و سود تحقق‌یافته قابل تفکیک نیستند.',
+    ];
+    const assetOptions = [
+      'دارایی تملک‌شده بابت عدم ایفای تعهد به ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال است. اسناد انتقال مالکیت، ارزیابی، هزینه‌های تملک، استهلاک، قیمت فروش، صورتحساب و وصول وجه را بررسی کن. عایدی فروش را از تسویه اصل بدهی و درآمد اجاره تفکیک کن.',
+      'ارزش فروش دارایی تملک‌شده همیشه معادل اصل بدهی تسویه‌شده است و درآمد جداگانه‌ای ایجاد نمی‌کند.',
+      'تملک وثیقه بدون بررسی اسناد، درآمد اجاره همان دوره محسوب می‌شود.',
+    ];
+    const vatOptions = [
+      'نوع قرارداد را از حیث اجاره به شرط تملیک، اجاره عملیاتی، فروش اقساطی یا خدمت تأمین مالی احراز کن. اصل دارایی، سود/اجاره‌بها، کارمزد مستقل، خدمات جانبی و فروش دارایی تملک‌شده را جداگانه با ماده ۹ قانون مالیات بر ارزش افزوده و مقررات دوره تطبیق بده؛ عنوان لیزینگ به‌تنهایی موجب معافیت همه اجزای قرارداد نیست. صورتحساب‌های الکترونیکی، شناسه قرارداد، اقساط و اصلاحیه/ابطال را نیز کنترل کن.',
+      'تمام خدمات شرکت‌های لیزینگ صرفاً به دلیل عنوان تأمین مالی، در همه شرایط معاف از ارزش افزوده هستند.',
+      'اصل دارایی، سود، کارمزد و فروش وثیقه در هر نوع قرارداد یک حکم ارزش افزوده یکسان دارند.',
+    ];
+    return Card(
+      key: const ValueKey('city-leasing-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی | پرونده ۱۴۰۵-۰۶۰',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('شرکت تأمین مالی و لیزینگ آتیه؛ اصل اقساط، سود، تسویه زودهنگام و دارایی‌های تملک‌شده را تفکیک کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-leasing-document-' + e.key.toString()),
+            value: _reviewedLeasingDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedLeasingDocs.add(e.value.$1); }
+              else { _reviewedLeasingDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-leasing-principal'), value: _leasingPrincipal, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. تفکیک اصل اقساط از درآمد'),
+            items: principalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _leasingPrincipal = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-leasing-interest'), value: _leasingInterest, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. سود، کارمزد و مطالبات معوق'),
+            items: interestOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _leasingInterest = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-leasing-settlement'), value: _leasingSettlement, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. تسویه زودهنگام'),
+            items: settlementOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _leasingSettlement = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-leasing-asset'), value: _leasingAsset, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. تملک و فروش دارایی'),
+            items: assetOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _leasingAsset = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-leasing-vat'), value: _leasingVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. ارزش افزوده و صورتحساب'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _leasingVat = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-leasing-audit-case'),
+            onPressed: _checkLeasingAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش')),
+          if (leasingAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(leasingAuditFeedback!, key: const ValueKey('city-leasing-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (leasingAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => leasingAuditCaseOpen = false),
             child: const Text('بازگشت به اداره'),
           ),
         ]),
@@ -6889,6 +7051,8 @@ class _RaqtivaTaxEconomyCityPageState
               _knowledgeBasedAuditCasePanel()
             else if (contractorProgressAuditOpen)
               _contractorProgressAuditPanel()
+            else if (leasingAuditCaseOpen)
+              _leasingAuditCasePanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
             else if (longTermContractAuditOpen)
@@ -7005,6 +7169,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openInsuranceAuditCase,
                 icon: const Icon(Icons.health_and_safety_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های بیمه'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-leasing-audit-case'),
+                onPressed: _openLeasingAuditCase,
+                icon: const Icon(Icons.payments_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
