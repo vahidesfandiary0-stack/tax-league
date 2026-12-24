@@ -2050,4 +2050,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Holding audit distinguishes dividend income from other streams',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-holding-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی هلدینگ سرمایه‌گذاری | پرونده ۱۴۰۵-۰۵۷'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-holding-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-holding-dividend', 'سود سهام و سهم‌الشرکه دریافتی را با مصوبه مجمع');
+    await choose('city-holding-loans', 'قرارداد تسهیلات، اصل و مانده بدهی');
+    await choose('city-holding-balances', 'حساب‌های دریافتنی و پرداختنی فی‌مابین');
+    await choose('city-holding-income', 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت');
+    await choose('city-holding-compliance', 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-holding-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-holding-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
