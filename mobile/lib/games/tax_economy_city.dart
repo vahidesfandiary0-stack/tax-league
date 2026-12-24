@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool digitalAuditOpen = false;
+  bool digitalAuditSolved = false;
+  final Set<String> _reviewedDigitalDocs = <String>{};
+  String? _digitalRevenue, _digitalGateway, _digitalVat, _digitalCosts, _digitalInvoices;
+  String? digitalAuditFeedback;
   bool exportAuditOpen = false;
   bool exportAuditSolved = false;
   final Set<String> _reviewedExportDocs = <String>{};
@@ -1315,6 +1320,65 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+  void _openDigitalAuditCase() {
+    setState(() {
+      digitalAuditOpen = true; digitalAuditSolved = false;
+      exportAuditOpen = false; exportAuditSolved = false;
+      constructionAuditOpen = false; constructionAuditSolved = false;
+      pharmaAuditOpen = false; pharmaAuditSolved = false;
+      logisticsAuditOpen = false; logisticsAuditSolved = false;
+      listedCompanyAuditOpen = false; insuranceAuditCaseOpen = false;
+      bankAuditCaseOpen = false; contractorProgressAuditOpen = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedDigitalDocs.clear();
+      _digitalRevenue = null; _digitalGateway = null; _digitalVat = null;
+      _digitalCosts = null; _digitalInvoices = null;
+      digitalAuditFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkDigitalAuditCase() async {
+    const revenue = 'درآمد را به تفکیک اشتراک و تمدید، فروش نرم‌افزار و مجوز استفاده، خدمات ابری و میزبانی، پشتیبانی و پیاده‌سازی، تبلیغات و کارمزد واسطه‌گری طبقه‌بندی کن. تاریخ تحقق، دوره ارائه خدمت، قرارداد، صورتحساب، لغو و استرداد را تطبیق بده؛ کل گردش وجوه پلتفرم را بدون تفکیک وجوه متعلق به فروشندگان ثالث، درآمد خود شرکت فرض نکن.';
+    const gateway = 'گزارش درگاه و پرداخت‌یار را با شناسه تراکنش، سفارش، صورتحساب، برگشت وجه، کارمزد، تسویه بانکی و دفتر کل تطبیق بده. وجوه وصولی به نمایندگی از فروشندگان یا وجوه قابل استرداد مشتریان را از درآمد و بدهی‌های خود شرکت تفکیک کن؛ اختلاف تاریخ تسویه یا کارمزد به‌تنهایی فروش پنهان نیست.';
+    const vat = 'نرم‌افزار، اشتراک، میزبانی، پشتیبانی، تبلیغات و خدمات دیجیتال را بر اساس ماهیت واقعی و شناسه کالا/خدمت و مقررات دوره بررسی کن؛ صرف عنوان فناوری یا نرم‌افزار موجب معافیت نیست. فقط مواردی که صریحاً در ماده ۹ یا قانون خاص معاف شده‌اند معاف‌اند. اعتبار مالیات خرید نیز به صورتحساب معتبر، فعالیت مشمول و شرایط قانونی وابسته است؛ نرخ را برای تاریخ معامله کنترل کن و ثابت فرض نکن.';
+    const costs = 'هزینه تبلیغات، زیرساخت ابری، سرور، توسعه نرم‌افزار، پیمانکار، حقوق و دستمزد و خرید ارزی را با قرارداد، خروجی خدمت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. طبق تبصره ۵ ماده ۲ قانون پایانه‌های فروشگاهی، اصل بر پذیرش هزینه دارای صورتحساب الکترونیکی است؛ هزینه‌های فاقد امکان صدور صورتحساب مانند برخی هزینه‌های ارزی یا واردات، باید طبق تبصره ۷ و از مسیر کارپوشه تجاری اعلام و بررسی شوند.';
+    const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، خریدار، دوره خدمت، اصلاحی، ابطالی و برگشت از فروش تطبیق بده. درآمدهایی که امکان صدور صورتحساب الکترونیکی ندارند نیز در موارد مقرر باید در سامانه مؤدیان ثبت شوند. داده‌های سامانه اصل بر صحت دارند مگر خلاف آن اثبات شود؛ مغایرت سیستمی را پیش از احراز، تخلف قطعی تلقی نکن.';
+    final correct = _reviewedDigitalDocs.length == 6 &&
+      _digitalRevenue == revenue && _digitalGateway == gateway &&
+      _digitalVat == vat && _digitalCosts == costs && _digitalInvoices == invoices;
+    final report = [
+      'گزارش آموزشی رسیدگی مالیاتی شرکت فناوری و کسب‌وکار دیجیتال | پرونده ۱۴۰۵-۰۵۴',
+      'مؤدی: شرکت راهکارهای دیجیتال نوآور؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'اشتراک و تمدید ۹٬۰۰۰؛ مجوز نرم‌افزار و خدمات ابری ۶٬۰۰۰؛ پشتیبانی و پیاده‌سازی ۳٬۰۰۰.',
+      'تبلیغات ۲٬۰۰۰؛ کارمزد واسطه‌گری ۱٬۵۰۰؛ وجوه وصول‌شده برای فروشندگان ثالث ۴٬۰۰۰.',
+      'تسویه درگاه ۲۰٬۰۰۰؛ برگشت وجه مشتریان ۵۰۰؛ کارمزد پرداخت‌یار ۳۰۰.',
+      'هزینه سرور و زیرساخت ۲٬۰۰۰؛ توسعه و پیمانکار ۳٬۰۰۰؛ تبلیغات ۱٬۵۰۰؛ حقوق و دستمزد ۲٬۵۰۰.',
+      'ماده ۵ قانون پایانه‌های فروشگاهی، تبصره‌های ۵ و ۷ ماده ۲ اصلاحی، مواد ۹ و ۱۷ قانون ارزش افزوده و مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم حسب مورد بررسی شوند.',
+      'ارقام فرضی‌اند؛ تعیین مالیات و اعتبار خرید منوط به طبقه‌بندی خدمت، صورتحساب، دوره و مقررات لازم‌الاجراست.',
+    ].join('\\n');
+    setState(() {
+      digitalAuditSolved = correct;
+      digitalAuditFeedback = correct
+        ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
+        : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
   void _openExportAuditCase() {
     setState(() {
       exportAuditOpen = true; exportAuditSolved = false;
@@ -1596,6 +1660,122 @@ class _RaqtivaTaxEconomyCityPageState
 
 
 
+
+
+  Widget _digitalAuditCasePanel() {
+    const docs = [
+      ('قراردادها و سفارش‌های مشتریان', 'اشتراک، تمدید، مجوز نرم‌افزار، سطح خدمت، لغو و استرداد.'),
+      ('گزارش سامانه مؤدیان و صورتحساب‌ها', 'شناسه یکتا، شناسه کالا/خدمت، صورتحساب اصلاحی، ابطالی و برگشت.'),
+      ('گزارش درگاه‌ها و پرداخت‌یارها', 'تراکنش ناخالص، برگشت، کارمزد، تسویه و وجوه متعلق به فروشندگان ثالث.'),
+      ('دفاتر و تفکیک جریان‌های درآمدی', 'اشتراک، فروش مجوز، میزبانی، پشتیبانی، تبلیغات و کارمزد.'),
+      ('قراردادهای تبلیغات و پیمانکاران', 'قرارداد، گزارش نمایش/کلیک، خروجی کار، صورتحساب و پرداخت.'),
+      ('اسناد زیرساخت، نیروی انسانی و خرید ارزی', 'سرور، خدمات ابری، توسعه، حقوق، واردات و هزینه‌های فاقد صورتحساب.'),
+    ];
+    const revenueOptions = [
+      'درآمد را به تفکیک اشتراک و تمدید، فروش نرم‌افزار و مجوز استفاده، خدمات ابری و میزبانی، پشتیبانی و پیاده‌سازی، تبلیغات و کارمزد واسطه‌گری طبقه‌بندی کن. تاریخ تحقق، دوره ارائه خدمت، قرارداد، صورتحساب، لغو و استرداد را تطبیق بده؛ کل گردش وجوه پلتفرم را بدون تفکیک وجوه متعلق به فروشندگان ثالث، درآمد خود شرکت فرض نکن.',
+      'تمام وجوهی که وارد حساب بانکی پلتفرم می‌شود، بدون توجه به مالک وجوه درآمد قطعی شرکت است.',
+      'درآمد اشتراک فقط هنگام برداشت وجه از حساب بانکی و نه در زمان ارائه خدمت قابل بررسی است.',
+    ];
+    const gatewayOptions = [
+      'گزارش درگاه و پرداخت‌یار را با شناسه تراکنش، سفارش، صورتحساب، برگشت وجه، کارمزد، تسویه بانکی و دفتر کل تطبیق بده. وجوه وصولی به نمایندگی از فروشندگان یا وجوه قابل استرداد مشتریان را از درآمد و بدهی‌های خود شرکت تفکیک کن؛ اختلاف تاریخ تسویه یا کارمزد به‌تنهایی فروش پنهان نیست.',
+      'مبلغ خالص واریزی پرداخت‌یار را بدون تطبیق با گردش ناخالص و کارمزد، فروش اظهارشده تلقی کن.',
+      'تمام واریزی‌های تجمیعی درگاه، حتی مبالغ فروشندگان ثالث، متعلق به شرکت پلتفرم است.',
+    ];
+    const vatOptions = [
+      'نرم‌افزار، اشتراک، میزبانی، پشتیبانی، تبلیغات و خدمات دیجیتال را بر اساس ماهیت واقعی و شناسه کالا/خدمت و مقررات دوره بررسی کن؛ صرف عنوان فناوری یا نرم‌افزار موجب معافیت نیست. فقط مواردی که صریحاً در ماده ۹ یا قانون خاص معاف شده‌اند معاف‌اند. اعتبار مالیات خرید نیز به صورتحساب معتبر، فعالیت مشمول و شرایط قانونی وابسته است؛ نرخ را برای تاریخ معامله کنترل کن و ثابت فرض نکن.',
+      'تمام خدمات نرم‌افزاری و دیجیتال صرفاً به دلیل ماهیت فناورانه از ارزش افزوده معاف هستند.',
+      'هیچ‌یک از خدمات دیجیتال تحت هیچ شرایطی نمی‌تواند مشمول معافیت قانونی باشد.',
+    ];
+    const costOptions = [
+      'هزینه تبلیغات، زیرساخت ابری، سرور، توسعه نرم‌افزار، پیمانکار، حقوق و دستمزد و خرید ارزی را با قرارداد، خروجی خدمت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. طبق تبصره ۵ ماده ۲ قانون پایانه‌های فروشگاهی، اصل بر پذیرش هزینه دارای صورتحساب الکترونیکی است؛ هزینه‌های فاقد امکان صدور صورتحساب مانند برخی هزینه‌های ارزی یا واردات، باید طبق تبصره ۷ و از مسیر کارپوشه تجاری اعلام و بررسی شوند.',
+      'هزینه‌های ثبت‌شده در دفاتر حتی بدون سند، صورتحساب یا ارتباط با فعالیت، همگی قابل قبول‌اند.',
+      'هزینه‌های فاقد صورتحساب الکترونیکی در هیچ شرایطی قابل رسیدگی و پذیرش نیستند.',
+    ];
+    const invoiceOptions = [
+      'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، خریدار، دوره خدمت، اصلاحی، ابطالی و برگشت از فروش تطبیق بده. درآمدهایی که امکان صدور صورتحساب الکترونیکی ندارند نیز در موارد مقرر باید در سامانه مؤدیان ثبت شوند. داده‌های سامانه اصل بر صحت دارند مگر خلاف آن اثبات شود؛ مغایرت سیستمی را پیش از احراز، تخلف قطعی تلقی نکن.',
+      'ثبت فروش در نرم‌افزار حسابداری داخلی، در همه موارد جایگزین تکالیف سامانه مؤدیان است.',
+      'درآمد خدمات دیجیتال به دلیل غیرحضوری بودن از ثبت در سامانه مؤدیان خارج است.',
+    ];
+    return Card(
+      key: const ValueKey('city-digital-audit-case-panel'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت فناوری و کسب‌وکار دیجیتال | پرونده ۱۴۰۵-۰۵۴',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('اشتراک، فروش نرم‌افزار، خدمات ابری، تبلیغات، پرداخت‌یار و هزینه‌های دیجیتال را بررسی کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-digital-document-' + e.key.toString()),
+            value: _reviewedDigitalDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedDigitalDocs.add(e.value.$1); }
+              else { _reviewedDigitalDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          const Text('پنج تصمیم تخصصی ممیز', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-digital-revenue'), value: _digitalRevenue, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای دیجیتال'),
+            items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _digitalRevenue = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-digital-gateway'), value: _digitalGateway, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲. تطبیق درگاه و پرداخت‌یار'),
+            items: gatewayOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _digitalGateway = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-digital-vat'), value: _digitalVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات دیجیتال'),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _digitalVat = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-digital-costs'), value: _digitalCosts, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴. هزینه‌های قابل قبول و صورتحساب'),
+            items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _digitalCosts = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-digital-invoices'), value: _digitalInvoices, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان'),
+            items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _digitalInvoices = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-digital-audit-case'),
+            onPressed: _checkDigitalAuditCase,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('ارزیابی رسیدگی و ذخیره گزارش'),
+          ),
+          if (digitalAuditFeedback != null)
+            Padding(padding: const EdgeInsets.only(top: 8),
+              child: Text(digitalAuditFeedback!, key: const ValueKey('city-digital-feedback'),
+                style: const TextStyle(color: gold, fontWeight: FontWeight.w800))),
+          if (digitalAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => digitalAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   Widget _exportAuditCasePanel() {
     const docs = [
@@ -5796,6 +5976,8 @@ class _RaqtivaTaxEconomyCityPageState
               _contractorProgressAuditPanel()
             else if (bankAuditCaseOpen)
               _bankAuditCasePanel()
+            else if (digitalAuditOpen)
+              _digitalAuditCasePanel()
             else if (exportAuditOpen)
               _exportAuditCasePanel()
             else if (constructionAuditOpen)
@@ -5842,6 +6024,13 @@ class _RaqtivaTaxEconomyCityPageState
                 onPressed: _openExportAuditCase,
                 icon: const Icon(Icons.public_rounded),
                 label: const Text('رسیدگی مالیاتی شرکت‌های صادراتی و وارداتی'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-digital-audit-case'),
+                onPressed: _openDigitalAuditCase,
+                icon: const Icon(Icons.devices_rounded),
+                label: const Text('رسیدگی مالیاتی شرکت‌های فناوری و کسب‌وکار دیجیتال'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
