@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+import json
 from .models import TaxAuditProgress
 from django.utils import timezone
 from rest_framework import status
@@ -276,7 +277,19 @@ class TaxAuditProgressView(APIView):
                 {"detail": "ساختار پیشرفت بازی معتبر نیست."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if len(str(payload).encode("utf-8")) > 262144:
+        try:
+            serialized_payload = json.dumps(
+                payload,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "اطلاعات پیشرفت باید فقط شامل مقادیر معتبر JSON باشد."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(serialized_payload) > 262144:
             return Response(
                 {"detail": "حجم اطلاعات پیشرفت بیش از حد مجاز است."},
                 status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
