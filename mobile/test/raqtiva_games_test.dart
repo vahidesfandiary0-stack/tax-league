@@ -1924,4 +1924,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Digital audit separates platform funds and software VAT',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-digital-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت فناوری و کسب‌وکار دیجیتال | پرونده ۱۴۰۵-۰۵۴'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-digital-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String optionPart) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(optionPart).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-digital-revenue', 'درآمد را به تفکیک اشتراک');
+    await choose('city-digital-gateway', 'گزارش درگاه و پرداخت‌یار');
+    await choose('city-digital-vat', 'نرم‌افزار، اشتراک، میزبانی');
+    await choose('city-digital-costs', 'هزینه تبلیغات، زیرساخت ابری');
+    await choose('city-digital-invoices', 'صورتحساب‌های اشتراک و فروش خدمت');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-digital-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-digital-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
