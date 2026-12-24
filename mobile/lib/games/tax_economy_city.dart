@@ -8045,6 +8045,7 @@ class _RaqtivaTaxEconomyCityPageState
                 padding: const EdgeInsets.all(12),
                 child: Text(feedback!, style: const TextStyle(height: 1.7)),
               )),
+            _caseReportArchivePanel(),
             if (eventPending)
               _eventPanel()
             else if (auditWorkflowOpen)
@@ -8180,7 +8181,7 @@ class _RaqtivaTaxEconomyCityPageState
                 ]),
               ),
               const SizedBox(height: 10),
-              _caseReportArchivePanel(),
+
               const Text('فیلتر سطح دشواری برای فهرست کامل پرونده‌ها', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
               Wrap(
