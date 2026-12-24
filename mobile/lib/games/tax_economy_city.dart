@@ -1059,7 +1059,10 @@ class _RaqtivaTaxEconomyCityPageState
       relatedPartyFeedback = correct
         ? 'تحلیل صحیح است. رابطه وابستگی را از معیار پذیرش هزینه و اثبات معامله جدا کردی؛ تعدیل ۲۴۰ میلیون ریالی نیز مستند و مشروط محاسبه شد.'
         : 'اسناد را جداگانه بسنج: انجام خدمت، تخصیص هزینه مشترک، تطبیق معامله دوطرفه و اثر هر مغایرت. صرف وابستگی برای رد هزینه کافی نیست.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1213,7 +1216,10 @@ class _RaqtivaTaxEconomyCityPageState
       shellCompanyFeedback = correct
         ? 'درست است. قرائن را از دلیل قطعی تفکیک کردی و آثار مالیاتی را از مسئولیت کیفری جدا نگه داشتی. گزارش ذخیره شد.'
         : 'پرونده را با رویکرد مبتنی بر شواهد بررسی کن؛ نشانه خطر را با اثبات معامله صوری یا جرم یکی ندان.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1354,7 +1360,10 @@ class _RaqtivaTaxEconomyCityPageState
       listedCompanyAuditFeedback = correct
         ? 'تحلیل درست است. بخشودگی ناشر، مالیات مقطوع فروش سهام، اندوخته صرف سهام و سود سهام را از هم تفکیک کردی. گزارش ذخیره شد.'
         : 'در تصمیم‌ها دقت کن: مالیات ناشر، مالیات فروشنده سهام و مالیات اندوخته صرف سهام سه موضوع جداگانه‌اند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1536,7 +1545,10 @@ class _RaqtivaTaxEconomyCityPageState
       longTermContractFeedback = correct
         ? 'رسیدگی درست انجام شد؛ کارکرد، پیش‌پرداخت، سپرده و تعدیل را از هم تفکیک کردی.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ صورت‌وضعیت تأییدشده، وجه وصولی و سپرده را یکی فرض نکن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1715,7 +1727,10 @@ class _RaqtivaTaxEconomyCityPageState
       internationalAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ تسعیر، درآمد صادراتی و واردات را از یکدیگر تفکیک کردی و تکالیف سامانه‌ای را بررسی کردی.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ ثبت درآمد ارزی و پذیرش زیان تسعیر دو موضوع مستقل‌اند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1893,7 +1908,10 @@ class _RaqtivaTaxEconomyCityPageState
       holdingAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ سود سهام را از سایر درآمدها جدا کردی و حساب‌های گروه را با اسناد دو طرف سنجیدی.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن؛ سود سهام را با سود سپرده و خدمات مدیریت اشتباه نگیر.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -1955,7 +1973,10 @@ class _RaqtivaTaxEconomyCityPageState
       healthcareAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2014,7 +2035,10 @@ class _RaqtivaTaxEconomyCityPageState
       telecomAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2073,7 +2097,10 @@ class _RaqtivaTaxEconomyCityPageState
       digitalAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2130,7 +2157,10 @@ class _RaqtivaTaxEconomyCityPageState
       exportAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2188,7 +2218,10 @@ class _RaqtivaTaxEconomyCityPageState
       constructionAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2243,7 +2276,10 @@ class _RaqtivaTaxEconomyCityPageState
     setState(() {
       pharmaAuditSolved = correct;
       pharmaAuditFeedback = correct ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.' : 'شش مدرک و پنج محور تصمیم‌گیری را با دقت بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2300,7 +2336,10 @@ class _RaqtivaTaxEconomyCityPageState
       logisticsAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ گزارش آموزشی پرونده ذخیره شد.'
         : 'مدارک و پنج محور تصمیم‌گیری را کامل و مستند بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -2356,7 +2395,10 @@ class _RaqtivaTaxEconomyCityPageState
       insuranceAuditFeedback = correct
         ? 'تحلیل درست است. ساختار ویژه ماده ۱۰۹، حق بیمه، اتکایی، خسارت و ذخایر را به‌درستی تفکیک کردی. گزارش ذخیره شد.'
         : 'پرونده را دوباره بررسی کن؛ در ماده ۱۰۹، اقلام افزاینده و کاهنده و ذخایر ابتدای و پایان سال نقش متفاوتی دارند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -3446,7 +3488,10 @@ class _RaqtivaTaxEconomyCityPageState
       bankAuditFeedback = correct
         ? 'رسیدگی درست انجام شد. درآمد، کارمزد، مطالبات، ذخیره و تسهیلات مرتبط را از هم تفکیک کردی. گزارش ذخیره شد.'
         : 'هنوز همه ابعاد پرونده درست تحلیل نشده‌اند؛ به‌ویژه ذخیره حسابداری را با هزینه قابل قبول مالیاتی یکسان نگیر.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -3609,7 +3654,10 @@ class _RaqtivaTaxEconomyCityPageState
       leasingAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ اصل، سود، تسویه زودهنگام و فروش دارایی را تفکیک کردی. گزارش ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل کن؛ اصل قسط را با سود و کارمزد یکی نگیر.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -3780,7 +3828,10 @@ class _RaqtivaTaxEconomyCityPageState
       petrochemicalAuditFeedback = correct
         ? 'رسیدگی درست انجام شد؛ تراز خوراک، بازده تولید، صادرات، ارز و تعمیرات را تفکیک کردی. گزارش ذخیره شد.'
         : 'شش مدرک و پنج محور تصمیم‌گیری را کامل کن؛ صادرات پتروشیمی را یکپارچه مشمول نرخ صفر فرض نکن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -3897,7 +3948,10 @@ class _RaqtivaTaxEconomyCityPageState
       contractorProgressFeedback = correct
         ? 'تحلیل درست است. مبلغ قرارداد، کارکرد، صورتحساب، دریافت وجه و کسور را از هم تفکیک کردی. گزارش ذخیره شد.'
         : 'پرونده را دوباره بررسی کن؛ مبلغ قرارداد، صورت‌وضعیت، پیش‌پرداخت و خالص دریافتی مفاهیم یکسانی نیستند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4059,7 +4113,10 @@ class _RaqtivaTaxEconomyCityPageState
       knowledgeBasedAuditFeedback = correct
         ? 'درست است. گواهی، درآمد واجد شرایط، تخصیص هزینه و اعتبار تحقیق‌وتوسعه را از هم تفکیک کردی. گزارش ذخیره شد.'
         : 'پرونده را دوباره بررسی کن؛ داشتن عنوان دانش‌بنیان به معنی معافیت تمام درآمدها نیست.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4224,7 +4281,10 @@ class _RaqtivaTaxEconomyCityPageState
       manufacturingAuditFeedback = correct
         ? 'تحلیل درست است. مصرف مواد، بهای ساخت، موجودی، ضایعات و فروش را جداگانه تطبیق دادی. گزارش ذخیره شد.'
         : 'مراحل بهای ساخت و بهای تمام‌شده را دوباره بررسی کن و همه اسناد را علامت بزن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4386,7 +4446,10 @@ class _RaqtivaTaxEconomyCityPageState
       importAuditFeedback = correct
         ? 'درست است. مأخذ گمرکی، اعتبار مالیاتی، موجودی و فروش داخلی را تفکیک کردی. گزارش ذخیره شد.'
         : 'اسناد را کامل بررسی کن؛ مأخذ واردات با اعتبار مالیاتی و بهای تمام‌شده یکی نیست.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4550,7 +4613,10 @@ class _RaqtivaTaxEconomyCityPageState
       governmentContractFeedback = correct
         ? 'تحلیل درست است. تعلق، پرداخت، اعتبار مالیاتی و کسور قراردادی را تفکیک کردی. گزارش ذخیره شد.'
         : 'اسناد را دوباره تطبیق بده؛ تاریخ تعلق، زمان پرداخت و زمان ایجاد اعتبار سه موضوع جدا هستند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4708,7 +4774,10 @@ class _RaqtivaTaxEconomyCityPageState
       vatChainFeedback = correct
         ? 'درست است. اعتبار خرید، صورتحساب ارجاعی و ابطال را تفکیک کردی. گزارش رسیدگی ذخیره شد.'
         : 'اسناد را کامل بررسی کن؛ اعتبار خرید را بدون احراز نوع صورتحساب و تأیید خریدار نپذیر و برگشت/ابطال را طبق قواعد ارجاعی تشخیص بده.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4854,7 +4923,10 @@ class _RaqtivaTaxEconomyCityPageState
       rentalTaxFeedback = correct
         ? 'درست است. پایه مشمول، نرخ موجر حقوقی و تکلیف کسر و پرداخت مستأجر را درست تشخیص دادی. گزارش ذخیره شد.'
         : 'ابتدا ۲۵٪ ماده ۵۳ را از کل اجاره کسر کن؛ سپس نرخ موجر حقوقی و تکلیف مستقل مستأجر طبق تبصره ۹ را بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -4997,7 +5069,10 @@ class _RaqtivaTaxEconomyCityPageState
       contractorTaxFeedback = correct
         ? 'تحلیل درست است. ماده ۱۰۴ سابق را از حکم فعلی تبصره ۱ ماده ۸۶ تفکیک کردی. گزارش ذخیره شد.'
         : 'به تاریخچه ماده ۱۰۴ دقت کن: حذف شده است. تبصره ۱ ماده ۸۶ نیز فقط با احراز شرایط و ماهیت پرداخت اعمال می‌شود.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -5157,7 +5232,10 @@ class _RaqtivaTaxEconomyCityPageState
       payrollAuditFeedback = correct
         ? 'درست است. پایه حقوق، سقف معافیت سالانه، نرخ پلکانی و تکلیف پرداخت‌کننده مستقل را تفکیک کردی. گزارش ذخیره شد.'
         : 'پایه حقوق را از کسور جدا کن؛ سقف ماده ۸۴ سالانه است؛ پرداخت‌کننده مستقل مشمول حکم جداگانه تبصره ۱ ماده ۸۶ است.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -5413,7 +5491,10 @@ class _RaqtivaTaxEconomyCityPageState
       vatAuditFeedback = correct
         ? 'درست است. فروش، برگشت، نوع مصرف خرید و استثنای ماشین‌آلات را جداگانه بررسی کردی. گزارش ذخیره شد.'
         : 'دوباره بررسی کن: برگشت فروش معتبر را کسر کن، خرید مختص فعالیت معاف را از اعتبار خارج کن و استثنای ماشین‌آلات خط تولید را در نظر بگیر.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -5574,7 +5655,10 @@ class _RaqtivaTaxEconomyCityPageState
       invoiceNetworkFeedback = correct
         ? 'تحلیل درست است. زنجیره و جریان وجوه را ردیابی کردی و قرائن را با اثبات قطعی اشتباه نگرفتی. گزارش ذخیره شد.'
         : 'مدارک را کامل بررسی کن؛ شماره صورتحساب و ارجاعات، مسیر پول، تحویل واقعی و قرائن ارتباط اشخاص را از هم تفکیک کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -5793,7 +5877,10 @@ class _RaqtivaTaxEconomyCityPageState
       lossCompanyFeedback = correct
         ? 'درست است. تعدیلات را از روی اسناد محاسبه کردی و زیان دفتری را با درآمد مشمول مالیات یکی نگرفتی. گزارش ذخیره شد.'
         : 'دوباره تطبیق کن: برگشت فروش معتبر را کسر کن، بهای تمام‌شده را از گردش موجودی بساز و فقط هزینه‌های فاقد شرایط قانونی را تعدیل کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -5942,7 +6029,10 @@ class _RaqtivaTaxEconomyCityPageState
       exceptionalReviewFeedback = correct
         ? 'درست است. قطعیت، نبود مرجع دیگر، دلیل مستند و اختیار وزیر را از یکدیگر تفکیک کردی. گزارش ذخیره شد.'
         : 'سه شرط را جداگانه بسنج: قطعیت مالیات، نبود مرجع دیگر و مدارک کافی برای ادعای غیرعادلانه بودن. ارجاع در اختیار وزیر است.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6065,7 +6155,10 @@ class _RaqtivaTaxEconomyCityPageState
       councilReviewFeedback = correct
         ? 'درست است. مهلت، جهت شکایت و حدود نظارت شورای عالی مالیاتی را تفکیک کردی. گزارش آموزشی ذخیره شد.'
         : 'دوباره بررسی کن: ماده ۲۵۱ مهلت دوماهه دارد و ماده ۲۵۶ ورود به ماهیت را برای شعبه شورای عالی مالیاتی منع می‌کند.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6200,7 +6293,10 @@ class _RaqtivaTaxEconomyCityPageState
       taxBoardFeedback = correct
         ? 'تحلیل متوازن است: ۱۲۰ میلیون ریال مستند پذیرفته شد و درباره ۶۰ میلیون ریال باقی‌مانده تصمیم مستدل گرفته شد. پیش‌نویس رأی ذخیره شد.'
         : 'هنوز همه مدارک و دفاعیات را درست ارزیابی نکرده‌ای. هیأت باید هر دو طرف را بشنود و برای هر بخش از اختلاف دلیل مستقل داشته باشد.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6339,7 +6435,10 @@ class _RaqtivaTaxEconomyCityPageState
       objectionFeedback = correct
         ? 'درست است. اعتراض به‌موقع است؛ اسناد ۱۲۰ را پشتیبانی می‌کنند و ۶۰ باقی‌مانده باید در مسیر قانونی تعیین تکلیف شود. صورتجلسه ذخیره شد.'
         : 'پرونده را کامل بررسی کن. تاریخ ابلاغ و ثبت، اسناد تحویل تکمیلی و اثر قبول یا عدم قبول تعدیل را در ماده ۲۳۸ دنبال کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6479,7 +6578,10 @@ class _RaqtivaTaxEconomyCityPageState
       documentAuditFeedback = correct
         ? 'عالی! مدارک را کامل بررسی کردی و نتیجه را با احتیاط حرفه‌ای تنظیم کردی. گزارش مستند ذخیره شد.'
         : 'هنوز پرونده کامل نیست. همه پنج سند را بررسی کن، یافته را دقیق انتخاب کن و از نتیجه‌گیری قطعی بدون دلیل کافی خودداری کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6621,7 +6723,10 @@ class _RaqtivaTaxEconomyCityPageState
       complexAuditFeedback = correct
         ? 'تصمیم‌های رسیدگی صحیح است. مغایرت فروش ۳۰۰، اختلاف بهای تمام‌شده ۴۰۰ و ریسک مبلغ خدمت وابسته ۸۰ میلیون ریال شناسایی شد. گزارش ذخیره شد.'
         : 'محاسبات و تصمیم‌ها را بازبینی کن؛ به ابطال و برگشت فروش، فرمول موجودی کالا، اسناد خدمت شخص وابسته و مسیر کارپوشه تجاری توجه کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6765,7 +6870,10 @@ class _RaqtivaTaxEconomyCityPageState
       forensicAuditFeedback = correct
           ? 'تحلیل درست است. واریزی توضیح‌نداده‌شده صفر، مطالبات ۳۰۰ و هزینه شخصی قابل انتساب ۴۰۰ است؛ درآمد مشمول مالیات تمرینی ۲٬۷۰۰ میلیون ریال. گزارش ذخیره شد.'
           : 'دوباره تطبیق بده: ۱۸٬۹۰۰ منهای وام، انتقال داخلی، افزایش سرمایه و ودیعه؛ فروش خالص ۱۳٬۱۰۰ منهای برگشت ۷۰۰؛ سپس مطالبات و هزینه شخصی را بررسی کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
@@ -6902,7 +7010,10 @@ class _RaqtivaTaxEconomyCityPageState
       taxAdjustmentFeedback = correct
           ? 'درست است. ۵۰۰ تعدیل افزایشی، منهای ۱٬۰۰۰ درآمد معاف؛ درآمد مشمول مالیات تمرینی ۵٬۱۰۰ میلیون ریال. گزارش محاسبات ذخیره شد.'
           : 'محاسبه را دوباره بررسی کن: ۲۰۰ + ۳۰۰ تعدیل افزایشی؛ ۱٬۰۰۰ کسر درآمد معاف؛ سپس از سود حسابداری ۵٬۶۰۰ محاسبه کن.';
-      if (correct) lastAuditReport = report;
+      if (correct) {
+        lastAuditReport = report;
+        _recordActiveCaseCompletion(report);
+      }
     });
     if (correct) await _persistProgress();
   }
