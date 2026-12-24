@@ -214,12 +214,7 @@ void main() {
       await tester.pump();
     }
 
-    // Record a wrong completed board, then correct it before unlocking level 2.
-    await tester.ensureVisible(find.byKey(const ValueKey('sudoku-cell-1')));
-    await tester.tap(find.byKey(const ValueKey('sudoku-cell-1')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('sudoku-term-1')));
-    await tester.pump();
+    // Cell 1 was deliberately filled with the wrong term above.
     await tester.ensureVisible(find.text('بررسی جدول'));
     await tester.tap(find.text('بررسی جدول'));
     await tester.pumpAndSettle();
@@ -235,6 +230,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
+    await tester.ensureVisible(find.text('مرحله بعد'));
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.textContaining('مرحله 2 از ۳'), findsOneWidget);
@@ -337,6 +333,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
     await completeStage(<int>[0, 1, 2, 3]);
+    await tester.ensureVisible(find.text('مرحله بعد'));
     await tester.tap(find.text('مرحله بعد'));
     await tester.pumpAndSettle();
     expect(find.text('ماده ۳۵ قانون مالیات بر ارزش افزوده'), findsOneWidget);
