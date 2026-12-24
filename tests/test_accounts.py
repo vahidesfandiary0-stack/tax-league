@@ -56,3 +56,21 @@ def test_verify_otp_creates_user_and_token():
     assert response.status_code == 200
     assert response.data["token"]
     assert get_user_model().objects.filter(phone_number=phone).exists()
+
+
+@pytest.mark.django_db
+def test_authenticated_profile_endpoints_return_stable_user_id():
+    user = get_user_model().objects.create_user(
+        phone_number="+989121234571",
+        display_name="کاربر آزمایشی",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    name_response = client.get("/api/v1/auth/profile/name/")
+    location_response = client.get("/api/v1/auth/profile/location/")
+
+    assert name_response.status_code == 200
+    assert location_response.status_code == 200
+    assert name_response.data["id"] == user.pk
+    assert location_response.data["id"] == user.pk
