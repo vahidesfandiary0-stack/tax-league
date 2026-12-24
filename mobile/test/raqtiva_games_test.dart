@@ -2597,4 +2597,141 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('tax audit cloud progress restores onto an empty device',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+        fetchCloudProgress: () async => <String, dynamic>{
+          'revision': 4,
+          'payload': <String, dynamic>{
+            'turn': 3,
+            'resolvedCases': 2,
+            'caseProgress': {
+              'city-open-petrochemical-audit-case': {
+                'started': true,
+                'completed': true,
+                'report': 'گزارش بازیابی‌شده از ابر',
+              },
+            },
+          },
+        },
+        saveCloudProgress: (revision, payload) async =>
+            <String, dynamic>{'revision': revision + 1, 'payload': payload},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey(
+        'city-case-report-city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش بازیابی‌شده از ابر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tax audit cloud sync uploads local progress when cloud is empty',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1_user_42': jsonEncode({
+        'turn': 2,
+        'resolvedCases': 1,
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش محلی برای ارسال',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    var uploadedRevision = 0;
+    Map<String, dynamic>? uploadedPayload;
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+        fetchCloudProgress: () async => <String, dynamic>{
+          'revision': 7,
+          'payload': <String, dynamic>{},
+        },
+        saveCloudProgress: (revision, payload) async {
+          uploadedRevision = revision;
+          uploadedPayload = Map<String, dynamic>.from(payload);
+          return <String, dynamic>{'revision': revision + 1};
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await tester.pumpAndSettle();
+
+    expect(uploadedRevision, 7);
+    expect(uploadedPayload?['caseProgress'], isA<Map>());
+    expect(find.text('پیشرفت این دستگاه در حساب ابری ذخیره شد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tax audit cloud conflict lets user explicitly restore cloud copy',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1_user_42': jsonEncode({
+        'turn': 2,
+        'resolvedCases': 1,
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش نسخه محلی',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+        fetchCloudProgress: () async => <String, dynamic>{
+          'revision': 9,
+          'payload': <String, dynamic>{
+            'turn': 4,
+            'resolvedCases': 3,
+            'caseProgress': {
+              'city-open-payroll-audit-case': {
+                'started': true,
+                'completed': true,
+                'report': 'گزارش نسخه ابری',
+              },
+            },
+          },
+        },
+        saveCloudProgress: (revision, payload) async =>
+            <String, dynamic>{'revision': revision + 1},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعارض پیشرفت بازی'), findsOneWidget);
+    await tester.tap(find.text('نسخه ابری'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey(
+        'city-case-report-city-open-payroll-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش نسخه ابری'), findsOneWidget);
+    expect(find.textContaining('گزارش نسخه محلی'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
