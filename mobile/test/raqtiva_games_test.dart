@@ -1091,6 +1091,12 @@ void main() {
 
     expect(find.byKey(const ValueKey('city-free-case-selection-note')), findsOneWidget);
     expect(find.textContaining('هیچ پرونده‌ای به تکمیل پرونده قبلی قفل نیست'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-suggested-learning-path')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-category-foundations')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-category-tax-topics')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-category-risk')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-category-industry')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-category-disputes')), findsOneWidget);
 
     final advancedCase = find.byKey(const ValueKey('city-open-petrochemical-audit-case'));
     await tester.ensureVisible(advancedCase);
