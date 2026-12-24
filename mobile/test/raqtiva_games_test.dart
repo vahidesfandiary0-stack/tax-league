@@ -248,7 +248,8 @@ void main() {
     await tester.tap(openTarget);
     await tester.pumpAndSettle();
     expect(find.text('مغایرت صورتحساب الکترونیکی'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.text('دوره رسیدگی 2'), findsOneWidget);
@@ -261,7 +262,7 @@ void main() {
   testWidgets('tax administration simulator restores saved progress', (tester) async {
     SharedPreferences.setMockInitialValues({
       'raqtiva_city_progress_v1':
-          '{"treasury":73,"trust":81,"compliance":64,"prosperity":58,"turn":4,"resolvedCases":3,"builtDistricts":["مرکز آموزش"]}',
+          '{"treasury":73,"trust":81,"compliance":64,"prosperity":58,"turn":4,"resolvedCases":3,"builtDistricts":["واحد آموزش و پاسخگویی"]}',
     });
     final preferences = await SharedPreferences.getInstance();
     tester.view.physicalSize = const Size(800, 1400);
@@ -301,13 +302,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(openTarget);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
     }
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
     expect(find.textContaining('رویداد ویژه:'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
+        await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('city-event-panel')), findsNothing);
@@ -336,10 +339,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(openTarget);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
       await tester.pumpAndSettle();
       if (i == 2) {
         expect(find.byKey(const ValueKey('city-event-panel')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.tap(find.byKey(const ValueKey('city-event-choice-0')));
         await tester.pumpAndSettle();
       }
@@ -355,7 +360,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مهلت اظهارنامه عملکرد شخص حقوقی'), findsOneWidget);
     expect(find.textContaining('مواد ۱۵۵ و ۱۱۰'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
     expect(find.textContaining('چهار ماه شمسی پس از پایان سال مالی'), findsOneWidget);
@@ -395,7 +401,8 @@ void main() {
     await openAtTurn(9);
     expect(find.text('کتمان درآمد در رسیدگی تکمیلی'), findsOneWidget);
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
@@ -439,15 +446,16 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await openAtTurn(13);
+    await openAtTurn(12);
     expect(find.text('دسترسی به دفاتر و اسناد شرکت'), findsOneWidget);
     expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+      await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رد خودکار تمام دفاتر'), findsNothing);
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
-    await openAtTurn(14);
+    await openAtTurn(13);
     expect(find.text('حق‌الزحمه خدمات شرکت وابسته'), findsOneWidget);
     expect(find.textContaining('بند ۱۷ ماده ۱۴۸'), findsOneWidget);
     expect(find.textContaining('ماده ۱۴۷'), findsOneWidget);
@@ -1622,7 +1630,7 @@ void main() {
     await choose('city-manufacturing-material',
       'مصرف مواد اولیه = موجودی اول دوره ۵۰۰ + خرید ۳٬۰۰۰ − موجودی پایان دوره ۷۰۰ = ۲٬۸۰۰ میلیون ریال. خرید به‌تنهایی مصرف تولید نیست؛ موجودی اول و پایان دوره و برگشت خرید نیز باید کنترل شود.');
     await choose('city-manufacturing-cost',
-      'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.');
+      'بهای ساخت کالای تکمیل‌شده = کالای در جریان ساخت اول دوره ۳۰۰ + هزینه تولید دوره ۴٬۲۰۰ − کالای در جریان ساخت پایان دوره ۵۰۰ = ۴٬۰۰۰ میلیون ریال. هزینه تولید دوره از مواد مستقیم ۲٬۸۰۰، دستمزد مستقیم ۸۰۰ و سربار ۶۰۰ تشکیل شده است.');
     await choose('city-manufacturing-inventory',
       'بهای تمام‌شده کالای فروش‌رفته = موجودی کالای ساخته‌شده اول دوره ۹۰۰ + بهای ساخت کالای تکمیل‌شده ۴٬۰۰۰ − موجودی پایان دوره ۱٬۱۰۰ = ۳٬۸۰۰ میلیون ریال. تولید تکمیل‌شده را با گزارش تولید، رسید انبار محصول و شمارش موجودی تطبیق بده.');
     await choose('city-manufacturing-scrap',
@@ -1911,7 +1919,7 @@ void main() {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       await tester.tap(find.byKey(ValueKey(key)));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(optionPart).last);
+      await tester.tap(find.textContaining(optionPart).first);
       await tester.pumpAndSettle();
     }
     await choose('city-logistics-revenue', 'درآمد حمل داخلی و بین‌المللی');
