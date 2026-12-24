@@ -128,6 +128,10 @@ def test_tax_audit_progress_rejects_unauthenticated_and_invalid_payload():
     assert client.put(
         url, {"revision": True, "payload": {}}, format="json"
     ).status_code == 400
+    # Send a raw non-standard JSON constant: the test client's JSON renderer
+    # correctly refuses NaN before it can reach the API endpoint.
     assert client.put(
-        url, {"revision": 1, "payload": {"invalid": float("nan")}}, format="json"
+        url,
+        data='{"revision":1,"payload":{"invalid":NaN}}',
+        content_type="application/json",
     ).status_code == 400
