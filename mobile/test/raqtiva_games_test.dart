@@ -1179,7 +1179,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('city-open-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵'), findsOneWidget);
-    for (var i = 0; i < 13; i++) {
+    for (var i = 0; i < 15; i++) {
       final key = ValueKey('city-payroll-document-$i');
       await tester.ensureVisible(find.byKey(key));
       await tester.tap(find.byKey(key));
@@ -1226,6 +1226,8 @@ void main() {
     expect(find.textContaining('پاداش تأییدشده خارج از فهرست ۲۴۰'), findsWidgets);
     expect(find.textContaining('حساب جاری مدیر و سهامدار'), findsWidgets);
     expect(find.textContaining('مبلغ ۳۰۰ نیز در این سناریو هنوز فاقد توضیح قطعی است'), findsWidgets);
+    expect(find.textContaining('تطبیق کارت‌خوان و بانک'), findsWidgets);
+    expect(find.textContaining('۴۵۰ فروش احرازشده اما ثبت‌نشده'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
