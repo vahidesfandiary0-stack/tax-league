@@ -331,7 +331,7 @@ class _RaqtivaTaxEconomyCityPageState
   bool payrollAuditCaseOpen = false;
   bool payrollAuditCaseSolved = false;
   final Set<String> _reviewedPayrollDocuments = <String>{};
-  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion, _payrollExemptions, _payrollOtherExemptions, _payrollEmployerCosts, _payrollReconciliation, _payrollPaymentTracing;
+  String? _payrollBase, _payrollTax, _payrollDuty, _payrollConclusion, _payrollExemptions, _payrollOtherExemptions, _payrollEmployerCosts, _payrollReconciliation, _payrollPaymentTracing, _payrollNumericReconciliation;
   String? payrollAuditFeedback;
   bool contractorTaxCaseOpen = false;
   bool contractorTaxCaseSolved = false;
@@ -4961,7 +4961,7 @@ class _RaqtivaTaxEconomyCityPageState
       auditWorksheetOpen = false; auditWorkflowOpen = false; caseOpen = false;
       _reviewedPayrollDocuments.clear();
       _payrollBase = null; _payrollTax = null; _payrollDuty = null;
-      _payrollConclusion = null; _payrollExemptions = null; _payrollOtherExemptions = null; _payrollEmployerCosts = null; _payrollReconciliation = null; _payrollPaymentTracing = null; payrollAuditFeedback = null; feedback = null;
+      _payrollConclusion = null; _payrollExemptions = null; _payrollOtherExemptions = null; _payrollEmployerCosts = null; _payrollReconciliation = null; _payrollPaymentTracing = null; _payrollNumericReconciliation = null; payrollAuditFeedback = null; feedback = null;
     });
   }
 
@@ -4975,6 +4975,7 @@ class _RaqtivaTaxEconomyCityPageState
     const conclusion = 'مالیات صحیح سناریو ۵۵۹ میلیون ریال است: ۴۵۹ توسط کارفرمای اصلی پس از ارزش‌گذاری مزایای غیرنقدی طبق ماده ۸۳ و اعمال دو معافیت جداگانه بندهای ۱۰ و ۱۳ ماده ۹۱، و ۱۰۰ توسط پرداخت‌کننده مستقل طبق تبصره ۱ ماده ۸۶. با توجه به کسر واقعی ۳۳۰ توسط کارفرمای اصلی و ۱۰۰ توسط پرداخت‌کننده مستقل، جمع کسرشده ۴۳۰ و کسری مالیات حقوق ۱۲۹ میلیون ریال است. هزینه مأموریت مستند و مرتبط با شغل طبق بند ۶ ماده ۹۱ و مسکن کارگران با شرایط بند ۸، جداگانه معاف‌اند؛ کمک‌هزینه نقدی فاقد اسناد مأموریت صرفاً با تغییر عنوان معاف نمی‌شود. فهرست و پرداخت باید تا پایان ماه بعد انجام شود. معافیت ۳٬۶۰۰ صرفاً فرض آموزشی است و باید در پرونده واقعی با قانون بودجه همان سال جایگزین شود.';
     const reconciliation = 'فهرست مالیات حقوق را با دفتر حقوق، حساب‌های پرداختنی کارکنان و گردش بانکی به تفکیک شخص و ماه تطبیق بده؛ تفاوت تاریخ ثبت، تخصیص و پرداخت را جداگانه بررسی کن. پرداخت یا تخصیص مشمولِ خارج از فهرست، مزایای غیرنقدی ثبت‌نشده و پرداخت شخص ثالث را شناسایی و اصلاح کن. لیست بیمه تأمین اجتماعی را صرفاً قرینه تطبیقی بدان: مأخذ و اقلام مشمول بیمه با مأخذ مالیات حقوق یکسان فرض نمی‌شوند؛ اقلام اختلافی را با مقررات بیمه و مالیات جداگانه تحلیل کن. مغایرت به‌تنهایی اثبات کتمان درآمد یا تخلف نیست و باید با اسناد و توضیح مسئول حقوق رفع شود.';
     const paymentTracing = 'هر پرداخت به حساب مدیر، سهامدار، شرکت وابسته، تنخواه‌گردان یا پیمانکار را با ذی‌نفع نهایی، علت پرداخت، قرارداد، صورت‌وضعیت، اسناد انجام کار، ثبت حسابداری و گردش برگشت وجه ردیابی کن. فقط در صورت احراز رابطه استخدامی و ماهیت مزد یا مزایا، پرداخت را درآمد حقوق و مشمول قواعد مواد ۸۳ تا ۸۶ بدان؛ پرداخت به شخص ثالث به‌تنهایی حقوق نیست و تبصره ۱ ماده ۸۶ فقط وقتی اعمال می‌شود که ماهیت پرداخت، درآمد حقوق باشد. مساعده یا وام واقعی، بازپرداخت هزینه مستند و بهای خدمت مستقل را با اسناد و واقعیت اقتصادی جدا کن؛ عنوان‌گذاری صوری یا عبور وجه از حساب وابسته ماهیت واقعی را تغییر نمی‌دهد. هزینه کارفرما نیز جداگانه با معیارهای ماده ۱۴۷ و ماده ۱۴۸ و مدارک مربوط سنجیده شود. مدیر یا صاحب سرمایه شخص حقوقی در صورت داشتن شغل موظف، طبق تبصره ۲ ماده ۱۴۸ کارمند محسوب می‌شود؛ این حکم را به صاحب مؤسسه غیرحقوقی و خانواده او تعمیم نده.';
+    const numericReconciliation = 'تطبیق عددی (همه مبالغ میلیون ریال): دفتر و فهرست حقوق ناخالص ۶٬۳۰۰ است؛ پرداخت خالص بانکی ۵٬۸۵۰ به‌علاوه مالیات کسرشده ۴۵۰ دقیقاً ۶٬۳۰۰ می‌شود. حق بیمه سهم کارفرما ۱٬۲۰۰ جدا از حقوق ناخالص است. علاوه بر آن، پاداش ۲۴۰ به کارمند از تنخواه پرداخت و با مجوز و رسید دریافت تأیید شده اما در فهرست حقوق نیامده؛ این مبلغ با احراز ماهیت پاداش، به پرداخت‌های حقوق اضافه و آثار مالیاتی آن با معافیت‌ها و نرخ‌های سال مربوط محاسبه شود. بازپرداخت مأموریت ۹۰ دارای اسناد سفر و ارتباط شغلی است و با احراز شرایط بند ۶ ماده ۹۱ حقوق نیست. مساعده ۱۵۰ در حساب دریافتنی کارکنان ثبت و قابل تسویه است؛ تا وقتی ماهیت وام/مساعده واقعی مستند است، آن را حقوق تلقی نکن. حق‌الزحمه پیمانکار مستقل ۱۲۰ با قرارداد، خروجی و تحویل خدمت مستند شده و صرف پرداخت به شخص حقیقی، آن را حقوق نمی‌کند؛ ماهیت رابطه و تکالیف مستقل مالیاتی جداگانه بررسی شود. جمع خروجی‌های بانکی و تنخواه در این تطبیق ۸٬۱۰۰ = ۵٬۸۵۰ + ۴۵۰ + ۱٬۲۰۰ + ۲۴۰ + ۹۰ + ۱۵۰ + ۱۲۰ است؛ از جمع دوباره مالیات کسرشده یا بیمه کارفرما در پایه حقوق خودداری کن. این ارقام صرفاً سناریوی آموزشی‌اند و نرخ/معافیت سالانه باید جداگانه احراز شود.';
     final correct = _reviewedPayrollDocuments.length == 13 &&
       _payrollBase == base && _payrollTax == tax &&
       _payrollDuty == duty && _payrollConclusion == conclusion &&
@@ -4982,7 +4983,8 @@ class _RaqtivaTaxEconomyCityPageState
       _payrollOtherExemptions == otherExemptions &&
       _payrollEmployerCosts == employerCosts &&
       _payrollReconciliation == reconciliation &&
-      _payrollPaymentTracing == paymentTracing;
+      _payrollPaymentTracing == paymentTracing &&
+      _payrollNumericReconciliation == numericReconciliation;
     final report = [
       'گزارش آموزشی رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵ | شرکت راهبرد صنعت',
       'کنترل سایر معافیت‌های ماده ۹۱: بند ۵ شامل حقوق بازنشستگی، وظیفه، مستمری، پایان خدمت، خسارت اخراج، بازخرید خدمت، حق سنوات و حقوق مرخصی استفاده‌نشده است؛ بند ۹ وجوه بیمه بابت جبران خسارت بدنی و معالجه و موارد مشابه را معاف می‌کند؛ بند ۱۱ ناظر به خانه سازمانی مأموران کشوری با مجوز قانونی یا آیین‌نامه خاص است. این موارد به هر دریافتی بیمه‌ای یا هر خانه سازمانی قابل تسری نیستند. معافیت دریافتی شخص و قابل‌قبول بودن هزینه کارفرما طبق ماده ۱۴۸ مستقل بررسی می‌شوند.',
@@ -4995,7 +4997,8 @@ class _RaqtivaTaxEconomyCityPageState
       'مالیات صحیح ۵۵۹ میلیون ریال؛ کسر واقعی ۳۳۰ + ۱۰۰ = ۴۳۰؛ کسری قابل مطالبه در سناریو ۱۲۹ میلیون ریال است. مطالبه از پرداخت‌کنندگان حقوق با رعایت ماده ۹۰ انجام می‌شود.',
       'تکلیف: کسر هنگام پرداخت یا تخصیص، ارسال فهرست و ایصال تا پایان ماه بعد؛ در پرداخت‌های مستقل نیز تبصره ۱ ماده ۸۶ رعایت شود.',
       'تطبیق کنترلی: دفتر حقوق، حساب پرداختنی کارکنان، بانک و فهرست مالیات حقوق باید به تفکیک شخص و ماه تطبیق شوند. لیست بیمه فقط قرینه تطبیقی است؛ مأخذ و اقلام مشمول بیمه و مالیات لزوماً یکسان نیستند. مغایرت به‌تنهایی اثبات تخلف نیست و باید مستند رفع شود.',
-      'ردیابی پرداخت‌های غیرمستقیم: پرداخت به حساب مدیر، سهامدار، شرکت وابسته، تنخواه یا پیمانکار را با ذی‌نفع نهایی، قرارداد، اسناد کار و گردش وجه بررسی کن. فقط پرداختی که در ماهیت، حقوق یا مزایای ناشی از رابطه استخدامی باشد درآمد حقوق است؛ تبصره ۱ ماده ۸۶ برای پرداخت حقوق توسط شخصی غیر از پرداخت‌کننده اصلی است، نه هر قرارداد خدماتی. وام واقعی، مساعده، بازپرداخت هزینه مستند و بهای خدمت مستقل باید جداگانه احراز شوند. هزینه نیز با معیارهای ماده ۱۴۷ و موارد ماده ۱۴۸ سنجیده می‌شود. مدیر یا صاحب سرمایه شخص حقوقی در صورت شغل موظف، طبق تبصره ۲ ماده ۱۴۸ کارمند محسوب می‌شود.');
+      'تطبیق عددی حقوق و پرداخت‌ها: حقوق ناخالص ۶٬۳۰۰ = خالص بانکی ۵٬۸۵۰ + مالیات کسرشده ۴۵۰؛ بیمه سهم کارفرما ۱٬۲۰۰ جداست. پاداش تأییدشده خارج از فهرست ۲۴۰ به پایه پرداخت‌های حقوق افزوده و آثار مالیاتی آن با معافیت و نرخ سال مربوط محاسبه شود. مأموریت مستند ۹۰، مساعده قابل تسویه ۱۵۰ و خدمت مستقل مستند پیمانکار ۱۲۰ صرفاً به دلیل گردش بانکی حقوق محسوب نمی‌شوند. جمع پرداخت‌ها ۸٬۱۰۰ میلیون ریال است؛ اقلام را دوباره‌شماری نکن و مغایرت را با سند احراز کن.',
+      'ردیابی پرداخت‌های غیرمستقیم: پرداخت به حساب مدیر، سهامدار، شرکت وابسته، تنخواه یا پیمانکار را با ذی‌نفع نهایی، قرارداد، اسناد کار و گردش وجه بررسی کن. فقط پرداختی که در ماهیت، حقوق یا مزایای ناشی از رابطه استخدامی باشد درآمد حقوق است؛ تبصره ۱ ماده ۸۶ برای پرداخت حقوق توسط شخصی غیر از پرداخت‌کننده اصلی است، نه هر قرارداد خدماتی. وام واقعی، مساعده، بازپرداخت هزینه مستند و بهای خدمت مستقل باید جداگانه احراز شوند. هزینه نیز با معیارهای ماده ۱۴۷ و موارد ماده ۱۴۸ سنجیده می‌شود. مدیر یا صاحب سرمایه شخص حقوقی در صورت شغل موظف، طبق تبصره ۲ ماده ۱۴۸ کارمند محسوب می‌شود.',
       'مبنای حقوقی: تبصره ماده ۸۳ (تقویم مسکن و خودروی اختصاصی و سایر مزایای غیرنقدی)، مواد ۸۴، ۸۵، ۸۶ و بندهای ۱۰ و ۱۳ ماده ۹۱ قانون مالیات‌های مستقیم؛ مسئولیت مطالبه مالیات و جرایم از پرداخت‌کننده حقوق در صورت عدم پرداخت یا پرداخت کمتر، طبق ماده ۹۰ است.',
       'تذکر: این محاسبه آموزشی است؛ سقف ماده ۸۴ و هر حکم خاص حقوق/مزایا باید با قانون بودجه و مقررات لازم‌الاجرا در سال عملکرد کنترل شود.',
     ].join('\n');
@@ -5060,6 +5063,11 @@ class _RaqtivaTaxEconomyCityPageState
       'تمام واریزی‌های شرکت به حساب مدیران، سهامداران، وابستگان و پیمانکاران حقوق تلقی می‌شود و بدون بررسی، مشمول مالیات حقوق و غیرقابل قبول است.',
       'اگر پرداخت از حساب شرکت وابسته یا تنخواه انجام شده باشد، دیگر نیازی به شناسایی ذی‌نفع نهایی و ماهیت واقعی پرداخت نیست.',
     ];
+    const numericReconciliationOptions = [
+      numericReconciliation,
+      'تمام خروجی بانکی ۸٬۱۰۰ میلیون ریالی حقوق است؛ مالیات کسرشده، بیمه کارفرما، مأموریت، مساعده و پیمانکار را نیز دوباره به حقوق اضافه کن.',
+      'فقط پرداخت خالص ۵٬۸۵۰ میلیون ریالی حقوق است؛ پاداش ۲۴۰ پرداخت‌شده از تنخواه و مالیات کسرشده هیچ‌گاه در تطبیق حقوق لحاظ نمی‌شوند.',
+    ];
     const employerCostOptions = [
       employerCosts,
       'تمام حقوق و مزایا، هر نوع بیمه و تمام ذخایر و پرداخت‌های پایان خدمت بدون سقف و بدون اسناد، همگی هزینه قابل قبول‌اند و ذخیره و پرداخت را می‌توان هم‌زمان دوباره کسر کرد.',
@@ -5080,7 +5088,7 @@ class _RaqtivaTaxEconomyCityPageState
           const Text('شرکت راهبرد صنعت؛ حقوق، پاداش، مزایای شغلی، معافیت سالانه و پرداخت مستقل را بررسی کن.',
             style: TextStyle(fontSize: 11, height: 1.8)),
           const Divider(),
-          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          const Text('سیزده مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
           ...docs.asMap().entries.map((e) => CheckboxListTile(
             key: ValueKey('city-payroll-document-${e.key}'),
             value: _reviewedPayrollDocuments.contains(e.value.$1),
@@ -5140,6 +5148,12 @@ class _RaqtivaTaxEconomyCityPageState
             decoration: const InputDecoration(labelText: '۹) ردیابی پرداخت‌های غیرمستقیم و تشخیص ماهیت واقعی', border: OutlineInputBorder()),
             items: paymentTracingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (v) => setState(() => _payrollPaymentTracing = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-payroll-numeric-reconciliation'), isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱۰) تطبیق عددی حقوق، مالیات، بیمه و پرداخت‌های خارج از فهرست', border: OutlineInputBorder()),
+            items: numericReconciliationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 10, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _payrollNumericReconciliation = v)),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-conclusion'), value: _payrollConclusion, isExpanded: true,
