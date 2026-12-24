@@ -884,11 +884,89 @@ class _RaqtivaTaxEconomyCityPageState
         );
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('همگام‌سازی انجام نشد: $error')),
-      );
+      if (_cloudHttpStatus(error) == 409) {
+        try {
+          await _resolveCloudRevisionConflict(
+            fetch: fetch,
+            save: save,
+            localSnapshot: localSnapshot,
+          );
+        } catch (conflictError) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('حل تعارض همگام‌سازی انجام نشد: $conflictError')),
+          );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('همگام‌سازی انجام نشد: $error')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _syncingCloud = false);
+    }
+  }
+
+  int? _cloudHttpStatus(Object error) {
+    try {
+      return (error as dynamic).statusCode as int?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _resolveCloudRevisionConflict({
+    required Future<dynamic> Function() fetch,
+    required Future<dynamic> Function(int revision, Map<String, dynamic> payload) save,
+    required Map<String, dynamic> localSnapshot,
+  }) async {
+    final response = await fetch();
+    if (!mounted) return;
+    if (response is! Map || response['payload'] is! Map) {
+      throw const FormatException('پاسخ تازه سرور معتبر نیست.');
+    }
+    final cloud = Map<String, dynamic>.from(response['payload'] as Map);
+    final revision = (response['revision'] as num?)?.toInt();
+    if (revision == null || revision < 1) {
+      throw const FormatException('نسخه تازه سرور معتبر نیست.');
+    }
+    if (jsonEncode(_progressPayload()) != jsonEncode(localSnapshot)) {
+      throw StateError('پیشرفت دستگاه تغییر کرده است؛ برای جلوگیری از حذف اطلاعات، دوباره همگام‌سازی کن.');
+    }
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تعارض نسخه ابری'),
+        content: const Text(
+          'پیشرفت حساب در دستگاه دیگری تغییر کرده است. نسخه تازه سرور را بازیابی می‌کنی یا نسخه همین دستگاه را جایگزین می‌کنی؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('نسخه تازه ابری'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('نسخه این دستگاه'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (jsonEncode(_progressPayload()) != jsonEncode(localSnapshot)) {
+      throw StateError('پیشرفت دستگاه هنگام انتخاب تغییر کرد؛ دوباره تلاش کن.');
+    }
+    _cloudRevision = revision;
+    if (choice) {
+      final saved = await save(revision, localSnapshot);
+      _cloudRevision = (saved['revision'] as num).toInt();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('نسخه این دستگاه پس از تأیید تعارض در ابر ذخیره شد.')),
+      );
+    } else {
+      await _applyCloudProgress(cloud);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('آخرین نسخه ابری بازیابی شد.')),
+      );
     }
   }
 
