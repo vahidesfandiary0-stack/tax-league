@@ -7271,6 +7271,7 @@ class _RaqtivaTaxEconomyCityPageState
     final report = _composeAuditReport();
     setState(() {
       lastAuditReport = report;
+      _recordActiveCaseCompletion(report);
       auditWorksheetOpen = false;
       feedback = 'برگه کار رسیدگی ذخیره شد. گزارش آموزشی آماده مشاهده و کپی است.';
     });
