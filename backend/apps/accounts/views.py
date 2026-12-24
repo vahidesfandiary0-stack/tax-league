@@ -100,7 +100,7 @@ class ProfileLocationView(APIView):
     def get(self, request):
         user = request.user
         return Response({
-            "province": user.province, "province_verified": user.province_verified,
+            "id": user.pk, "province": user.province, "province_verified": user.province_verified,
             "province_verified_at": user.province_verified_at, "city": user.city,
             "city_verified": user.city_verified, "city_verified_at": user.city_verified_at,
         })
@@ -118,6 +118,7 @@ class ProfileNameView(APIView):
     def get(self, request):
         user = request.user
         return Response({
+            "id": user.pk,
             "display_name": user.display_name,
             "display_name_change_count": user.display_name_change_count,
             "display_name_changes_remaining": max(0, 2 - user.display_name_change_count),
