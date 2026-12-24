@@ -2256,4 +2256,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Petrochemical audit replaces a previously opened specialist case',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 11000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-leasing-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('شرکت‌های لیزینگ'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('city-open-petrochemical-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('city-petrochemical-audit-case-panel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-leasing-audit-case-panel')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
