@@ -803,11 +803,11 @@ class _RaqtivaTaxEconomyCityPageState
     final save = widget.saveCloudProgress;
     if (fetch == null || save == null || _syncingCloud) return;
     setState(() => _syncingCloud = true);
+    // Keep the immutable snapshot in scope for both the main request and
+    // revision-conflict recovery in the catch block.
+    final localSnapshot = jsonDecode(jsonEncode(_progressPayload()))
+        as Map<String, dynamic>;
     try {
-      // Snapshot before the network request. Never overwrite newer local work
-      // that may be completed while the request or conflict dialog is open.
-      final localSnapshot = jsonDecode(jsonEncode(_progressPayload()))
-          as Map<String, dynamic>;
       final response = await fetch();
       if (!mounted) return;
       if (response is! Map || response['payload'] is! Map) {
@@ -1283,19 +1283,19 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-crime-facts'), value: _restoredDecisionValue('city-crime-facts', _crimeFacts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) ارزیابی واقعیت‌های پرونده', border: OutlineInputBorder()),
             items: factOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-facts', v); setState(() => _crimeFacts = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-classification'), value: _restoredDecisionValue('city-crime-classification', _crimeClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) عنوان قانونی احتمالی', border: OutlineInputBorder()),
             items: classifications.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-classification', v); setState(() => _crimeClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-action'), value: _restoredDecisionValue('city-crime-action', _crimeAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام حرفه‌ای و قانونی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-action', v); setState(() => _crimeAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-tax-crime-case'),
@@ -1420,25 +1420,25 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-related-expense'), value: _restoredDecisionValue('city-related-expense', _relatedPartyExpense), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) خدمات مدیریت ۶۰۰ میلیون ریالی', border: OutlineInputBorder()),
             items: expenses.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-expense', v); setState(() => _relatedPartyExpense = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-allocation'), value: _restoredDecisionValue('city-related-allocation', _relatedPartyAllocation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تخصیص هزینه انبار مشترک', border: OutlineInputBorder()),
             items: allocations.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-allocation', v); setState(() => _relatedPartyAllocation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-sales'), value: _restoredDecisionValue('city-related-sales', _relatedPartySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اختلاف تحویل فروش بین‌شرکتی', border: OutlineInputBorder()),
             items: sales.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-sales', v); setState(() => _relatedPartySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-action'), value: _restoredDecisionValue('city-related-action', _relatedPartyAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی و اقدام ممیزی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-action', v); setState(() => _relatedPartyAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-related-party-case'),
@@ -1574,25 +1574,25 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-shell-reality'), value: _restoredDecisionValue('city-shell-reality', _shellReality), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) آیا معامله صوری احراز شده است؟', border: OutlineInputBorder()),
             items: realityOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-reality', v); setState(() => _shellReality = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-evidence'), value: _restoredDecisionValue('city-shell-evidence', _shellEvidence), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ارزیابی مجموعه قرائن', border: OutlineInputBorder()),
             items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-evidence', v); setState(() => _shellEvidence = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-tax'), value: _restoredDecisionValue('city-shell-tax', _shellTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام در رسیدگی مالیاتی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-tax', v); setState(() => _shellTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-referral'), value: _restoredDecisionValue('city-shell-referral', _shellReferral), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ارجاع احتمالی به مرجع کیفری', border: OutlineInputBorder()),
             items: referralOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-referral', v); setState(() => _shellReferral = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-shell-company-case'),
@@ -1635,9 +1635,9 @@ class _RaqtivaTaxEconomyCityPageState
     const capital = 'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.';
     const dividend = 'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.';
     const reconcile = 'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.';
-    const correct = _reviewedListedCompanyDocs.length === 6 &&
-      _listedAcceptance === acceptance && _listedTransfer === transfer &&
-      _listedCapital === capital && _listedDividend === dividend && _listedReconcile === reconcile;
+    final correct = _reviewedListedCompanyDocs.length == 6 &&
+      _listedAcceptance == acceptance && _listedTransfer == transfer &&
+      _listedCapital == capital && _listedDividend == dividend && _listedReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت پذیرفته‌شده در بورس | پرونده ۱۴۰۵-۰۴۷',
       'مؤدی: شرکت سرمایه‌گذاری و تولیدی آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -1720,31 +1720,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-listed-acceptance'), value: _restoredDecisionValue('city-listed-acceptance', _listedAcceptance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) احراز پذیرش و بخشودگی ماده ۱۴۳', border: OutlineInputBorder()),
             items: acceptanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-acceptance', v); setState(() => _listedAcceptance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-transfer'), value: _restoredDecisionValue('city-listed-transfer', _listedTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات مقطوع نقل‌وانتقال سهام', border: OutlineInputBorder()),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-transfer', v); setState(() => _listedTransfer = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-capital'), value: _restoredDecisionValue('city-listed-capital', _listedCapital), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) افزایش سرمایه و اندوخته صرف سهام', border: OutlineInputBorder()),
             items: capitalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-capital', v); setState(() => _listedCapital = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-dividend'), value: _restoredDecisionValue('city-listed-dividend', _listedDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تقسیم سود و تکالیف سامانه‌ای', border: OutlineInputBorder()),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-dividend', v); setState(() => _listedDividend = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-reconcile'), value: _restoredDecisionValue('city-listed-reconcile', _listedReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) محاسبه بخشودگی و تطبیق اظهارنامه', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-reconcile', v); setState(() => _listedReconcile = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-listed-company-audit-case'),
@@ -1818,7 +1818,7 @@ class _RaqtivaTaxEconomyCityPageState
     const retention = 'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.';
     const adjustment = 'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.';
     const vat = 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.';
-    const correct = _reviewedLongTermDocs.length == 6 &&
+    final correct = _reviewedLongTermDocs.length == 6 &&
       _ltProgress == progress && _ltAdvance == advance &&
       _ltRetention == retention && _ltAdjustment == adjustment && _ltVat == vat;
     final report = [
@@ -1903,35 +1903,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-long-term-progress'), value: _restoredDecisionValue('city-long-term-progress', _ltProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. صورت‌وضعیت و شناسایی درآمد'),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-progress', v); setState(() => _ltProgress = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-advance'), value: _restoredDecisionValue('city-long-term-advance', _ltAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. پیش‌پرداخت و استهلاک آن'),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-advance', v); setState(() => _ltAdvance = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-retention'), value: _restoredDecisionValue('city-long-term-retention', _ltRetention), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. سپرده حسن انجام کار و کسورات بیمه'),
             items: retentionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-retention', v); setState(() => _ltRetention = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-adjustment'), value: _restoredDecisionValue('city-long-term-adjustment', _ltAdjustment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعدیل و تغییر مقادیر پیمان'),
             items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-adjustment', v); setState(() => _ltAdjustment = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-vat'), value: _restoredDecisionValue('city-long-term-vat', _ltVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب پیمانکاری و ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-vat', v); setState(() => _ltVat = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -1996,7 +1996,7 @@ class _RaqtivaTaxEconomyCityPageState
     const expenses = 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.';
     const imports = 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.';
     const system = 'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.';
-    const correct = _reviewedInternationalDocs.length == 6 &&
+    final correct = _reviewedInternationalDocs.length == 6 &&
       _internationalFx == fx && _internationalRevenue == revenue &&
       _internationalExpenses == expenses && _internationalImports == imports &&
       _internationalSystem == system;
@@ -2082,35 +2082,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-international-fx'), value: _restoredDecisionValue('city-international-fx', _internationalFx), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود و زیان تسعیر ارز'),
             items: fxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-fx', v); setState(() => _internationalFx = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-revenue'), value: _restoredDecisionValue('city-international-revenue', _internationalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. درآمد صادراتی و وصول ارز'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-revenue', v); setState(() => _internationalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-expenses'), value: _restoredDecisionValue('city-international-expenses', _internationalExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. هزینه‌های ارزی و اسناد قابل قبول'),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-expenses', v); setState(() => _internationalExpenses = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-imports'), value: _restoredDecisionValue('city-international-imports', _internationalImports), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. واردات و اعتبار مالیات بر ارزش افزوده'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-imports', v); setState(() => _internationalImports = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-system'), value: _restoredDecisionValue('city-international-system', _internationalSystem), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان و صورتحساب ارزی'),
             items: systemOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-system', v); setState(() => _internationalSystem = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -2174,7 +2174,7 @@ class _RaqtivaTaxEconomyCityPageState
     const balances = 'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.';
     const income = 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.';
     const compliance = 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.';
-    const correct = _reviewedHoldingDocs.length == 6 &&
+    final correct = _reviewedHoldingDocs.length == 6 &&
       _holdingDividend == dividend && _holdingLoans == loans &&
       _holdingBalances == balances && _holdingIncome == income &&
       _holdingCompliance == compliance;
@@ -2239,7 +2239,7 @@ class _RaqtivaTaxEconomyCityPageState
     const doctors = 'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.';
     const costs = 'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.';
     const invoices = 'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.';
-    const correct = _reviewedHealthcareDocs.length == 6 &&
+    final correct = _reviewedHealthcareDocs.length == 6 &&
       _healthcareRevenue == revenue && _healthcareVat == vat &&
       _healthcareDoctors == doctors && _healthcareCosts == costs &&
       _healthcareInvoices == invoices;
@@ -2303,7 +2303,7 @@ class _RaqtivaTaxEconomyCityPageState
     const vat = 'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.';
     const costs = 'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.';
     const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.';
-    const correct = _reviewedTelecomDocs.length == 6 &&
+    final correct = _reviewedTelecomDocs.length == 6 &&
       _telecomRevenue == revenue && _telecomInterconnect == interconnect &&
       _telecomVat == vat && _telecomCosts == costs && _telecomInvoices == invoices;
     final report = [
@@ -2601,10 +2601,10 @@ class _RaqtivaTaxEconomyCityPageState
     const costs = 'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.';
     const subcontract = 'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.';
     const reconcile = 'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.';
-    const correct = _reviewedLogisticsDocs.length === 6 &&
-      _logisticsRevenue === revenue && _logisticsVat === vat &&
-      _logisticsCosts === costs && _logisticsSubcontract === subcontract &&
-      _logisticsReconcile === reconcile;
+    final correct = _reviewedLogisticsDocs.length == 6 &&
+      _logisticsRevenue == revenue && _logisticsVat == vat &&
+      _logisticsCosts == costs && _logisticsSubcontract == subcontract &&
+      _logisticsReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
       'مؤدی: شرکت حمل‌ونقل و لجستیک راه‌گستر؛ دوره فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -2660,9 +2660,9 @@ class _RaqtivaTaxEconomyCityPageState
     const claims = 'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.';
     const reserve = 'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.';
     const tax = 'ماده ۱۰۹ را با تفکیک دقیق اقلام قانونی بازسازی کن. اقلام افزاینده عبارت‌اند از: ذخایر فنی پایان سال مالی قبل؛ حق بیمه مستقیم پس از کسر برگشتی‌ها و تخفیف‌ها؛ حق بیمه اتکایی قبولی پس از کسر برگشتی‌ها؛ کارمزد و مشارکت در سود معاملات اتکایی واگذاری؛ بهره سپرده‌های بیمه اتکایی نزد بیمه‌گر واگذارکننده؛ سهم بیمه‌گران اتکایی بابت خسارت‌های پرداختی مقرر در ماده؛ و سایر درآمدها. اقلام کاهنده عبارت‌اند از: هزینه تمبر قراردادهای بیمه؛ هزینه پزشکی بیمه‌های زندگی؛ کارمزد پرداختی معاملات بیمه مستقیم؛ حق بیمه اتکایی واگذاری؛ سهم صندوق تأمین خسارت‌های بدنی؛ مبالغ پرداختی بابت بازخرید، سرمایه و مستمری بیمه زندگی و خسارت بیمه‌های غیرزندگی؛ سهم مشارکت بیمه‌گذاران در منافع؛ کارمزدها و سهم مشارکت بیمه‌گران در سود معاملات اتکایی قبولی؛ بهره سپرده‌های بیمه اتکایی واگذاری؛ ذخایر فنی پایان سال مالی؛ و سایر هزینه‌ها و استهلاک قابل قبول. در این سناریو، با فرض صحت و عدم هم‌پوشانی اقلام، مجموع افزاینده‌ها ۲۶٬۶۰۰ و مجموع کاهنده‌ها ۱۷٬۰۵۰ و مانده محاسباتی ۹٬۵۵۰ میلیون ریال است. مبلغ ۲٬۰۰۰ میلیون ریال سایر هزینه‌ها و استهلاک در جمع کاهنده‌ها منظور شده است؛ آن را دوباره کسر نکن. مالیات نهایی را بدون کنترل اسناد، ذخایر و مقررات دوره اعلام نکن.';
-    const correct = _reviewedInsuranceAuditDocs.length === 6 &&
-      _insPremium === premium && _insReinsurance === reinsurance &&
-      _insClaims === claims && _insReserve === reserve && _insTax === tax;
+    final correct = _reviewedInsuranceAuditDocs.length == 6 &&
+      _insPremium == premium && _insReinsurance == reinsurance &&
+      _insClaims == claims && _insReserve == reserve && _insTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت بیمه | پرونده ۱۴۰۵-۰۴۶',
       'مؤدی: بیمه نمونه ایرانی؛ عملکرد فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -2755,35 +2755,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-holding-dividend'), value: _restoredDecisionValue('city-holding-dividend', _holdingDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود سهام و سهم‌الشرکه دریافتی'),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-dividend', v); setState(() => _holdingDividend = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-loans'), value: _restoredDecisionValue('city-holding-loans', _holdingLoans), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تسهیلات و سود بین‌شرکتی'),
             items: loanOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-loans', v); setState(() => _holdingLoans = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-balances'), value: _restoredDecisionValue('city-holding-balances', _holdingBalances), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. حساب‌های فی‌مابین و تهاتر'),
             items: balanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-balances', v); setState(() => _holdingBalances = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-income'), value: _restoredDecisionValue('city-holding-income', _holdingIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. طبقه‌بندی سایر درآمدها'),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-income', v); setState(() => _holdingIncome = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-compliance'), value: _restoredDecisionValue('city-holding-compliance', _holdingCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اطلاعات و تکالیف ماده ۱۶۹ مکرر'),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-compliance', v); setState(() => _holdingCompliance = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -2867,35 +2867,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-healthcare-revenue'), value: _restoredDecisionValue('city-healthcare-revenue', _healthcareRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمد و مطالبات بیمه‌ای'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-revenue', v); setState(() => _healthcareRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-vat'), value: _restoredDecisionValue('city-healthcare-vat', _healthcareVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. معافیت ارزش افزوده خدمات درمانی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-vat', v); setState(() => _healthcareVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-doctors'), value: _restoredDecisionValue('city-healthcare-doctors', _healthcareDoctors), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. قرارداد پزشکان و مالیات حقوق'),
             items: doctorOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-doctors', v); setState(() => _healthcareDoctors = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-costs'), value: _restoredDecisionValue('city-healthcare-costs', _healthcareCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک تجهیزات'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-costs', v); setState(() => _healthcareCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-invoices'), value: _restoredDecisionValue('city-healthcare-invoices', _healthcareInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-invoices', v); setState(() => _healthcareInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -2979,35 +2979,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-telecom-revenue'), value: _restoredDecisionValue('city-telecom-revenue', _telecomRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای اپراتور'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-revenue', v); setState(() => _telecomRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-interconnect'), value: _restoredDecisionValue('city-telecom-interconnect', _telecomInterconnect), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. اتصال متقابل و رومینگ'),
             items: interconnectOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-interconnect', v); setState(() => _telecomInterconnect = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-vat'), value: _restoredDecisionValue('city-telecom-vat', _telecomVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات ارتباطی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-vat', v); setState(() => _telecomVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-costs'), value: _restoredDecisionValue('city-telecom-costs', _telecomCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک شبکه'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-costs', v); setState(() => _telecomCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-invoices'), value: _restoredDecisionValue('city-telecom-invoices', _telecomInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-invoices', v); setState(() => _telecomInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3091,35 +3091,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-digital-revenue'), value: _restoredDecisionValue('city-digital-revenue', _digitalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای دیجیتال'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-revenue', v); setState(() => _digitalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-gateway'), value: _restoredDecisionValue('city-digital-gateway', _digitalGateway), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تطبیق درگاه و پرداخت‌یار'),
             items: gatewayOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-gateway', v); setState(() => _digitalGateway = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-vat'), value: _restoredDecisionValue('city-digital-vat', _digitalVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات دیجیتال'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-vat', v); setState(() => _digitalVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-costs'), value: _restoredDecisionValue('city-digital-costs', _digitalCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌های قابل قبول و صورتحساب'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-costs', v); setState(() => _digitalCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-invoices'), value: _restoredDecisionValue('city-digital-invoices', _digitalInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-invoices', v); setState(() => _digitalInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3203,35 +3203,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-export-goods'), value: _restoredDecisionValue('city-export-goods', _exportGoods), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. احراز صادرات کالا'),
             items: goodsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-goods', v); setState(() => _exportGoods = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-rate'), value: _restoredDecisionValue('city-export-rate', _exportRate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. نرخ صفر ماده ۱۴۱'),
             items: rateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-rate', v); setState(() => _exportRate = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-vat'), value: _restoredDecisionValue('city-export-vat', _exportVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. استرداد مالیات ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-vat', v); setState(() => _exportVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-currency'), value: _restoredDecisionValue('city-export-currency', _exportCurrency), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعهد ارزی و ثبت درآمد صادرات'),
             items: currencyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-currency', v); setState(() => _exportCurrency = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-import'), value: _restoredDecisionValue('city-export-import', _exportImport), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اعتبار مالیاتی واردات'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-import', v); setState(() => _exportImport = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3315,35 +3315,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-construction-sales'), value: _restoredDecisionValue('city-construction-sales', _constructionSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. پیش‌فروش و تحقق درآمد'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-sales', v); setState(() => _constructionSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-cost'), value: _restoredDecisionValue('city-construction-cost', _constructionCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. بهای تمام‌شده پروژه'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-cost', v); setState(() => _constructionCost = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-partner'), value: _restoredDecisionValue('city-construction-partner', _constructionPartner), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. مشارکت در ساخت'),
             items: partnerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-partner', v); setState(() => _constructionPartner = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-vat'), value: _restoredDecisionValue('city-construction-vat', _constructionVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. ارزش افزوده معاملات ملکی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-vat', v); setState(() => _constructionVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-transfer'), value: _restoredDecisionValue('city-construction-transfer', _constructionTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. مواد ۵۹ و ۷۷'),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-transfer', v); setState(() => _constructionTransfer = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3427,35 +3427,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-pharma-sales'), value: _restoredDecisionValue('city-pharma-sales', _pharmaSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. فروش، برگشت و تخفیف'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-sales', v); setState(() => _pharmaSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-vat'), value: _restoredDecisionValue('city-pharma-vat', _pharmaVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. دامنه معافیت ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-vat', v); setState(() => _pharmaVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-inventory'), value: _restoredDecisionValue('city-pharma-inventory', _pharmaInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. کالای منقضی و امحاءشده'),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-inventory', v); setState(() => _pharmaInventory = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-marketing'), value: _restoredDecisionValue('city-pharma-marketing', _pharmaMarketing), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تبلیغات و بازاریابی'),
             items: marketingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-marketing', v); setState(() => _pharmaMarketing = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-distribution'), value: _restoredDecisionValue('city-pharma-distribution', _pharmaDistribution), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. زنجیره پخش و مطالبات'),
             items: distributionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-distribution', v); setState(() => _pharmaDistribution = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3480,7 +3480,7 @@ class _RaqtivaTaxEconomyCityPageState
     );
   }
 
-  void _openLogisticsAuditCase() {
+  Widget _logisticsAuditCasePanel() {
     const docs = [
       ('قراردادهای حمل و الحاقیه‌ها', 'نرخ حمل، مسیر، مسئولیت طرفین، شرایط تحویل و تعدیلات.'),
       ('بارنامه‌ها و صورت‌وضعیت‌های حمل', 'شماره بارنامه، مبدأ و مقصد، وزن، کرایه و ابطال/اصلاح.'),
@@ -3539,35 +3539,35 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-logistics-revenue'), value: _restoredDecisionValue('city-logistics-revenue', _logisticsRevenue),
             isExpanded: true, decoration: const InputDecoration(labelText: '۱. تشخیص و تطبیق درآمد حمل'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-revenue', v); setState(() => _logisticsRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-vat'), value: _restoredDecisionValue('city-logistics-vat', _logisticsVat),
             isExpanded: true, decoration: const InputDecoration(labelText: '۲. معافیت خدمات حمل‌ونقل'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-vat', v); setState(() => _logisticsVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-costs'), value: _restoredDecisionValue('city-logistics-costs', _logisticsCosts),
             isExpanded: true, decoration: const InputDecoration(labelText: '۳. هزینه‌های ناوگان'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-costs', v); setState(() => _logisticsCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-subcontract'), value: _restoredDecisionValue('city-logistics-subcontract', _logisticsSubcontract),
             isExpanded: true, decoration: const InputDecoration(labelText: '۴. حمل‌کنندگان فرعی'),
             items: subcontractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-subcontract', v); setState(() => _logisticsSubcontract = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-reconcile'), value: _restoredDecisionValue('city-logistics-reconcile', _logisticsReconcile),
             isExpanded: true, decoration: const InputDecoration(labelText: '۵. تطبیق داده‌ها و مغایرت‌ها'),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-reconcile', v); setState(() => _logisticsReconcile = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -3650,31 +3650,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-insurance-premium'), value: _restoredDecisionValue('city-insurance-premium', _insPremium), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) حق بیمه مستقیم و برگشتی‌ها', border: OutlineInputBorder()),
             items: premiumOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-premium', v); setState(() => _insPremium = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reinsurance'), value: _restoredDecisionValue('city-insurance-reinsurance', _insReinsurance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) بیمه اتکایی قبولی و واگذاری', border: OutlineInputBorder()),
             items: reOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reinsurance', v); setState(() => _insReinsurance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-claims'), value: _restoredDecisionValue('city-insurance-claims', _insClaims), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) خسارت پرداختی و سهم اتکایی', border: OutlineInputBorder()),
             items: claimsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-claims', v); setState(() => _insClaims = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reserve'), value: _restoredDecisionValue('city-insurance-reserve', _insReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ذخایر فنی ابتدای و پایان سال', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reserve', v); setState(() => _insReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-tax'), value: _restoredDecisionValue('city-insurance-tax', _insTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) بازسازی درآمد مشمول مالیات طبق ماده ۱۰۹', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-tax', v); setState(() => _insTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-insurance-audit-case'),
@@ -3727,9 +3727,9 @@ class _RaqtivaTaxEconomyCityPageState
     const reserve = 'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.';
     const related = 'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.';
     const tax = 'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.';
-    const correct = _reviewedBankAuditDocs.length === 6 &&
-      _bankIncome === income && _bankFees === fees && _bankReserve === reserve &&
-      _bankRelated === related && _bankTax === tax;
+    final correct = _reviewedBankAuditDocs.length == 6 &&
+      _bankIncome == income && _bankFees == fees && _bankReserve == reserve &&
+      _bankRelated == related && _bankTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی بانک و مؤسسه اعتباری | پرونده ۱۴۰۵-۰۴۵',
       'مؤدی: بانک نمونه آریا؛ دوره فرضی: عملکرد ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -3812,31 +3812,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-bank-income'), value: _restoredDecisionValue('city-bank-income', _bankIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) سود تسهیلات و مطالبات معوق', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-income', v); setState(() => _bankIncome = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-fees'), value: _restoredDecisionValue('city-bank-fees', _bankFees), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) درآمد کارمزد و وجه التزام', border: OutlineInputBorder()),
             items: feeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-fees', v); setState(() => _bankFees = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-reserve'), value: _restoredDecisionValue('city-bank-reserve', _bankReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ذخیره مطالبات مشکوک‌الوصول', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-reserve', v); setState(() => _bankReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-related'), value: _restoredDecisionValue('city-bank-related', _bankRelated), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تسهیلات اشخاص مرتبط', border: OutlineInputBorder()),
             items: relatedOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-related', v); setState(() => _bankRelated = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-tax'), value: _restoredDecisionValue('city-bank-tax', _bankTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق دفاتر و تعیین درآمد مشمول مالیات', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-tax', v); setState(() => _bankTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-bank-audit-case'),
@@ -3976,31 +3976,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-leasing-principal'), value: _restoredDecisionValue('city-leasing-principal', _leasingPrincipal), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک اصل اقساط از درآمد'),
             items: principalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-principal', v); setState(() => _leasingPrincipal = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-interest'), value: _restoredDecisionValue('city-leasing-interest', _leasingInterest), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. سود، کارمزد و مطالبات معوق'),
             items: interestOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-interest', v); setState(() => _leasingInterest = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-settlement'), value: _restoredDecisionValue('city-leasing-settlement', _leasingSettlement), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. تسویه زودهنگام'),
             items: settlementOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-settlement', v); setState(() => _leasingSettlement = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-asset'), value: _restoredDecisionValue('city-leasing-asset', _leasingAsset), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تملک و فروش دارایی'),
             items: assetOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-asset', v); setState(() => _leasingAsset = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-vat'), value: _restoredDecisionValue('city-leasing-vat', _leasingVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. ارزش افزوده و صورتحساب'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-vat', v); setState(() => _leasingVat = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-leasing-audit-case'),
@@ -4266,31 +4266,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-cp-contract'), value: _restoredDecisionValue('city-cp-contract', _cpContract), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل قرارداد و مبلغ اسمی', border: OutlineInputBorder()),
             items: contractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-contract', v); setState(() => _cpContract = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-progress'), value: _restoredDecisionValue('city-cp-progress', _cpProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) صورت‌وضعیت و پیشرفت واقعی', border: OutlineInputBorder()),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-progress', v); setState(() => _cpProgress = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-vat'), value: _restoredDecisionValue('city-cp-vat', _cpVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) زمان تعلق و پرداخت ارزش افزوده', border: OutlineInputBorder()),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-vat', v); setState(() => _cpVat = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-advance'), value: _restoredDecisionValue('city-cp-advance', _cpAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) پیش‌پرداخت، سپرده و کسور', border: OutlineInputBorder()),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-advance', v); setState(() => _cpAdvance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-income'), value: _restoredDecisionValue('city-cp-income', _cpIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) درآمد عملکرد و هزینه قابل قبول', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-income', v); setState(() => _cpIncome = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-progress-audit-case'),
@@ -4428,31 +4428,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-kb-certificate'), value: _restoredDecisionValue('city-kb-certificate', _kbCertificate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار گواهی و دامنه تأیید', border: OutlineInputBorder()),
             items: certificateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-certificate', v); setState(() => _kbCertificate = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-revenue-split'), value: _restoredDecisionValue('city-kb-revenue-split', _kbRevenueSplit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تفکیک درآمدهای مشمول حمایت', border: OutlineInputBorder()),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-revenue-split', v); setState(() => _kbRevenueSplit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-expenses'), value: _restoredDecisionValue('city-kb-expenses', _kbExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تخصیص هزینه‌های مستقیم و مشترک', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-expenses', v); setState(() => _kbExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-r-and-d'), value: _restoredDecisionValue('city-kb-r-and-d', _kbRAndD), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) بررسی قرارداد و اعتبار تحقیق‌وتوسعه', border: OutlineInputBorder()),
             items: rndOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-r-and-d', v); setState(() => _kbRAndD = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-tax-benefit'), value: _restoredDecisionValue('city-kb-tax-benefit', _kbTaxBenefit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) اعمال صحیح حمایت مالیاتی', border: OutlineInputBorder()),
             items: benefitOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-tax-benefit', v); setState(() => _kbTaxBenefit = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-knowledge-based-audit-case'),
@@ -4593,31 +4593,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-manufacturing-material'), value: _restoredDecisionValue('city-manufacturing-material', _manufacturingMaterial), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
             items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-material', v); setState(() => _manufacturingMaterial = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-cost'), value: _restoredDecisionValue('city-manufacturing-cost', _manufacturingCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-cost', v); setState(() => _manufacturingCost = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-inventory'), value: _restoredDecisionValue('city-manufacturing-inventory', _manufacturingInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-inventory', v); setState(() => _manufacturingInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-scrap'), value: _restoredDecisionValue('city-manufacturing-scrap', _manufacturingScrap), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
             items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-scrap', v); setState(() => _manufacturingScrap = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-sales'), value: _restoredDecisionValue('city-manufacturing-sales', _manufacturingSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-sales', v); setState(() => _manufacturingSales = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-manufacturing-audit-case'),
@@ -4755,31 +4755,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-import-customs-base'), value: _restoredDecisionValue('city-import-customs-base', _importCustomsBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) مأخذ مالیات و عوارض واردات', border: OutlineInputBorder()),
             items: customsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-customs-base', v); setState(() => _importCustomsBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-credit'), value: _restoredDecisionValue('city-import-credit', _importVatCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) احراز اعتبار مالیاتی واردات', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-credit', v); setState(() => _importVatCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-inventory'), value: _restoredDecisionValue('city-import-inventory', _importInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) کنترل موجودی و بهای تمام‌شده', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-inventory', v); setState(() => _importInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-sales-match'), value: _restoredDecisionValue('city-import-sales-match', _importSalesMatch), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تطبیق فروش داخلی', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-sales-match', v); setState(() => _importSalesMatch = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-tax-treatment'), value: _restoredDecisionValue('city-import-tax-treatment', _importTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک آثار مالیاتی', border: OutlineInputBorder()),
             items: treatmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-tax-treatment', v); setState(() => _importTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-import-audit-case'),
@@ -4919,31 +4919,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-government-contract-timing'), value: _restoredDecisionValue('city-government-contract-timing', _governmentVatTiming), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) زمان تعلق و پرداخت مالیات و عوارض', border: OutlineInputBorder()),
             items: timingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-timing', v); setState(() => _governmentVatTiming = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-employer'), value: _restoredDecisionValue('city-government-contract-employer', _governmentEmployerDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تکلیف کارفرمای دولتی', border: OutlineInputBorder()),
             items: employerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-employer', v); setState(() => _governmentEmployerDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-reconcile'), value: _restoredDecisionValue('city-government-contract-reconcile', _governmentPaymentReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تطبیق کارکرد، کسور و پرداخت', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-reconcile', v); setState(() => _governmentPaymentReconcile = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-credit'), value: _restoredDecisionValue('city-government-contract-credit', _governmentCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) زمان شناسایی اعتبار مالیاتی کارفرما', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-credit', v); setState(() => _governmentCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-tax'), value: _restoredDecisionValue('city-government-contract-tax', _governmentTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک مالیات عملکرد و ارزش افزوده', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-tax', v); setState(() => _governmentTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-government-contract-case'),
@@ -5072,25 +5072,25 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-vat-chain-credit'), value: _restoredDecisionValue('city-vat-chain-credit', _vatCreditDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار خرید قابل قبول', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-credit', v); setState(() => _vatCreditDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-return'), value: _restoredDecisionValue('city-vat-chain-return', _vatReturnDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) برگشت بخشی از کالا', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-return', v); setState(() => _vatReturnDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-void'), value: _restoredDecisionValue('city-vat-chain-void', _vatVoidDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ابطال و رد صورتحساب', border: OutlineInputBorder()),
             items: voidOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-void', v); setState(() => _vatVoidDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-net'), value: _restoredDecisionValue('city-vat-chain-net', _vatNetDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) محاسبه مانده دوره', border: OutlineInputBorder()),
             items: netOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-net', v); setState(() => _vatNetDecision = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-chain-case'),
@@ -5218,25 +5218,25 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-rental-base'), value: _restoredDecisionValue('city-rental-base', _rentalBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تعیین درآمد مشمول اجاره', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-base', v); setState(() => _rentalBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-tax'), value: _restoredDecisionValue('city-rental-tax', _rentalTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) نرخ و مالیات موجر حقوقی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-tax', v); setState(() => _rentalTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-duty'), value: _restoredDecisionValue('city-rental-duty', _rentalDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف مستأجر حقوقی', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-duty', v); setState(() => _rentalDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-conclusion'), value: _restoredDecisionValue('city-rental-conclusion', _rentalConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی محاسبه و کنترل', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-conclusion', v); setState(() => _rentalConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-rental-tax-case'),
@@ -5356,19 +5356,19 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-contractor-classification'), value: _restoredDecisionValue('city-contractor-classification', _contractorClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص حکم قرارداد شرکت پیمانکار', border: OutlineInputBorder()),
             items: classificationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-classification', v); setState(() => _contractorClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-withholding'), value: _restoredDecisionValue('city-contractor-withholding', _contractorWithholding), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات پرداخت به شخص حقیقی', border: OutlineInputBorder()),
             items: withholdingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-withholding', v); setState(() => _contractorWithholding = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-compliance'), value: _restoredDecisionValue('city-contractor-compliance', _contractorCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام و کنترل اسناد', border: OutlineInputBorder()),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-compliance', v); setState(() => _contractorCompliance = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-tax-case'),
@@ -5578,19 +5578,19 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-payroll-base'), value: _restoredDecisionValue('city-payroll-base', _payrollBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص درآمد مشمول حقوق', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-base', v); setState(() => _payrollBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-tax'), value: _restoredDecisionValue('city-payroll-tax', _payrollTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه مالیات سالانه', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-tax', v); setState(() => _payrollTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-duty'), value: _restoredDecisionValue('city-payroll-duty', _payrollDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف پرداخت‌کنندگان حقوق', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-duty', v); setState(() => _payrollDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-exemptions'), isExpanded: true,
@@ -5650,7 +5650,7 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-payroll-conclusion'), value: _restoredDecisionValue('city-payroll-conclusion', _payrollConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-conclusion', v); setState(() => _payrollConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-payroll-audit-case'),
@@ -5777,25 +5777,25 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-vat-sales'), value: _restoredDecisionValue('city-vat-sales', _vatSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مالیات فروش', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-sales', v); setState(() => _vatSales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-returns'), value: _restoredDecisionValue('city-vat-returns', _vatReturns), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) پذیرش برگشت از فروش', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-returns', v); setState(() => _vatReturns = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-purchases'), value: _restoredDecisionValue('city-vat-purchases', _vatPurchases), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اعتبار مالیاتی خرید', border: OutlineInputBorder()),
             items: purchaseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-purchases', v); setState(() => _vatPurchases = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-conclusion'), value: _restoredDecisionValue('city-vat-conclusion', _vatConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی اظهارنامه دوره', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-conclusion', v); setState(() => _vatConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-audit-case'),
@@ -5952,19 +5952,19 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-network-chain'), value: _restoredDecisionValue('city-network-chain', _invoiceNetworkChain), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل زنجیره صورتحساب‌ها', border: OutlineInputBorder()),
             items: chainOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-chain', v); setState(() => _invoiceNetworkChain = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-payment'), value: _restoredDecisionValue('city-network-payment', _invoiceNetworkPayment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ردیابی جریان وجوه', border: OutlineInputBorder()),
             items: paymentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-payment', v); setState(() => _invoiceNetworkPayment = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-conclusion'), value: _restoredDecisionValue('city-network-conclusion', _invoiceNetworkConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-conclusion', v); setState(() => _invoiceNetworkConclusion = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-inventory'), isExpanded: true,
@@ -6162,31 +6162,31 @@ class _RaqtivaTaxEconomyCityPageState
             key: const ValueKey('city-loss-sales'), value: _restoredDecisionValue('city-loss-sales', _lossCompanySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تطبیق فروش و برگشت‌ها', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-sales', v); setState(() => _lossCompanySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-cogs'), value: _restoredDecisionValue('city-loss-cogs', _lossCompanyCogs), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای تمام‌شده', border: OutlineInputBorder()),
             items: cogsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-cogs', v); setState(() => _lossCompanyCogs = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-expenses'), value: _restoredDecisionValue('city-loss-expenses', _lossCompanyExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) هزینه‌های فاقد ارتباط', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-expenses', v); setState(() => _lossCompanyExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-depreciation'), value: _restoredDecisionValue('city-loss-depreciation', _lossCompanyDepreciation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) کنترل استهلاک', border: OutlineInputBorder()),
             items: depreciationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-depreciation', v); setState(() => _lossCompanyDepreciation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-conclusion'), value: _restoredDecisionValue('city-loss-conclusion', _lossCompanyConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) جمع‌بندی مأخذ پیشنهادی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-conclusion', v); setState(() => _lossCompanyConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-loss-company-case'),
@@ -6292,19 +6292,19 @@ class _RaqtivaTaxEconomyCityPageState
           key: const ValueKey('city-exceptional-finality'), value: _restoredDecisionValue('city-exceptional-finality', _exceptionalFinality), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) شرط قطعیت و نبود مرجع دیگر', border: OutlineInputBorder()),
           items: finals.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-finality', v); setState(() => _exceptionalFinality = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-evidence'), value: _restoredDecisionValue('city-exceptional-evidence', _exceptionalEvidence), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی دلیل غیرعادلانه بودن', border: OutlineInputBorder()),
           items: evidences.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-evidence', v); setState(() => _exceptionalEvidence = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-action'), value: _restoredDecisionValue('city-exceptional-action', _exceptionalAction), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) اقدام پیشنهادی', border: OutlineInputBorder()),
           items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-action', v); setState(() => _exceptionalAction = v); },
+          o
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-exceptional-review'),
           onPressed: exceptionalReviewSolved ? null : _checkExceptionalReview,
@@ -6427,21 +6427,21 @@ class _RaqtivaTaxEconomyCityPageState
           key: const ValueKey('city-council-deadline'), value: _restoredDecisionValue('city-council-deadline', _councilDeadline), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) مهلت شکایت ماده ۲۵۱', border: OutlineInputBorder()),
           items: deadlines.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-deadline', v); setState(() => _councilDeadline = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-ground'), value: _restoredDecisionValue('city-council-ground', _councilGround), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) جهت قانونی شکایت', border: OutlineInputBorder()),
           items: grounds.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-ground', v); setState(() => _councilGround = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-scope'), value: _restoredDecisionValue('city-council-scope', _councilScope), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) حدود رسیدگی شورای عالی مالیاتی', border: OutlineInputBorder()),
           items: scopes.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-scope', v); setState(() => _councilScope = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-council-review'),
@@ -6570,21 +6570,21 @@ class _RaqtivaTaxEconomyCityPageState
           key: const ValueKey('city-board-office-argument'), value: _restoredDecisionValue('city-board-office-argument', _boardTaxOfficeArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) دفاع نماینده اداره', border: OutlineInputBorder()),
           items: officeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-office-argument', v); setState(() => _boardTaxOfficeArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-taxpayer-argument'), value: _restoredDecisionValue('city-board-taxpayer-argument', _boardTaxpayerArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) دفاع مؤدی', border: OutlineInputBorder()),
           items: taxpayerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-taxpayer-argument', v); setState(() => _boardTaxpayerArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-finding'), value: _restoredDecisionValue('city-board-finding', _boardFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) جمع‌بندی و نتیجه پیشنهادی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-finding', v); setState(() => _boardFinding = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-tax-board-case'),
@@ -6714,21 +6714,21 @@ class _RaqtivaTaxEconomyCityPageState
           key: const ValueKey('city-objection-deadline'), value: _restoredDecisionValue('city-objection-deadline', _objectionDeadlineDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) تشخیص مهلت اعتراض', border: OutlineInputBorder()),
           items: deadlineOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-deadline', v); setState(() => _objectionDeadlineDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-evidence'), value: _restoredDecisionValue('city-objection-evidence', _objectionEvidenceDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی اسناد دفاعی', border: OutlineInputBorder()),
           items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-evidence', v); setState(() => _objectionEvidenceDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-adjustment'), value: _restoredDecisionValue('city-objection-adjustment', _objectionAdjustmentDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) تصمیم نهایی طبق ماده ۲۳۸', border: OutlineInputBorder()),
           items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-adjustment', v); setState(() => _objectionAdjustmentDecision = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-objection-case'),
@@ -6853,21 +6853,21 @@ class _RaqtivaTaxEconomyCityPageState
           key: const ValueKey('city-document-finding'), value: _restoredDecisionValue('city-document-finding', _documentFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: 'یافته اصلی رسیدگی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-finding', v); setState(() => _documentFinding = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-conclusion'), value: _restoredDecisionValue('city-document-conclusion', _documentConclusion), isExpanded: true,
           decoration: const InputDecoration(labelText: 'نتیجه‌گیری حرفه‌ای', border: OutlineInputBorder()),
           items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-conclusion', v); setState(() => _documentConclusion = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-report-basis'), value: _restoredDecisionValue('city-document-report-basis', _documentReportBasis), isExpanded: true,
           decoration: const InputDecoration(labelText: 'استاندارد تنظیم گزارش', border: OutlineInputBorder()),
           items: bases.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-report-basis', v); setState(() => _documentReportBasis = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-document-audit'),
@@ -9632,19 +9632,19 @@ class _Choice {
             key: const ValueKey('city-crime-facts'), value: _restoredDecisionValue('city-crime-facts', _crimeFacts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) ارزیابی واقعیت‌های پرونده', border: OutlineInputBorder()),
             items: factOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-facts', v); setState(() => _crimeFacts = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-classification'), value: _restoredDecisionValue('city-crime-classification', _crimeClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) عنوان قانونی احتمالی', border: OutlineInputBorder()),
             items: classifications.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-classification', v); setState(() => _crimeClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-action'), value: _restoredDecisionValue('city-crime-action', _crimeAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام حرفه‌ای و قانونی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-action', v); setState(() => _crimeAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-tax-crime-case'),
@@ -9769,25 +9769,25 @@ class _Choice {
             key: const ValueKey('city-related-expense'), value: _restoredDecisionValue('city-related-expense', _relatedPartyExpense), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) خدمات مدیریت ۶۰۰ میلیون ریالی', border: OutlineInputBorder()),
             items: expenses.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-expense', v); setState(() => _relatedPartyExpense = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-allocation'), value: _restoredDecisionValue('city-related-allocation', _relatedPartyAllocation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تخصیص هزینه انبار مشترک', border: OutlineInputBorder()),
             items: allocations.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-allocation', v); setState(() => _relatedPartyAllocation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-sales'), value: _restoredDecisionValue('city-related-sales', _relatedPartySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اختلاف تحویل فروش بین‌شرکتی', border: OutlineInputBorder()),
             items: sales.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-sales', v); setState(() => _relatedPartySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-action'), value: _restoredDecisionValue('city-related-action', _relatedPartyAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی و اقدام ممیزی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-action', v); setState(() => _relatedPartyAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-related-party-case'),
@@ -9923,25 +9923,25 @@ class _Choice {
             key: const ValueKey('city-shell-reality'), value: _restoredDecisionValue('city-shell-reality', _shellReality), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) آیا معامله صوری احراز شده است؟', border: OutlineInputBorder()),
             items: realityOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-reality', v); setState(() => _shellReality = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-evidence'), value: _restoredDecisionValue('city-shell-evidence', _shellEvidence), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ارزیابی مجموعه قرائن', border: OutlineInputBorder()),
             items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-evidence', v); setState(() => _shellEvidence = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-tax'), value: _restoredDecisionValue('city-shell-tax', _shellTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام در رسیدگی مالیاتی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-tax', v); setState(() => _shellTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-referral'), value: _restoredDecisionValue('city-shell-referral', _shellReferral), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ارجاع احتمالی به مرجع کیفری', border: OutlineInputBorder()),
             items: referralOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-referral', v); setState(() => _shellReferral = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-shell-company-case'),
@@ -9984,9 +9984,9 @@ class _Choice {
     const capital = 'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.';
     const dividend = 'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.';
     const reconcile = 'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.';
-    const correct = _reviewedListedCompanyDocs.length === 6 &&
-      _listedAcceptance === acceptance && _listedTransfer === transfer &&
-      _listedCapital === capital && _listedDividend === dividend && _listedReconcile === reconcile;
+    final correct = _reviewedListedCompanyDocs.length == 6 &&
+      _listedAcceptance == acceptance && _listedTransfer == transfer &&
+      _listedCapital == capital && _listedDividend == dividend && _listedReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت پذیرفته‌شده در بورس | پرونده ۱۴۰۵-۰۴۷',
       'مؤدی: شرکت سرمایه‌گذاری و تولیدی آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -10069,31 +10069,31 @@ class _Choice {
             key: const ValueKey('city-listed-acceptance'), value: _restoredDecisionValue('city-listed-acceptance', _listedAcceptance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) احراز پذیرش و بخشودگی ماده ۱۴۳', border: OutlineInputBorder()),
             items: acceptanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-acceptance', v); setState(() => _listedAcceptance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-transfer'), value: _restoredDecisionValue('city-listed-transfer', _listedTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات مقطوع نقل‌وانتقال سهام', border: OutlineInputBorder()),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-transfer', v); setState(() => _listedTransfer = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-capital'), value: _restoredDecisionValue('city-listed-capital', _listedCapital), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) افزایش سرمایه و اندوخته صرف سهام', border: OutlineInputBorder()),
             items: capitalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-capital', v); setState(() => _listedCapital = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-dividend'), value: _restoredDecisionValue('city-listed-dividend', _listedDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تقسیم سود و تکالیف سامانه‌ای', border: OutlineInputBorder()),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-dividend', v); setState(() => _listedDividend = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-reconcile'), value: _restoredDecisionValue('city-listed-reconcile', _listedReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) محاسبه بخشودگی و تطبیق اظهارنامه', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-reconcile', v); setState(() => _listedReconcile = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-listed-company-audit-case'),
@@ -10167,7 +10167,7 @@ class _Choice {
     const retention = 'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.';
     const adjustment = 'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.';
     const vat = 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.';
-    const correct = _reviewedLongTermDocs.length == 6 &&
+    final correct = _reviewedLongTermDocs.length == 6 &&
       _ltProgress == progress && _ltAdvance == advance &&
       _ltRetention == retention && _ltAdjustment == adjustment && _ltVat == vat;
     final report = [
@@ -10252,35 +10252,35 @@ class _Choice {
             key: const ValueKey('city-long-term-progress'), value: _restoredDecisionValue('city-long-term-progress', _ltProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. صورت‌وضعیت و شناسایی درآمد'),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-progress', v); setState(() => _ltProgress = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-advance'), value: _restoredDecisionValue('city-long-term-advance', _ltAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. پیش‌پرداخت و استهلاک آن'),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-advance', v); setState(() => _ltAdvance = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-retention'), value: _restoredDecisionValue('city-long-term-retention', _ltRetention), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. سپرده حسن انجام کار و کسورات بیمه'),
             items: retentionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-retention', v); setState(() => _ltRetention = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-adjustment'), value: _restoredDecisionValue('city-long-term-adjustment', _ltAdjustment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعدیل و تغییر مقادیر پیمان'),
             items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-adjustment', v); setState(() => _ltAdjustment = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-vat'), value: _restoredDecisionValue('city-long-term-vat', _ltVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب پیمانکاری و ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-vat', v); setState(() => _ltVat = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -10345,7 +10345,7 @@ class _Choice {
     const expenses = 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.';
     const imports = 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.';
     const system = 'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.';
-    const correct = _reviewedInternationalDocs.length == 6 &&
+    final correct = _reviewedInternationalDocs.length == 6 &&
       _internationalFx == fx && _internationalRevenue == revenue &&
       _internationalExpenses == expenses && _internationalImports == imports &&
       _internationalSystem == system;
@@ -10431,35 +10431,35 @@ class _Choice {
             key: const ValueKey('city-international-fx'), value: _restoredDecisionValue('city-international-fx', _internationalFx), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود و زیان تسعیر ارز'),
             items: fxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-fx', v); setState(() => _internationalFx = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-revenue'), value: _restoredDecisionValue('city-international-revenue', _internationalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. درآمد صادراتی و وصول ارز'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-revenue', v); setState(() => _internationalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-expenses'), value: _restoredDecisionValue('city-international-expenses', _internationalExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. هزینه‌های ارزی و اسناد قابل قبول'),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-expenses', v); setState(() => _internationalExpenses = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-imports'), value: _restoredDecisionValue('city-international-imports', _internationalImports), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. واردات و اعتبار مالیات بر ارزش افزوده'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-imports', v); setState(() => _internationalImports = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-system'), value: _restoredDecisionValue('city-international-system', _internationalSystem), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان و صورتحساب ارزی'),
             items: systemOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-system', v); setState(() => _internationalSystem = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -10523,7 +10523,7 @@ class _Choice {
     const balances = 'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.';
     const income = 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.';
     const compliance = 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.';
-    const correct = _reviewedHoldingDocs.length == 6 &&
+    final correct = _reviewedHoldingDocs.length == 6 &&
       _holdingDividend == dividend && _holdingLoans == loans &&
       _holdingBalances == balances && _holdingIncome == income &&
       _holdingCompliance == compliance;
@@ -10588,7 +10588,7 @@ class _Choice {
     const doctors = 'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.';
     const costs = 'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.';
     const invoices = 'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.';
-    const correct = _reviewedHealthcareDocs.length == 6 &&
+    final correct = _reviewedHealthcareDocs.length == 6 &&
       _healthcareRevenue == revenue && _healthcareVat == vat &&
       _healthcareDoctors == doctors && _healthcareCosts == costs &&
       _healthcareInvoices == invoices;
@@ -10652,7 +10652,7 @@ class _Choice {
     const vat = 'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.';
     const costs = 'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.';
     const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.';
-    const correct = _reviewedTelecomDocs.length == 6 &&
+    final correct = _reviewedTelecomDocs.length == 6 &&
       _telecomRevenue == revenue && _telecomInterconnect == interconnect &&
       _telecomVat == vat && _telecomCosts == costs && _telecomInvoices == invoices;
     final report = [
@@ -10950,10 +10950,10 @@ class _Choice {
     const costs = 'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.';
     const subcontract = 'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.';
     const reconcile = 'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.';
-    const correct = _reviewedLogisticsDocs.length === 6 &&
-      _logisticsRevenue === revenue && _logisticsVat === vat &&
-      _logisticsCosts === costs && _logisticsSubcontract === subcontract &&
-      _logisticsReconcile === reconcile;
+    final correct = _reviewedLogisticsDocs.length == 6 &&
+      _logisticsRevenue == revenue && _logisticsVat == vat &&
+      _logisticsCosts == costs && _logisticsSubcontract == subcontract &&
+      _logisticsReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
       'مؤدی: شرکت حمل‌ونقل و لجستیک راه‌گستر؛ دوره فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -11009,9 +11009,9 @@ class _Choice {
     const claims = 'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.';
     const reserve = 'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.';
     const tax = 'ماده ۱۰۹ را با تفکیک دقیق اقلام قانونی بازسازی کن. اقلام افزاینده عبارت‌اند از: ذخایر فنی پایان سال مالی قبل؛ حق بیمه مستقیم پس از کسر برگشتی‌ها و تخفیف‌ها؛ حق بیمه اتکایی قبولی پس از کسر برگشتی‌ها؛ کارمزد و مشارکت در سود معاملات اتکایی واگذاری؛ بهره سپرده‌های بیمه اتکایی نزد بیمه‌گر واگذارکننده؛ سهم بیمه‌گران اتکایی بابت خسارت‌های پرداختی مقرر در ماده؛ و سایر درآمدها. اقلام کاهنده عبارت‌اند از: هزینه تمبر قراردادهای بیمه؛ هزینه پزشکی بیمه‌های زندگی؛ کارمزد پرداختی معاملات بیمه مستقیم؛ حق بیمه اتکایی واگذاری؛ سهم صندوق تأمین خسارت‌های بدنی؛ مبالغ پرداختی بابت بازخرید، سرمایه و مستمری بیمه زندگی و خسارت بیمه‌های غیرزندگی؛ سهم مشارکت بیمه‌گذاران در منافع؛ کارمزدها و سهم مشارکت بیمه‌گران در سود معاملات اتکایی قبولی؛ بهره سپرده‌های بیمه اتکایی واگذاری؛ ذخایر فنی پایان سال مالی؛ و سایر هزینه‌ها و استهلاک قابل قبول. در این سناریو، با فرض صحت و عدم هم‌پوشانی اقلام، مجموع افزاینده‌ها ۲۶٬۶۰۰ و مجموع کاهنده‌ها ۱۷٬۰۵۰ و مانده محاسباتی ۹٬۵۵۰ میلیون ریال است. مبلغ ۲٬۰۰۰ میلیون ریال سایر هزینه‌ها و استهلاک در جمع کاهنده‌ها منظور شده است؛ آن را دوباره کسر نکن. مالیات نهایی را بدون کنترل اسناد، ذخایر و مقررات دوره اعلام نکن.';
-    const correct = _reviewedInsuranceAuditDocs.length === 6 &&
-      _insPremium === premium && _insReinsurance === reinsurance &&
-      _insClaims === claims && _insReserve === reserve && _insTax === tax;
+    final correct = _reviewedInsuranceAuditDocs.length == 6 &&
+      _insPremium == premium && _insReinsurance == reinsurance &&
+      _insClaims == claims && _insReserve == reserve && _insTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت بیمه | پرونده ۱۴۰۵-۰۴۶',
       'مؤدی: بیمه نمونه ایرانی؛ عملکرد فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -11104,35 +11104,35 @@ class _Choice {
             key: const ValueKey('city-holding-dividend'), value: _restoredDecisionValue('city-holding-dividend', _holdingDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود سهام و سهم‌الشرکه دریافتی'),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-dividend', v); setState(() => _holdingDividend = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-loans'), value: _restoredDecisionValue('city-holding-loans', _holdingLoans), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تسهیلات و سود بین‌شرکتی'),
             items: loanOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-loans', v); setState(() => _holdingLoans = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-balances'), value: _restoredDecisionValue('city-holding-balances', _holdingBalances), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. حساب‌های فی‌مابین و تهاتر'),
             items: balanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-balances', v); setState(() => _holdingBalances = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-income'), value: _restoredDecisionValue('city-holding-income', _holdingIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. طبقه‌بندی سایر درآمدها'),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-income', v); setState(() => _holdingIncome = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-compliance'), value: _restoredDecisionValue('city-holding-compliance', _holdingCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اطلاعات و تکالیف ماده ۱۶۹ مکرر'),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-compliance', v); setState(() => _holdingCompliance = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11216,35 +11216,35 @@ class _Choice {
             key: const ValueKey('city-healthcare-revenue'), value: _restoredDecisionValue('city-healthcare-revenue', _healthcareRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمد و مطالبات بیمه‌ای'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-revenue', v); setState(() => _healthcareRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-vat'), value: _restoredDecisionValue('city-healthcare-vat', _healthcareVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. معافیت ارزش افزوده خدمات درمانی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-vat', v); setState(() => _healthcareVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-doctors'), value: _restoredDecisionValue('city-healthcare-doctors', _healthcareDoctors), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. قرارداد پزشکان و مالیات حقوق'),
             items: doctorOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-doctors', v); setState(() => _healthcareDoctors = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-costs'), value: _restoredDecisionValue('city-healthcare-costs', _healthcareCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک تجهیزات'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-costs', v); setState(() => _healthcareCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-invoices'), value: _restoredDecisionValue('city-healthcare-invoices', _healthcareInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-invoices', v); setState(() => _healthcareInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11328,35 +11328,35 @@ class _Choice {
             key: const ValueKey('city-telecom-revenue'), value: _restoredDecisionValue('city-telecom-revenue', _telecomRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای اپراتور'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-revenue', v); setState(() => _telecomRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-interconnect'), value: _restoredDecisionValue('city-telecom-interconnect', _telecomInterconnect), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. اتصال متقابل و رومینگ'),
             items: interconnectOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-interconnect', v); setState(() => _telecomInterconnect = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-vat'), value: _restoredDecisionValue('city-telecom-vat', _telecomVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات ارتباطی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-vat', v); setState(() => _telecomVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-costs'), value: _restoredDecisionValue('city-telecom-costs', _telecomCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک شبکه'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-costs', v); setState(() => _telecomCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-invoices'), value: _restoredDecisionValue('city-telecom-invoices', _telecomInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-invoices', v); setState(() => _telecomInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11440,35 +11440,35 @@ class _Choice {
             key: const ValueKey('city-digital-revenue'), value: _restoredDecisionValue('city-digital-revenue', _digitalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای دیجیتال'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-revenue', v); setState(() => _digitalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-gateway'), value: _restoredDecisionValue('city-digital-gateway', _digitalGateway), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تطبیق درگاه و پرداخت‌یار'),
             items: gatewayOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-gateway', v); setState(() => _digitalGateway = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-vat'), value: _restoredDecisionValue('city-digital-vat', _digitalVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات دیجیتال'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-vat', v); setState(() => _digitalVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-costs'), value: _restoredDecisionValue('city-digital-costs', _digitalCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌های قابل قبول و صورتحساب'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-costs', v); setState(() => _digitalCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-invoices'), value: _restoredDecisionValue('city-digital-invoices', _digitalInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-invoices', v); setState(() => _digitalInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11552,35 +11552,35 @@ class _Choice {
             key: const ValueKey('city-export-goods'), value: _restoredDecisionValue('city-export-goods', _exportGoods), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. احراز صادرات کالا'),
             items: goodsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-goods', v); setState(() => _exportGoods = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-rate'), value: _restoredDecisionValue('city-export-rate', _exportRate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. نرخ صفر ماده ۱۴۱'),
             items: rateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-rate', v); setState(() => _exportRate = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-vat'), value: _restoredDecisionValue('city-export-vat', _exportVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. استرداد مالیات ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-vat', v); setState(() => _exportVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-currency'), value: _restoredDecisionValue('city-export-currency', _exportCurrency), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعهد ارزی و ثبت درآمد صادرات'),
             items: currencyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-currency', v); setState(() => _exportCurrency = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-import'), value: _restoredDecisionValue('city-export-import', _exportImport), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اعتبار مالیاتی واردات'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-import', v); setState(() => _exportImport = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11664,35 +11664,35 @@ class _Choice {
             key: const ValueKey('city-construction-sales'), value: _restoredDecisionValue('city-construction-sales', _constructionSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. پیش‌فروش و تحقق درآمد'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-sales', v); setState(() => _constructionSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-cost'), value: _restoredDecisionValue('city-construction-cost', _constructionCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. بهای تمام‌شده پروژه'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-cost', v); setState(() => _constructionCost = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-partner'), value: _restoredDecisionValue('city-construction-partner', _constructionPartner), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. مشارکت در ساخت'),
             items: partnerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-partner', v); setState(() => _constructionPartner = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-vat'), value: _restoredDecisionValue('city-construction-vat', _constructionVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. ارزش افزوده معاملات ملکی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-vat', v); setState(() => _constructionVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-transfer'), value: _restoredDecisionValue('city-construction-transfer', _constructionTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. مواد ۵۹ و ۷۷'),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-transfer', v); setState(() => _constructionTransfer = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11776,35 +11776,35 @@ class _Choice {
             key: const ValueKey('city-pharma-sales'), value: _restoredDecisionValue('city-pharma-sales', _pharmaSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. فروش، برگشت و تخفیف'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-sales', v); setState(() => _pharmaSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-vat'), value: _restoredDecisionValue('city-pharma-vat', _pharmaVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. دامنه معافیت ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-vat', v); setState(() => _pharmaVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-inventory'), value: _restoredDecisionValue('city-pharma-inventory', _pharmaInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. کالای منقضی و امحاءشده'),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-inventory', v); setState(() => _pharmaInventory = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-marketing'), value: _restoredDecisionValue('city-pharma-marketing', _pharmaMarketing), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تبلیغات و بازاریابی'),
             items: marketingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-marketing', v); setState(() => _pharmaMarketing = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-distribution'), value: _restoredDecisionValue('city-pharma-distribution', _pharmaDistribution), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. زنجیره پخش و مطالبات'),
             items: distributionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-distribution', v); setState(() => _pharmaDistribution = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11888,35 +11888,35 @@ class _Choice {
             key: const ValueKey('city-logistics-revenue'), value: _restoredDecisionValue('city-logistics-revenue', _logisticsRevenue),
             isExpanded: true, decoration: const InputDecoration(labelText: '۱. تشخیص و تطبیق درآمد حمل'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-revenue', v); setState(() => _logisticsRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-vat'), value: _restoredDecisionValue('city-logistics-vat', _logisticsVat),
             isExpanded: true, decoration: const InputDecoration(labelText: '۲. معافیت خدمات حمل‌ونقل'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-vat', v); setState(() => _logisticsVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-costs'), value: _restoredDecisionValue('city-logistics-costs', _logisticsCosts),
             isExpanded: true, decoration: const InputDecoration(labelText: '۳. هزینه‌های ناوگان'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-costs', v); setState(() => _logisticsCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-subcontract'), value: _restoredDecisionValue('city-logistics-subcontract', _logisticsSubcontract),
             isExpanded: true, decoration: const InputDecoration(labelText: '۴. حمل‌کنندگان فرعی'),
             items: subcontractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-subcontract', v); setState(() => _logisticsSubcontract = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-reconcile'), value: _restoredDecisionValue('city-logistics-reconcile', _logisticsReconcile),
             isExpanded: true, decoration: const InputDecoration(labelText: '۵. تطبیق داده‌ها و مغایرت‌ها'),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-reconcile', v); setState(() => _logisticsReconcile = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -11999,31 +11999,31 @@ class _Choice {
             key: const ValueKey('city-insurance-premium'), value: _restoredDecisionValue('city-insurance-premium', _insPremium), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) حق بیمه مستقیم و برگشتی‌ها', border: OutlineInputBorder()),
             items: premiumOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-premium', v); setState(() => _insPremium = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reinsurance'), value: _restoredDecisionValue('city-insurance-reinsurance', _insReinsurance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) بیمه اتکایی قبولی و واگذاری', border: OutlineInputBorder()),
             items: reOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reinsurance', v); setState(() => _insReinsurance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-claims'), value: _restoredDecisionValue('city-insurance-claims', _insClaims), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) خسارت پرداختی و سهم اتکایی', border: OutlineInputBorder()),
             items: claimsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-claims', v); setState(() => _insClaims = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reserve'), value: _restoredDecisionValue('city-insurance-reserve', _insReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ذخایر فنی ابتدای و پایان سال', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reserve', v); setState(() => _insReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-tax'), value: _restoredDecisionValue('city-insurance-tax', _insTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) بازسازی درآمد مشمول مالیات طبق ماده ۱۰۹', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-tax', v); setState(() => _insTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-insurance-audit-case'),
@@ -12076,9 +12076,9 @@ class _Choice {
     const reserve = 'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.';
     const related = 'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.';
     const tax = 'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.';
-    const correct = _reviewedBankAuditDocs.length === 6 &&
-      _bankIncome === income && _bankFees === fees && _bankReserve === reserve &&
-      _bankRelated === related && _bankTax === tax;
+    final correct = _reviewedBankAuditDocs.length == 6 &&
+      _bankIncome == income && _bankFees == fees && _bankReserve == reserve &&
+      _bankRelated == related && _bankTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی بانک و مؤسسه اعتباری | پرونده ۱۴۰۵-۰۴۵',
       'مؤدی: بانک نمونه آریا؛ دوره فرضی: عملکرد ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -12161,31 +12161,31 @@ class _Choice {
             key: const ValueKey('city-bank-income'), value: _restoredDecisionValue('city-bank-income', _bankIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) سود تسهیلات و مطالبات معوق', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-income', v); setState(() => _bankIncome = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-fees'), value: _restoredDecisionValue('city-bank-fees', _bankFees), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) درآمد کارمزد و وجه التزام', border: OutlineInputBorder()),
             items: feeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-fees', v); setState(() => _bankFees = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-reserve'), value: _restoredDecisionValue('city-bank-reserve', _bankReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ذخیره مطالبات مشکوک‌الوصول', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-reserve', v); setState(() => _bankReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-related'), value: _restoredDecisionValue('city-bank-related', _bankRelated), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تسهیلات اشخاص مرتبط', border: OutlineInputBorder()),
             items: relatedOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-related', v); setState(() => _bankRelated = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-tax'), value: _restoredDecisionValue('city-bank-tax', _bankTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق دفاتر و تعیین درآمد مشمول مالیات', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-tax', v); setState(() => _bankTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-bank-audit-case'),
@@ -12325,31 +12325,31 @@ class _Choice {
             key: const ValueKey('city-leasing-principal'), value: _restoredDecisionValue('city-leasing-principal', _leasingPrincipal), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک اصل اقساط از درآمد'),
             items: principalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-principal', v); setState(() => _leasingPrincipal = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-interest'), value: _restoredDecisionValue('city-leasing-interest', _leasingInterest), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. سود، کارمزد و مطالبات معوق'),
             items: interestOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-interest', v); setState(() => _leasingInterest = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-settlement'), value: _restoredDecisionValue('city-leasing-settlement', _leasingSettlement), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. تسویه زودهنگام'),
             items: settlementOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-settlement', v); setState(() => _leasingSettlement = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-asset'), value: _restoredDecisionValue('city-leasing-asset', _leasingAsset), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تملک و فروش دارایی'),
             items: assetOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-asset', v); setState(() => _leasingAsset = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-vat'), value: _restoredDecisionValue('city-leasing-vat', _leasingVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. ارزش افزوده و صورتحساب'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-vat', v); setState(() => _leasingVat = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-leasing-audit-case'),
@@ -12615,31 +12615,31 @@ class _Choice {
             key: const ValueKey('city-cp-contract'), value: _restoredDecisionValue('city-cp-contract', _cpContract), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل قرارداد و مبلغ اسمی', border: OutlineInputBorder()),
             items: contractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-contract', v); setState(() => _cpContract = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-progress'), value: _restoredDecisionValue('city-cp-progress', _cpProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) صورت‌وضعیت و پیشرفت واقعی', border: OutlineInputBorder()),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-progress', v); setState(() => _cpProgress = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-vat'), value: _restoredDecisionValue('city-cp-vat', _cpVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) زمان تعلق و پرداخت ارزش افزوده', border: OutlineInputBorder()),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-vat', v); setState(() => _cpVat = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-advance'), value: _restoredDecisionValue('city-cp-advance', _cpAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) پیش‌پرداخت، سپرده و کسور', border: OutlineInputBorder()),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-advance', v); setState(() => _cpAdvance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-income'), value: _restoredDecisionValue('city-cp-income', _cpIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) درآمد عملکرد و هزینه قابل قبول', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-income', v); setState(() => _cpIncome = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-progress-audit-case'),
@@ -12777,31 +12777,31 @@ class _Choice {
             key: const ValueKey('city-kb-certificate'), value: _restoredDecisionValue('city-kb-certificate', _kbCertificate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار گواهی و دامنه تأیید', border: OutlineInputBorder()),
             items: certificateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-certificate', v); setState(() => _kbCertificate = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-revenue-split'), value: _restoredDecisionValue('city-kb-revenue-split', _kbRevenueSplit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تفکیک درآمدهای مشمول حمایت', border: OutlineInputBorder()),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-revenue-split', v); setState(() => _kbRevenueSplit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-expenses'), value: _restoredDecisionValue('city-kb-expenses', _kbExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تخصیص هزینه‌های مستقیم و مشترک', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-expenses', v); setState(() => _kbExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-r-and-d'), value: _restoredDecisionValue('city-kb-r-and-d', _kbRAndD), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) بررسی قرارداد و اعتبار تحقیق‌وتوسعه', border: OutlineInputBorder()),
             items: rndOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-r-and-d', v); setState(() => _kbRAndD = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-tax-benefit'), value: _restoredDecisionValue('city-kb-tax-benefit', _kbTaxBenefit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) اعمال صحیح حمایت مالیاتی', border: OutlineInputBorder()),
             items: benefitOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-tax-benefit', v); setState(() => _kbTaxBenefit = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-knowledge-based-audit-case'),
@@ -12942,31 +12942,31 @@ class _Choice {
             key: const ValueKey('city-manufacturing-material'), value: _restoredDecisionValue('city-manufacturing-material', _manufacturingMaterial), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
             items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-material', v); setState(() => _manufacturingMaterial = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-cost'), value: _restoredDecisionValue('city-manufacturing-cost', _manufacturingCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-cost', v); setState(() => _manufacturingCost = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-inventory'), value: _restoredDecisionValue('city-manufacturing-inventory', _manufacturingInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-inventory', v); setState(() => _manufacturingInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-scrap'), value: _restoredDecisionValue('city-manufacturing-scrap', _manufacturingScrap), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
             items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-scrap', v); setState(() => _manufacturingScrap = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-sales'), value: _restoredDecisionValue('city-manufacturing-sales', _manufacturingSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-sales', v); setState(() => _manufacturingSales = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-manufacturing-audit-case'),
@@ -13104,31 +13104,31 @@ class _Choice {
             key: const ValueKey('city-import-customs-base'), value: _restoredDecisionValue('city-import-customs-base', _importCustomsBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) مأخذ مالیات و عوارض واردات', border: OutlineInputBorder()),
             items: customsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-customs-base', v); setState(() => _importCustomsBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-credit'), value: _restoredDecisionValue('city-import-credit', _importVatCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) احراز اعتبار مالیاتی واردات', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-credit', v); setState(() => _importVatCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-inventory'), value: _restoredDecisionValue('city-import-inventory', _importInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) کنترل موجودی و بهای تمام‌شده', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-inventory', v); setState(() => _importInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-sales-match'), value: _restoredDecisionValue('city-import-sales-match', _importSalesMatch), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تطبیق فروش داخلی', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-sales-match', v); setState(() => _importSalesMatch = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-tax-treatment'), value: _restoredDecisionValue('city-import-tax-treatment', _importTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک آثار مالیاتی', border: OutlineInputBorder()),
             items: treatmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-tax-treatment', v); setState(() => _importTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-import-audit-case'),
@@ -13268,31 +13268,31 @@ class _Choice {
             key: const ValueKey('city-government-contract-timing'), value: _restoredDecisionValue('city-government-contract-timing', _governmentVatTiming), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) زمان تعلق و پرداخت مالیات و عوارض', border: OutlineInputBorder()),
             items: timingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-timing', v); setState(() => _governmentVatTiming = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-employer'), value: _restoredDecisionValue('city-government-contract-employer', _governmentEmployerDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تکلیف کارفرمای دولتی', border: OutlineInputBorder()),
             items: employerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-employer', v); setState(() => _governmentEmployerDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-reconcile'), value: _restoredDecisionValue('city-government-contract-reconcile', _governmentPaymentReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تطبیق کارکرد، کسور و پرداخت', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-reconcile', v); setState(() => _governmentPaymentReconcile = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-credit'), value: _restoredDecisionValue('city-government-contract-credit', _governmentCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) زمان شناسایی اعتبار مالیاتی کارفرما', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-credit', v); setState(() => _governmentCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-tax'), value: _restoredDecisionValue('city-government-contract-tax', _governmentTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک مالیات عملکرد و ارزش افزوده', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-tax', v); setState(() => _governmentTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-government-contract-case'),
@@ -13421,25 +13421,25 @@ class _Choice {
             key: const ValueKey('city-vat-chain-credit'), value: _restoredDecisionValue('city-vat-chain-credit', _vatCreditDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار خرید قابل قبول', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-credit', v); setState(() => _vatCreditDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-return'), value: _restoredDecisionValue('city-vat-chain-return', _vatReturnDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) برگشت بخشی از کالا', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-return', v); setState(() => _vatReturnDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-void'), value: _restoredDecisionValue('city-vat-chain-void', _vatVoidDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ابطال و رد صورتحساب', border: OutlineInputBorder()),
             items: voidOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-void', v); setState(() => _vatVoidDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-net'), value: _restoredDecisionValue('city-vat-chain-net', _vatNetDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) محاسبه مانده دوره', border: OutlineInputBorder()),
             items: netOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-net', v); setState(() => _vatNetDecision = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-chain-case'),
@@ -13567,25 +13567,25 @@ class _Choice {
             key: const ValueKey('city-rental-base'), value: _restoredDecisionValue('city-rental-base', _rentalBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تعیین درآمد مشمول اجاره', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-base', v); setState(() => _rentalBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-tax'), value: _restoredDecisionValue('city-rental-tax', _rentalTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) نرخ و مالیات موجر حقوقی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-tax', v); setState(() => _rentalTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-duty'), value: _restoredDecisionValue('city-rental-duty', _rentalDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف مستأجر حقوقی', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-duty', v); setState(() => _rentalDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-conclusion'), value: _restoredDecisionValue('city-rental-conclusion', _rentalConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی محاسبه و کنترل', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-conclusion', v); setState(() => _rentalConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-rental-tax-case'),
@@ -13705,19 +13705,19 @@ class _Choice {
             key: const ValueKey('city-contractor-classification'), value: _restoredDecisionValue('city-contractor-classification', _contractorClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص حکم قرارداد شرکت پیمانکار', border: OutlineInputBorder()),
             items: classificationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-classification', v); setState(() => _contractorClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-withholding'), value: _restoredDecisionValue('city-contractor-withholding', _contractorWithholding), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات پرداخت به شخص حقیقی', border: OutlineInputBorder()),
             items: withholdingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-withholding', v); setState(() => _contractorWithholding = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-compliance'), value: _restoredDecisionValue('city-contractor-compliance', _contractorCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام و کنترل اسناد', border: OutlineInputBorder()),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-compliance', v); setState(() => _contractorCompliance = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-tax-case'),
@@ -13927,19 +13927,19 @@ class _Choice {
             key: const ValueKey('city-payroll-base'), value: _restoredDecisionValue('city-payroll-base', _payrollBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص درآمد مشمول حقوق', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-base', v); setState(() => _payrollBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-tax'), value: _restoredDecisionValue('city-payroll-tax', _payrollTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه مالیات سالانه', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-tax', v); setState(() => _payrollTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-duty'), value: _restoredDecisionValue('city-payroll-duty', _payrollDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف پرداخت‌کنندگان حقوق', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-duty', v); setState(() => _payrollDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-exemptions'), isExpanded: true,
@@ -13999,7 +13999,7 @@ class _Choice {
             key: const ValueKey('city-payroll-conclusion'), value: _restoredDecisionValue('city-payroll-conclusion', _payrollConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-conclusion', v); setState(() => _payrollConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-payroll-audit-case'),
@@ -14126,25 +14126,25 @@ class _Choice {
             key: const ValueKey('city-vat-sales'), value: _restoredDecisionValue('city-vat-sales', _vatSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مالیات فروش', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-sales', v); setState(() => _vatSales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-returns'), value: _restoredDecisionValue('city-vat-returns', _vatReturns), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) پذیرش برگشت از فروش', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-returns', v); setState(() => _vatReturns = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-purchases'), value: _restoredDecisionValue('city-vat-purchases', _vatPurchases), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اعتبار مالیاتی خرید', border: OutlineInputBorder()),
             items: purchaseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-purchases', v); setState(() => _vatPurchases = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-conclusion'), value: _restoredDecisionValue('city-vat-conclusion', _vatConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی اظهارنامه دوره', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-conclusion', v); setState(() => _vatConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-audit-case'),
@@ -14301,19 +14301,19 @@ class _Choice {
             key: const ValueKey('city-network-chain'), value: _restoredDecisionValue('city-network-chain', _invoiceNetworkChain), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل زنجیره صورتحساب‌ها', border: OutlineInputBorder()),
             items: chainOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-chain', v); setState(() => _invoiceNetworkChain = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-payment'), value: _restoredDecisionValue('city-network-payment', _invoiceNetworkPayment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ردیابی جریان وجوه', border: OutlineInputBorder()),
             items: paymentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-payment', v); setState(() => _invoiceNetworkPayment = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-conclusion'), value: _restoredDecisionValue('city-network-conclusion', _invoiceNetworkConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-conclusion', v); setState(() => _invoiceNetworkConclusion = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-inventory'), isExpanded: true,
@@ -14511,31 +14511,31 @@ class _Choice {
             key: const ValueKey('city-loss-sales'), value: _restoredDecisionValue('city-loss-sales', _lossCompanySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تطبیق فروش و برگشت‌ها', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-sales', v); setState(() => _lossCompanySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-cogs'), value: _restoredDecisionValue('city-loss-cogs', _lossCompanyCogs), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای تمام‌شده', border: OutlineInputBorder()),
             items: cogsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-cogs', v); setState(() => _lossCompanyCogs = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-expenses'), value: _restoredDecisionValue('city-loss-expenses', _lossCompanyExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) هزینه‌های فاقد ارتباط', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-expenses', v); setState(() => _lossCompanyExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-depreciation'), value: _restoredDecisionValue('city-loss-depreciation', _lossCompanyDepreciation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) کنترل استهلاک', border: OutlineInputBorder()),
             items: depreciationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-depreciation', v); setState(() => _lossCompanyDepreciation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-conclusion'), value: _restoredDecisionValue('city-loss-conclusion', _lossCompanyConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) جمع‌بندی مأخذ پیشنهادی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-conclusion', v); setState(() => _lossCompanyConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-loss-company-case'),
@@ -14641,19 +14641,19 @@ class _Choice {
           key: const ValueKey('city-exceptional-finality'), value: _restoredDecisionValue('city-exceptional-finality', _exceptionalFinality), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) شرط قطعیت و نبود مرجع دیگر', border: OutlineInputBorder()),
           items: finals.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-finality', v); setState(() => _exceptionalFinality = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-evidence'), value: _restoredDecisionValue('city-exceptional-evidence', _exceptionalEvidence), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی دلیل غیرعادلانه بودن', border: OutlineInputBorder()),
           items: evidences.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-evidence', v); setState(() => _exceptionalEvidence = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-action'), value: _restoredDecisionValue('city-exceptional-action', _exceptionalAction), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) اقدام پیشنهادی', border: OutlineInputBorder()),
           items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-action', v); setState(() => _exceptionalAction = v); },
+          o
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-exceptional-review'),
           onPressed: exceptionalReviewSolved ? null : _checkExceptionalReview,
@@ -14776,21 +14776,21 @@ class _Choice {
           key: const ValueKey('city-council-deadline'), value: _restoredDecisionValue('city-council-deadline', _councilDeadline), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) مهلت شکایت ماده ۲۵۱', border: OutlineInputBorder()),
           items: deadlines.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-deadline', v); setState(() => _councilDeadline = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-ground'), value: _restoredDecisionValue('city-council-ground', _councilGround), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) جهت قانونی شکایت', border: OutlineInputBorder()),
           items: grounds.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-ground', v); setState(() => _councilGround = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-scope'), value: _restoredDecisionValue('city-council-scope', _councilScope), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) حدود رسیدگی شورای عالی مالیاتی', border: OutlineInputBorder()),
           items: scopes.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-scope', v); setState(() => _councilScope = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-council-review'),
@@ -14919,21 +14919,21 @@ class _Choice {
           key: const ValueKey('city-board-office-argument'), value: _restoredDecisionValue('city-board-office-argument', _boardTaxOfficeArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) دفاع نماینده اداره', border: OutlineInputBorder()),
           items: officeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-office-argument', v); setState(() => _boardTaxOfficeArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-taxpayer-argument'), value: _restoredDecisionValue('city-board-taxpayer-argument', _boardTaxpayerArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) دفاع مؤدی', border: OutlineInputBorder()),
           items: taxpayerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-taxpayer-argument', v); setState(() => _boardTaxpayerArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-finding'), value: _restoredDecisionValue('city-board-finding', _boardFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) جمع‌بندی و نتیجه پیشنهادی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-finding', v); setState(() => _boardFinding = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-tax-board-case'),
@@ -15063,21 +15063,21 @@ class _Choice {
           key: const ValueKey('city-objection-deadline'), value: _restoredDecisionValue('city-objection-deadline', _objectionDeadlineDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) تشخیص مهلت اعتراض', border: OutlineInputBorder()),
           items: deadlineOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-deadline', v); setState(() => _objectionDeadlineDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-evidence'), value: _restoredDecisionValue('city-objection-evidence', _objectionEvidenceDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی اسناد دفاعی', border: OutlineInputBorder()),
           items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-evidence', v); setState(() => _objectionEvidenceDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-adjustment'), value: _restoredDecisionValue('city-objection-adjustment', _objectionAdjustmentDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) تصمیم نهایی طبق ماده ۲۳۸', border: OutlineInputBorder()),
           items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-adjustment', v); setState(() => _objectionAdjustmentDecision = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-objection-case'),
@@ -15202,21 +15202,21 @@ class _Choice {
           key: const ValueKey('city-document-finding'), value: _restoredDecisionValue('city-document-finding', _documentFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: 'یافته اصلی رسیدگی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-finding', v); setState(() => _documentFinding = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-conclusion'), value: _restoredDecisionValue('city-document-conclusion', _documentConclusion), isExpanded: true,
           decoration: const InputDecoration(labelText: 'نتیجه‌گیری حرفه‌ای', border: OutlineInputBorder()),
           items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-conclusion', v); setState(() => _documentConclusion = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-report-basis'), value: _restoredDecisionValue('city-document-report-basis', _documentReportBasis), isExpanded: true,
           decoration: const InputDecoration(labelText: 'استاندارد تنظیم گزارش', border: OutlineInputBorder()),
           items: bases.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-report-basis', v); setState(() => _documentReportBasis = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-document-audit'),
@@ -18095,19 +18095,19 @@ class _Choice {
             key: const ValueKey('city-crime-facts'), value: _restoredDecisionValue('city-crime-facts', _crimeFacts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) ارزیابی واقعیت‌های پرونده', border: OutlineInputBorder()),
             items: factOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-facts', v); setState(() => _crimeFacts = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-classification'), value: _restoredDecisionValue('city-crime-classification', _crimeClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) عنوان قانونی احتمالی', border: OutlineInputBorder()),
             items: classifications.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-classification', v); setState(() => _crimeClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-action'), value: _restoredDecisionValue('city-crime-action', _crimeAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام حرفه‌ای و قانونی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-action', v); setState(() => _crimeAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-tax-crime-case'),
@@ -18232,25 +18232,25 @@ class _Choice {
             key: const ValueKey('city-related-expense'), value: _restoredDecisionValue('city-related-expense', _relatedPartyExpense), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) خدمات مدیریت ۶۰۰ میلیون ریالی', border: OutlineInputBorder()),
             items: expenses.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-expense', v); setState(() => _relatedPartyExpense = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-allocation'), value: _restoredDecisionValue('city-related-allocation', _relatedPartyAllocation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تخصیص هزینه انبار مشترک', border: OutlineInputBorder()),
             items: allocations.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-allocation', v); setState(() => _relatedPartyAllocation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-sales'), value: _restoredDecisionValue('city-related-sales', _relatedPartySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اختلاف تحویل فروش بین‌شرکتی', border: OutlineInputBorder()),
             items: sales.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-sales', v); setState(() => _relatedPartySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-action'), value: _restoredDecisionValue('city-related-action', _relatedPartyAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی و اقدام ممیزی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-action', v); setState(() => _relatedPartyAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-related-party-case'),
@@ -18386,25 +18386,25 @@ class _Choice {
             key: const ValueKey('city-shell-reality'), value: _restoredDecisionValue('city-shell-reality', _shellReality), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) آیا معامله صوری احراز شده است؟', border: OutlineInputBorder()),
             items: realityOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-reality', v); setState(() => _shellReality = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-evidence'), value: _restoredDecisionValue('city-shell-evidence', _shellEvidence), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ارزیابی مجموعه قرائن', border: OutlineInputBorder()),
             items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-evidence', v); setState(() => _shellEvidence = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-tax'), value: _restoredDecisionValue('city-shell-tax', _shellTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام در رسیدگی مالیاتی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-tax', v); setState(() => _shellTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-referral'), value: _restoredDecisionValue('city-shell-referral', _shellReferral), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ارجاع احتمالی به مرجع کیفری', border: OutlineInputBorder()),
             items: referralOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-referral', v); setState(() => _shellReferral = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-shell-company-case'),
@@ -18447,9 +18447,9 @@ class _Choice {
     const capital = 'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.';
     const dividend = 'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.';
     const reconcile = 'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.';
-    const correct = _reviewedListedCompanyDocs.length === 6 &&
-      _listedAcceptance === acceptance && _listedTransfer === transfer &&
-      _listedCapital === capital && _listedDividend === dividend && _listedReconcile === reconcile;
+    final correct = _reviewedListedCompanyDocs.length == 6 &&
+      _listedAcceptance == acceptance && _listedTransfer == transfer &&
+      _listedCapital == capital && _listedDividend == dividend && _listedReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت پذیرفته‌شده در بورس | پرونده ۱۴۰۵-۰۴۷',
       'مؤدی: شرکت سرمایه‌گذاری و تولیدی آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -18532,31 +18532,31 @@ class _Choice {
             key: const ValueKey('city-listed-acceptance'), value: _restoredDecisionValue('city-listed-acceptance', _listedAcceptance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) احراز پذیرش و بخشودگی ماده ۱۴۳', border: OutlineInputBorder()),
             items: acceptanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-acceptance', v); setState(() => _listedAcceptance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-transfer'), value: _restoredDecisionValue('city-listed-transfer', _listedTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات مقطوع نقل‌وانتقال سهام', border: OutlineInputBorder()),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-transfer', v); setState(() => _listedTransfer = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-capital'), value: _restoredDecisionValue('city-listed-capital', _listedCapital), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) افزایش سرمایه و اندوخته صرف سهام', border: OutlineInputBorder()),
             items: capitalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-capital', v); setState(() => _listedCapital = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-dividend'), value: _restoredDecisionValue('city-listed-dividend', _listedDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تقسیم سود و تکالیف سامانه‌ای', border: OutlineInputBorder()),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-dividend', v); setState(() => _listedDividend = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-reconcile'), value: _restoredDecisionValue('city-listed-reconcile', _listedReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) محاسبه بخشودگی و تطبیق اظهارنامه', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-reconcile', v); setState(() => _listedReconcile = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-listed-company-audit-case'),
@@ -18630,7 +18630,7 @@ class _Choice {
     const retention = 'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.';
     const adjustment = 'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.';
     const vat = 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.';
-    const correct = _reviewedLongTermDocs.length == 6 &&
+    final correct = _reviewedLongTermDocs.length == 6 &&
       _ltProgress == progress && _ltAdvance == advance &&
       _ltRetention == retention && _ltAdjustment == adjustment && _ltVat == vat;
     final report = [
@@ -18715,35 +18715,35 @@ class _Choice {
             key: const ValueKey('city-long-term-progress'), value: _restoredDecisionValue('city-long-term-progress', _ltProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. صورت‌وضعیت و شناسایی درآمد'),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-progress', v); setState(() => _ltProgress = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-advance'), value: _restoredDecisionValue('city-long-term-advance', _ltAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. پیش‌پرداخت و استهلاک آن'),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-advance', v); setState(() => _ltAdvance = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-retention'), value: _restoredDecisionValue('city-long-term-retention', _ltRetention), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. سپرده حسن انجام کار و کسورات بیمه'),
             items: retentionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-retention', v); setState(() => _ltRetention = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-adjustment'), value: _restoredDecisionValue('city-long-term-adjustment', _ltAdjustment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعدیل و تغییر مقادیر پیمان'),
             items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-adjustment', v); setState(() => _ltAdjustment = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-vat'), value: _restoredDecisionValue('city-long-term-vat', _ltVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب پیمانکاری و ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-vat', v); setState(() => _ltVat = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -18808,7 +18808,7 @@ class _Choice {
     const expenses = 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.';
     const imports = 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.';
     const system = 'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.';
-    const correct = _reviewedInternationalDocs.length == 6 &&
+    final correct = _reviewedInternationalDocs.length == 6 &&
       _internationalFx == fx && _internationalRevenue == revenue &&
       _internationalExpenses == expenses && _internationalImports == imports &&
       _internationalSystem == system;
@@ -18894,35 +18894,35 @@ class _Choice {
             key: const ValueKey('city-international-fx'), value: _restoredDecisionValue('city-international-fx', _internationalFx), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود و زیان تسعیر ارز'),
             items: fxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-fx', v); setState(() => _internationalFx = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-revenue'), value: _restoredDecisionValue('city-international-revenue', _internationalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. درآمد صادراتی و وصول ارز'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-revenue', v); setState(() => _internationalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-expenses'), value: _restoredDecisionValue('city-international-expenses', _internationalExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. هزینه‌های ارزی و اسناد قابل قبول'),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-expenses', v); setState(() => _internationalExpenses = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-imports'), value: _restoredDecisionValue('city-international-imports', _internationalImports), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. واردات و اعتبار مالیات بر ارزش افزوده'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-imports', v); setState(() => _internationalImports = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-system'), value: _restoredDecisionValue('city-international-system', _internationalSystem), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان و صورتحساب ارزی'),
             items: systemOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-system', v); setState(() => _internationalSystem = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -18986,7 +18986,7 @@ class _Choice {
     const balances = 'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.';
     const income = 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.';
     const compliance = 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.';
-    const correct = _reviewedHoldingDocs.length == 6 &&
+    final correct = _reviewedHoldingDocs.length == 6 &&
       _holdingDividend == dividend && _holdingLoans == loans &&
       _holdingBalances == balances && _holdingIncome == income &&
       _holdingCompliance == compliance;
@@ -19051,7 +19051,7 @@ class _Choice {
     const doctors = 'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.';
     const costs = 'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.';
     const invoices = 'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.';
-    const correct = _reviewedHealthcareDocs.length == 6 &&
+    final correct = _reviewedHealthcareDocs.length == 6 &&
       _healthcareRevenue == revenue && _healthcareVat == vat &&
       _healthcareDoctors == doctors && _healthcareCosts == costs &&
       _healthcareInvoices == invoices;
@@ -19115,7 +19115,7 @@ class _Choice {
     const vat = 'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.';
     const costs = 'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.';
     const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.';
-    const correct = _reviewedTelecomDocs.length == 6 &&
+    final correct = _reviewedTelecomDocs.length == 6 &&
       _telecomRevenue == revenue && _telecomInterconnect == interconnect &&
       _telecomVat == vat && _telecomCosts == costs && _telecomInvoices == invoices;
     final report = [
@@ -19413,10 +19413,10 @@ class _Choice {
     const costs = 'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.';
     const subcontract = 'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.';
     const reconcile = 'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.';
-    const correct = _reviewedLogisticsDocs.length === 6 &&
-      _logisticsRevenue === revenue && _logisticsVat === vat &&
-      _logisticsCosts === costs && _logisticsSubcontract === subcontract &&
-      _logisticsReconcile === reconcile;
+    final correct = _reviewedLogisticsDocs.length == 6 &&
+      _logisticsRevenue == revenue && _logisticsVat == vat &&
+      _logisticsCosts == costs && _logisticsSubcontract == subcontract &&
+      _logisticsReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
       'مؤدی: شرکت حمل‌ونقل و لجستیک راه‌گستر؛ دوره فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -19472,9 +19472,9 @@ class _Choice {
     const claims = 'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.';
     const reserve = 'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.';
     const tax = 'ماده ۱۰۹ را با تفکیک دقیق اقلام قانونی بازسازی کن. اقلام افزاینده عبارت‌اند از: ذخایر فنی پایان سال مالی قبل؛ حق بیمه مستقیم پس از کسر برگشتی‌ها و تخفیف‌ها؛ حق بیمه اتکایی قبولی پس از کسر برگشتی‌ها؛ کارمزد و مشارکت در سود معاملات اتکایی واگذاری؛ بهره سپرده‌های بیمه اتکایی نزد بیمه‌گر واگذارکننده؛ سهم بیمه‌گران اتکایی بابت خسارت‌های پرداختی مقرر در ماده؛ و سایر درآمدها. اقلام کاهنده عبارت‌اند از: هزینه تمبر قراردادهای بیمه؛ هزینه پزشکی بیمه‌های زندگی؛ کارمزد پرداختی معاملات بیمه مستقیم؛ حق بیمه اتکایی واگذاری؛ سهم صندوق تأمین خسارت‌های بدنی؛ مبالغ پرداختی بابت بازخرید، سرمایه و مستمری بیمه زندگی و خسارت بیمه‌های غیرزندگی؛ سهم مشارکت بیمه‌گذاران در منافع؛ کارمزدها و سهم مشارکت بیمه‌گران در سود معاملات اتکایی قبولی؛ بهره سپرده‌های بیمه اتکایی واگذاری؛ ذخایر فنی پایان سال مالی؛ و سایر هزینه‌ها و استهلاک قابل قبول. در این سناریو، با فرض صحت و عدم هم‌پوشانی اقلام، مجموع افزاینده‌ها ۲۶٬۶۰۰ و مجموع کاهنده‌ها ۱۷٬۰۵۰ و مانده محاسباتی ۹٬۵۵۰ میلیون ریال است. مبلغ ۲٬۰۰۰ میلیون ریال سایر هزینه‌ها و استهلاک در جمع کاهنده‌ها منظور شده است؛ آن را دوباره کسر نکن. مالیات نهایی را بدون کنترل اسناد، ذخایر و مقررات دوره اعلام نکن.';
-    const correct = _reviewedInsuranceAuditDocs.length === 6 &&
-      _insPremium === premium && _insReinsurance === reinsurance &&
-      _insClaims === claims && _insReserve === reserve && _insTax === tax;
+    final correct = _reviewedInsuranceAuditDocs.length == 6 &&
+      _insPremium == premium && _insReinsurance == reinsurance &&
+      _insClaims == claims && _insReserve == reserve && _insTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت بیمه | پرونده ۱۴۰۵-۰۴۶',
       'مؤدی: بیمه نمونه ایرانی؛ عملکرد فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -19567,35 +19567,35 @@ class _Choice {
             key: const ValueKey('city-holding-dividend'), value: _restoredDecisionValue('city-holding-dividend', _holdingDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود سهام و سهم‌الشرکه دریافتی'),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-dividend', v); setState(() => _holdingDividend = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-loans'), value: _restoredDecisionValue('city-holding-loans', _holdingLoans), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تسهیلات و سود بین‌شرکتی'),
             items: loanOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-loans', v); setState(() => _holdingLoans = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-balances'), value: _restoredDecisionValue('city-holding-balances', _holdingBalances), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. حساب‌های فی‌مابین و تهاتر'),
             items: balanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-balances', v); setState(() => _holdingBalances = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-income'), value: _restoredDecisionValue('city-holding-income', _holdingIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. طبقه‌بندی سایر درآمدها'),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-income', v); setState(() => _holdingIncome = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-compliance'), value: _restoredDecisionValue('city-holding-compliance', _holdingCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اطلاعات و تکالیف ماده ۱۶۹ مکرر'),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-compliance', v); setState(() => _holdingCompliance = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -19679,35 +19679,35 @@ class _Choice {
             key: const ValueKey('city-healthcare-revenue'), value: _restoredDecisionValue('city-healthcare-revenue', _healthcareRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمد و مطالبات بیمه‌ای'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-revenue', v); setState(() => _healthcareRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-vat'), value: _restoredDecisionValue('city-healthcare-vat', _healthcareVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. معافیت ارزش افزوده خدمات درمانی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-vat', v); setState(() => _healthcareVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-doctors'), value: _restoredDecisionValue('city-healthcare-doctors', _healthcareDoctors), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. قرارداد پزشکان و مالیات حقوق'),
             items: doctorOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-doctors', v); setState(() => _healthcareDoctors = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-costs'), value: _restoredDecisionValue('city-healthcare-costs', _healthcareCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک تجهیزات'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-costs', v); setState(() => _healthcareCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-invoices'), value: _restoredDecisionValue('city-healthcare-invoices', _healthcareInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-invoices', v); setState(() => _healthcareInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -19791,35 +19791,35 @@ class _Choice {
             key: const ValueKey('city-telecom-revenue'), value: _restoredDecisionValue('city-telecom-revenue', _telecomRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای اپراتور'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-revenue', v); setState(() => _telecomRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-interconnect'), value: _restoredDecisionValue('city-telecom-interconnect', _telecomInterconnect), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. اتصال متقابل و رومینگ'),
             items: interconnectOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-interconnect', v); setState(() => _telecomInterconnect = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-vat'), value: _restoredDecisionValue('city-telecom-vat', _telecomVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات ارتباطی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-vat', v); setState(() => _telecomVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-costs'), value: _restoredDecisionValue('city-telecom-costs', _telecomCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک شبکه'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-costs', v); setState(() => _telecomCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-invoices'), value: _restoredDecisionValue('city-telecom-invoices', _telecomInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-invoices', v); setState(() => _telecomInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -19903,35 +19903,35 @@ class _Choice {
             key: const ValueKey('city-digital-revenue'), value: _restoredDecisionValue('city-digital-revenue', _digitalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای دیجیتال'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-revenue', v); setState(() => _digitalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-gateway'), value: _restoredDecisionValue('city-digital-gateway', _digitalGateway), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تطبیق درگاه و پرداخت‌یار'),
             items: gatewayOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-gateway', v); setState(() => _digitalGateway = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-vat'), value: _restoredDecisionValue('city-digital-vat', _digitalVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات دیجیتال'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-vat', v); setState(() => _digitalVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-costs'), value: _restoredDecisionValue('city-digital-costs', _digitalCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌های قابل قبول و صورتحساب'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-costs', v); setState(() => _digitalCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-invoices'), value: _restoredDecisionValue('city-digital-invoices', _digitalInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-invoices', v); setState(() => _digitalInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -20015,35 +20015,35 @@ class _Choice {
             key: const ValueKey('city-export-goods'), value: _restoredDecisionValue('city-export-goods', _exportGoods), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. احراز صادرات کالا'),
             items: goodsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-goods', v); setState(() => _exportGoods = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-rate'), value: _restoredDecisionValue('city-export-rate', _exportRate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. نرخ صفر ماده ۱۴۱'),
             items: rateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-rate', v); setState(() => _exportRate = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-vat'), value: _restoredDecisionValue('city-export-vat', _exportVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. استرداد مالیات ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-vat', v); setState(() => _exportVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-currency'), value: _restoredDecisionValue('city-export-currency', _exportCurrency), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعهد ارزی و ثبت درآمد صادرات'),
             items: currencyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-currency', v); setState(() => _exportCurrency = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-import'), value: _restoredDecisionValue('city-export-import', _exportImport), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اعتبار مالیاتی واردات'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-import', v); setState(() => _exportImport = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -20127,35 +20127,35 @@ class _Choice {
             key: const ValueKey('city-construction-sales'), value: _restoredDecisionValue('city-construction-sales', _constructionSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. پیش‌فروش و تحقق درآمد'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-sales', v); setState(() => _constructionSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-cost'), value: _restoredDecisionValue('city-construction-cost', _constructionCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. بهای تمام‌شده پروژه'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-cost', v); setState(() => _constructionCost = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-partner'), value: _restoredDecisionValue('city-construction-partner', _constructionPartner), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. مشارکت در ساخت'),
             items: partnerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-partner', v); setState(() => _constructionPartner = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-vat'), value: _restoredDecisionValue('city-construction-vat', _constructionVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. ارزش افزوده معاملات ملکی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-vat', v); setState(() => _constructionVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-transfer'), value: _restoredDecisionValue('city-construction-transfer', _constructionTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. مواد ۵۹ و ۷۷'),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-transfer', v); setState(() => _constructionTransfer = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -20239,35 +20239,35 @@ class _Choice {
             key: const ValueKey('city-pharma-sales'), value: _restoredDecisionValue('city-pharma-sales', _pharmaSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. فروش، برگشت و تخفیف'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-sales', v); setState(() => _pharmaSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-vat'), value: _restoredDecisionValue('city-pharma-vat', _pharmaVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. دامنه معافیت ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-vat', v); setState(() => _pharmaVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-inventory'), value: _restoredDecisionValue('city-pharma-inventory', _pharmaInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. کالای منقضی و امحاءشده'),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-inventory', v); setState(() => _pharmaInventory = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-marketing'), value: _restoredDecisionValue('city-pharma-marketing', _pharmaMarketing), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تبلیغات و بازاریابی'),
             items: marketingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-marketing', v); setState(() => _pharmaMarketing = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-distribution'), value: _restoredDecisionValue('city-pharma-distribution', _pharmaDistribution), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. زنجیره پخش و مطالبات'),
             items: distributionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-distribution', v); setState(() => _pharmaDistribution = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -20351,35 +20351,35 @@ class _Choice {
             key: const ValueKey('city-logistics-revenue'), value: _restoredDecisionValue('city-logistics-revenue', _logisticsRevenue),
             isExpanded: true, decoration: const InputDecoration(labelText: '۱. تشخیص و تطبیق درآمد حمل'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-revenue', v); setState(() => _logisticsRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-vat'), value: _restoredDecisionValue('city-logistics-vat', _logisticsVat),
             isExpanded: true, decoration: const InputDecoration(labelText: '۲. معافیت خدمات حمل‌ونقل'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-vat', v); setState(() => _logisticsVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-costs'), value: _restoredDecisionValue('city-logistics-costs', _logisticsCosts),
             isExpanded: true, decoration: const InputDecoration(labelText: '۳. هزینه‌های ناوگان'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-costs', v); setState(() => _logisticsCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-subcontract'), value: _restoredDecisionValue('city-logistics-subcontract', _logisticsSubcontract),
             isExpanded: true, decoration: const InputDecoration(labelText: '۴. حمل‌کنندگان فرعی'),
             items: subcontractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-subcontract', v); setState(() => _logisticsSubcontract = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-reconcile'), value: _restoredDecisionValue('city-logistics-reconcile', _logisticsReconcile),
             isExpanded: true, decoration: const InputDecoration(labelText: '۵. تطبیق داده‌ها و مغایرت‌ها'),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-reconcile', v); setState(() => _logisticsReconcile = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -20462,31 +20462,31 @@ class _Choice {
             key: const ValueKey('city-insurance-premium'), value: _restoredDecisionValue('city-insurance-premium', _insPremium), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) حق بیمه مستقیم و برگشتی‌ها', border: OutlineInputBorder()),
             items: premiumOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-premium', v); setState(() => _insPremium = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reinsurance'), value: _restoredDecisionValue('city-insurance-reinsurance', _insReinsurance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) بیمه اتکایی قبولی و واگذاری', border: OutlineInputBorder()),
             items: reOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reinsurance', v); setState(() => _insReinsurance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-claims'), value: _restoredDecisionValue('city-insurance-claims', _insClaims), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) خسارت پرداختی و سهم اتکایی', border: OutlineInputBorder()),
             items: claimsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-claims', v); setState(() => _insClaims = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reserve'), value: _restoredDecisionValue('city-insurance-reserve', _insReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ذخایر فنی ابتدای و پایان سال', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reserve', v); setState(() => _insReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-tax'), value: _restoredDecisionValue('city-insurance-tax', _insTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) بازسازی درآمد مشمول مالیات طبق ماده ۱۰۹', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-tax', v); setState(() => _insTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-insurance-audit-case'),
@@ -20539,9 +20539,9 @@ class _Choice {
     const reserve = 'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.';
     const related = 'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.';
     const tax = 'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.';
-    const correct = _reviewedBankAuditDocs.length === 6 &&
-      _bankIncome === income && _bankFees === fees && _bankReserve === reserve &&
-      _bankRelated === related && _bankTax === tax;
+    final correct = _reviewedBankAuditDocs.length == 6 &&
+      _bankIncome == income && _bankFees == fees && _bankReserve == reserve &&
+      _bankRelated == related && _bankTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی بانک و مؤسسه اعتباری | پرونده ۱۴۰۵-۰۴۵',
       'مؤدی: بانک نمونه آریا؛ دوره فرضی: عملکرد ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -20624,31 +20624,31 @@ class _Choice {
             key: const ValueKey('city-bank-income'), value: _restoredDecisionValue('city-bank-income', _bankIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) سود تسهیلات و مطالبات معوق', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-income', v); setState(() => _bankIncome = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-fees'), value: _restoredDecisionValue('city-bank-fees', _bankFees), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) درآمد کارمزد و وجه التزام', border: OutlineInputBorder()),
             items: feeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-fees', v); setState(() => _bankFees = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-reserve'), value: _restoredDecisionValue('city-bank-reserve', _bankReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ذخیره مطالبات مشکوک‌الوصول', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-reserve', v); setState(() => _bankReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-related'), value: _restoredDecisionValue('city-bank-related', _bankRelated), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تسهیلات اشخاص مرتبط', border: OutlineInputBorder()),
             items: relatedOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-related', v); setState(() => _bankRelated = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-tax'), value: _restoredDecisionValue('city-bank-tax', _bankTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق دفاتر و تعیین درآمد مشمول مالیات', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-tax', v); setState(() => _bankTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-bank-audit-case'),
@@ -20788,31 +20788,31 @@ class _Choice {
             key: const ValueKey('city-leasing-principal'), value: _restoredDecisionValue('city-leasing-principal', _leasingPrincipal), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک اصل اقساط از درآمد'),
             items: principalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-principal', v); setState(() => _leasingPrincipal = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-interest'), value: _restoredDecisionValue('city-leasing-interest', _leasingInterest), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. سود، کارمزد و مطالبات معوق'),
             items: interestOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-interest', v); setState(() => _leasingInterest = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-settlement'), value: _restoredDecisionValue('city-leasing-settlement', _leasingSettlement), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. تسویه زودهنگام'),
             items: settlementOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-settlement', v); setState(() => _leasingSettlement = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-asset'), value: _restoredDecisionValue('city-leasing-asset', _leasingAsset), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تملک و فروش دارایی'),
             items: assetOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-asset', v); setState(() => _leasingAsset = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-vat'), value: _restoredDecisionValue('city-leasing-vat', _leasingVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. ارزش افزوده و صورتحساب'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-vat', v); setState(() => _leasingVat = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-leasing-audit-case'),
@@ -21078,31 +21078,31 @@ class _Choice {
             key: const ValueKey('city-cp-contract'), value: _restoredDecisionValue('city-cp-contract', _cpContract), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل قرارداد و مبلغ اسمی', border: OutlineInputBorder()),
             items: contractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-contract', v); setState(() => _cpContract = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-progress'), value: _restoredDecisionValue('city-cp-progress', _cpProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) صورت‌وضعیت و پیشرفت واقعی', border: OutlineInputBorder()),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-progress', v); setState(() => _cpProgress = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-vat'), value: _restoredDecisionValue('city-cp-vat', _cpVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) زمان تعلق و پرداخت ارزش افزوده', border: OutlineInputBorder()),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-vat', v); setState(() => _cpVat = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-advance'), value: _restoredDecisionValue('city-cp-advance', _cpAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) پیش‌پرداخت، سپرده و کسور', border: OutlineInputBorder()),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-advance', v); setState(() => _cpAdvance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-income'), value: _restoredDecisionValue('city-cp-income', _cpIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) درآمد عملکرد و هزینه قابل قبول', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-income', v); setState(() => _cpIncome = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-progress-audit-case'),
@@ -21240,31 +21240,31 @@ class _Choice {
             key: const ValueKey('city-kb-certificate'), value: _restoredDecisionValue('city-kb-certificate', _kbCertificate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار گواهی و دامنه تأیید', border: OutlineInputBorder()),
             items: certificateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-certificate', v); setState(() => _kbCertificate = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-revenue-split'), value: _restoredDecisionValue('city-kb-revenue-split', _kbRevenueSplit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تفکیک درآمدهای مشمول حمایت', border: OutlineInputBorder()),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-revenue-split', v); setState(() => _kbRevenueSplit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-expenses'), value: _restoredDecisionValue('city-kb-expenses', _kbExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تخصیص هزینه‌های مستقیم و مشترک', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-expenses', v); setState(() => _kbExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-r-and-d'), value: _restoredDecisionValue('city-kb-r-and-d', _kbRAndD), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) بررسی قرارداد و اعتبار تحقیق‌وتوسعه', border: OutlineInputBorder()),
             items: rndOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-r-and-d', v); setState(() => _kbRAndD = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-tax-benefit'), value: _restoredDecisionValue('city-kb-tax-benefit', _kbTaxBenefit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) اعمال صحیح حمایت مالیاتی', border: OutlineInputBorder()),
             items: benefitOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-tax-benefit', v); setState(() => _kbTaxBenefit = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-knowledge-based-audit-case'),
@@ -21405,31 +21405,31 @@ class _Choice {
             key: const ValueKey('city-manufacturing-material'), value: _restoredDecisionValue('city-manufacturing-material', _manufacturingMaterial), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
             items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-material', v); setState(() => _manufacturingMaterial = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-cost'), value: _restoredDecisionValue('city-manufacturing-cost', _manufacturingCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-cost', v); setState(() => _manufacturingCost = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-inventory'), value: _restoredDecisionValue('city-manufacturing-inventory', _manufacturingInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-inventory', v); setState(() => _manufacturingInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-scrap'), value: _restoredDecisionValue('city-manufacturing-scrap', _manufacturingScrap), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
             items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-scrap', v); setState(() => _manufacturingScrap = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-sales'), value: _restoredDecisionValue('city-manufacturing-sales', _manufacturingSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-sales', v); setState(() => _manufacturingSales = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-manufacturing-audit-case'),
@@ -21567,31 +21567,31 @@ class _Choice {
             key: const ValueKey('city-import-customs-base'), value: _restoredDecisionValue('city-import-customs-base', _importCustomsBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) مأخذ مالیات و عوارض واردات', border: OutlineInputBorder()),
             items: customsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-customs-base', v); setState(() => _importCustomsBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-credit'), value: _restoredDecisionValue('city-import-credit', _importVatCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) احراز اعتبار مالیاتی واردات', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-credit', v); setState(() => _importVatCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-inventory'), value: _restoredDecisionValue('city-import-inventory', _importInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) کنترل موجودی و بهای تمام‌شده', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-inventory', v); setState(() => _importInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-sales-match'), value: _restoredDecisionValue('city-import-sales-match', _importSalesMatch), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تطبیق فروش داخلی', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-sales-match', v); setState(() => _importSalesMatch = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-tax-treatment'), value: _restoredDecisionValue('city-import-tax-treatment', _importTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک آثار مالیاتی', border: OutlineInputBorder()),
             items: treatmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-tax-treatment', v); setState(() => _importTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-import-audit-case'),
@@ -21731,31 +21731,31 @@ class _Choice {
             key: const ValueKey('city-government-contract-timing'), value: _restoredDecisionValue('city-government-contract-timing', _governmentVatTiming), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) زمان تعلق و پرداخت مالیات و عوارض', border: OutlineInputBorder()),
             items: timingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-timing', v); setState(() => _governmentVatTiming = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-employer'), value: _restoredDecisionValue('city-government-contract-employer', _governmentEmployerDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تکلیف کارفرمای دولتی', border: OutlineInputBorder()),
             items: employerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-employer', v); setState(() => _governmentEmployerDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-reconcile'), value: _restoredDecisionValue('city-government-contract-reconcile', _governmentPaymentReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تطبیق کارکرد، کسور و پرداخت', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-reconcile', v); setState(() => _governmentPaymentReconcile = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-credit'), value: _restoredDecisionValue('city-government-contract-credit', _governmentCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) زمان شناسایی اعتبار مالیاتی کارفرما', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-credit', v); setState(() => _governmentCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-tax'), value: _restoredDecisionValue('city-government-contract-tax', _governmentTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک مالیات عملکرد و ارزش افزوده', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-tax', v); setState(() => _governmentTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-government-contract-case'),
@@ -21884,25 +21884,25 @@ class _Choice {
             key: const ValueKey('city-vat-chain-credit'), value: _restoredDecisionValue('city-vat-chain-credit', _vatCreditDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار خرید قابل قبول', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-credit', v); setState(() => _vatCreditDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-return'), value: _restoredDecisionValue('city-vat-chain-return', _vatReturnDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) برگشت بخشی از کالا', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-return', v); setState(() => _vatReturnDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-void'), value: _restoredDecisionValue('city-vat-chain-void', _vatVoidDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ابطال و رد صورتحساب', border: OutlineInputBorder()),
             items: voidOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-void', v); setState(() => _vatVoidDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-net'), value: _restoredDecisionValue('city-vat-chain-net', _vatNetDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) محاسبه مانده دوره', border: OutlineInputBorder()),
             items: netOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-net', v); setState(() => _vatNetDecision = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-chain-case'),
@@ -22030,25 +22030,25 @@ class _Choice {
             key: const ValueKey('city-rental-base'), value: _restoredDecisionValue('city-rental-base', _rentalBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تعیین درآمد مشمول اجاره', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-base', v); setState(() => _rentalBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-tax'), value: _restoredDecisionValue('city-rental-tax', _rentalTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) نرخ و مالیات موجر حقوقی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-tax', v); setState(() => _rentalTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-duty'), value: _restoredDecisionValue('city-rental-duty', _rentalDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف مستأجر حقوقی', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-duty', v); setState(() => _rentalDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-conclusion'), value: _restoredDecisionValue('city-rental-conclusion', _rentalConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی محاسبه و کنترل', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-conclusion', v); setState(() => _rentalConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-rental-tax-case'),
@@ -22168,19 +22168,19 @@ class _Choice {
             key: const ValueKey('city-contractor-classification'), value: _restoredDecisionValue('city-contractor-classification', _contractorClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص حکم قرارداد شرکت پیمانکار', border: OutlineInputBorder()),
             items: classificationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-classification', v); setState(() => _contractorClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-withholding'), value: _restoredDecisionValue('city-contractor-withholding', _contractorWithholding), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات پرداخت به شخص حقیقی', border: OutlineInputBorder()),
             items: withholdingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-withholding', v); setState(() => _contractorWithholding = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-compliance'), value: _restoredDecisionValue('city-contractor-compliance', _contractorCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام و کنترل اسناد', border: OutlineInputBorder()),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-compliance', v); setState(() => _contractorCompliance = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-tax-case'),
@@ -22390,19 +22390,19 @@ class _Choice {
             key: const ValueKey('city-payroll-base'), value: _restoredDecisionValue('city-payroll-base', _payrollBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص درآمد مشمول حقوق', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-base', v); setState(() => _payrollBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-tax'), value: _restoredDecisionValue('city-payroll-tax', _payrollTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه مالیات سالانه', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-tax', v); setState(() => _payrollTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-duty'), value: _restoredDecisionValue('city-payroll-duty', _payrollDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف پرداخت‌کنندگان حقوق', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-duty', v); setState(() => _payrollDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-exemptions'), isExpanded: true,
@@ -22462,7 +22462,7 @@ class _Choice {
             key: const ValueKey('city-payroll-conclusion'), value: _restoredDecisionValue('city-payroll-conclusion', _payrollConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-conclusion', v); setState(() => _payrollConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-payroll-audit-case'),
@@ -22589,25 +22589,25 @@ class _Choice {
             key: const ValueKey('city-vat-sales'), value: _restoredDecisionValue('city-vat-sales', _vatSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مالیات فروش', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-sales', v); setState(() => _vatSales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-returns'), value: _restoredDecisionValue('city-vat-returns', _vatReturns), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) پذیرش برگشت از فروش', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-returns', v); setState(() => _vatReturns = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-purchases'), value: _restoredDecisionValue('city-vat-purchases', _vatPurchases), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اعتبار مالیاتی خرید', border: OutlineInputBorder()),
             items: purchaseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-purchases', v); setState(() => _vatPurchases = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-conclusion'), value: _restoredDecisionValue('city-vat-conclusion', _vatConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی اظهارنامه دوره', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-conclusion', v); setState(() => _vatConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-audit-case'),
@@ -22764,19 +22764,19 @@ class _Choice {
             key: const ValueKey('city-network-chain'), value: _restoredDecisionValue('city-network-chain', _invoiceNetworkChain), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل زنجیره صورتحساب‌ها', border: OutlineInputBorder()),
             items: chainOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-chain', v); setState(() => _invoiceNetworkChain = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-payment'), value: _restoredDecisionValue('city-network-payment', _invoiceNetworkPayment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ردیابی جریان وجوه', border: OutlineInputBorder()),
             items: paymentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-payment', v); setState(() => _invoiceNetworkPayment = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-conclusion'), value: _restoredDecisionValue('city-network-conclusion', _invoiceNetworkConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-conclusion', v); setState(() => _invoiceNetworkConclusion = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-inventory'), isExpanded: true,
@@ -22974,31 +22974,31 @@ class _Choice {
             key: const ValueKey('city-loss-sales'), value: _restoredDecisionValue('city-loss-sales', _lossCompanySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تطبیق فروش و برگشت‌ها', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-sales', v); setState(() => _lossCompanySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-cogs'), value: _restoredDecisionValue('city-loss-cogs', _lossCompanyCogs), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای تمام‌شده', border: OutlineInputBorder()),
             items: cogsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-cogs', v); setState(() => _lossCompanyCogs = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-expenses'), value: _restoredDecisionValue('city-loss-expenses', _lossCompanyExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) هزینه‌های فاقد ارتباط', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-expenses', v); setState(() => _lossCompanyExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-depreciation'), value: _restoredDecisionValue('city-loss-depreciation', _lossCompanyDepreciation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) کنترل استهلاک', border: OutlineInputBorder()),
             items: depreciationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-depreciation', v); setState(() => _lossCompanyDepreciation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-conclusion'), value: _restoredDecisionValue('city-loss-conclusion', _lossCompanyConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) جمع‌بندی مأخذ پیشنهادی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-conclusion', v); setState(() => _lossCompanyConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-loss-company-case'),
@@ -23104,19 +23104,19 @@ class _Choice {
           key: const ValueKey('city-exceptional-finality'), value: _restoredDecisionValue('city-exceptional-finality', _exceptionalFinality), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) شرط قطعیت و نبود مرجع دیگر', border: OutlineInputBorder()),
           items: finals.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-finality', v); setState(() => _exceptionalFinality = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-evidence'), value: _restoredDecisionValue('city-exceptional-evidence', _exceptionalEvidence), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی دلیل غیرعادلانه بودن', border: OutlineInputBorder()),
           items: evidences.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-evidence', v); setState(() => _exceptionalEvidence = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-action'), value: _restoredDecisionValue('city-exceptional-action', _exceptionalAction), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) اقدام پیشنهادی', border: OutlineInputBorder()),
           items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-action', v); setState(() => _exceptionalAction = v); },
+          o
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-exceptional-review'),
           onPressed: exceptionalReviewSolved ? null : _checkExceptionalReview,
@@ -23239,21 +23239,21 @@ class _Choice {
           key: const ValueKey('city-council-deadline'), value: _restoredDecisionValue('city-council-deadline', _councilDeadline), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) مهلت شکایت ماده ۲۵۱', border: OutlineInputBorder()),
           items: deadlines.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-deadline', v); setState(() => _councilDeadline = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-ground'), value: _restoredDecisionValue('city-council-ground', _councilGround), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) جهت قانونی شکایت', border: OutlineInputBorder()),
           items: grounds.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-ground', v); setState(() => _councilGround = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-scope'), value: _restoredDecisionValue('city-council-scope', _councilScope), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) حدود رسیدگی شورای عالی مالیاتی', border: OutlineInputBorder()),
           items: scopes.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-scope', v); setState(() => _councilScope = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-council-review'),
@@ -23382,21 +23382,21 @@ class _Choice {
           key: const ValueKey('city-board-office-argument'), value: _restoredDecisionValue('city-board-office-argument', _boardTaxOfficeArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) دفاع نماینده اداره', border: OutlineInputBorder()),
           items: officeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-office-argument', v); setState(() => _boardTaxOfficeArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-taxpayer-argument'), value: _restoredDecisionValue('city-board-taxpayer-argument', _boardTaxpayerArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) دفاع مؤدی', border: OutlineInputBorder()),
           items: taxpayerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-taxpayer-argument', v); setState(() => _boardTaxpayerArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-finding'), value: _restoredDecisionValue('city-board-finding', _boardFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) جمع‌بندی و نتیجه پیشنهادی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-finding', v); setState(() => _boardFinding = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-tax-board-case'),
@@ -23526,21 +23526,21 @@ class _Choice {
           key: const ValueKey('city-objection-deadline'), value: _restoredDecisionValue('city-objection-deadline', _objectionDeadlineDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) تشخیص مهلت اعتراض', border: OutlineInputBorder()),
           items: deadlineOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-deadline', v); setState(() => _objectionDeadlineDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-evidence'), value: _restoredDecisionValue('city-objection-evidence', _objectionEvidenceDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی اسناد دفاعی', border: OutlineInputBorder()),
           items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-evidence', v); setState(() => _objectionEvidenceDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-adjustment'), value: _restoredDecisionValue('city-objection-adjustment', _objectionAdjustmentDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) تصمیم نهایی طبق ماده ۲۳۸', border: OutlineInputBorder()),
           items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-adjustment', v); setState(() => _objectionAdjustmentDecision = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-objection-case'),
@@ -23665,21 +23665,21 @@ class _Choice {
           key: const ValueKey('city-document-finding'), value: _restoredDecisionValue('city-document-finding', _documentFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: 'یافته اصلی رسیدگی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-finding', v); setState(() => _documentFinding = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-conclusion'), value: _restoredDecisionValue('city-document-conclusion', _documentConclusion), isExpanded: true,
           decoration: const InputDecoration(labelText: 'نتیجه‌گیری حرفه‌ای', border: OutlineInputBorder()),
           items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-conclusion', v); setState(() => _documentConclusion = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-report-basis'), value: _restoredDecisionValue('city-document-report-basis', _documentReportBasis), isExpanded: true,
           decoration: const InputDecoration(labelText: 'استاندارد تنظیم گزارش', border: OutlineInputBorder()),
           items: bases.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-report-basis', v); setState(() => _documentReportBasis = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-document-audit'),
@@ -26444,19 +26444,19 @@ class _Choice {
             key: const ValueKey('city-crime-facts'), value: _restoredDecisionValue('city-crime-facts', _crimeFacts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) ارزیابی واقعیت‌های پرونده', border: OutlineInputBorder()),
             items: factOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-facts', v); setState(() => _crimeFacts = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-classification'), value: _restoredDecisionValue('city-crime-classification', _crimeClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) عنوان قانونی احتمالی', border: OutlineInputBorder()),
             items: classifications.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-classification', v); setState(() => _crimeClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-crime-action'), value: _restoredDecisionValue('city-crime-action', _crimeAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام حرفه‌ای و قانونی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-crime-action', v); setState(() => _crimeAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-tax-crime-case'),
@@ -26581,25 +26581,25 @@ class _Choice {
             key: const ValueKey('city-related-expense'), value: _restoredDecisionValue('city-related-expense', _relatedPartyExpense), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) خدمات مدیریت ۶۰۰ میلیون ریالی', border: OutlineInputBorder()),
             items: expenses.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-expense', v); setState(() => _relatedPartyExpense = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-allocation'), value: _restoredDecisionValue('city-related-allocation', _relatedPartyAllocation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تخصیص هزینه انبار مشترک', border: OutlineInputBorder()),
             items: allocations.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-allocation', v); setState(() => _relatedPartyAllocation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-sales'), value: _restoredDecisionValue('city-related-sales', _relatedPartySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اختلاف تحویل فروش بین‌شرکتی', border: OutlineInputBorder()),
             items: sales.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-sales', v); setState(() => _relatedPartySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-related-action'), value: _restoredDecisionValue('city-related-action', _relatedPartyAction), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی و اقدام ممیزی', border: OutlineInputBorder()),
             items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-related-action', v); setState(() => _relatedPartyAction = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-related-party-case'),
@@ -26735,25 +26735,25 @@ class _Choice {
             key: const ValueKey('city-shell-reality'), value: _restoredDecisionValue('city-shell-reality', _shellReality), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) آیا معامله صوری احراز شده است؟', border: OutlineInputBorder()),
             items: realityOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-reality', v); setState(() => _shellReality = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-evidence'), value: _restoredDecisionValue('city-shell-evidence', _shellEvidence), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ارزیابی مجموعه قرائن', border: OutlineInputBorder()),
             items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-evidence', v); setState(() => _shellEvidence = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-tax'), value: _restoredDecisionValue('city-shell-tax', _shellTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام در رسیدگی مالیاتی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-tax', v); setState(() => _shellTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-shell-referral'), value: _restoredDecisionValue('city-shell-referral', _shellReferral), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ارجاع احتمالی به مرجع کیفری', border: OutlineInputBorder()),
             items: referralOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-shell-referral', v); setState(() => _shellReferral = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-shell-company-case'),
@@ -26796,9 +26796,9 @@ class _Choice {
     const capital = 'اندوخته صرف سهام شرکت پذیرفته‌شده در بورس ۲٬۰۰۰٬۰۰۰ میلیون ریال است. طبق تبصره ۲ ماده ۱۴۳، اندوخته صرف سهام در شرکت سهامی پذیرفته‌شده در بورس مشمول مالیات مقطوع نیم درصد است؛ مبلغ فرضی ۱۰٬۰۰۰ میلیون ریال بوده و شرکت باید تا پایان ماه بعد از تاریخ ثبت افزایش سرمایه آن را پرداخت کند. افزایش سرمایه از محل آورده نقدی، مطالبات حال‌شده یا سود انباشته را با «اندوخته صرف سهام» یکی نگیر؛ مبنا و آثار هرکدام باید جداگانه مستند شود.';
     const dividend = 'سود سهام مصوب ۱٬۵۰۰٬۰۰۰ میلیون ریال است. صورتجلسه مجمع، سود قابل تقسیم، ثبت بدهی، پرداخت از مسیر شرکت سپرده‌گذاری مرکزی/سامانه مربوط و تطبیق فهرست سهامداران و گردش بانکی را بررسی کن. سود سهام، هزینه قابل قبول برای محاسبه درآمد مشمول مالیات شرکت توزیع‌کننده نیست؛ آن را از هزینه‌های عملیاتی و سود انباشته تفکیک کن. تکلیف صدور صورتحساب الکترونیکی هم‌زمان با تقسیم سود و پرداخت سامانه‌ای ناشر ثبت‌شده را با ماده ۱۶ مکرر قانون پایانه‌های فروشگاهی تطبیق بده.';
     const reconcile = 'برای شرکت پذیرفته‌شده، درآمد مشمول مالیات عملیاتی را مستقل از مالیات مقطوع نقل‌وانتقال سهام سهامداران محاسبه کن. فرض پرونده: درآمد مشمول مالیات پیش از بخشودگی ۲۰٬۰۰۰٬۰۰۰ میلیون ریال و مالیات محاسبه‌شده با نرخ فرضی ۲۵٪ برابر ۵٬۰۰۰٬۰۰۰ میلیون ریال است. در صورت احراز پذیرش در بورس و شرایط ماده ۱۴۳، بخشودگی پایه ۱۰٪ مالیات یعنی ۵۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۵۰۰٬۰۰۰ میلیون ریال می‌شود؛ با احراز حداقل ۲۵٪ سهام شناور آزاد و تأیید سازمان، بخشودگی دو برابر یعنی ۱٬۰۰۰٬۰۰۰ و مالیات پس از بخشودگی ۴٬۰۰۰٬۰۰۰ میلیون ریال است. این ارقام صرفاً مثال آموزشی‌اند؛ برای فرابورس، شرکت‌های حذف‌شده، دوره‌های خاص و نرخ واقعی، حکم و وضعیت همان سال را جداگانه بررسی کن.';
-    const correct = _reviewedListedCompanyDocs.length === 6 &&
-      _listedAcceptance === acceptance && _listedTransfer === transfer &&
-      _listedCapital === capital && _listedDividend === dividend && _listedReconcile === reconcile;
+    final correct = _reviewedListedCompanyDocs.length == 6 &&
+      _listedAcceptance == acceptance && _listedTransfer == transfer &&
+      _listedCapital == capital && _listedDividend == dividend && _listedReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت پذیرفته‌شده در بورس | پرونده ۱۴۰۵-۰۴۷',
       'مؤدی: شرکت سرمایه‌گذاری و تولیدی آتیه؛ دوره فرضی ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -26881,31 +26881,31 @@ class _Choice {
             key: const ValueKey('city-listed-acceptance'), value: _restoredDecisionValue('city-listed-acceptance', _listedAcceptance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) احراز پذیرش و بخشودگی ماده ۱۴۳', border: OutlineInputBorder()),
             items: acceptanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-acceptance', v); setState(() => _listedAcceptance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-transfer'), value: _restoredDecisionValue('city-listed-transfer', _listedTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات مقطوع نقل‌وانتقال سهام', border: OutlineInputBorder()),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-transfer', v); setState(() => _listedTransfer = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-capital'), value: _restoredDecisionValue('city-listed-capital', _listedCapital), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) افزایش سرمایه و اندوخته صرف سهام', border: OutlineInputBorder()),
             items: capitalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-capital', v); setState(() => _listedCapital = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-dividend'), value: _restoredDecisionValue('city-listed-dividend', _listedDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تقسیم سود و تکالیف سامانه‌ای', border: OutlineInputBorder()),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-dividend', v); setState(() => _listedDividend = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-listed-reconcile'), value: _restoredDecisionValue('city-listed-reconcile', _listedReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) محاسبه بخشودگی و تطبیق اظهارنامه', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 9, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-listed-reconcile', v); setState(() => _listedReconcile = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-listed-company-audit-case'),
@@ -26979,7 +26979,7 @@ class _Choice {
     const retention = 'سپرده حسن انجام کار، کسور بیمه و مالیات، تضمین‌ها و وجوه آزادشده را جداگانه بررسی کن. مبلغ کسرشده از صورت‌وضعیت لزوماً به معنی حذف درآمد یا هزینه نیست؛ حق مطالبه، شرایط آزادسازی، زمان تعلق و اسناد تسویه را با قرارداد و تأییدیه کارفرما بررسی کن. کسور بیمه موضوع ماده ۳۸ قانون تأمین اجتماعی را از مالیات تکلیفی و مالیات بر ارزش افزوده تفکیک کن.';
     const adjustment = 'تعدیل، تغییر مقادیر، دستورکار جدید، تمدید مدت، ادعاهای پیمانکار و خسارت تأخیر را با صورت‌جلسه، شاخص و مصوبه مرجع صالح بررسی کن. تعدیل و مابه‌التفاوت باید به دوره و کارکرد مربوط منتسب و با صورت‌وضعیت اصلاحی و صورتحساب پیمانکاری تطبیق داده شود؛ ادعای تأییدنشده یا برآورد یک‌طرفه را درآمد قطعی یا هزینه قابل قبول فرض نکن.';
     const vat = 'صورتحساب الکترونیکی قرارداد پیمانکاری را با شناسه قرارداد، شماره و تاریخ صورت‌وضعیت، کارکرد، تعدیلات، پیش‌پرداخت مستهلک‌شده و مبالغ مشمول/معاف تطبیق بده. زمان تعلق و نرخ مالیات و عوارض را بر اساس تاریخ ارائه خدمت/کارکرد و مقررات لازم‌الاجرا در همان دوره تعیین کن؛ پیش‌پرداخت، صورت‌وضعیت و پرداخت کارفرما را بدون بررسی حکم مربوط، مبنای یکسان قرار نده.';
-    const correct = _reviewedLongTermDocs.length == 6 &&
+    final correct = _reviewedLongTermDocs.length == 6 &&
       _ltProgress == progress && _ltAdvance == advance &&
       _ltRetention == retention && _ltAdjustment == adjustment && _ltVat == vat;
     final report = [
@@ -27064,35 +27064,35 @@ class _Choice {
             key: const ValueKey('city-long-term-progress'), value: _restoredDecisionValue('city-long-term-progress', _ltProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. صورت‌وضعیت و شناسایی درآمد'),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-progress', v); setState(() => _ltProgress = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-advance'), value: _restoredDecisionValue('city-long-term-advance', _ltAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. پیش‌پرداخت و استهلاک آن'),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-advance', v); setState(() => _ltAdvance = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-retention'), value: _restoredDecisionValue('city-long-term-retention', _ltRetention), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. سپرده حسن انجام کار و کسورات بیمه'),
             items: retentionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-retention', v); setState(() => _ltRetention = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-adjustment'), value: _restoredDecisionValue('city-long-term-adjustment', _ltAdjustment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعدیل و تغییر مقادیر پیمان'),
             items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-adjustment', v); setState(() => _ltAdjustment = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-long-term-vat'), value: _restoredDecisionValue('city-long-term-vat', _ltVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب پیمانکاری و ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-long-term-vat', v); setState(() => _ltVat = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -27157,7 +27157,7 @@ class _Choice {
     const expenses = 'هزینه‌های ارزی خدمات خارجی، حمل، بیمه، حق‌الامتیاز و خرید خارجی را با قرارداد، اسناد ورود خدمت یا کالا، پرداخت، ذی‌نفع واقعی و ارتباط با فعالیت تطبیق بده. هزینه فاقد صورتحساب الکترونیکی از جمله زیان تسعیر و واردات کالا و خدمات باید طبق تبصره ۷ ماده ۱ قانون پایانه‌های فروشگاهی از طریق کارپوشه تجاری اعلام شود؛ قابلیت پذیرش نهایی تابع شرایط قانونی و رسیدگی است.';
     const imports = 'ثبت سفارش، پروفرما، اظهارنامه و پروانه گمرکی، قبض انبار، ارزش گمرکی، حقوق ورودی، مالیات و عوارض پرداختی، حمل و پرداخت ارزی را تطبیق بده. اصل بهای واردات، حقوق ورودی، مالیات بر ارزش افزوده واردات و هزینه‌های جانبی را تفکیک کن؛ اعتبار مالیات بر ارزش افزوده واردات را فقط با اسناد پرداخت و شرایط قانونی مربوط بررسی کن.';
     const system = 'درآمد صادرات، سود تسعیر ارز و سایر درآمدهایی را که امکان صدور صورتحساب الکترونیکی ندارند در سامانه مؤدیان و کارپوشه تجاری طبق حکم مربوط ثبت کن. الگوی صورتحساب ارزی را با الگوی فروش ارز صرافی‌ها اشتباه نگیر؛ طبق راهنمای قانون، فروش ارزی غیرصرافی باید با الگوی متناسب صورتحساب نوع اول و شناسه کالا یا خدمت انجام شود.';
-    const correct = _reviewedInternationalDocs.length == 6 &&
+    final correct = _reviewedInternationalDocs.length == 6 &&
       _internationalFx == fx && _internationalRevenue == revenue &&
       _internationalExpenses == expenses && _internationalImports == imports &&
       _internationalSystem == system;
@@ -27243,35 +27243,35 @@ class _Choice {
             key: const ValueKey('city-international-fx'), value: _restoredDecisionValue('city-international-fx', _internationalFx), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود و زیان تسعیر ارز'),
             items: fxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-fx', v); setState(() => _internationalFx = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-revenue'), value: _restoredDecisionValue('city-international-revenue', _internationalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. درآمد صادراتی و وصول ارز'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-revenue', v); setState(() => _internationalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-expenses'), value: _restoredDecisionValue('city-international-expenses', _internationalExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. هزینه‌های ارزی و اسناد قابل قبول'),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-expenses', v); setState(() => _internationalExpenses = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-imports'), value: _restoredDecisionValue('city-international-imports', _internationalImports), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. واردات و اعتبار مالیات بر ارزش افزوده'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-imports', v); setState(() => _internationalImports = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-international-system'), value: _restoredDecisionValue('city-international-system', _internationalSystem), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان و صورتحساب ارزی'),
             items: systemOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-international-system', v); setState(() => _internationalSystem = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -27335,7 +27335,7 @@ class _Choice {
     const balances = 'حساب‌های دریافتنی و پرداختنی فی‌مابین را در دفاتر هر دو شرکت، تأییدیه طرف حساب، صورت‌جلسه تهاتر، اسناد پرداخت و گردش بانک تطبیق بده. اختلاف زمانی ثبت، پرداخت به نمایندگی، تهاتر و مانده‌های سنواتی را جداگانه بررسی کن؛ مانده متقابل به‌تنهایی فروش پنهان یا هزینه غیرواقعی را اثبات نمی‌کند.';
     const income = 'درآمد خدمات مدیریت، اجاره، کارمزد ضمانت، سود سپرده، فروش دارایی و سود سهام را به تفکیک ماهیت و منبع شناسایی کن. درآمد مشمول مالیات اشخاص حقوقی را با ماده ۱۰۵ و معافیت‌ها یا نرخ‌های خاص قانونی تطبیق بده؛ سود سهام دریافتی موضوع تبصره ۴ ماده ۱۰۵ را با سایر درآمدهای هلدینگ مخلوط نکن.';
     const compliance = 'اطلاعات هویتی، مالی، معاملاتی و سرمایه‌ای شرکت مادر و تابعه را با دفاتر، صورت‌های مالی، قراردادها و اطلاعات طرف معامله تطبیق بده. ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم مبنای پایگاه اطلاعات و تکالیف ارائه اطلاعات اشخاص و مراجع مقرر است؛ دامنه تکلیف هر شخص و داده مورد مطالبه را طبق متن قانون و مقررات مربوط بررسی کن.';
-    const correct = _reviewedHoldingDocs.length == 6 &&
+    final correct = _reviewedHoldingDocs.length == 6 &&
       _holdingDividend == dividend && _holdingLoans == loans &&
       _holdingBalances == balances && _holdingIncome == income &&
       _holdingCompliance == compliance;
@@ -27400,7 +27400,7 @@ class _Choice {
     const doctors = 'قرارداد پزشک را از نظر رابطه استخدامی یا مستقل، تعهد حضور، شیفت، مسئولیت حرفه‌ای، نحوه پرداخت، سهم از تعرفه و کسورات بررسی کن. پرداخت حقوق و دستمزد مشمول فصل مالیات حقوق را از حق‌الزحمه خدمات مستقل تفکیک کن؛ صرف عنوان قرارداد یا صدور فاکتور، ماهیت رابطه را تعیین نمی‌کند. تکالیف کسر و پرداخت مالیات حقوق حسب مورد اعمال شود.';
     const costs = 'هزینه دارو و ملزومات، تجهیزات مصرفی، تعمیر و نگهداری، استهلاک دستگاه‌ها، خدمات آزمایشگاهی برون‌سپاری‌شده و پیمانکاران را با مصرف واقعی، موجودی، قرارداد، صورتحساب، پرداخت و ارتباط با فعالیت تطبیق بده. هزینه‌های مشترک بین خدمات معاف و مشمول را با مبنای مستند و قابل دفاع تخصیص بده؛ هزینه شخصی، فاقد سند یا غیرمرتبط را خودکار نپذیر.';
     const invoices = 'صورتحساب بیمار، بیمه‌گر و قرارداد سازمانی را با پرونده پذیرش، کد خدمت، تعرفه، کسورات، صورتحساب اصلاحی و ابطالی تطبیق بده. تکالیف سامانه مؤدیان را بر اساس شخصیت مؤدی، نوع فعالیت، مقررات و تسهیلات معتبر در دوره رسیدگی کنترل کن؛ رسید کارتخوان یا سند داخلی را بدون بررسی، جایگزین همه صورتحساب‌های لازم ندان.';
-    const correct = _reviewedHealthcareDocs.length == 6 &&
+    final correct = _reviewedHealthcareDocs.length == 6 &&
       _healthcareRevenue == revenue && _healthcareVat == vat &&
       _healthcareDoctors == doctors && _healthcareCosts == costs &&
       _healthcareInvoices == invoices;
@@ -27464,7 +27464,7 @@ class _Choice {
     const vat = 'برای هر جریان، ماهیت واقعی خدمت یا کالا و حکم معافیت صریح ماده ۹ قانون مالیات بر ارزش افزوده را بررسی کن. عنوان مخابراتی یا اینترنتی به‌تنهایی دلیل معافیت نیست؛ فروش تجهیزات، نصب، خدمات جانبی و اشتراک را یکسان فرض نکن. نرخ و وضعیت فراخوان و تکالیف دوره معامله را کنترل کن و اعتبار خرید را به صورتحساب معتبر و فعالیت مشمول پیوند بده.';
     const costs = 'هزینه پهنای باند، اجاره دکل و فیبر، برق سایت، نگهداری شبکه، تجهیزات، پیمانکار نصب و حق‌السهم شرکای تجاری را با قرارداد، صورت‌کار فنی، صورت‌وضعیت، صورتحساب الکترونیکی، پرداخت و ارتباط با فعالیت تطبیق بده. استهلاک تجهیزات ملکی را از اجاره و خدمات جاری جدا کن؛ هزینه فاقد صورتحساب را طبق تبصره‌های مربوط ماده ۲ قانون پایانه‌ها و مستندات کارپوشه بررسی کن.';
     const invoices = 'صورتحساب‌های اشتراک و فروش خدمت را با شناسه یکتای مالیاتی، شناسه کالا/خدمت، شماره مشترک، دوره مصرف، صورتحساب تجمیعی مجاز، اصلاحی و ابطالی تطبیق بده. رسید پرداخت یا گزارش مصرف به‌تنهایی جایگزین صورتحساب در همه موارد نیست؛ تکالیف سامانه مؤدیان و استثناهای قانونی را برای دوره مورد رسیدگی احراز کن.';
-    const correct = _reviewedTelecomDocs.length == 6 &&
+    final correct = _reviewedTelecomDocs.length == 6 &&
       _telecomRevenue == revenue && _telecomInterconnect == interconnect &&
       _telecomVat == vat && _telecomCosts == costs && _telecomInvoices == invoices;
     final report = [
@@ -27762,10 +27762,10 @@ class _Choice {
     const costs = 'هزینه سوخت ۲٬۴۰۰، تعمیر و نگهداری ۹۰۰ و اجاره ناوگان ۱٬۲۰۰ میلیون ریال است. ارتباط هزینه با فعالیت، دوره وقوع، اسناد پرداخت، پیمایش و مصرف، مالکیت/اجاره وسیله نقلیه و مدارک مثبته را بررسی کن. مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم ملاک هزینه قابل قبول‌اند؛ ثبت حسابداری یا پرداخت بانکی به‌تنهایی کافی نیست. استهلاک ناوگان ملکی را از اجاره ناوگان تفکیک کن.';
     const subcontract = 'پرداخت به رانندگان و شرکت‌های حمل فرعی ۳٬۶۰۰ میلیون ریال است. قرارداد، بارنامه، هویت حمل‌کننده، مسیر و تحویل کالا، صورتحساب الکترونیکی یا مستند قانونی جایگزین، تسویه بانکی و ثبت درآمد/هزینه طرفین را تطبیق بده. صرف پرداخت وجه یا وجود قرارداد، انجام واقعی حمل و پذیرش هزینه را ثابت نمی‌کند؛ همچنین از عنوان پیمانکاری به‌تنهایی مالیات تکلیفی پنج‌درصدی نتیجه نگیر.';
     const reconcile = 'اطلاعات بارنامه و صورت‌وضعیت حمل‌ونقل از جمله داده‌های معاملاتی قابل تبادل بین دستگاه‌ها و سازمان مالیاتی است. بارنامه‌ها را با صورتحساب‌های الکترونیکی، کارپوشه، قرارداد، باسکول، GPS/گزارش ناوگان، رسید تحویل، برگشت بار و گردش بانکی تطبیق بده. در صورت مغایرت، علت‌هایی مانند ابطال، اصلاح، حمل برگشتی، حمل چندمرحله‌ای یا ثبت در دوره متفاوت را بررسی و نتیجه را مستند کن.';
-    const correct = _reviewedLogisticsDocs.length === 6 &&
-      _logisticsRevenue === revenue && _logisticsVat === vat &&
-      _logisticsCosts === costs && _logisticsSubcontract === subcontract &&
-      _logisticsReconcile === reconcile;
+    final correct = _reviewedLogisticsDocs.length == 6 &&
+      _logisticsRevenue == revenue && _logisticsVat == vat &&
+      _logisticsCosts == costs && _logisticsSubcontract == subcontract &&
+      _logisticsReconcile == reconcile;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی حمل‌ونقل و لجستیک | پرونده ۱۴۰۵-۰۵۰',
       'مؤدی: شرکت حمل‌ونقل و لجستیک راه‌گستر؛ دوره فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -27821,9 +27821,9 @@ class _Choice {
     const claims = 'خسارت پرداختی بیمه‌های غیرزندگی و بازخرید/سرمایه/مستمری بیمه‌های زندگی ۵٬۰۰۰ میلیون ریال است؛ سهم بیمه‌گران اتکایی از خسارت پرداختی ۸۰۰ میلیون ریال. سهم صندوق تأمین خسارت‌های بدنی از حق بیمه اجباری شخص ثالث ۴۰۰ و سهم مشارکت بیمه‌گذاران در منافع ۳۰۰ میلیون ریال است. پرونده خسارت، رأی/گزارش ارزیابی، رسید پرداخت، قرارداد اتکایی و محاسبه سهم را بررسی کن؛ خسارت برآوردی را با خسارت پرداختی موضوع ماده ۱۰۹ یکی نگیر.';
     const reserve = 'ذخایر فنی ابتدای سال ۴٬۰۰۰ و پایان سال ۵٬۰۰۰ میلیون ریال است. در الگوی ماده ۱۰۹، ذخایر فنی پایان سال در اقلام کاهنده و ذخایر فنی ابتدای سال در اقلام افزاینده محاسبه می‌شود؛ نوع ذخیره، رشته بیمه و روش محاسبه باید طبق تبصره ۱ ماده ۱۰۹ و آیین‌نامه مصوب مربوط احراز شود. مانده دفتر کل یا ذخیره محاسباتی حسابرس را بدون تطبیق با مبنای قانونی و محاسبات اکچوئری به‌طور خودکار نپذیر.';
     const tax = 'ماده ۱۰۹ را با تفکیک دقیق اقلام قانونی بازسازی کن. اقلام افزاینده عبارت‌اند از: ذخایر فنی پایان سال مالی قبل؛ حق بیمه مستقیم پس از کسر برگشتی‌ها و تخفیف‌ها؛ حق بیمه اتکایی قبولی پس از کسر برگشتی‌ها؛ کارمزد و مشارکت در سود معاملات اتکایی واگذاری؛ بهره سپرده‌های بیمه اتکایی نزد بیمه‌گر واگذارکننده؛ سهم بیمه‌گران اتکایی بابت خسارت‌های پرداختی مقرر در ماده؛ و سایر درآمدها. اقلام کاهنده عبارت‌اند از: هزینه تمبر قراردادهای بیمه؛ هزینه پزشکی بیمه‌های زندگی؛ کارمزد پرداختی معاملات بیمه مستقیم؛ حق بیمه اتکایی واگذاری؛ سهم صندوق تأمین خسارت‌های بدنی؛ مبالغ پرداختی بابت بازخرید، سرمایه و مستمری بیمه زندگی و خسارت بیمه‌های غیرزندگی؛ سهم مشارکت بیمه‌گذاران در منافع؛ کارمزدها و سهم مشارکت بیمه‌گران در سود معاملات اتکایی قبولی؛ بهره سپرده‌های بیمه اتکایی واگذاری؛ ذخایر فنی پایان سال مالی؛ و سایر هزینه‌ها و استهلاک قابل قبول. در این سناریو، با فرض صحت و عدم هم‌پوشانی اقلام، مجموع افزاینده‌ها ۲۶٬۶۰۰ و مجموع کاهنده‌ها ۱۷٬۰۵۰ و مانده محاسباتی ۹٬۵۵۰ میلیون ریال است. مبلغ ۲٬۰۰۰ میلیون ریال سایر هزینه‌ها و استهلاک در جمع کاهنده‌ها منظور شده است؛ آن را دوباره کسر نکن. مالیات نهایی را بدون کنترل اسناد، ذخایر و مقررات دوره اعلام نکن.';
-    const correct = _reviewedInsuranceAuditDocs.length === 6 &&
-      _insPremium === premium && _insReinsurance === reinsurance &&
-      _insClaims === claims && _insReserve === reserve && _insTax === tax;
+    final correct = _reviewedInsuranceAuditDocs.length == 6 &&
+      _insPremium == premium && _insReinsurance == reinsurance &&
+      _insClaims == claims && _insReserve == reserve && _insTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی مالیاتی شرکت بیمه | پرونده ۱۴۰۵-۰۴۶',
       'مؤدی: بیمه نمونه ایرانی؛ عملکرد فرضی ۱۴۰۵؛ تمام مبالغ میلیون ریال.',
@@ -27916,35 +27916,35 @@ class _Choice {
             key: const ValueKey('city-holding-dividend'), value: _restoredDecisionValue('city-holding-dividend', _holdingDividend), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. سود سهام و سهم‌الشرکه دریافتی'),
             items: dividendOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-dividend', v); setState(() => _holdingDividend = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-loans'), value: _restoredDecisionValue('city-holding-loans', _holdingLoans), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تسهیلات و سود بین‌شرکتی'),
             items: loanOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-loans', v); setState(() => _holdingLoans = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-balances'), value: _restoredDecisionValue('city-holding-balances', _holdingBalances), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. حساب‌های فی‌مابین و تهاتر'),
             items: balanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-balances', v); setState(() => _holdingBalances = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-income'), value: _restoredDecisionValue('city-holding-income', _holdingIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. طبقه‌بندی سایر درآمدها'),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-income', v); setState(() => _holdingIncome = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-holding-compliance'), value: _restoredDecisionValue('city-holding-compliance', _holdingCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اطلاعات و تکالیف ماده ۱۶۹ مکرر'),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-holding-compliance', v); setState(() => _holdingCompliance = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28028,35 +28028,35 @@ class _Choice {
             key: const ValueKey('city-healthcare-revenue'), value: _restoredDecisionValue('city-healthcare-revenue', _healthcareRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمد و مطالبات بیمه‌ای'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-revenue', v); setState(() => _healthcareRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-vat'), value: _restoredDecisionValue('city-healthcare-vat', _healthcareVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. معافیت ارزش افزوده خدمات درمانی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-vat', v); setState(() => _healthcareVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-doctors'), value: _restoredDecisionValue('city-healthcare-doctors', _healthcareDoctors), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. قرارداد پزشکان و مالیات حقوق'),
             items: doctorOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-doctors', v); setState(() => _healthcareDoctors = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-costs'), value: _restoredDecisionValue('city-healthcare-costs', _healthcareCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک تجهیزات'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-costs', v); setState(() => _healthcareCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-healthcare-invoices'), value: _restoredDecisionValue('city-healthcare-invoices', _healthcareInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-healthcare-invoices', v); setState(() => _healthcareInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28140,35 +28140,35 @@ class _Choice {
             key: const ValueKey('city-telecom-revenue'), value: _restoredDecisionValue('city-telecom-revenue', _telecomRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای اپراتور'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-revenue', v); setState(() => _telecomRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-interconnect'), value: _restoredDecisionValue('city-telecom-interconnect', _telecomInterconnect), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. اتصال متقابل و رومینگ'),
             items: interconnectOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-interconnect', v); setState(() => _telecomInterconnect = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-vat'), value: _restoredDecisionValue('city-telecom-vat', _telecomVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات ارتباطی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-vat', v); setState(() => _telecomVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-costs'), value: _restoredDecisionValue('city-telecom-costs', _telecomCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌ها و استهلاک شبکه'),
             items: costsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-costs', v); setState(() => _telecomCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-telecom-invoices'), value: _restoredDecisionValue('city-telecom-invoices', _telecomInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. صورتحساب و سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-telecom-invoices', v); setState(() => _telecomInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28252,35 +28252,35 @@ class _Choice {
             key: const ValueKey('city-digital-revenue'), value: _restoredDecisionValue('city-digital-revenue', _digitalRevenue), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک درآمدهای دیجیتال'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-revenue', v); setState(() => _digitalRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-gateway'), value: _restoredDecisionValue('city-digital-gateway', _digitalGateway), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. تطبیق درگاه و پرداخت‌یار'),
             items: gatewayOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-gateway', v); setState(() => _digitalGateway = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-vat'), value: _restoredDecisionValue('city-digital-vat', _digitalVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. ارزش افزوده خدمات دیجیتال'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-vat', v); setState(() => _digitalVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-costs'), value: _restoredDecisionValue('city-digital-costs', _digitalCosts), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. هزینه‌های قابل قبول و صورتحساب'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-costs', v); setState(() => _digitalCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-digital-invoices'), value: _restoredDecisionValue('city-digital-invoices', _digitalInvoices), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. تکالیف سامانه مؤدیان'),
             items: invoiceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-digital-invoices', v); setState(() => _digitalInvoices = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28364,35 +28364,35 @@ class _Choice {
             key: const ValueKey('city-export-goods'), value: _restoredDecisionValue('city-export-goods', _exportGoods), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. احراز صادرات کالا'),
             items: goodsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-goods', v); setState(() => _exportGoods = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-rate'), value: _restoredDecisionValue('city-export-rate', _exportRate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. نرخ صفر ماده ۱۴۱'),
             items: rateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-rate', v); setState(() => _exportRate = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-vat'), value: _restoredDecisionValue('city-export-vat', _exportVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. استرداد مالیات ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-vat', v); setState(() => _exportVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-currency'), value: _restoredDecisionValue('city-export-currency', _exportCurrency), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تعهد ارزی و ثبت درآمد صادرات'),
             items: currencyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-currency', v); setState(() => _exportCurrency = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-export-import'), value: _restoredDecisionValue('city-export-import', _exportImport), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. اعتبار مالیاتی واردات'),
             items: importOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-export-import', v); setState(() => _exportImport = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28476,35 +28476,35 @@ class _Choice {
             key: const ValueKey('city-construction-sales'), value: _restoredDecisionValue('city-construction-sales', _constructionSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. پیش‌فروش و تحقق درآمد'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-sales', v); setState(() => _constructionSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-cost'), value: _restoredDecisionValue('city-construction-cost', _constructionCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. بهای تمام‌شده پروژه'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-cost', v); setState(() => _constructionCost = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-partner'), value: _restoredDecisionValue('city-construction-partner', _constructionPartner), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. مشارکت در ساخت'),
             items: partnerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-partner', v); setState(() => _constructionPartner = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-vat'), value: _restoredDecisionValue('city-construction-vat', _constructionVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. ارزش افزوده معاملات ملکی'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-vat', v); setState(() => _constructionVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-construction-transfer'), value: _restoredDecisionValue('city-construction-transfer', _constructionTransfer), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. مواد ۵۹ و ۷۷'),
             items: transferOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-construction-transfer', v); setState(() => _constructionTransfer = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28588,35 +28588,35 @@ class _Choice {
             key: const ValueKey('city-pharma-sales'), value: _restoredDecisionValue('city-pharma-sales', _pharmaSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. فروش، برگشت و تخفیف'),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-sales', v); setState(() => _pharmaSales = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-vat'), value: _restoredDecisionValue('city-pharma-vat', _pharmaVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. دامنه معافیت ارزش افزوده'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-vat', v); setState(() => _pharmaVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-inventory'), value: _restoredDecisionValue('city-pharma-inventory', _pharmaInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. کالای منقضی و امحاءشده'),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-inventory', v); setState(() => _pharmaInventory = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-marketing'), value: _restoredDecisionValue('city-pharma-marketing', _pharmaMarketing), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تبلیغات و بازاریابی'),
             items: marketingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-marketing', v); setState(() => _pharmaMarketing = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-pharma-distribution'), value: _restoredDecisionValue('city-pharma-distribution', _pharmaDistribution), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. زنجیره پخش و مطالبات'),
             items: distributionOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-pharma-distribution', v); setState(() => _pharmaDistribution = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28700,35 +28700,35 @@ class _Choice {
             key: const ValueKey('city-logistics-revenue'), value: _restoredDecisionValue('city-logistics-revenue', _logisticsRevenue),
             isExpanded: true, decoration: const InputDecoration(labelText: '۱. تشخیص و تطبیق درآمد حمل'),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-revenue', v); setState(() => _logisticsRevenue = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-vat'), value: _restoredDecisionValue('city-logistics-vat', _logisticsVat),
             isExpanded: true, decoration: const InputDecoration(labelText: '۲. معافیت خدمات حمل‌ونقل'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-vat', v); setState(() => _logisticsVat = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-costs'), value: _restoredDecisionValue('city-logistics-costs', _logisticsCosts),
             isExpanded: true, decoration: const InputDecoration(labelText: '۳. هزینه‌های ناوگان'),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-costs', v); setState(() => _logisticsCosts = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-subcontract'), value: _restoredDecisionValue('city-logistics-subcontract', _logisticsSubcontract),
             isExpanded: true, decoration: const InputDecoration(labelText: '۴. حمل‌کنندگان فرعی'),
             items: subcontractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-subcontract', v); setState(() => _logisticsSubcontract = v); },
+            o
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-logistics-reconcile'), value: _restoredDecisionValue('city-logistics-reconcile', _logisticsReconcile),
             isExpanded: true, decoration: const InputDecoration(labelText: '۵. تطبیق داده‌ها و مغایرت‌ها'),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-logistics-reconcile', v); setState(() => _logisticsReconcile = v); },
+            o
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -28811,31 +28811,31 @@ class _Choice {
             key: const ValueKey('city-insurance-premium'), value: _restoredDecisionValue('city-insurance-premium', _insPremium), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) حق بیمه مستقیم و برگشتی‌ها', border: OutlineInputBorder()),
             items: premiumOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-premium', v); setState(() => _insPremium = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reinsurance'), value: _restoredDecisionValue('city-insurance-reinsurance', _insReinsurance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) بیمه اتکایی قبولی و واگذاری', border: OutlineInputBorder()),
             items: reOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reinsurance', v); setState(() => _insReinsurance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-claims'), value: _restoredDecisionValue('city-insurance-claims', _insClaims), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) خسارت پرداختی و سهم اتکایی', border: OutlineInputBorder()),
             items: claimsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-claims', v); setState(() => _insClaims = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-reserve'), value: _restoredDecisionValue('city-insurance-reserve', _insReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) ذخایر فنی ابتدای و پایان سال', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-reserve', v); setState(() => _insReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-insurance-tax'), value: _restoredDecisionValue('city-insurance-tax', _insTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) بازسازی درآمد مشمول مالیات طبق ماده ۱۰۹', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 8, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-insurance-tax', v); setState(() => _insTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-insurance-audit-case'),
@@ -28888,9 +28888,9 @@ class _Choice {
     const reserve = 'ذخیره حسابداری مطالبات مشکوک‌الوصول ۱٬۵۰۰ میلیون ریال است؛ مانده ذخیره قبلی ۹۰۰ و مطالبات غیرقابل وصول اثبات‌شده در دوره ۱٬۲۰۰ میلیون ریال است. صرف ثبت ذخیره حسابداری یا مدل زیان اعتباری مورد انتظار، به‌تنهایی پذیرش مالیاتی کل ۱٬۵۰۰ را ثابت نمی‌کند. بند ۲۳ ماده ۱۴۸ را با اثبات مطالبات لاوصول و مازاد بر مانده ذخیره تطبیق بده؛ در فرض ارقام پرونده، مازاد قابل بررسی ۳۰۰ میلیون ریال است، نه کل ذخیره ثبت‌شده. شرایط و مدارک هر مطالبه باید جداگانه احراز شود.';
     const related = 'تسهیلات اشخاص مرتبط ۸٬۰۰۰ میلیون ریال است. مالکیت، مدیریت مشترک، مصوبات اعتباری، وثایق، نرخ و شرایط تسهیلات، جریان وجوه و بازپرداخت را با تسهیلات مشتریان مستقل مقایسه کن. رابطه به‌تنهایی اثبات تخلف نیست؛ اما شرایط غیرمتعارف، تضاد منافع یا نبود مستندات می‌تواند ریسک رسیدگی باشد. تسهیلات اعطایی را با درآمد سود، مانده اصل و دریافت‌های بانکی خلط نکن.';
     const tax = 'دفاتر کل و معین، گزارش سامانه تسهیلات، قراردادها، صورتحساب‌ها، گردش حساب، صورت‌های مالی و اظهارنامه عملکرد را تطبیق بده. هزینه سود و کارمزد پرداختی برای عملیات مؤسسه را با بند ۱۸ ماده ۱۴۸ و سایر هزینه‌ها را با شرایط مواد ۱۴۷ و ۱۴۸ بررسی کن. مطالبات لاوصول فقط در چارچوب بند ۲۳ ماده ۱۴۸ و با اثبات و مازاد بر مانده ذخیره بررسی می‌شود. درآمد مشمول مالیات شخص حقوقی پس از تعدیلات قانونی و با رعایت ماده ۱۰۵ تعیین می‌شود؛ هیچ ذخیره یا هزینه‌ای صرفاً به دلیل ثبت حسابداری خودکار پذیرفته نیست.';
-    const correct = _reviewedBankAuditDocs.length === 6 &&
-      _bankIncome === income && _bankFees === fees && _bankReserve === reserve &&
-      _bankRelated === related && _bankTax === tax;
+    final correct = _reviewedBankAuditDocs.length == 6 &&
+      _bankIncome == income && _bankFees == fees && _bankReserve == reserve &&
+      _bankRelated == related && _bankTax == tax;
     const report = [
       'گزارش آموزشی رسیدگی بانک و مؤسسه اعتباری | پرونده ۱۴۰۵-۰۴۵',
       'مؤدی: بانک نمونه آریا؛ دوره فرضی: عملکرد ۱۴۰۵؛ مبالغ میلیون ریال.',
@@ -28973,31 +28973,31 @@ class _Choice {
             key: const ValueKey('city-bank-income'), value: _restoredDecisionValue('city-bank-income', _bankIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) سود تسهیلات و مطالبات معوق', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-income', v); setState(() => _bankIncome = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-fees'), value: _restoredDecisionValue('city-bank-fees', _bankFees), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) درآمد کارمزد و وجه التزام', border: OutlineInputBorder()),
             items: feeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-fees', v); setState(() => _bankFees = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-reserve'), value: _restoredDecisionValue('city-bank-reserve', _bankReserve), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ذخیره مطالبات مشکوک‌الوصول', border: OutlineInputBorder()),
             items: reserveOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-reserve', v); setState(() => _bankReserve = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-related'), value: _restoredDecisionValue('city-bank-related', _bankRelated), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تسهیلات اشخاص مرتبط', border: OutlineInputBorder()),
             items: relatedOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-related', v); setState(() => _bankRelated = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-bank-tax'), value: _restoredDecisionValue('city-bank-tax', _bankTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق دفاتر و تعیین درآمد مشمول مالیات', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-bank-tax', v); setState(() => _bankTax = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-bank-audit-case'),
@@ -29137,31 +29137,31 @@ class _Choice {
             key: const ValueKey('city-leasing-principal'), value: _restoredDecisionValue('city-leasing-principal', _leasingPrincipal), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱. تفکیک اصل اقساط از درآمد'),
             items: principalOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-principal', v); setState(() => _leasingPrincipal = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-interest'), value: _restoredDecisionValue('city-leasing-interest', _leasingInterest), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲. سود، کارمزد و مطالبات معوق'),
             items: interestOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-interest', v); setState(() => _leasingInterest = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-settlement'), value: _restoredDecisionValue('city-leasing-settlement', _leasingSettlement), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳. تسویه زودهنگام'),
             items: settlementOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-settlement', v); setState(() => _leasingSettlement = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-asset'), value: _restoredDecisionValue('city-leasing-asset', _leasingAsset), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴. تملک و فروش دارایی'),
             items: assetOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-asset', v); setState(() => _leasingAsset = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-leasing-vat'), value: _restoredDecisionValue('city-leasing-vat', _leasingVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵. ارزش افزوده و صورتحساب'),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-leasing-vat', v); setState(() => _leasingVat = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-leasing-audit-case'),
@@ -29427,31 +29427,31 @@ class _Choice {
             key: const ValueKey('city-cp-contract'), value: _restoredDecisionValue('city-cp-contract', _cpContract), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل قرارداد و مبلغ اسمی', border: OutlineInputBorder()),
             items: contractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-contract', v); setState(() => _cpContract = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-progress'), value: _restoredDecisionValue('city-cp-progress', _cpProgress), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) صورت‌وضعیت و پیشرفت واقعی', border: OutlineInputBorder()),
             items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-progress', v); setState(() => _cpProgress = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-vat'), value: _restoredDecisionValue('city-cp-vat', _cpVat), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) زمان تعلق و پرداخت ارزش افزوده', border: OutlineInputBorder()),
             items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-vat', v); setState(() => _cpVat = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-advance'), value: _restoredDecisionValue('city-cp-advance', _cpAdvance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) پیش‌پرداخت، سپرده و کسور', border: OutlineInputBorder()),
             items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-advance', v); setState(() => _cpAdvance = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-cp-income'), value: _restoredDecisionValue('city-cp-income', _cpIncome), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) درآمد عملکرد و هزینه قابل قبول', border: OutlineInputBorder()),
             items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-cp-income', v); setState(() => _cpIncome = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-progress-audit-case'),
@@ -29589,31 +29589,31 @@ class _Choice {
             key: const ValueKey('city-kb-certificate'), value: _restoredDecisionValue('city-kb-certificate', _kbCertificate), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار گواهی و دامنه تأیید', border: OutlineInputBorder()),
             items: certificateOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-certificate', v); setState(() => _kbCertificate = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-revenue-split'), value: _restoredDecisionValue('city-kb-revenue-split', _kbRevenueSplit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تفکیک درآمدهای مشمول حمایت', border: OutlineInputBorder()),
             items: revenueOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-revenue-split', v); setState(() => _kbRevenueSplit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-expenses'), value: _restoredDecisionValue('city-kb-expenses', _kbExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تخصیص هزینه‌های مستقیم و مشترک', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-expenses', v); setState(() => _kbExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-r-and-d'), value: _restoredDecisionValue('city-kb-r-and-d', _kbRAndD), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) بررسی قرارداد و اعتبار تحقیق‌وتوسعه', border: OutlineInputBorder()),
             items: rndOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-r-and-d', v); setState(() => _kbRAndD = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-kb-tax-benefit'), value: _restoredDecisionValue('city-kb-tax-benefit', _kbTaxBenefit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) اعمال صحیح حمایت مالیاتی', border: OutlineInputBorder()),
             items: benefitOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-kb-tax-benefit', v); setState(() => _kbTaxBenefit = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-knowledge-based-audit-case'),
@@ -29754,31 +29754,31 @@ class _Choice {
             key: const ValueKey('city-manufacturing-material'), value: _restoredDecisionValue('city-manufacturing-material', _manufacturingMaterial), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مصرف مواد اولیه', border: OutlineInputBorder()),
             items: materialOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-material', v); setState(() => _manufacturingMaterial = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-cost'), value: _restoredDecisionValue('city-manufacturing-cost', _manufacturingCost), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای ساخت کالای تکمیل‌شده', border: OutlineInputBorder()),
             items: costOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-cost', v); setState(() => _manufacturingCost = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-inventory'), value: _restoredDecisionValue('city-manufacturing-inventory', _manufacturingInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) محاسبه بهای تمام‌شده کالای فروش‌رفته', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-inventory', v); setState(() => _manufacturingInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-scrap'), value: _restoredDecisionValue('city-manufacturing-scrap', _manufacturingScrap), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) رسیدگی به ضایعات و سربار', border: OutlineInputBorder()),
             items: scrapOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-scrap', v); setState(() => _manufacturingScrap = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-manufacturing-sales'), value: _restoredDecisionValue('city-manufacturing-sales', _manufacturingSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تطبیق فروش و کشف مغایرت', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-manufacturing-sales', v); setState(() => _manufacturingSales = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-manufacturing-audit-case'),
@@ -29916,31 +29916,31 @@ class _Choice {
             key: const ValueKey('city-import-customs-base'), value: _restoredDecisionValue('city-import-customs-base', _importCustomsBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) مأخذ مالیات و عوارض واردات', border: OutlineInputBorder()),
             items: customsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-customs-base', v); setState(() => _importCustomsBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-credit'), value: _restoredDecisionValue('city-import-credit', _importVatCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) احراز اعتبار مالیاتی واردات', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-credit', v); setState(() => _importVatCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-inventory'), value: _restoredDecisionValue('city-import-inventory', _importInventory), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) کنترل موجودی و بهای تمام‌شده', border: OutlineInputBorder()),
             items: inventoryOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-inventory', v); setState(() => _importInventory = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-sales-match'), value: _restoredDecisionValue('city-import-sales-match', _importSalesMatch), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) تطبیق فروش داخلی', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-sales-match', v); setState(() => _importSalesMatch = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-import-tax-treatment'), value: _restoredDecisionValue('city-import-tax-treatment', _importTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک آثار مالیاتی', border: OutlineInputBorder()),
             items: treatmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-import-tax-treatment', v); setState(() => _importTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-import-audit-case'),
@@ -30080,31 +30080,31 @@ class _Choice {
             key: const ValueKey('city-government-contract-timing'), value: _restoredDecisionValue('city-government-contract-timing', _governmentVatTiming), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) زمان تعلق و پرداخت مالیات و عوارض', border: OutlineInputBorder()),
             items: timingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-timing', v); setState(() => _governmentVatTiming = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-employer'), value: _restoredDecisionValue('city-government-contract-employer', _governmentEmployerDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) تکلیف کارفرمای دولتی', border: OutlineInputBorder()),
             items: employerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-employer', v); setState(() => _governmentEmployerDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-reconcile'), value: _restoredDecisionValue('city-government-contract-reconcile', _governmentPaymentReconcile), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تطبیق کارکرد، کسور و پرداخت', border: OutlineInputBorder()),
             items: reconcileOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-reconcile', v); setState(() => _governmentPaymentReconcile = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-credit'), value: _restoredDecisionValue('city-government-contract-credit', _governmentCredit), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) زمان شناسایی اعتبار مالیاتی کارفرما', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-credit', v); setState(() => _governmentCredit = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-government-contract-tax'), value: _restoredDecisionValue('city-government-contract-tax', _governmentTaxTreatment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) تفکیک مالیات عملکرد و ارزش افزوده', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-government-contract-tax', v); setState(() => _governmentTaxTreatment = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-government-contract-case'),
@@ -30233,25 +30233,25 @@ class _Choice {
             key: const ValueKey('city-vat-chain-credit'), value: _restoredDecisionValue('city-vat-chain-credit', _vatCreditDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) اعتبار خرید قابل قبول', border: OutlineInputBorder()),
             items: creditOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-credit', v); setState(() => _vatCreditDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-return'), value: _restoredDecisionValue('city-vat-chain-return', _vatReturnDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) برگشت بخشی از کالا', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-return', v); setState(() => _vatReturnDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-void'), value: _restoredDecisionValue('city-vat-chain-void', _vatVoidDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) ابطال و رد صورتحساب', border: OutlineInputBorder()),
             items: voidOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-void', v); setState(() => _vatVoidDecision = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-chain-net'), value: _restoredDecisionValue('city-vat-chain-net', _vatNetDecision), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) محاسبه مانده دوره', border: OutlineInputBorder()),
             items: netOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-chain-net', v); setState(() => _vatNetDecision = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-chain-case'),
@@ -30379,25 +30379,25 @@ class _Choice {
             key: const ValueKey('city-rental-base'), value: _restoredDecisionValue('city-rental-base', _rentalBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تعیین درآمد مشمول اجاره', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-base', v); setState(() => _rentalBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-tax'), value: _restoredDecisionValue('city-rental-tax', _rentalTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) نرخ و مالیات موجر حقوقی', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-tax', v); setState(() => _rentalTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-duty'), value: _restoredDecisionValue('city-rental-duty', _rentalDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف مستأجر حقوقی', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-duty', v); setState(() => _rentalDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-rental-conclusion'), value: _restoredDecisionValue('city-rental-conclusion', _rentalConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی محاسبه و کنترل', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-rental-conclusion', v); setState(() => _rentalConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-rental-tax-case'),
@@ -30517,19 +30517,19 @@ class _Choice {
             key: const ValueKey('city-contractor-classification'), value: _restoredDecisionValue('city-contractor-classification', _contractorClassification), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص حکم قرارداد شرکت پیمانکار', border: OutlineInputBorder()),
             items: classificationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-classification', v); setState(() => _contractorClassification = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-withholding'), value: _restoredDecisionValue('city-contractor-withholding', _contractorWithholding), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) مالیات پرداخت به شخص حقیقی', border: OutlineInputBorder()),
             items: withholdingOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-withholding', v); setState(() => _contractorWithholding = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-contractor-compliance'), value: _restoredDecisionValue('city-contractor-compliance', _contractorCompliance), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اقدام و کنترل اسناد', border: OutlineInputBorder()),
             items: complianceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-contractor-compliance', v); setState(() => _contractorCompliance = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-contractor-tax-case'),
@@ -30739,19 +30739,19 @@ class _Choice {
             key: const ValueKey('city-payroll-base'), value: _restoredDecisionValue('city-payroll-base', _payrollBase), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تشخیص درآمد مشمول حقوق', border: OutlineInputBorder()),
             items: baseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-base', v); setState(() => _payrollBase = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-tax'), value: _restoredDecisionValue('city-payroll-tax', _payrollTax), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه مالیات سالانه', border: OutlineInputBorder()),
             items: taxOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-tax', v); setState(() => _payrollTax = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-duty'), value: _restoredDecisionValue('city-payroll-duty', _payrollDuty), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) تکلیف پرداخت‌کنندگان حقوق', border: OutlineInputBorder()),
             items: dutyOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-duty', v); setState(() => _payrollDuty = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-payroll-exemptions'), isExpanded: true,
@@ -30811,7 +30811,7 @@ class _Choice {
             key: const ValueKey('city-payroll-conclusion'), value: _restoredDecisionValue('city-payroll-conclusion', _payrollConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-payroll-conclusion', v); setState(() => _payrollConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-payroll-audit-case'),
@@ -30938,25 +30938,25 @@ class _Choice {
             key: const ValueKey('city-vat-sales'), value: _restoredDecisionValue('city-vat-sales', _vatSales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) محاسبه مالیات فروش', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-sales', v); setState(() => _vatSales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-returns'), value: _restoredDecisionValue('city-vat-returns', _vatReturns), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) پذیرش برگشت از فروش', border: OutlineInputBorder()),
             items: returnOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-returns', v); setState(() => _vatReturns = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-purchases'), value: _restoredDecisionValue('city-vat-purchases', _vatPurchases), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) اعتبار مالیاتی خرید', border: OutlineInputBorder()),
             items: purchaseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-purchases', v); setState(() => _vatPurchases = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-vat-conclusion'), value: _restoredDecisionValue('city-vat-conclusion', _vatConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) جمع‌بندی اظهارنامه دوره', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-vat-conclusion', v); setState(() => _vatConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-vat-audit-case'),
@@ -31113,19 +31113,19 @@ class _Choice {
             key: const ValueKey('city-network-chain'), value: _restoredDecisionValue('city-network-chain', _invoiceNetworkChain), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تحلیل زنجیره صورتحساب‌ها', border: OutlineInputBorder()),
             items: chainOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-chain', v); setState(() => _invoiceNetworkChain = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-payment'), value: _restoredDecisionValue('city-network-payment', _invoiceNetworkPayment), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) ردیابی جریان وجوه', border: OutlineInputBorder()),
             items: paymentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-payment', v); setState(() => _invoiceNetworkPayment = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-conclusion'), value: _restoredDecisionValue('city-network-conclusion', _invoiceNetworkConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) نتیجه و اقدام رسیدگی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-network-conclusion', v); setState(() => _invoiceNetworkConclusion = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-network-inventory'), isExpanded: true,
@@ -31323,31 +31323,31 @@ class _Choice {
             key: const ValueKey('city-loss-sales'), value: _restoredDecisionValue('city-loss-sales', _lossCompanySales), isExpanded: true,
             decoration: const InputDecoration(labelText: '۱) تطبیق فروش و برگشت‌ها', border: OutlineInputBorder()),
             items: salesOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-sales', v); setState(() => _lossCompanySales = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-cogs'), value: _restoredDecisionValue('city-loss-cogs', _lossCompanyCogs), isExpanded: true,
             decoration: const InputDecoration(labelText: '۲) محاسبه بهای تمام‌شده', border: OutlineInputBorder()),
             items: cogsOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-cogs', v); setState(() => _lossCompanyCogs = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-expenses'), value: _restoredDecisionValue('city-loss-expenses', _lossCompanyExpenses), isExpanded: true,
             decoration: const InputDecoration(labelText: '۳) هزینه‌های فاقد ارتباط', border: OutlineInputBorder()),
             items: expenseOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-expenses', v); setState(() => _lossCompanyExpenses = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-depreciation'), value: _restoredDecisionValue('city-loss-depreciation', _lossCompanyDepreciation), isExpanded: true,
             decoration: const InputDecoration(labelText: '۴) کنترل استهلاک', border: OutlineInputBorder()),
             items: depreciationOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 5, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-depreciation', v); setState(() => _lossCompanyDepreciation = v); },
+            o
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             key: const ValueKey('city-loss-conclusion'), value: _restoredDecisionValue('city-loss-conclusion', _lossCompanyConclusion), isExpanded: true,
             decoration: const InputDecoration(labelText: '۵) جمع‌بندی مأخذ پیشنهادی', border: OutlineInputBorder()),
             items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { _saveDecisionAnswer('city-loss-conclusion', v); setState(() => _lossCompanyConclusion = v); },
+            o
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('city-check-loss-company-case'),
@@ -31453,19 +31453,19 @@ class _Choice {
           key: const ValueKey('city-exceptional-finality'), value: _restoredDecisionValue('city-exceptional-finality', _exceptionalFinality), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) شرط قطعیت و نبود مرجع دیگر', border: OutlineInputBorder()),
           items: finals.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-finality', v); setState(() => _exceptionalFinality = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-evidence'), value: _restoredDecisionValue('city-exceptional-evidence', _exceptionalEvidence), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی دلیل غیرعادلانه بودن', border: OutlineInputBorder()),
           items: evidences.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-evidence', v); setState(() => _exceptionalEvidence = v); },
+          o
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-exceptional-action'), value: _restoredDecisionValue('city-exceptional-action', _exceptionalAction), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) اقدام پیشنهادی', border: OutlineInputBorder()),
           items: actions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-exceptional-action', v); setState(() => _exceptionalAction = v); },
+          o
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-exceptional-review'),
           onPressed: exceptionalReviewSolved ? null : _checkExceptionalReview,
@@ -31588,21 +31588,21 @@ class _Choice {
           key: const ValueKey('city-council-deadline'), value: _restoredDecisionValue('city-council-deadline', _councilDeadline), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) مهلت شکایت ماده ۲۵۱', border: OutlineInputBorder()),
           items: deadlines.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-deadline', v); setState(() => _councilDeadline = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-ground'), value: _restoredDecisionValue('city-council-ground', _councilGround), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) جهت قانونی شکایت', border: OutlineInputBorder()),
           items: grounds.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-ground', v); setState(() => _councilGround = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-council-scope'), value: _restoredDecisionValue('city-council-scope', _councilScope), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) حدود رسیدگی شورای عالی مالیاتی', border: OutlineInputBorder()),
           items: scopes.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-council-scope', v); setState(() => _councilScope = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-council-review'),
@@ -31731,21 +31731,21 @@ class _Choice {
           key: const ValueKey('city-board-office-argument'), value: _restoredDecisionValue('city-board-office-argument', _boardTaxOfficeArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) دفاع نماینده اداره', border: OutlineInputBorder()),
           items: officeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-office-argument', v); setState(() => _boardTaxOfficeArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-taxpayer-argument'), value: _restoredDecisionValue('city-board-taxpayer-argument', _boardTaxpayerArgument), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) دفاع مؤدی', border: OutlineInputBorder()),
           items: taxpayerOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-taxpayer-argument', v); setState(() => _boardTaxpayerArgument = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-board-finding'), value: _restoredDecisionValue('city-board-finding', _boardFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) جمع‌بندی و نتیجه پیشنهادی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-board-finding', v); setState(() => _boardFinding = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-tax-board-case'),
@@ -31875,21 +31875,21 @@ class _Choice {
           key: const ValueKey('city-objection-deadline'), value: _restoredDecisionValue('city-objection-deadline', _objectionDeadlineDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۱) تشخیص مهلت اعتراض', border: OutlineInputBorder()),
           items: deadlineOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-deadline', v); setState(() => _objectionDeadlineDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-evidence'), value: _restoredDecisionValue('city-objection-evidence', _objectionEvidenceDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۲) ارزیابی اسناد دفاعی', border: OutlineInputBorder()),
           items: evidenceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-evidence', v); setState(() => _objectionEvidenceDecision = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-objection-adjustment'), value: _restoredDecisionValue('city-objection-adjustment', _objectionAdjustmentDecision), isExpanded: true,
           decoration: const InputDecoration(labelText: '۳) تصمیم نهایی طبق ماده ۲۳۸', border: OutlineInputBorder()),
           items: adjustmentOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-objection-adjustment', v); setState(() => _objectionAdjustmentDecision = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-objection-case'),
@@ -32014,21 +32014,21 @@ class _Choice {
           key: const ValueKey('city-document-finding'), value: _restoredDecisionValue('city-document-finding', _documentFinding), isExpanded: true,
           decoration: const InputDecoration(labelText: 'یافته اصلی رسیدگی', border: OutlineInputBorder()),
           items: findings.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-finding', v); setState(() => _documentFinding = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-conclusion'), value: _restoredDecisionValue('city-document-conclusion', _documentConclusion), isExpanded: true,
           decoration: const InputDecoration(labelText: 'نتیجه‌گیری حرفه‌ای', border: OutlineInputBorder()),
           items: conclusions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-conclusion', v); setState(() => _documentConclusion = v); },
+          o
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           key: const ValueKey('city-document-report-basis'), value: _restoredDecisionValue('city-document-report-basis', _documentReportBasis), isExpanded: true,
           decoration: const InputDecoration(labelText: 'استاندارد تنظیم گزارش', border: OutlineInputBorder()),
           items: bases.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 3, overflow: TextOverflow.ellipsis))).toList(),
-          onChanged: (v) { _saveDecisionAnswer('city-document-report-basis', v); setState(() => _documentReportBasis = v); },
+          o
         ),
         const SizedBox(height: 12),
         FilledButton.icon(key: const ValueKey('city-check-document-audit'),
