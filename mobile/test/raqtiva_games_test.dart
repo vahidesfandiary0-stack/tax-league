@@ -1618,6 +1618,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Leasing audit separates principal, finance income, early settlement and repossessed assets',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 10000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-open-leasing-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.text('رسیدگی مالیاتی شرکت‌های لیزینگ و تأمین مالی | پرونده ۱۴۰۵-۰۶۰'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      final key = ValueKey('city-leasing-document-$i');
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+    Future<void> choose(String key, String option) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+    await choose('city-leasing-principal', 'مانده اصل قراردادهای اجاره ۲۴٬۰۰۰ میلیون ریال است. قرارداد، بهای نقدی دارایی، مبلغ تأمین مالی، پیش‌پرداخت، جدول اقساط و دریافت‌های بانکی را تطبیق بده. بازپرداخت اصل را از درآمد سود و کارمزد جدا کن؛ کل قسط وصولی را بدون تفکیک، درآمد شرکت تلقی نکن.');
+    await choose('city-leasing-interest', 'درآمد سود و اجاره‌بهای تأمین مالی شناسایی‌شده ۳٬۶۰۰ و وصول‌شده ۳٬۱۰۰ میلیون ریال است. نرخ مؤثر، سررسید، دوره قرارداد، جدول اقساط، کارمزدهای مستقل و تعدیلات را بررسی کن. مانده وصول‌نشده را با وضعیت مطالبات، امهال و مبنای شناسایی درآمد تطبیق بده؛ عدم وصول به‌تنهایی حذف خودکار درآمد یا اثبات وصول نیست.');
+    await choose('city-leasing-settlement', 'در تسویه زودهنگام، مانده اصل ۸٬۰۰۰، سود تحقق‌یافته تا تاریخ تسویه ۴۵۰ و تخفیف/وجه تسویه ۱۵۰ میلیون ریال است. تاریخ درخواست و پرداخت، فرمول قرارداد، مانده اصل، سود تا روز تسویه، تخفیف و اصلاح/ابطال صورتحساب را بررسی کن؛ سود آتی تحقق‌نیافته را بدون مبنای قراردادی و حسابداری درآمد قطعی دوره ندان.');
+    await choose('city-leasing-asset', 'دارایی تملک‌شده بابت عدم ایفای تعهد به ارزش دفتری ۲٬۰۰۰ و فروش بعدی ۲٬۳۵۰ میلیون ریال است. اسناد انتقال مالکیت، ارزیابی، هزینه‌های تملک، استهلاک، قیمت فروش، صورتحساب و وصول وجه را بررسی کن. عایدی فروش را از تسویه اصل بدهی و درآمد اجاره تفکیک کن.');
+    await choose('city-leasing-vat', 'نوع قرارداد را از حیث اجاره به شرط تملیک، اجاره عملیاتی، فروش اقساطی یا خدمت تأمین مالی احراز کن. اصل دارایی، سود/اجاره‌بها، کارمزد مستقل، خدمات جانبی و فروش دارایی تملک‌شده را جداگانه با ماده ۹ قانون مالیات بر ارزش افزوده و مقررات دوره تطبیق بده؛ عنوان لیزینگ به‌تنهایی موجب معافیت همه اجزای قرارداد نیست. صورتحساب‌های الکترونیکی، شناسه قرارداد، اقساط و اصلاحیه/ابطال را نیز کنترل کن.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-leasing-audit-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-leasing-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
+    expect(find.textContaining('اصل اقساط، سود و کارمزد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Bank audit reviews loan income, fees, doubtful debt reserve and related parties',
       (tester) async {
     tester.view.physicalSize = const Size(900, 9000);
