@@ -5381,9 +5381,7 @@ class _RaqtivaTaxEconomyCityPageState
                 padding: const EdgeInsets.all(12),
                 child: Text(feedback!, style: const TextStyle(height: 1.7)),
               )),
-            if (eventPending)
-              _eventPanel()
-            else if (auditWorkflowOpen)
+            if (auditWorkflowOpen)
               _auditWorkflowPanel()
             else if (auditWorksheetOpen)
               _auditWorksheetPanel()
@@ -5447,6 +5445,8 @@ class _RaqtivaTaxEconomyCityPageState
               _insuranceAuditCasePanel()
             else if (listedCompanyAuditOpen)
               _listedCompanyAuditCasePanel()
+            else if (eventPending)
+              _eventPanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
