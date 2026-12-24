@@ -7485,7 +7485,7 @@ class _RaqtivaTaxEconomyCityPageState
                 ),
               ),
               const SizedBox(height: 10),
-              const Text('نمایش پرونده بر اساس دشواری', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+              const Text('نمونه پرونده‌های پیشنهادی بر اساس دشواری', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
