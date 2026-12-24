@@ -8180,6 +8180,7 @@ class _RaqtivaTaxEconomyCityPageState
                 ]),
               ),
               const SizedBox(height: 10),
+              _caseReportArchivePanel(),
               const Text('فیلتر سطح دشواری برای فهرست کامل پرونده‌ها', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
               Wrap(
@@ -8641,7 +8642,6 @@ class _RaqtivaTaxEconomyCityPageState
             ]),
             const SizedBox(height: 12),
             _savedAuditReportPanel(),
-            _caseReportArchivePanel(),
             Text('چالش‌های مدیریتی حل‌شده: $eventsResolved',
                 style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 8),
