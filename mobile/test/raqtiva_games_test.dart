@@ -7,6 +7,13 @@ import 'package:tax_league/games/raqtiva_games.dart';
 import 'package:tax_league/games/tax_article_builder.dart';
 import 'package:tax_league/games/tax_economy_city.dart';
 
+class _SimulatedApiConflict implements Exception {
+  const _SimulatedApiConflict();
+  int get statusCode => 409;
+  @override
+  String toString() => 'revision conflict';
+}
+
 void main() {
   Future<dynamic> submitAnswer(String questionId, int optionId) async =>
       <String, dynamic>{
@@ -2734,6 +2741,68 @@ void main() {
   });
 
 
+
+  testWidgets('tax audit cloud sync recovers from server revision conflict',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1_user_42': jsonEncode({
+        'turn': 2,
+        'resolvedCases': 1,
+        'caseProgress': {
+          'city-open-petrochemical-audit-case': {
+            'started': true,
+            'completed': true,
+            'report': 'گزارش نسخه دستگاه',
+          },
+        },
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    var fetchCount = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(
+        preferences: preferences,
+        accountId: '42',
+        fetchCloudProgress: () async {
+          fetchCount++;
+          if (fetchCount == 1) {
+            return <String, dynamic>{'revision': 7, 'payload': <String, dynamic>{}};
+          }
+          return <String, dynamic>{
+            'revision': 8,
+            'payload': <String, dynamic>{
+              'turn': 4,
+              'resolvedCases': 3,
+              'caseProgress': {
+                'city-open-payroll-audit-case': {
+                  'started': true,
+                  'completed': true,
+                  'report': 'گزارش نسخه تازه سرور',
+                },
+              },
+            },
+          };
+        },
+        saveCloudProgress: (revision, payload) async =>
+            throw const _SimulatedApiConflict(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('همگام‌سازی پیشرفت با حساب'));
+    await tester.pumpAndSettle();
+
+    expect(fetchCount, 2);
+    expect(find.text('تعارض نسخه ابری'), findsOneWidget);
+    await tester.tap(find.text('نسخه تازه ابری'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش مستقل 1 پرونده'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey(
+        'city-case-report-city-open-payroll-audit-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('گزارش نسخه تازه سرور'), findsOneWidget);
+    expect(find.textContaining('گزارش نسخه دستگاه'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('tax audit cloud outage leaves local progress available offline',
       (tester) async {
