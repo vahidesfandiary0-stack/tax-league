@@ -348,6 +348,11 @@ class _RaqtivaTaxEconomyCityPageState
   final Set<String> _reviewedVatChainDocs = <String>{};
   String? _vatCreditDecision, _vatReturnDecision, _vatVoidDecision, _vatNetDecision;
   String? vatChainFeedback;
+  bool contractorProgressAuditOpen = false;
+  bool contractorProgressAuditSolved = false;
+  final Set<String> _reviewedContractorProgressDocs = <String>{};
+  String? _cpContract, _cpProgress, _cpVat, _cpAdvance, _cpIncome;
+  String? contractorProgressFeedback;
   bool knowledgeBasedAuditCaseOpen = false;
   bool knowledgeBasedAuditCaseSolved = false;
   final Set<String> _reviewedKnowledgeBasedDocs = <String>{};
@@ -1121,6 +1126,168 @@ class _RaqtivaTaxEconomyCityPageState
   }
 
 
+
+  void _openContractorProgressAudit() {
+    setState(() {
+      contractorProgressAuditOpen = true; contractorProgressAuditSolved = false;
+      knowledgeBasedAuditCaseOpen = false; manufacturingAuditCaseOpen = false;
+      importAuditCaseOpen = false; governmentContractCaseOpen = false;
+      shellCompanyCaseOpen = false; vatChainCaseOpen = false;
+      rentalTaxCaseOpen = false; contractorTaxCaseOpen = false;
+      payrollAuditCaseOpen = false; vatAuditCaseOpen = false;
+      invoiceNetworkCaseOpen = false; lossCompanyCaseOpen = false;
+      relatedPartyCaseOpen = false; taxCrimeCaseOpen = false;
+      exceptionalReviewOpen = false; councilReviewOpen = false;
+      taxBoardCaseOpen = false; objectionCaseOpen = false;
+      documentAuditOpen = false; complexAuditCaseOpen = false;
+      forensicAuditCaseOpen = false; taxAdjustmentCaseOpen = false;
+      practicalCaseOpen = false; auditWorksheetOpen = false;
+      auditWorkflowOpen = false; caseOpen = false;
+      _reviewedContractorProgressDocs.clear();
+      _cpContract = null; _cpProgress = null; _cpVat = null;
+      _cpAdvance = null; _cpIncome = null;
+      contractorProgressFeedback = null; feedback = null;
+    });
+  }
+
+  Future<void> _checkContractorProgressAudit() async {
+    const contract = 'قرارداد ۳۰٬۰۰۰ میلیون ریالی و الحاقیه‌ها را با موضوع، مبلغ، مدت، تعدیل، دامنه کار و کارفرما تطبیق بده. مبلغ قرارداد به‌تنهایی درآمد تحقق‌یافته یا فروش قطعی دوره نیست؛ کار انجام‌شده، تأییدشده و تعهدات باقیمانده را جدا کن.';
+    const progress = 'صورت‌وضعیت ناخالص تأییدشده ۱۸٬۰۰۰ میلیون ریال است. آن را با گزارش پیشرفت، صورت‌جلسه تحویل، مقادیر کارکرد و ثبت حسابداری تطبیق بده؛ صورت‌وضعیت تأییدنشده ۲٬۰۰۰ را بدون بررسی شرایط شناسایی درآمد، قطعی تلقی نکن.';
+    const vat = 'برای دوره ارزش افزوده، صورتحساب الکترونیکی و تاریخ تعلق مالیات را با ماهیت نقدی/غیرنقدی قرارداد تطبیق بده. در قرارداد غیرنقدی، تاریخ صدور صورتحساب مبنای تعلق است؛ امکان پرداخت متناسب با دریافت مابه‌ازا فقط در حدود تبصره ۱ ماده ۴ قانون و شرایط آن بررسی می‌شود. در قرارداد با دستگاه عمومی، تکالیف ثبت قرارداد و پرداخت‌های موضوع تبصره ۳ ماده ۴ جداگانه کنترل شود. نرخ را برای سال و نوع عرضه احراز کن و از فرض نرخ ثابت خودداری کن.';
+    const advance = 'از صورت‌وضعیت ناخالص ۱۸٬۰۰۰، استهلاک پیش‌پرداخت ۱٬۸۰۰، سپرده حسن انجام کار ۹۰۰ و کسور قراردادی مستند ۳۰۰ کسر شده و خالص پرداخت ۱۵٬۰۰۰ میلیون ریال است. پیش‌پرداخت قبلی ۶٬۰۰۰ را دوباره درآمد یا فروش این دوره نشمار؛ استهلاک آن را از دریافت/پرداخت جدید تفکیک کن. سپرده حسن انجام کار و سایر کسور تا زمان تحقق شرایط آزادسازی، با درآمد یا هزینه قطعی یکی نیستند.';
+    const income = 'درآمد پیمان را با مبنای تحقق و اسناد کارکرد، نه صرفاً وصول نقدی یا کل مبلغ قرارداد، بررسی کن. هزینه‌های مستقیم و سربار قابل انتساب، صورت‌وضعیت‌ها، تعدیلات، کار در جریان و تعهدات را مستند کن. هزینه قابل قبول باید شرایط مواد ۱۴۷ و ۱۴۸ را داشته باشد؛ درآمد مشمول مالیات شخص حقوقی طبق ماده ۱۰۵ و پس از تعدیلات قانونی تعیین می‌شود. کسور بیمه/قراردادی یا سپرده‌ها را بدون بررسی ماهیت و اسناد، مالیات تکلیفی فرض نکن.';
+    final correct = _reviewedContractorProgressDocs.length == 6 &&
+      _cpContract == contract && _cpProgress == progress && _cpVat == vat &&
+      _cpAdvance == advance && _cpIncome == income;
+    final report = [
+      'گزارش آموزشی رسیدگی پیمانکاری و صورت‌وضعیت | پرونده ۱۴۰۵-۰۴۴',
+      'مؤدی: شرکت سازه‌گستر؛ دوره فرضی: عملکرد و دوره ارزش افزوده ۱۴۰۵؛ مبالغ میلیون ریال.',
+      'مبلغ قرارداد: ۳۰٬۰۰۰؛ صورت‌وضعیت ناخالص تأییدشده: ۱۸٬۰۰۰؛ صورت‌وضعیت در انتظار تأیید: ۲٬۰۰۰.',
+      'پیش‌پرداخت قبلی: ۶٬۰۰۰؛ استهلاک پیش‌پرداخت در این صورت‌وضعیت: ۱٬۸۰۰؛ سپرده حسن انجام کار: ۹۰۰؛ سایر کسور مستند قراردادی: ۳۰۰؛ خالص پرداخت بانکی: ۱۵٬۰۰۰.',
+      'کنترل ریاضی: ۱۸٬۰۰۰ - ۱٬۸۰۰ - ۹۰۰ - ۳۰۰ = ۱۵٬۰۰۰ میلیون ریال. این تطبیق، به‌تنهایی زمان تعلق مالیات یا شناسایی درآمد را تعیین نمی‌کند.',
+      'ارزش افزوده: تاریخ صورتحساب، نقدی/غیرنقدی بودن قرارداد، تاریخ دریافت هر بخش از مابه‌ازا، ثبت قرارداد و پرداخت‌ها برای کارفرمای عمومی و شرایط تبصره‌های ۱ و ۳ ماده ۴ بررسی شود.',
+      'درآمد عملکرد: مبلغ قرارداد، پیشرفت واقعی، صورت‌وضعیت تأییدشده، تعدیلات، کار در جریان و مبنای شناسایی درآمد در دفاتر با هم تطبیق داده شوند.',
+      'هزینه‌ها: اسناد هزینه مستقیم و سربار و شرایط مواد ۱۴۷ و ۱۴۸؛ درآمد مشمول مالیات شخص حقوقی با رعایت ماده ۱۰۵.',
+      'مبنای آموزشی: مواد ۱۰۵، ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم؛ ماده ۴ و تبصره‌های ۱ و ۳ قانون مالیات بر ارزش افزوده؛ مقررات صورتحساب الکترونیکی.',
+      'تذکر: نرخ ارزش افزوده، زمان پرداخت و آثار مالیاتی هر کسور باید با تاریخ، ماهیت قرارداد و مقررات معتبر همان دوره احراز شود؛ این پرونده محاسبه قطعی مالیات نیست.',
+    ].join('\\n');
+    setState(() {
+      contractorProgressAuditSolved = correct;
+      contractorProgressFeedback = correct
+        ? 'تحلیل درست است. مبلغ قرارداد، کارکرد، صورتحساب، دریافت وجه و کسور را از هم تفکیک کردی. گزارش ذخیره شد.'
+        : 'پرونده را دوباره بررسی کن؛ مبلغ قرارداد، صورت‌وضعیت، پیش‌پرداخت و خالص دریافتی مفاهیم یکسانی نیستند.';
+      if (correct) lastAuditReport = report;
+    });
+    if (correct) await _persistProgress();
+  }
+
+  Widget _contractorProgressAuditPanel() {
+    const docs = [
+      ('قرارداد و الحاقیه‌ها', 'مبلغ قرارداد ۳۰٬۰۰۰ میلیون ریال؛ موضوع، مدت، تعدیل، دامنه خدمات و شروط پرداخت.'),
+      ('صورت‌وضعیت‌ها و گزارش پیشرفت', 'صورت‌وضعیت تأییدشده ۱۸٬۰۰۰ و صورت‌وضعیت در انتظار تأیید ۲٬۰۰۰ میلیون ریال؛ همراه صورت‌جلسات کارکرد.'),
+      ('صورتحساب‌های الکترونیکی', 'تاریخ و شناسه صورتحساب، مبالغ، نوع معامله و تطبیق با صورت‌وضعیت و کارفرما.'),
+      ('اسناد پیش‌پرداخت و کسور', 'پیش‌پرداخت قبلی ۶٬۰۰۰؛ استهلاک ۱٬۸۰۰؛ سپرده حسن انجام کار ۹۰۰؛ سایر کسور مستند ۳۰۰ میلیون ریال.'),
+      ('گردش بانکی و تأییدیه کارفرما', 'خالص پرداخت ۱۵٬۰۰۰ میلیون ریال؛ تاریخ پرداخت‌ها، ثبت نزد کارفرمای عمومی و رسید کسور.'),
+      ('دفاتر، بهای تمام‌شده و اظهارنامه', 'هزینه مستقیم و سربار، کار در جریان، درآمد شناسایی‌شده، تعدیلات و اظهارنامه ارزش افزوده و عملکرد.'),
+    ];
+    const contractOptions = [
+      'قرارداد ۳۰٬۰۰۰ میلیون ریالی و الحاقیه‌ها را با موضوع، مبلغ، مدت، تعدیل، دامنه کار و کارفرما تطبیق بده. مبلغ قرارداد به‌تنهایی درآمد تحقق‌یافته یا فروش قطعی دوره نیست؛ کار انجام‌شده، تأییدشده و تعهدات باقیمانده را جدا کن.',
+      'تمام مبلغ قرارداد در روز امضا بدون توجه به مدت، پیشرفت یا تعهدات، درآمد قطعی دوره است.',
+      'فقط مبلغ واریزشده به حساب بانکی درآمد است و اسناد کارکرد اهمیتی ندارد.',
+    ];
+    const progressOptions = [
+      'صورت‌وضعیت ناخالص تأییدشده ۱۸٬۰۰۰ میلیون ریال است. آن را با گزارش پیشرفت، صورت‌جلسه تحویل، مقادیر کارکرد و ثبت حسابداری تطبیق بده؛ صورت‌وضعیت تأییدنشده ۲٬۰۰۰ را بدون بررسی شرایط شناسایی درآمد، قطعی تلقی نکن.',
+      'صورت‌وضعیت تأییدنشده نیز بدون بررسی، درآمد قطعی و قابل مطالبه مالیاتی است.',
+      'صورت‌وضعیت تأییدشده فقط پس از وصول کامل وجه می‌تواند در هیچ شرایطی در دفاتر منعکس شود.',
+    ];
+    const vatOptions = [
+      'برای دوره ارزش افزوده، صورتحساب الکترونیکی و تاریخ تعلق مالیات را با ماهیت نقدی/غیرنقدی قرارداد تطبیق بده. در قرارداد غیرنقدی، تاریخ صدور صورتحساب مبنای تعلق است؛ امکان پرداخت متناسب با دریافت مابه‌ازا فقط در حدود تبصره ۱ ماده ۴ قانون و شرایط آن بررسی می‌شود. در قرارداد با دستگاه عمومی، تکالیف ثبت قرارداد و پرداخت‌های موضوع تبصره ۳ ماده ۴ جداگانه کنترل شود. نرخ را برای سال و نوع عرضه احراز کن و از فرض نرخ ثابت خودداری کن.',
+      'در هر قرارداد پیمانکاری، مالیات ارزش افزوده فقط زمان دریافت آخرین قسط تعلق می‌گیرد و صدور صورتحساب اثری ندارد.',
+      'همه قراردادها بدون توجه به طرف قرارداد و تاریخ، مشمول یک نرخ ثابت و زمان پرداخت یکسان هستند.',
+    ];
+    const advanceOptions = [
+      'از صورت‌وضعیت ناخالص ۱۸٬۰۰۰، استهلاک پیش‌پرداخت ۱٬۸۰۰، سپرده حسن انجام کار ۹۰۰ و کسور قراردادی مستند ۳۰۰ کسر شده و خالص پرداخت ۱۵٬۰۰۰ میلیون ریال است. پیش‌پرداخت قبلی ۶٬۰۰۰ را دوباره درآمد یا فروش این دوره نشمار؛ استهلاک آن را از دریافت/پرداخت جدید تفکیک کن. سپرده حسن انجام کار و سایر کسور تا زمان تحقق شرایط آزادسازی، با درآمد یا هزینه قطعی یکی نیستند.',
+      'پیش‌پرداخت قبلی ۶٬۰۰۰ و صورت‌وضعیت ۱۸٬۰۰۰ هر دو باید دوباره به عنوان وجه دریافتی دوره جمع شوند.',
+      'سپرده حسن انجام کار و هر نوع کسور قراردادی همیشه مالیات تکلیفی قطعی محسوب می‌شوند.',
+    ];
+    const incomeOptions = [
+      'درآمد پیمان را با مبنای تحقق و اسناد کارکرد، نه صرفاً وصول نقدی یا کل مبلغ قرارداد، بررسی کن. هزینه‌های مستقیم و سربار قابل انتساب، صورت‌وضعیت‌ها، تعدیلات، کار در جریان و تعهدات را مستند کن. هزینه قابل قبول باید شرایط مواد ۱۴۷ و ۱۴۸ را داشته باشد؛ درآمد مشمول مالیات شخص حقوقی طبق ماده ۱۰۵ و پس از تعدیلات قانونی تعیین می‌شود. کسور بیمه/قراردادی یا سپرده‌ها را بدون بررسی ماهیت و اسناد، مالیات تکلیفی فرض نکن.',
+      'تمام هزینه‌های پیمانکار بدون سند و ارتباط با فعالیت قابل قبول است و تمام کسور نیز مالیات تکلیفی است.',
+      'درآمد مشمول مالیات همیشه دقیقاً برابر کل مبلغ قرارداد است و هزینه‌ها و تعدیلات اثری ندارند.',
+    ];
+    return Card(
+      key: const ValueKey('city-contractor-progress-audit-case'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('رسیدگی مالیاتی شرکت‌های پیمانکاری و صورت‌وضعیت‌ها | پرونده ۱۴۰۵-۰۴۴',
+            style: TextStyle(color: gold, fontWeight: FontWeight.w900, fontSize: 15)),
+          const Text('قرارداد، کارکرد، صورتحساب، پیش‌پرداخت، سپرده و خالص دریافتی را از هم تفکیک کن.',
+            style: TextStyle(fontSize: 11, height: 1.8)),
+          const Divider(),
+          const Text('شش مدرک پرونده را بررسی کن', style: TextStyle(color: gold, fontWeight: FontWeight.w900)),
+          ...docs.asMap().entries.map((e) => CheckboxListTile(
+            key: ValueKey('city-contractor-progress-document-' + e.key.toString()),
+            value: _reviewedContractorProgressDocs.contains(e.value.$1),
+            onChanged: (v) => setState(() {
+              if (v == true) { _reviewedContractorProgressDocs.add(e.value.$1); }
+              else { _reviewedContractorProgressDocs.remove(e.value.$1); }
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(e.value.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            subtitle: Text(e.value.$2, style: const TextStyle(fontSize: 11, height: 1.5)),
+          )),
+          const Divider(),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-cp-contract'), value: _cpContract, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۱) تحلیل قرارداد و مبلغ اسمی', border: OutlineInputBorder()),
+            items: contractOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _cpContract = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-cp-progress'), value: _cpProgress, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۲) صورت‌وضعیت و پیشرفت واقعی', border: OutlineInputBorder()),
+            items: progressOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 6, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _cpProgress = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-cp-vat'), value: _cpVat, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۳) زمان تعلق و پرداخت ارزش افزوده', border: OutlineInputBorder()),
+            items: vatOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _cpVat = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-cp-advance'), value: _cpAdvance, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۴) پیش‌پرداخت، سپرده و کسور', border: OutlineInputBorder()),
+            items: advanceOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _cpAdvance = v)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('city-cp-income'), value: _cpIncome, isExpanded: true,
+            decoration: const InputDecoration(labelText: '۵) درآمد عملکرد و هزینه قابل قبول', border: OutlineInputBorder()),
+            items: incomeOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, style: const TextStyle(fontSize: 11), maxLines: 7, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (v) => setState(() => _cpIncome = v)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('city-check-contractor-progress-audit-case'),
+            onPressed: _checkContractorProgressAudit,
+            icon: const Icon(Icons.fact_check_rounded),
+            label: const Text('تحلیل صورت‌وضعیت و تنظیم گزارش رسیدگی')),
+          if (contractorProgressFeedback != null) ...[
+            const SizedBox(height: 8),
+            Text(contractorProgressFeedback!, style: const TextStyle(height: 1.8, fontWeight: FontWeight.w700)),
+          ],
+          if (contractorProgressAuditSolved)
+            const Text('گزارش آموزشی در بخش آخرین گزارش ذخیره شد.',
+              style: TextStyle(color: gold, fontSize: 11)),
+          TextButton(
+            onPressed: () => setState(() => contractorProgressAuditOpen = false),
+            child: const Text('بازگشت به اداره'),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _openKnowledgeBasedAuditCase() {
     setState(() {
@@ -4426,12 +4593,21 @@ class _RaqtivaTaxEconomyCityPageState
               _manufacturingAuditCasePanel()
             else if (knowledgeBasedAuditCaseOpen)
               _knowledgeBasedAuditCasePanel()
+            else if (contractorProgressAuditOpen)
+              _contractorProgressAuditPanel()
             else Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 key: const ValueKey('city-open-case'),
                 onPressed: _openCase,
                 icon: const Icon(Icons.assignment_turned_in_rounded),
                 label: const Text('دریافت پرونده جدید'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('city-open-contractor-progress-audit-case'),
+                onPressed: _openContractorProgressAudit,
+                icon: const Icon(Icons.assignment_turned_in_rounded),
+                label: const Text('رسیدگی پیمانکاری و صورت‌وضعیت‌ها'),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
