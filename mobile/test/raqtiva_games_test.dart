@@ -219,7 +219,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
-    final nextStage = find.byKey(const ValueKey('article-next-stage'));
+    final nextStage = find.byKey(const ValueKey('sudoku-next-stage'));
     await tester.ensureVisible(nextStage);
     await tester.tap(nextStage);
     await tester.pumpAndSettle();
@@ -325,12 +325,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('ماده ۵ قانون تسهیل'), findsOneWidget);
     await completeStage(<int>[0, 1, 2, 3]);
-    await tester.scrollUntilVisible(
-      find.text('مرحله بعد'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('مرحله بعد'));
+    final secondNextStage = find.byKey(const ValueKey('article-next-stage'));
+    await tester.ensureVisible(secondNextStage);
+    await tester.tap(secondNextStage);
     await tester.pumpAndSettle();
     expect(find.text('ماده ۳۵ قانون مالیات بر ارزش افزوده'), findsOneWidget);
     await completeStage(<int>[0, 1, 2]);
@@ -456,7 +453,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
     final openWorkflow = find.byKey(const ValueKey('city-open-audit-workflow'));
-    await tester.ensureVisible(openWorkflow);
+    await tester.scrollUntilVisible(
+      openWorkflow,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(openWorkflow);
     await tester.pumpAndSettle();
     expect(find.text('مرحله اول: انتخاب پرونده'), findsOneWidget);
