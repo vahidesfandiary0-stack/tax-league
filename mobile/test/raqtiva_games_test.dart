@@ -1179,7 +1179,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('city-open-payroll-audit-case')));
     await tester.pumpAndSettle();
     expect(find.text('رسیدگی مالیات حقوق | پرونده ۱۴۰۵-۰۳۵'), findsOneWidget);
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 9; i++) {
       final key = ValueKey('city-payroll-document-$i');
       await tester.ensureVisible(find.byKey(key));
       await tester.tap(find.byKey(key));
