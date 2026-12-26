@@ -2190,6 +2190,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    expect(
+      find.textContaining('ارزش افزوده و اعتبار خرید:'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('طبق مواد ۸ و ۹ تفکیک کن'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
