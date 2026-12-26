@@ -2191,18 +2191,20 @@ void main() {
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
     expect(find.textContaining('گزارش آموزشی در بخش آخرین گزارش ذخیره شد'), findsOneWidget);
     expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+    final savedReport = tester
+        .widget<SelectableText>(
+          find.descendant(
+            of: find.byKey(const ValueKey('city-saved-audit-report')),
+            matching: find.byType(SelectableText),
+          ),
+        )
+        .data!;
+    expect(savedReport, contains('ارزش افزوده و اعتبار خرید:'));
     expect(
-      find.textContaining('ارزش افزوده و اعتبار خرید:'),
-      findsOneWidget,
+      savedReport,
+      contains('معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست'),
     );
-    expect(
-      find.textContaining('معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست'),
-      findsWidgets,
-    );
-    expect(
-      find.textContaining('طبق مواد ۸ و ۹ تفکیک کن'),
-      findsWidgets,
-    );
+    expect(savedReport, contains('طبق مواد ۸ و ۹ تفکیک کن'));
     expect(tester.takeException(), isNull);
   });
 
