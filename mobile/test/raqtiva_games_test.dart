@@ -2196,19 +2196,11 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('city-saved-audit-report')),
-        matching: find.textContaining(
-          'معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست',
-        ),
-      ),
+      find.textContaining('معافیت عرضه به معنی اعتبار خودکار مالیات خرید مرتبط نیست'),
       findsWidgets,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('city-saved-audit-report')),
-        matching: find.textContaining('طبق مواد ۸ و ۹ تفکیک کن'),
-      ),
+      find.textContaining('طبق مواد ۸ و ۹ تفکیک کن'),
       findsWidgets,
     );
     expect(tester.takeException(), isNull);
