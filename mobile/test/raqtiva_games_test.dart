@@ -741,6 +741,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax blocks ignores board and piece taps after game over', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final board = List.generate(8, (row) {
+      final cells = List<int>.filled(8, 0);
+      cells[row] = -1;
+      return cells;
+    });
+    board[7][5] = -1;
+    board[7][6] = -1;
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxBlocksPage(
+        initialBoard: board,
+        initialPieces: const <int>[1, 3, -1],
+      ),
+    ));
+
+    final firstPiece = find.byKey(const ValueKey('tax-block-piece-0'));
+    await tester.ensureVisible(firstPiece);
+    await tester.tap(firstPiece);
+    await tester.pump();
+    final target = find.byKey(const ValueKey('tax-block-cell-7-5'));
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+
+    expect(find.text('دیگر قطعه‌ای در جدول جا نمی‌شود!'), findsOneWidget);
+    expect(find.text('امتیاز نهایی: 2'), findsOneWidget);
+
+    final remainingPiece = find.byKey(const ValueKey('tax-block-piece-1'));
+    await tester.ensureVisible(remainingPiece);
+    await tester.tap(remainingPiece);
+    await tester.pump();
+    final otherCell = find.byKey(const ValueKey('tax-block-cell-0-0'));
+    await tester.ensureVisible(otherCell);
+    await tester.tap(otherCell);
+    await tester.pumpAndSettle();
+
+    expect(find.text('امتیاز نهایی: 2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax administration simulator opens and resolves a case', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
