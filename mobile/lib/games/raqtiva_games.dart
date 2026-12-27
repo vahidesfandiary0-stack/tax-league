@@ -99,6 +99,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       auctionWallet = 1000;
       auctionBid = 100;
       auctionBidPlaced = false;
+      lastAnswerCorrect = null;
+      correctOptionId = null;
+      answerExplanation = null;
+      answerSource = null;
     });
     try {
       final raw = await widget.loadQuestions();
@@ -144,6 +148,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         setState(() {
           secondsLeft = 0;
           answered = true;
+          lastAnswerCorrect = false;
+          correctOptionId = null;
+          answerExplanation = null;
+          answerSource = null;
           mistakes++;
         });
       } else {
@@ -201,6 +209,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
     setState(() {
       index++;
       answered = false;
+      lastAnswerCorrect = null;
+      correctOptionId = null;
+      answerExplanation = null;
+      answerSource = null;
       if (gameIndex == 4) {
         auctionBidPlaced = false;
         auctionBid = 100;
