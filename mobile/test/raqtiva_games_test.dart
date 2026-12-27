@@ -422,6 +422,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax blocks clears a completed row and column together', (tester) async {
+    final board = List.generate(8, (_) => List<int>.filled(8, -1));
+    for (var index = 1; index < 8; index++) {
+      board[0][index] = 1;
+      board[index][0] = 1;
+    }
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxBlocksPage(
+        initialBoard: board,
+        initialPieces: const <int>[0, -1, -1],
+      ),
+    ));
+    await tester.tap(find.byKey(const ValueKey('tax-block-piece-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('tax-block-cell-0-0')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ردیف/ستون پاک‌شده: 2'), findsOneWidget);
+    expect(find.text('امتیاز: 33'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tax blocks detects no available move and restarts cleanly', (tester) async {
+    final board = List.generate(8, (_) => List<int>.filled(8, 0));
+    board[7][7] = -1;
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxBlocksPage(
+        initialBoard: board,
+        initialPieces: const <int>[0, -1, -1],
+      ),
+    ));
+    await tester.tap(find.byKey(const ValueKey('tax-block-piece-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('tax-block-cell-7-7')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دیگر قطعه‌ای در جدول جا نمی‌شود!'), findsOneWidget);
+    expect(find.text('امتیاز نهایی: 1'), findsOneWidget);
+
+    await tester.tap(find.text('بازی جدید'));
+    await tester.pumpAndSettle();
+    expect(find.text('دیگر قطعه‌ای در جدول جا نمی‌شود!'), findsNothing);
+    expect(find.text('امتیاز: 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax administration simulator opens and resolves a case', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
