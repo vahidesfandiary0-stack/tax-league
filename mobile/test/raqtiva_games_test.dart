@@ -42,6 +42,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('speed timeout clears previous answer feedback', (tester) async {
+    final questions = <dynamic>[
+      <String, dynamic>{
+        'id': 'speed-1',
+        'prompt': 'سؤال اول سرعتی',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 1, 'text': 'گزینه اول'},
+        ],
+      },
+      <String, dynamic>{
+        'id': 'speed-2',
+        'prompt': 'سؤال دوم سرعتی',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 2, 'text': 'گزینه دوم'},
+        ],
+      },
+    ];
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => questions,
+        submitAnswer: (questionId, optionId) async => <String, dynamic>{
+          'is_correct': true,
+          'correct_option_id': optionId,
+          'explanation': 'توضیح پاسخ قبلی',
+          'source_reference': 'ماده آزمایشی قبلی',
+        },
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('نبرد سرعتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('گزینه اول'));
+    await tester.pumpAndSettle();
+    expect(find.text('توضیح پاسخ قبلی'), findsOneWidget);
+    await tester.tap(find.text('ادامه'));
+    await tester.pump();
+
+    for (var second = 0; second < 12; second++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    expect(find.text('سؤال دوم سرعتی'), findsOneWidget);
+    expect(find.text('پاسخ نادرست'), findsOneWidget);
+    expect(find.text('توضیح پاسخ قبلی'), findsNothing);
+    expect(find.textContaining('ماده آزمایشی قبلی'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('true false challenge opens and explains a legal statement', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaGamesPage(
