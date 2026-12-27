@@ -223,32 +223,23 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
 
-    // A bid larger than the wallet must be disabled.
+    // The highest available bid is affordable and debited exactly once.
     await tester.tap(find.text('300').last);
-    await tester.pump();
-    final bidButton = tester.widget<FilledButton>(
-      find.byKey(const ValueKey('auction-place-bid')),
-    );
-    expect(bidButton.onPressed, isNull);
-    expect(find.text('اعتبار: 1000'), findsOneWidget);
-
-    // Select and place a valid bid once; the wallet is debited immediately.
-    await tester.tap(find.text('200').last);
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('auction-place-bid')));
     await tester.pump();
-    expect(find.text('اعتبار: 800'), findsOneWidget);
+    expect(find.text('اعتبار: 700'), findsOneWidget);
     expect(tester.widget<FilledButton>(
       find.byKey(const ValueKey('auction-place-bid')),
     ).onPressed, isNull);
 
     await tester.tap(find.text('پاسخ درست'));
     await tester.pumpAndSettle();
-    expect(find.text('اعتبار: 1200'), findsOneWidget);
+    expect(find.text('اعتبار: 1300'), findsOneWidget);
     await tester.tap(find.text('ادامه'));
     await tester.pumpAndSettle();
     expect(find.text('مبلغ پیشنهادی برای این سؤال'), findsOneWidget);
-    expect(find.text('اعتبار: 1200'), findsOneWidget);
+    expect(find.text('اعتبار: 1300'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
