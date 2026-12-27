@@ -8,7 +8,6 @@ class RaqtivaTaxSudokuPage extends StatefulWidget {
 
 class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
   static const terms = ['اظهارنامه', 'صورتحساب', 'برگ تشخیص', 'پرداخت مالیات'];
-  static const solution = [1,2,3,4,3,4,1,2,2,1,4,3,4,3,2,1];
   static const puzzles = [
     [1,0,0,4,0,4,1,0,2,0,4,0,0,3,0,1],
     [1,0,0,4,0,4,0,0,2,0,4,0,0,3,0,1],
@@ -39,13 +38,45 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
         const SnackBar(content: Text('هنوز همه خانه‌ها را تکمیل نکرده‌ای!')));
       return;
     }
-    if (List.generate(16, (i) => board[i] == solution[i]).every((v) => v)) {
+    if (_isValidSolution()) {
       setState(() => completed = true);
     } else {
       setState(() => mistakes++);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('هنوز یک مغایرت وجود دارد؛ دوباره بررسی کن.')));
     }
+  }
+
+  bool _isValidSolution() {
+    const required = {1, 2, 3, 4};
+    bool containsAllTerms(List<int> values) {
+      final termsInGroup = values.toSet();
+      return termsInGroup.length == 4 && termsInGroup.containsAll(required);
+    }
+
+    for (var row = 0; row < 4; row++) {
+      if (!containsAllTerms(
+          List.generate(4, (col) => board[row * 4 + col]))) {
+        return false;
+      }
+    }
+    for (var col = 0; col < 4; col++) {
+      if (!containsAllTerms(
+          List.generate(4, (row) => board[row * 4 + col]))) {
+        return false;
+      }
+    }
+    for (var boxRow = 0; boxRow < 2; boxRow++) {
+      for (var boxCol = 0; boxCol < 2; boxCol++) {
+        final values = <int>[
+          for (var row = 0; row < 2; row++)
+            for (var col = 0; col < 2; col++)
+              board[(boxRow * 2 + row) * 4 + boxCol * 2 + col],
+        ];
+        if (!containsAllTerms(values)) return false;
+      }
+    }
+    return true;
   }
 
   void next() {
