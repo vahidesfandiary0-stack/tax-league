@@ -1097,7 +1097,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await openAtTurn(14);
+    await openAtTurn(10);
     expect(find.text('کتمان درآمد در رسیدگی تکمیلی'), findsOneWidget);
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
@@ -1108,11 +1108,16 @@ void main() {
     expect(find.textContaining('حداکثر ظرف سه ماه'), findsOneWidget);
     expect(find.textContaining('ابلاغ به‌موقع نیز شرط قانونی است'), findsOneWidget);
 
-    await openAtTurn(10);
+    await openAtTurn(11);
     expect(find.text('استهلاک مازاد ناشی از تجدید ارزیابی'), findsOneWidget);
     expect(find.textContaining('ماده ۱۴۹، تبصره ۱'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('هزینه قابل قبول مالیاتی نیست'), findsOneWidget);
+    expect(find.textContaining('تبصره ۱ ماده ۱۴۹'), findsOneWidget);
 
-    await openAtTurn(11);
+    await openAtTurn(12);
     expect(find.text('کتمان فروش در سامانه مؤدیان'), findsOneWidget);
     expect(find.textContaining('ماده ۹'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -1148,7 +1153,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await openAtTurn(12);
+    await openAtTurn(13);
     expect(find.text('دسترسی به دفاتر و اسناد شرکت'), findsOneWidget);
     expect(find.textContaining('ماده ۲۲۹'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
@@ -1158,7 +1163,7 @@ void main() {
     expect(find.textContaining('نمی‌توان قاعده «رد خودکار تمام دفاتر» استخراج کرد'), findsOneWidget);
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
 
-    await openAtTurn(13);
+    await openAtTurn(14);
     expect(find.text('حق‌الزحمه خدمات شرکت وابسته'), findsOneWidget);
     expect(find.textContaining('بند ۱۷ ماده ۱۴۸'), findsOneWidget);
     expect(find.textContaining('ماده ۱۴۷'), findsOneWidget);
