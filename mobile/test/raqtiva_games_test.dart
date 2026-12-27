@@ -497,6 +497,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final board = List.generate(8, (_) => List<int>.filled(8, 0));
+    // Keep an extra isolated gap so placing the horizontal domino does
+    // not complete and clear the final row.
+    board[7][0] = -1;
     board[7][5] = -1;
     board[7][6] = -1;
     board[7][7] = -1;
