@@ -30,5 +30,5 @@ def test_private_pdf_storage_reuses_existing_content_addressed_file():
     ):
         result = store_private_pdf(content, digest)
 
-    assert result == (f"{digest[:2]}/{digest}.pdf", False)
+    assert result == f"{digest[:2]}/{digest}.pdf"
     save.assert_not_called()
