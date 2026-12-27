@@ -2515,6 +2515,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('escape challenge prevents duplicate answer submission while pending',
+      (tester) async {
+    final response = Completer<dynamic>();
+    var submissions = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[
+          <String, dynamic>{
+            'id': 'escape-pending',
+            'prompt': 'پرونده در انتظار بررسی',
+            'options': <dynamic>[
+              <String, dynamic>{'id': 1, 'text': 'پاسخ یکتا'},
+            ],
+          },
+        ],
+        submitAnswer: (questionId, optionId) {
+          submissions++;
+          return response.future;
+        },
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('فرار از تله مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('پاسخ یکتا'));
+    await tester.pump();
+    await tester.tap(find.text('پاسخ یکتا'));
+    await tester.pump();
+
+    expect(submissions, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    response.complete(<String, dynamic>{
+      'is_correct': false,
+      'correct_option_id': 2,
+      'explanation': 'قرائن پرونده را کامل بررسی کن.',
+      'source_reference': 'مواد ۱۴۷ و ۱۴۸',
+    });
+    await tester.pumpAndSettle();
+
+    expect(submissions, 1);
+    expect(find.text('پاسخ نادرست'), findsOneWidget);
+    expect(find.textContaining('قرائن پرونده'), findsOneWidget);
+    expect(find.textContaining('مواد ۱۴۷ و ۱۴۸'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('escape challenge ends after two incorrect answers',
       (tester) async {
     final questions = <dynamic>[
