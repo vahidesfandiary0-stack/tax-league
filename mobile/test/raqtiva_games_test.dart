@@ -496,13 +496,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final board = List.generate(8, (_) => List<int>.filled(8, 0));
-    // Leave only two empty cells after placement; the remaining
-    // three-cell piece cannot fit, regardless of orientation.
-    board[7][0] = -1;
+    final board = List.generate(8, (row) {
+      final cells = List<int>.filled(8, 0);
+      // A diagonal gap in every row and column prevents accidental
+      // line clears and keeps all remaining placements isolated.
+      cells[row] = -1;
+      return cells;
+    });
+    // The target domino occupies columns 5 and 6; cells 0 and 7
+    // remain isolated, so the three-cell piece cannot fit.
     board[7][5] = -1;
     board[7][6] = -1;
-    board[7][7] = -1;
 
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaTaxBlocksPage(
