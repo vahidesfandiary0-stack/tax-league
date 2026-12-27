@@ -197,6 +197,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('knowledge auction enforces bid affordability and prevents repeated bids',
+      (tester) async {
+    final question = <String, dynamic>{
+      'id': 'auction-bid-guard',
+      'prompt': 'آزمون اعتبار پیشنهاد',
+      'options': <dynamic>[
+        <String, dynamic>{'id': 1, 'text': 'پاسخ درست'},
+        <String, dynamic>{'id': 2, 'text': 'پاسخ نادرست'},
+      ],
+    };
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[question, question],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('حراج دانش'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    // A bid larger than the wallet must be disabled.
+    await tester.tap(find.text('300').last);
+    await tester.pump();
+    final bidButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('auction-place-bid')),
+    );
+    expect(bidButton.onPressed, isNull);
+    expect(find.text('اعتبار: 1000'), findsOneWidget);
+
+    // Select and place a valid bid once; the wallet is debited immediately.
+    await tester.tap(find.text('200').last);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('auction-place-bid')));
+    await tester.pump();
+    expect(find.text('اعتبار: 800'), findsOneWidget);
+    expect(tester.widget<FilledButton>(
+      find.byKey(const ValueKey('auction-place-bid')),
+    ).onPressed, isNull);
+
+    await tester.tap(find.text('پاسخ درست'));
+    await tester.pumpAndSettle();
+    expect(find.text('اعتبار: 1200'), findsOneWidget);
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+    expect(find.text('مبلغ پیشنهادی برای این سؤال'), findsOneWidget);
+    expect(find.text('اعتبار: 1200'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('knowledge auction can end when the wallet cannot cover the minimum bid', (tester) async {
     final question = <String, dynamic>{
       'id': 'auction-loss',
