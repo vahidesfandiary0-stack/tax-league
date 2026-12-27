@@ -82,7 +82,7 @@ void main() {
 
     await tester.tap(find.text('گزینه اول'));
     await tester.pumpAndSettle();
-    expect(find.text('توضیح پاسخ قبلی'), findsOneWidget);
+    expect(find.textContaining('توضیح پاسخ قبلی'), findsOneWidget);
     await tester.tap(find.text('ادامه'));
     await tester.pump();
 
@@ -92,7 +92,7 @@ void main() {
 
     expect(find.text('سؤال دوم سرعتی'), findsOneWidget);
     expect(find.text('پاسخ نادرست'), findsOneWidget);
-    expect(find.text('توضیح پاسخ قبلی'), findsNothing);
+    expect(find.textContaining('توضیح پاسخ قبلی'), findsNothing);
     expect(find.textContaining('ماده آزمایشی قبلی'), findsNothing);
     expect(tester.takeException(), isNull);
   });
