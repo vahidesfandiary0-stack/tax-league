@@ -97,7 +97,7 @@ class Command(BaseCommand):
 
                             previous = document.versions.order_by("-version_number").first()
                             version_number = (previous.version_number if previous else 0) + 1
-                            stored_name, _created = store_private_pdf(pdf_bytes, digest)
+                            stored_name = store_private_pdf(pdf_bytes, digest)
                             extracted = extract_pdf_text(pdf_bytes)
                             version = RegulationVersion.objects.create(
                                 document=document,
