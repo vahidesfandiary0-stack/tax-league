@@ -70,6 +70,7 @@ class Command(BaseCommand):
                     external_id = hashlib.sha256(url.encode("utf-8")).hexdigest()
                     title = item["title"] or urlparse(url).path.rsplit("/", 1)[-1] or "سند بدون عنوان"
                     stored_name = None
+                    stored_created = False
                     try:
                         pdf_bytes, pdf_type = fetch_url(url, max_bytes=MAX_PDF_BYTES)
                         if not pdf_bytes.startswith(b"%PDF-"):
@@ -98,7 +99,7 @@ class Command(BaseCommand):
 
                             previous = document.versions.order_by("-version_number").first()
                             version_number = (previous.version_number if previous else 0) + 1
-                            stored_name = store_private_pdf(pdf_bytes, digest)
+                            stored_name, stored_created = store_private_pdf(pdf_bytes, digest)
                             extracted = extract_pdf_text(pdf_bytes)
                             version = RegulationVersion.objects.create(
                                 document=document,
@@ -133,7 +134,7 @@ class Command(BaseCommand):
                             total_new += 1
                             source_new += 1
                     except Exception as exc:
-                        if stored_name:
+                        if stored_name and stored_created:
                             delete_private_file(stored_name)
                         failures += 1
                         self.stderr.write(f"خطا در دریافت سند {url}: {exc}")
