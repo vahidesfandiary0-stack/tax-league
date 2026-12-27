@@ -152,6 +152,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
           correctOptionId = null;
           answerExplanation = null;
           answerSource = null;
+          error = null;
           mistakes++;
         });
       } else {
@@ -217,6 +218,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
       correctOptionId = null;
       answerExplanation = null;
       answerSource = null;
+      error = null;
       if (gameIndex == 4) {
         auctionBidPlaced = false;
         auctionBid = 100;
