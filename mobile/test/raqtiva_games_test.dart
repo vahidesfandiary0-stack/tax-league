@@ -857,8 +857,8 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
     await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('هزینه پرداختنی مربوط به سال رسیدگی'), findsOneWidget);
-    expect(find.textContaining('جلوگیری از دوباره‌کسر کردن'), findsOneWidget);
+    expect(find.textContaining('بند ۲۶ ماده ۱۴۸ ناظر به ذخیره هزینه‌های پرداختنی قابل قبول مرتبط با سال مورد رسیدگی است'), findsOneWidget);
+    expect(find.textContaining('عدم کسر مضاعف'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
