@@ -246,6 +246,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax detective loads a case, checks the answer and shows legal feedback',
+      (tester) async {
+    final questions = <dynamic>[
+      <String, dynamic>{
+        'id': 'detective-case-1',
+        'prompt': 'کدام سند برای احراز خرید واقعی اهمیت بیشتری دارد؟',
+        'options': <dynamic>[
+          <String, dynamic>{'id': 1, 'text': 'فاکتور به‌تنهایی'},
+          <String, dynamic>{'id': 2, 'text': 'فاکتور همراه با اسناد پرداخت و تحویل'},
+        ],
+      },
+    ];
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => questions,
+        submitAnswer: (questionId, optionId) async => <String, dynamic>{
+          'is_correct': optionId == 2,
+          'correct_option_id': 2,
+          'explanation': 'قرائن مستقل باید در کنار فاکتور بررسی شوند.',
+          'source_reference': 'مواد ۱۴۷ و ۱۴۸ قانون مالیات‌های مستقیم',
+        },
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('کارآگاه مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.text('کدام سند برای احراز خرید واقعی اهمیت بیشتری دارد؟'),
+        findsOneWidget);
+    await tester.tap(find.text('فاکتور همراه با اسناد پرداخت و تحویل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پاسخ صحیح'), findsOneWidget);
+    expect(find.textContaining('قرائن مستقل'), findsOneWidget);
+    expect(find.textContaining('مواد ۱۴۷ و ۱۴۸'), findsOneWidget);
+    expect(find.text('ادامه'), findsOneWidget);
+    await tester.tap(find.text('ادامه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پایان بازی'), findsOneWidget);
+    expect(find.text('پاسخ صحیح: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax sudoku opens from the games hub and shows its first level',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
