@@ -480,6 +480,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax sudoku disables editing controls for fixed clues', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaTaxSudokuPage()));
+
+    final fixedCell = find.byKey(const ValueKey('sudoku-cell-0'));
+    await tester.tap(fixedCell);
+    await tester.pump();
+
+    for (var term = 1; term <= 4; term++) {
+      final button = tester.widget<FilledButton>(
+        find.byKey(ValueKey('sudoku-term-$term')),
+      );
+      expect(button.onPressed, isNull);
+    }
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax sudoku accepts a correct solution and unlocks next level',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
