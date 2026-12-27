@@ -497,25 +497,27 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final board = List.generate(8, (_) => List<int>.filled(8, 0));
+    board[7][5] = -1;
+    board[7][6] = -1;
     board[7][7] = -1;
 
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaTaxBlocksPage(
         initialBoard: board,
-        initialPieces: const <int>[0, 1, -1],
+        initialPieces: const <int>[1, 2, -1],
       ),
     ));
     final piece = find.byKey(const ValueKey('tax-block-piece-0'));
     await tester.ensureVisible(piece);
     await tester.tap(piece);
     await tester.pump();
-    final target = find.byKey(const ValueKey('tax-block-cell-7-7'));
+    final target = find.byKey(const ValueKey('tax-block-cell-7-5'));
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
 
     expect(find.text('دیگر قطعه‌ای در جدول جا نمی‌شود!'), findsOneWidget);
-    expect(find.text('امتیاز نهایی: 1'), findsOneWidget);
+    expect(find.text('امتیاز نهایی: 2'), findsOneWidget);
 
     await tester.tap(find.text('بازی جدید'));
     await tester.pumpAndSettle();
