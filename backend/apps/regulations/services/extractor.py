@@ -20,15 +20,26 @@ def extract_pdf_text(pdf_bytes):
 
         pages = []
         total_chars = 0
+        text_truncated = False
         for page in reader.pages:
             remaining = MAX_EXTRACTED_TEXT_CHARS - total_chars
             if remaining <= 0:
+                text_truncated = True
                 break
             page_text = page.extract_text() or ""
-            bounded_text = page_text[: min(MAX_PAGE_TEXT_CHARS, remaining)]
-            if bounded_text.strip():
-                pages.append(bounded_text.strip())
-                total_chars += len(bounded_text)
+            page_text = page_text.strip()
+            separator_size = 2 if pages else 0
+            available = max(0, remaining - separator_size)
+            page_limit = min(MAX_PAGE_TEXT_CHARS, available)
+            bounded_text = page_text[:page_limit]
+            if len(page_text) > len(bounded_text):
+                text_truncated = True
+            if bounded_text:
+                pages.append(bounded_text)
+                total_chars += separator_size + len(bounded_text)
+            if total_chars >= MAX_EXTRACTED_TEXT_CHARS:
+                text_truncated = text_truncated or page is not reader.pages[-1]
+                break
 
         text = "\n\n".join(pages)
         quality = min(100, len(text) // 40) if text else 0
@@ -39,7 +50,7 @@ def extract_pdf_text(pdf_bytes):
             "metadata": {
                 "page_count": page_count,
                 "encrypted": bool(reader.is_encrypted),
-                "text_truncated": total_chars >= MAX_EXTRACTED_TEXT_CHARS,
+                "text_truncated": text_truncated,
             },
         }
     except Exception as exc:
