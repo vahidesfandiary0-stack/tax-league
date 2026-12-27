@@ -394,6 +394,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tax detective shows empty-bank and load-error states', (tester) async {
+    var failLoad = false;
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async {
+          if (failLoad) throw Exception('خطای دریافت پرونده‌ها');
+          return <dynamic>[];
+        },
+        submitAnswer: submitAnswer,
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('کارآگاه مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('فعلاً سؤال منتشرشده معتبری برای بازی موجود نیست.'),
+        findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    failLoad = true;
+    final retryCard = find.ancestor(
+      of: find.text('کارآگاه مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(retryCard);
+    await tester.tap(retryCard);
+    await tester.pumpAndSettle();
+    expect(find.text('خطای دریافت پرونده‌ها'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax detective loads a case, checks the answer and shows legal feedback',
       (tester) async {
     final questions = <dynamic>[
