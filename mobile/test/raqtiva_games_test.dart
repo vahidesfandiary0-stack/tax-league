@@ -1843,6 +1843,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(find.textContaining('۳۵۰ میلیون ریال'), findsWidgets);
+    expect(find.textContaining('پرداخت بانکی به‌تنهایی جایگزین شرایط ماده ۱۴۷ نیست'), findsOneWidget);
+    expect(find.textContaining('از ۲۰۰ میلیون ریال به بالا'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
