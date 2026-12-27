@@ -628,6 +628,29 @@ void main() {
   });
 
 
+  testWidgets('article builder restart resets progress and mistake count', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaArticleBuilderPage()));
+    await tester.tap(find.byKey(const ValueKey('article-piece-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('article-slot-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تلاش ناموفق: 1'), findsOneWidget);
+    expect(find.text('1 از 3'), findsOneWidget);
+
+    await tester.tap(find.text('شروع دوباره پازل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تلاش ناموفق: 0'), findsOneWidget);
+    expect(find.text('0 از 3'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('article builder advances through verified legal stages', (tester) async {
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
