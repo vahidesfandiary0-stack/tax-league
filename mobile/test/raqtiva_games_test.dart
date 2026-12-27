@@ -136,6 +136,7 @@ void main() {
     await tester.pump(const Duration(seconds: 12));
     expect(find.text('زمان: 0 ثانیه'), findsOneWidget);
     expect(find.text('پاسخ نادرست'), findsOneWidget);
+    expect(find.text('خطای موقت ارتباط'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
