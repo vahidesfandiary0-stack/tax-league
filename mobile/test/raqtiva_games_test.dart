@@ -497,8 +497,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final board = List.generate(8, (_) => List<int>.filled(8, 0));
-    // Keep an extra isolated gap so placing the horizontal domino does
-    // not complete and clear the final row.
+    // Leave only two empty cells after placement; the remaining
+    // three-cell piece cannot fit, regardless of orientation.
     board[7][0] = -1;
     board[7][5] = -1;
     board[7][6] = -1;
@@ -507,7 +507,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaTaxBlocksPage(
         initialBoard: board,
-        initialPieces: const <int>[1, 2, -1],
+        initialPieces: const <int>[1, 3, -1],
       ),
     ));
     final piece = find.byKey(const ValueKey('tax-block-piece-0'));
