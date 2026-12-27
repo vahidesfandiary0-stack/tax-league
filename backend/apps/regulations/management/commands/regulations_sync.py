@@ -12,7 +12,7 @@ from apps.regulations.models import (
     RegulationSource,
     RegulationVersion,
 )
-from apps.regulations.services.archive_store import store_private_pdf
+from apps.regulations.services.archive_store import delete_private_file, store_private_pdf
 from apps.regulations.services.extractor import extract_pdf_text
 from apps.regulations.services.listing import extract_pdf_links
 from apps.regulations.services.safe_fetch import fetch_url
@@ -69,6 +69,7 @@ class Command(BaseCommand):
                     url = item["url"]
                     external_id = hashlib.sha256(url.encode("utf-8")).hexdigest()
                     title = item["title"] or urlparse(url).path.rsplit("/", 1)[-1] or "سند بدون عنوان"
+                    stored_name = None
                     try:
                         pdf_bytes, pdf_type = fetch_url(url, max_bytes=MAX_PDF_BYTES)
                         if not pdf_bytes.startswith(b"%PDF-"):
@@ -85,6 +86,7 @@ class Command(BaseCommand):
                                     "original_url": url,
                                 },
                             )
+                            document = RegulationDocument.objects.select_for_update().get(pk=document.pk)
                             document.last_seen_at = timezone.now()
                             if not document.title and title:
                                 document.title = title[:1000]
@@ -131,6 +133,8 @@ class Command(BaseCommand):
                             total_new += 1
                             source_new += 1
                     except Exception as exc:
+                        if stored_name:
+                            delete_private_file(stored_name)
                         failures += 1
                         self.stderr.write(f"خطا در دریافت سند {url}: {exc}")
 
