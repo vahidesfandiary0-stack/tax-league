@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -293,6 +294,58 @@ void main() {
 
     expect(find.text('پایان بازی'), findsOneWidget);
     expect(find.text('پاسخ صحیح: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tax detective prevents duplicate submissions while the server is pending',
+      (tester) async {
+    final response = Completer<dynamic>();
+    var submissions = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[
+          <String, dynamic>{
+            'id': 'detective-duplicate',
+            'prompt': 'پرونده آزمایشی',
+            'options': <dynamic>[
+              <String, dynamic>{'id': 1, 'text': 'پاسخ پرونده'},
+            ],
+          },
+        ],
+        submitAnswer: (questionId, optionId) {
+          submissions++;
+          return response.future;
+        },
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('کارآگاه مالیاتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('پاسخ پرونده'));
+    await tester.pump();
+    await tester.tap(find.text('پاسخ پرونده'));
+    await tester.pump();
+
+    expect(submissions, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    response.complete(<String, dynamic>{
+      'is_correct': true,
+      'correct_option_id': 1,
+      'explanation': 'پاسخ ثبت شد.',
+      'source_reference': 'مستند آزمایشی',
+    });
+    await tester.pumpAndSettle();
+
+    expect(submissions, 1);
+    expect(find.text('پاسخ صحیح'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
