@@ -111,7 +111,7 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
               final fixed = puzzles[level][i] != 0, active = selected == i;
               return InkWell(
                 key: ValueKey('sudoku-cell-$i'),
-                onTap: fixed || completed ? null : () => setState(() => selected = i),
+                onTap: completed ? null : () => setState(() => selected = fixed ? -1 : i),
                 child: Container(
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
