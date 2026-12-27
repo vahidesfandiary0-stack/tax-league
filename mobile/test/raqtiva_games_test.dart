@@ -98,6 +98,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('speed challenge restarts countdown after answer submission fails',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[
+          <String, dynamic>{
+            'id': 'speed-network-error',
+            'prompt': 'پرسش با خطای ارتباط',
+            'options': <dynamic>[
+              <String, dynamic>{'id': 1, 'text': 'پاسخ آزمایشی'},
+            ],
+          },
+        ],
+        submitAnswer: (questionId, optionId) async {
+          throw Exception('خطای موقت ارتباط');
+        },
+      ),
+    ));
+
+    final card = find.ancestor(
+      of: find.text('نبرد سرعتی'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('پاسخ آزمایشی'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('خطای موقت ارتباط'), findsOneWidget);
+    expect(find.text('زمان: 12 ثانیه'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 12));
+    expect(find.text('زمان: 0 ثانیه'), findsOneWidget);
+    expect(find.text('پاسخ نادرست'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('true false challenge opens and explains a legal statement', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaGamesPage(
