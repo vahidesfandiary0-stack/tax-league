@@ -835,6 +835,33 @@ void main() {
   });
 
 
+  testWidgets('tax administration simulator distinguishes Article 148 reserves and prior-year expenses', (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1': jsonEncode({'turn': 3}),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    final openTarget = find.byKey(const ValueKey('city-open-case'));
+    await tester.ensureVisible(openTarget);
+    await tester.tap(openTarget);
+    await tester.pumpAndSettle();
+    expect(find.text('ذخایر هزینه و هزینه‌های سنوات قبل'), findsOneWidget);
+    expect(find.textContaining('بندهای ۲۶، ۲۷ و ۲۹ ماده ۱۴۸'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
+    await tester.tap(find.byKey(const ValueKey('city-choice-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('هزینه پرداختنی مربوط به سال رسیدگی'), findsOneWidget);
+    expect(find.textContaining('جلوگیری از دوباره‌کسر کردن'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax administration simulator restores saved progress', (tester) async {
     SharedPreferences.setMockInitialValues({
       'raqtiva_city_progress_v1':
