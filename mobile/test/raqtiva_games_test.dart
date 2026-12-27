@@ -1078,6 +1078,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('city-choice-0')));
     await tester.pumpAndSettle();
     expect(find.textContaining('نکته آموزشی:'), findsOneWidget);
+    expect(find.textContaining('حداکثر ظرف سه ماه'), findsOneWidget);
+    expect(find.textContaining('ابلاغ به‌موقع نیز شرط قانونی است'), findsOneWidget);
 
     await openAtTurn(10);
     expect(find.text('استهلاک مازاد ناشی از تجدید ارزیابی'), findsOneWidget);
