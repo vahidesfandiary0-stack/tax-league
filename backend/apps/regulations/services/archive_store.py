@@ -24,10 +24,5 @@ def store_private_pdf(content, digest):
         raise ValueError("شناسه محتوای PDF با فایل دریافتی مطابقت ندارد.")
     filename = f"{digest[:2]}/{digest}.pdf"
     if _storage.exists(filename):
-        return filename, False
-    return _storage.save(filename, ContentFile(content)), True
-
-
-def delete_private_file(name):
-    if name:
-        _storage.delete(name)
+        return filename
+    return _storage.save(filename, ContentFile(content))
