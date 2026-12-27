@@ -1870,6 +1870,13 @@ void main() {
       'هزینه استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ جدول و بهای تمام‌شده دارایی‌ها فقط ۴۰۰ میلیون ریال استهلاک قابل قبول را پشتیبانی می‌کند؛ اختلاف ۱۵۰ میلیون ریال نیازمند تعدیل طبق مقررات استهلاک است.');
     await choose('city-loss-conclusion',
       'زیان دفتری ۱٬۲۰۰ میلیون ریالی با تعدیلات مستند ۱٬۵۵۰ میلیون ریالی به درآمد مشمول مالیات پیشنهادی ۳۵۰ میلیون ریال پیش از بررسی زیان سنواتی و سایر معافیت‌ها/اعتبارات می‌رسد. این نتیجه مشروط به صحت اسناد و عدم هم‌پوشانی اقلام است؛ زیان‌ده بودن یا مغایرت به‌تنهایی اثبات فرار مالیاتی نیست.');
+    await choose('city-loss-depreciation', 'هیچ‌گونه استهلاکی در مالیات قابل قبول نیست.');
+    await tester.ensureVisible(find.byKey(const ValueKey('city-check-loss-company-case')));
+    await tester.tap(find.byKey(const ValueKey('city-check-loss-company-case')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('دوباره تطبیق کن'), findsOneWidget);
+    await choose('city-loss-depreciation',
+      'هزینه استهلاک ثبت‌شده ۵۵۰ میلیون ریال است؛ جدول و بهای تمام‌شده دارایی‌ها فقط ۴۰۰ میلیون ریال استهلاک قابل قبول را پشتیبانی می‌کند؛ اختلاف ۱۵۰ میلیون ریال نیازمند تعدیل طبق مقررات استهلاک است.');
     await tester.ensureVisible(find.byKey(const ValueKey('city-check-loss-company-case')));
     await tester.tap(find.byKey(const ValueKey('city-check-loss-company-case')));
     await tester.pumpAndSettle();
