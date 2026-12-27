@@ -2437,4 +2437,64 @@ void main() {
   });
 
 
+  testWidgets('tax sudoku accepts a different valid solution for level three',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaTaxSudokuPage()));
+
+    const canonical = <int>[
+      1, 2, 3, 4,
+      3, 4, 1, 2,
+      2, 1, 4, 3,
+      4, 3, 2, 1,
+    ];
+    const alternate = <int>[
+      3, 2, 1, 4,
+      1, 4, 3, 2,
+      2, 1, 4, 3,
+      4, 3, 2, 1,
+    ];
+    const puzzles = <List<int>>[
+      [1, 0, 0, 4, 0, 4, 1, 0, 2, 0, 4, 0, 0, 3, 0, 1],
+      [1, 0, 0, 4, 0, 4, 0, 0, 2, 0, 4, 0, 0, 3, 0, 1],
+      [0, 0, 0, 4, 0, 4, 0, 0, 2, 0, 4, 0, 0, 0, 0, 1],
+    ];
+
+    Future<void> fillStage(List<int> answer, List<int> puzzle) async {
+      for (var i = 0; i < 16; i++) {
+        if (puzzle[i] != 0) continue;
+        final cell = find.byKey(ValueKey('sudoku-cell-$i'));
+        await tester.ensureVisible(cell);
+        await tester.tap(cell);
+        await tester.pump();
+        final term = find.byKey(ValueKey('sudoku-term-${answer[i]}'));
+        await tester.ensureVisible(term);
+        await tester.tap(term);
+        await tester.pump();
+      }
+      final check = find.text('بررسی جدول');
+      await tester.ensureVisible(check);
+      await tester.tap(check);
+      await tester.pumpAndSettle();
+    }
+
+    await fillStage(canonical, puzzles[0]);
+    expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sudoku-next-stage')));
+    await tester.pumpAndSettle();
+
+    await fillStage(canonical, puzzles[1]);
+    expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sudoku-next-stage')));
+    await tester.pumpAndSettle();
+
+    await fillStage(alternate, puzzles[2]);
+    expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
