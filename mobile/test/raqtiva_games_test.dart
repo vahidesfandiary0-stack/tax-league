@@ -417,8 +417,6 @@ void main() {
     expect(find.text('فعلاً سؤال منتشرشده معتبری برای بازی موجود نیست.'),
         findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     failLoad = true;
     final retryCard = find.ancestor(
       of: find.text('کارآگاه مالیاتی'),
