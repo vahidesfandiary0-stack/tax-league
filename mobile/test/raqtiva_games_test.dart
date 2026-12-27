@@ -483,7 +483,17 @@ void main() {
   testWidgets('tax sudoku disables editing controls for fixed clues', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: RaqtivaTaxSudokuPage()));
 
+    final editableCell = find.byKey(const ValueKey('sudoku-cell-1'));
     final fixedCell = find.byKey(const ValueKey('sudoku-cell-0'));
+    await tester.tap(editableCell);
+    await tester.pump();
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const ValueKey('sudoku-term-1')),
+      ).onPressed,
+      isNotNull,
+    );
+
     await tester.tap(fixedCell);
     await tester.pump();
 
