@@ -895,6 +895,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('restarting the tax administration simulator persists a clean new season', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1': jsonEncode({
+        'collection': 17,
+        'serviceQuality': 91,
+        'compliance': 88,
+        'accuracy': 77,
+        'turn': 9,
+        'resolvedCases': 8,
+        'eventsResolved': 2,
+        'units': <String>['واحد آموزش و پاسخگویی'],
+        'lastAuditReport': 'گزارش دوره قبلی',
+      }),
+    });
+    final preferences = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره رسیدگی 9'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('شروع دوباره اداره'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 0  •  واحدهای فعال: 0'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(find.text('شاخص عملکرد اداره: 66'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 0  •  واحدهای فعال: 0'), findsOneWidget);
+    expect(find.byKey(const ValueKey('city-saved-audit-report')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('city triggers a strategic event after three tax cases', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
