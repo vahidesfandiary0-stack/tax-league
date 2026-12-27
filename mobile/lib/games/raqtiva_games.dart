@@ -163,7 +163,10 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
   Future<void> choose(Map option) async {
     if (answered || submittingAnswer || (gameIndex == 4 && !auctionBidPlaced)) return;
     gameTimer?.cancel();
-    setState(() => submittingAnswer = true);
+    setState(() {
+      submittingAnswer = true;
+      error = null;
+    });
     try {
       final result = await widget.submitAnswer(
         questions[index]['id'].toString(),
@@ -196,6 +199,7 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
         submittingAnswer = false;
         error = e.toString().replaceFirst('Exception: ', '');
       });
+      if (gameIndex == 1) _startSpeedTimer();
     }
   }
 
@@ -528,6 +532,12 @@ class _RaqtivaGamesPageState extends State<RaqtivaGamesPage> {
           ),
         if (submittingAnswer)
           const Center(child: CircularProgressIndicator()),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(error!,
+                style: const TextStyle(color: Colors.orangeAccent)),
+          ),
         if (answered) ...[
           Text(lastAnswerCorrect == true ? 'پاسخ صحیح' : 'پاسخ نادرست',
               style: TextStyle(
