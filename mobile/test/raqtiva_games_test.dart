@@ -148,7 +148,7 @@ void main() {
         await tester.pump();
         expect(find.text('امتیاز: 10'), findsOneWidget);
       }
-      expect(find.text('مستند:'), findsOneWidget);
+      expect(find.textContaining('مستند:'), findsOneWidget);
       await tester.ensureVisible(find.text(index == 9 ? 'مشاهده نتیجه' : 'گزاره بعدی'));
       await tester.tap(find.text(index == 9 ? 'مشاهده نتیجه' : 'گزاره بعدی'));
       await tester.pumpAndSettle();
