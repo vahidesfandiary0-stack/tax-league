@@ -28,7 +28,7 @@ def test_regulations_sync_stores_private_pdf_and_records_new_version():
 
     with (
         patch("apps.regulations.management.commands.regulations_sync.fetch_url", side_effect=fake_fetch),
-        patch("apps.regulations.management.commands.regulations_sync.store_private_pdf", return_value=("ab/test.pdf", True)),
+        patch("apps.regulations.management.commands.regulations_sync.store_private_pdf", return_value="ab/test.pdf"),
         patch(
             "apps.regulations.management.commands.regulations_sync.extract_pdf_text",
             return_value={
@@ -78,7 +78,7 @@ def test_regulations_sync_fetches_only_same_host_https_pdf_links():
 
     with (
         patch("apps.regulations.management.commands.regulations_sync.fetch_url", side_effect=fake_fetch) as fetch,
-        patch("apps.regulations.management.commands.regulations_sync.store_private_pdf", return_value=("ab/local.pdf", True)),
+        patch("apps.regulations.management.commands.regulations_sync.store_private_pdf", return_value="ab/local.pdf"),
         patch(
             "apps.regulations.management.commands.regulations_sync.extract_pdf_text",
             return_value={"content": "", "method": "pypdf", "quality": 0, "metadata": {}},
