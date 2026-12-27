@@ -2472,7 +2472,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('city-check-bank-audit-case')));
     await tester.pumpAndSettle();
     expect(find.textContaining('رسیدگی درست انجام شد'), findsOneWidget);
-    expect(find.textContaining('مازاد قابل بررسی طبق بند ۲۳ ماده ۱۴۸: ۳۰۰'), findsWidgets);
+    expect(find.textContaining('حداکثر مازاد قابل بررسی طبق بند ۲۳ ماده ۱۴۸: ۳۰۰؛ پذیرش منوط به احراز شرایط و مدارک هر مطالبه است.'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
