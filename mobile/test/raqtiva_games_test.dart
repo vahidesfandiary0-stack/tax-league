@@ -435,9 +435,13 @@ void main() {
         initialPieces: const <int>[0, -1, -1],
       ),
     ));
-    await tester.tap(find.byKey(const ValueKey('tax-block-piece-0')));
+    final piece = find.byKey(const ValueKey('tax-block-piece-0'));
+    await tester.ensureVisible(piece);
+    await tester.tap(piece);
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tax-block-cell-0-0')));
+    final target = find.byKey(const ValueKey('tax-block-cell-0-0'));
+    await tester.ensureVisible(target);
+    await tester.tap(target);
     await tester.pumpAndSettle();
 
     expect(find.text('ردیف/ستون پاک‌شده: 2'), findsOneWidget);
@@ -455,9 +459,13 @@ void main() {
         initialPieces: const <int>[0, -1, -1],
       ),
     ));
-    await tester.tap(find.byKey(const ValueKey('tax-block-piece-0')));
+    final piece = find.byKey(const ValueKey('tax-block-piece-0'));
+    await tester.ensureVisible(piece);
+    await tester.tap(piece);
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tax-block-cell-7-7')));
+    final target = find.byKey(const ValueKey('tax-block-cell-7-7'));
+    await tester.ensureVisible(target);
+    await tester.tap(target);
     await tester.pumpAndSettle();
 
     expect(find.text('دیگر قطعه‌ای در جدول جا نمی‌شود!'), findsOneWidget);
