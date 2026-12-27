@@ -121,6 +121,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('true false challenge scores streaks, prevents double answers and restarts', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaGamesPage(
+        loadQuestions: () async => <dynamic>[],
+        submitAnswer: submitAnswer,
+      ),
+    ));
+    final card = find.ancestor(
+      of: find.text('درست یا نادرست'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    // The first four statements are false; repeated taps must not score twice.
+    for (var index = 0; index < 10; index++) {
+      final answer = index == 4 || index == 7 || index == 9;
+      final button = find.byKey(ValueKey(answer ? 'true-false-true' : 'true-false-false'));
+      await tester.tap(button);
+      await tester.pump();
+      if (index == 0) {
+        await tester.tap(button);
+        await tester.pump();
+        expect(find.text('امتیاز: 10'), findsOneWidget);
+      }
+      expect(find.text('مستند:'), findsOneWidget);
+      await tester.ensureVisible(find.text(index == 9 ? 'مشاهده نتیجه' : 'گزاره بعدی'));
+      await tester.tap(find.text(index == 9 ? 'مشاهده نتیجه' : 'گزاره بعدی'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('چالش تمام شد!'), findsOneWidget);
+    expect(find.text('امتیاز نهایی: 190'), findsOneWidget);
+    await tester.tap(find.text('بازی دوباره'));
+    await tester.pumpAndSettle();
+    expect(find.text('گزاره 1 از 10'), findsOneWidget);
+    expect(find.text('امتیاز: 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('knowledge auction requires a bid and awards virtual credits', (tester) async {
     final question = <String, dynamic>{
       'id': 'auction-question',
