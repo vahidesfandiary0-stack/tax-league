@@ -683,6 +683,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تلاش ناموفق: 1'), findsOneWidget);
+    expect(find.text('0 از 3'), findsOneWidget);
+
+    // A correct placement creates real progress before testing the restart.
+    await tester.tap(find.byKey(const ValueKey('article-piece-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('article-slot-0')));
+    await tester.pumpAndSettle();
     expect(find.text('1 از 3'), findsOneWidget);
 
     await tester.tap(find.text('شروع دوباره پازل'));
