@@ -2811,6 +2811,57 @@ void main() {
   });
 
 
+  testWidgets('tax sudoku rejects a completed grid with duplicate terms and can restart', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: RaqtivaTaxSudokuPage()));
+
+    const answer = <int>[
+      1, 2, 3, 4,
+      3, 4, 1, 2,
+      2, 1, 4, 3,
+      4, 3, 2, 1,
+    ];
+    const puzzle = <int>[
+      1, 0, 0, 4,
+      0, 4, 1, 0,
+      2, 0, 4, 0,
+      0, 3, 0, 1,
+    ];
+
+    for (var i = 0; i < 16; i++) {
+      if (puzzle[i] != 0) continue;
+      final cell = find.byKey(ValueKey('sudoku-cell-$i'));
+      await tester.ensureVisible(cell);
+      await tester.tap(cell);
+      await tester.pump();
+      final wrongTerm = i == 1 ? 1 : answer[i];
+      final term = find.byKey(ValueKey('sudoku-term-$wrongTerm'));
+      await tester.ensureVisible(term);
+      await tester.tap(term);
+      await tester.pump();
+    }
+
+    await tester.ensureVisible(find.text('بررسی جدول'));
+    await tester.tap(find.text('بررسی جدول'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('آفرین! جدول مفاهیم مالیاتی کامل شد.'), findsNothing);
+    expect(find.text('خطاهای ثبت‌شده: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('شروع دوباره مرحله'));
+    await tester.tap(find.text('شروع دوباره مرحله'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خطاهای ثبت‌شده: 0'), findsOneWidget);
+    expect(find.text('بررسی جدول'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tax sudoku accepts a different valid solution for level three',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
