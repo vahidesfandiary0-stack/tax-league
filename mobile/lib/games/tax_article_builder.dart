@@ -260,7 +260,11 @@ class _RaqtivaArticleBuilderPageState extends State<RaqtivaArticleBuilderPage> {
             ] else ...[
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                onPressed: () => setState(() { selectedPiece = null; placed.clear(); }),
+                onPressed: () => setState(() {
+                  selectedPiece = null;
+                  placed.clear();
+                  mistakes = 0;
+                }),
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text('شروع دوباره پازل'),
               ),
