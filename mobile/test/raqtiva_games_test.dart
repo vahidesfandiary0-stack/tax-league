@@ -498,7 +498,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: RaqtivaTaxBlocksPage(
         initialBoard: board,
-        initialPieces: const <int>[0, -1, -1],
+        initialPieces: const <int>[0, 1, -1],
       ),
     ));
     final piece = find.byKey(const ValueKey('tax-block-piece-0'));
