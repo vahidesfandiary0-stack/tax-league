@@ -21,6 +21,9 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
   @override
   void initState() { super.initState(); reset(); }
 
+  bool get _canEditSelectedCell =>
+      selected >= 0 && !completed && puzzles[level][selected] == 0;
+
   void reset() {
     board = List<int>.from(puzzles[level]);
     selected = -1;
@@ -129,10 +132,10 @@ class _RaqtivaTaxSudokuPageState extends State<RaqtivaTaxSudokuPage> {
           Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 8, children: [
             for (var n=1; n<=4; n++) SizedBox(width: 145, child: FilledButton.tonal(
               key: ValueKey('sudoku-term-$n'),
-              onPressed: selected < 0 || completed ? null : () => choose(n),
+              onPressed: !_canEditSelectedCell ? null : () => choose(n),
               child: Text(terms[n-1], maxLines: 1, overflow: TextOverflow.ellipsis))),
             IconButton(tooltip: 'پاک کردن خانه',
-              onPressed: selected < 0 || completed || puzzles[level][selected] != 0
+              onPressed: !_canEditSelectedCell
                 ? null : () => setState(() => board[selected] = 0),
               icon: const Icon(Icons.backspace_outlined)),
           ]),
