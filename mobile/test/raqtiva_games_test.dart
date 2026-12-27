@@ -2605,4 +2605,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+
+  testWidgets('restarting the tax administration simulator persists a clean new season',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      'raqtiva_city_progress_v1':
+          '{"collection":73,"serviceQuality":81,"compliance":64,"accuracy":58,"turn":4,"resolvedCases":3,"eventsResolved":1,"units":["واحد آموزش و پاسخگویی"],"lastAuditReport":"گزارش دوره قبلی"}',
+    });
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('دوره رسیدگی 4'), findsOneWidget);
+    expect(find.textContaining('گزارش دوره قبلی'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('شروع دوباره اداره'));
+    await tester.pumpAndSettle();
+    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 0  •  واحدهای فعال: 0'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(MaterialApp(
+      home: RaqtivaTaxEconomyCityPage(preferences: preferences),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوره رسیدگی 1'), findsOneWidget);
+    expect(find.text('پرونده‌های مختومه: 0  •  واحدهای فعال: 0'), findsOneWidget);
+    expect(find.textContaining('گزارش دوره قبلی'), findsNothing);
+    expect(find.text('شاخص عملکرد اداره: 66'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
