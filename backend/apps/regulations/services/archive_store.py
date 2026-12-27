@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import re
 
 from django.core.files.base import ContentFile
@@ -19,9 +20,11 @@ def store_private_pdf(content, digest):
         raise ValueError("محتوای دریافتی PDF معتبر نیست.")
     if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
         raise ValueError("شناسه محتوای PDF معتبر نیست.")
-    if not hashlib.compare_digest(sha256_bytes(content), digest):
+    if not hmac.compare_digest(sha256_bytes(content), digest):
         raise ValueError("شناسه محتوای PDF با فایل دریافتی مطابقت ندارد.")
     filename = f"{digest[:2]}/{digest}.pdf"
+    if _storage.exists(filename):
+        return filename
     return _storage.save(filename, ContentFile(content))
 
 
