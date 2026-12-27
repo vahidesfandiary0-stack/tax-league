@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 /// Tax-themed block puzzle inspired by the familiar block-placement genre.
 /// Scores are local to this mini-game and never affect league XP or ranking.
 class RaqtivaTaxBlocksPage extends StatefulWidget {
-  const RaqtivaTaxBlocksPage({super.key});
+  const RaqtivaTaxBlocksPage({super.key, this.initialBoard, this.initialPieces});
+
+  @visibleForTesting
+  final List<List<int>>? initialBoard;
+  @visibleForTesting
+  final List<int>? initialPieces;
 
   @override
   State<RaqtivaTaxBlocksPage> createState() => _RaqtivaTaxBlocksPageState();
@@ -42,7 +47,21 @@ class _RaqtivaTaxBlocksPageState extends State<RaqtivaTaxBlocksPage> {
   @override
   void initState() {
     super.initState();
-    _newGame();
+    if (widget.initialBoard != null) {
+      assert(widget.initialBoard!.length == size);
+      assert(widget.initialBoard!.every((row) => row.length == size));
+      assert(widget.initialBoard!.every((row) => row.every((cell) => cell >= -1 && cell < 3)));
+      board = List.generate(size, (row) => List<int>.from(widget.initialBoard![row]));
+      pieces = List<int>.from(widget.initialPieces ?? <int>[-1, -1, -1]);
+      assert(pieces.length == 3);
+      assert(pieces.every((piece) => piece >= -1 && piece < shapes.length));
+      selected = -1;
+      score = 0;
+      clearedLines = 0;
+      gameOver = false;
+    } else {
+      _newGame();
+    }
   }
 
   void _newGame() {
