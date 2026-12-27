@@ -1097,7 +1097,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await openAtTurn(9);
+    await openAtTurn(14);
     expect(find.text('کتمان درآمد در رسیدگی تکمیلی'), findsOneWidget);
     expect(find.textContaining('مواد ۲۲۷ و ۱۵۷'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('city-choice-0')));
