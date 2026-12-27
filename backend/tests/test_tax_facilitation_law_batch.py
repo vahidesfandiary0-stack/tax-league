@@ -18,6 +18,11 @@ class TaxFacilitationLawBatchTests(SimpleTestCase):
         records = validate_question_batch(payload)
 
         self.assertEqual(len(records), 4)
+        self.assertIn("کلیه اشخاص باقیمانده", records[0]["prompt"])
+        self.assertIn("۱۴۰۲/۰۷/۰۱", records[0]["explanation"])
+        self.assertIn("۱۴۰۲/۱۰/۰۱", records[0]["explanation"])
+        self.assertIn("تبصره (۱)", records[3]["prompt"])
+        self.assertIn("۱۵۰، ۱۰۰ و ۵۰", records[3]["explanation"])
         for record in records:
             self.assertTrue(record["source_reference"])
             self.assertEqual(len(record["options"]), 4)
