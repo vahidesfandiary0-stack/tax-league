@@ -492,6 +492,10 @@ void main() {
   });
 
   testWidgets('tax blocks detects no available move and restarts cleanly', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final board = List.generate(8, (_) => List<int>.filled(8, 0));
     board[7][7] = -1;
 
